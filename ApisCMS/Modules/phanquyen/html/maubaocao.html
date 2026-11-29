@@ -1,0 +1,188 @@
+﻿<!-- [AI 2026-11-29] Quản lý mẫu báo cáo: phân quyền theo vai trò / người dùng, tham số và xuất báo cáo -->
+<style>
+    #zoneMauBaoCao { --mb-primary: var(--color-blue, #2563eb); --mb-soft: #eef4ff; --mb-line: #e6eaf2; --mb-text: #0f172a; --mb-muted: #64748b; --mb-danger: #dc2626; color: var(--mb-text); padding: 4px 0 24px; }
+    #zoneMauBaoCao * { box-sizing: border-box; }
+    #zoneMauBaoCao .mb-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 20px; margin-bottom: 16px; border-radius: 12px; color: #fff; background: linear-gradient(120deg, #1e3a8a 0%, #2563eb 70%); box-shadow: 0 6px 20px rgba(37, 99, 235, .18); }
+    #zoneMauBaoCao .mb-head h2 { margin: 0; font-size: 19px; font-weight: 700; color: #fff; }
+    #zoneMauBaoCao .mb-head p { margin: 2px 0 0; font-size: 13px; opacity: .9; }
+    #zoneMauBaoCao .mb-head .mb-head-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.16); font-size: 21px; }
+    #zoneMauBaoCao .mb-grid { display: grid; grid-template-columns: minmax(320px, 5fr) 7fr; gap: 16px; align-items: start; }
+    #zoneMauBaoCao .mb-card { background: #fff; border: 1px solid var(--mb-line); border-radius: 12px; box-shadow: 0 1px 3px rgba(15, 23, 42, .04); }
+    #zoneMauBaoCao .mb-card-head { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--mb-line); font-weight: 700; font-size: 14px; }
+    #zoneMauBaoCao .mb-card-head .mb-count { margin-left: auto; font-weight: 600; font-size: 12px; color: var(--mb-muted); }
+    #zoneMauBaoCao .mb-card-body { padding: 12px 16px; }
+    #zoneMauBaoCao .mb-search { display: flex; gap: 8px; }
+    #zoneMauBaoCao .mb-input, #zoneMauBaoCao .mb-select { height: 38px; width: 100%; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; font-size: 13.5px; background: #fff; color: var(--mb-text); }
+    #zoneMauBaoCao .mb-input:focus, #zoneMauBaoCao .mb-select:focus { outline: none; border-color: var(--mb-primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, .15); }
+    #zoneMauBaoCao .mb-btn { height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid transparent; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+    #zoneMauBaoCao .mb-btn-primary { background: var(--mb-primary); color: #fff; }
+    #zoneMauBaoCao .mb-btn-primary:hover { filter: brightness(.94); }
+    #zoneMauBaoCao .mb-btn-light { background: #fff; border-color: #cbd5e1; color: var(--mb-text); }
+    #zoneMauBaoCao .mb-btn-light:hover { border-color: var(--mb-primary); color: var(--mb-primary); }
+    #zoneMauBaoCao .mb-btn-danger { background: #fff; border-color: #fecaca; color: var(--mb-danger); height: 30px; padding: 0 10px; font-size: 12.5px; }
+    #zoneMauBaoCao .mb-btn-danger:hover { background: #fef2f2; }
+    #zoneMauBaoCao .mb-btn:disabled { opacity: .55; cursor: not-allowed; }
+    #zoneMauBaoCao .mb-list { max-height: 640px; overflow: auto; }
+    #zoneMauBaoCao .mb-item { display: block; width: 100%; text-align: left; padding: 10px 16px; border: 0; border-bottom: 1px solid #f1f5f9; background: #fff; cursor: pointer; font: inherit; color: var(--mb-text); }
+    #zoneMauBaoCao .mb-item:hover { background: #f8fafc; }
+    #zoneMauBaoCao .mb-item.is-active { background: var(--mb-soft); box-shadow: inset 3px 0 0 var(--mb-primary); }
+    #zoneMauBaoCao .mb-item-ten { font-weight: 600; font-size: 13.5px; line-height: 1.35; }
+    #zoneMauBaoCao .mb-item-ma { font-size: 12px; color: var(--mb-muted); word-break: break-all; }
+    #zoneMauBaoCao .mb-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    #zoneMauBaoCao .mb-tag { font-size: 11.5px; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; color: #334155; }
+    #zoneMauBaoCao .mb-tag.is-vt { background: #ecfdf5; color: #047857; }
+    #zoneMauBaoCao .mb-tag.is-nd { background: #eff6ff; color: #1d4ed8; }
+    #zoneMauBaoCao .mb-tag.is-ts { background: #fff7ed; color: #9a3412; font-family: Consolas, monospace; }
+    #zoneMauBaoCao .mb-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--mb-line); font-size: 12.5px; color: var(--mb-muted); }
+    #zoneMauBaoCao .mb-empty { padding: 28px 16px; text-align: center; color: var(--mb-muted); font-size: 13px; }
+    #zoneMauBaoCao .mb-info { display: grid; grid-template-columns: 150px 1fr; gap: 6px 12px; font-size: 13px; }
+    #zoneMauBaoCao .mb-info dt { color: var(--mb-muted); font-weight: 600; }
+    #zoneMauBaoCao .mb-info dd { margin: 0; word-break: break-word; }
+    #zoneMauBaoCao .mb-tabs { display: flex; gap: 4px; padding: 0 12px; border-bottom: 1px solid var(--mb-line); overflow-x: auto; }
+    #zoneMauBaoCao .mb-tab { padding: 11px 14px; border: 0; background: none; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--mb-muted); border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
+    #zoneMauBaoCao .mb-tab.is-active { color: var(--mb-primary); border-bottom-color: var(--mb-primary); }
+    #zoneMauBaoCao .mb-pane { display: none; padding: 14px 16px; }
+    #zoneMauBaoCao .mb-pane.is-active { display: block; }
+    #zoneMauBaoCao .mb-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 12px; padding: 12px; border: 1px dashed #cbd5e1; border-radius: 10px; background: #f8fafc; }
+    #zoneMauBaoCao .mb-label { display: block; font-size: 12px; font-weight: 600; color: var(--mb-muted); margin-bottom: 4px; }
+    #zoneMauBaoCao .mb-table-wrap { max-height: 420px; overflow: auto; border: 1px solid var(--mb-line); border-radius: 10px; }
+    #zoneMauBaoCao table.mb-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    #zoneMauBaoCao .mb-table th { position: sticky; top: 0; z-index: 1; background: #f1f5f9; text-align: left; padding: 9px 10px; font-weight: 700; font-size: 12.5px; color: #334155; border-bottom: 1px solid var(--mb-line); }
+    #zoneMauBaoCao .mb-table td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    #zoneMauBaoCao .mb-table tr:nth-child(even) td { background: #fafbfd; }
+    #zoneMauBaoCao .mb-table tr:hover td { background: #f1f5ff; }
+    #zoneMauBaoCao .mb-table .mb-num { text-align: right; width: 70px; }
+    #zoneMauBaoCao .mb-table .mb-act { text-align: center; width: 80px; }
+    #zoneMauBaoCao .mb-sub { font-size: 12px; color: var(--mb-muted); }
+    #zoneMauBaoCao .mb-params { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+    #zoneMauBaoCao .mb-note { margin-top: 10px; padding: 8px 12px; border-radius: 8px; background: #f8fafc; color: var(--mb-muted); font-size: 12.5px; }
+    #zoneMauBaoCao .mb-placeholder { padding: 60px 20px; text-align: center; color: var(--mb-muted); }
+    #zoneMauBaoCao .mb-placeholder i { font-size: 34px; color: #cbd5e1; display: block; margin-bottom: 8px; }
+    @media (max-width: 991px) { #zoneMauBaoCao .mb-grid { grid-template-columns: 1fr; } #zoneMauBaoCao .mb-list { max-height: 380px; } }
+    @media (max-width: 768px) {
+        #zoneMauBaoCao .mb-form { grid-template-columns: 1fr; }
+        #zoneMauBaoCao .mb-params { grid-template-columns: 1fr; }
+        #zoneMauBaoCao .mb-info { grid-template-columns: 1fr; }
+        #zoneMauBaoCao .mb-btn { height: 40px; }
+    }
+</style>
+<section class="content">
+    <div id="zoneMauBaoCao">
+        <div class="mb-head">
+            <div class="mb-head-icon"><i class="fa fa-file-text-o"></i></div>
+            <div>
+                <h2>Quản lý mẫu báo cáo</h2>
+                <p>Gán mẫu báo cáo cho vai trò hoặc người dùng theo chức năng, xem tham số và xuất thử báo cáo.</p>
+            </div>
+        </div>
+
+        <div class="mb-grid">
+            <!-- Danh sách mẫu -->
+            <div class="mb-card">
+                <div class="mb-card-head"><i class="fa fa-list"></i> Mẫu báo cáo <span class="mb-count" id="lblMb_TongMau"></span></div>
+                <div class="mb-card-body">
+                    <div class="mb-search">
+                        <input type="text" class="mb-input" id="txtMb_TuKhoa" placeholder="Tìm theo mã, tên hoặc trang báo cáo" />
+                        <button type="button" class="mb-btn mb-btn-primary" id="btnMb_Tim"><i class="fa fa-search"></i> Tìm</button>
+                    </div>
+                </div>
+                <div class="mb-list" id="zoneMb_DSMau"></div>
+                <div class="mb-pager">
+                    <button type="button" class="mb-btn mb-btn-light" id="btnMb_TrangTruoc"><i class="fa fa-angle-left"></i></button>
+                    <span id="lblMb_Trang"></span>
+                    <button type="button" class="mb-btn mb-btn-light" id="btnMb_TrangSau"><i class="fa fa-angle-right"></i></button>
+                </div>
+            </div>
+
+            <!-- Chi tiết mẫu -->
+            <div class="mb-card" id="zoneMb_ChiTiet">
+                <div class="mb-placeholder" id="zoneMb_ChuaChon"><i class="fa fa-hand-o-left"></i>Chọn một mẫu báo cáo ở danh sách bên trái.</div>
+                <div id="zoneMb_DaChon" style="display:none">
+                    <div class="mb-card-head"><i class="fa fa-info-circle"></i> <span id="lblMb_TenMau"></span></div>
+                    <div class="mb-card-body">
+                        <dl class="mb-info" id="zoneMb_ThongTin"></dl>
+                    </div>
+                    <div class="mb-tabs" role="tablist">
+                        <button type="button" class="mb-tab is-active" data-tab="vaitro" role="tab"><i class="fa fa-users"></i> Theo vai trò <span id="lblMb_SoVaiTro"></span></button>
+                        <button type="button" class="mb-tab" data-tab="nguoidung" role="tab"><i class="fa fa-user"></i> Theo người dùng <span id="lblMb_SoNguoiDung"></span></button>
+                        <button type="button" class="mb-tab" data-tab="xuat" role="tab"><i class="fa fa-download"></i> Xuất báo cáo</button>
+                    </div>
+
+                    <!-- Tab vai trò -->
+                    <div class="mb-pane is-active" data-pane="vaitro">
+                        <div class="mb-form">
+                            <div>
+                                <label class="mb-label" for="dropMb_VaiTro">Vai trò</label>
+                                <select class="mb-select" id="dropMb_VaiTro"></select>
+                            </div>
+                            <div>
+                                <label class="mb-label" for="dropMb_ChucNangVT">Chức năng có nút in</label>
+                                <select class="mb-select" id="dropMb_ChucNangVT"></select>
+                            </div>
+                            <button type="button" class="mb-btn mb-btn-primary" id="btnMb_GanVaiTro"><i class="fa fa-plus"></i> Gán</button>
+                            <div style="grid-column: 1 / -1">
+                                <input type="text" class="mb-input" id="txtMb_TimChucNangVT" placeholder="Tìm chức năng khác (gõ tên hoặc mã rồi Enter)" />
+                            </div>
+                        </div>
+                        <div class="mb-table-wrap">
+                            <table class="mb-table">
+                                <thead><tr><th>Vai trò</th><th>Chức năng</th><th class="mb-num">Số người</th><th class="mb-act"></th></tr></thead>
+                                <tbody id="tblMb_VaiTro"></tbody>
+                            </table>
+                        </div>
+                        <div class="mb-note"><i class="fa fa-info-circle"></i> Người thuộc vai trò được gán sẽ thấy nút in mẫu này ở đúng chức năng. Khi người dùng có quyền theo vai trò, hệ thống ưu tiên quyền theo vai trò.</div>
+                    </div>
+
+                    <!-- Tab người dùng -->
+                    <div class="mb-pane" data-pane="nguoidung">
+                        <div class="mb-form">
+                            <div>
+                                <label class="mb-label" for="txtMb_TimNguoiDung">Người dùng</label>
+                                <input type="text" class="mb-input" id="txtMb_TimNguoiDung" placeholder="Gõ tài khoản / họ tên rồi Enter" />
+                                <select class="mb-select" id="dropMb_NguoiDung" style="margin-top:6px"></select>
+                            </div>
+                            <div>
+                                <label class="mb-label" for="dropMb_ChucNangND">Chức năng có nút in</label>
+                                <select class="mb-select" id="dropMb_ChucNangND"></select>
+                            </div>
+                            <button type="button" class="mb-btn mb-btn-primary" id="btnMb_GanNguoiDung"><i class="fa fa-plus"></i> Gán</button>
+                        </div>
+                        <div class="mb-search" style="margin-bottom:8px">
+                            <input type="text" class="mb-input" id="txtMb_LocNguoiDung" placeholder="Lọc người đã được gán (tài khoản, họ tên, chức năng)" />
+                            <button type="button" class="mb-btn mb-btn-light" id="btnMb_LocNguoiDung"><i class="fa fa-filter"></i> Lọc</button>
+                        </div>
+                        <div class="mb-table-wrap">
+                            <table class="mb-table">
+                                <thead><tr><th>Người dùng</th><th>Chức năng</th><th class="mb-act"></th></tr></thead>
+                                <tbody id="tblMb_NguoiDung"></tbody>
+                            </table>
+                        </div>
+                        <div class="mb-pager" style="border:0;padding:8px 0 0">
+                            <button type="button" class="mb-btn mb-btn-light" id="btnMb_NDTruoc"><i class="fa fa-angle-left"></i></button>
+                            <span id="lblMb_NDTrang"></span>
+                            <button type="button" class="mb-btn mb-btn-light" id="btnMb_NDSau"><i class="fa fa-angle-right"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Tab xuất báo cáo -->
+                    <div class="mb-pane" data-pane="xuat">
+                        <div class="mb-params" id="zoneMb_ThamSo"></div>
+                        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap">
+                            <button type="button" class="mb-btn mb-btn-primary" id="btnMb_Xuat"><i class="fa fa-download"></i> Xuất báo cáo</button>
+                        </div>
+                        <div class="mb-note" id="lblMb_GhiChuXuat"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<script src="modules/phanquyen/script/maubaocao_thamso.js?v=1.0.0.0"></script>
+<script src="modules/phanquyen/script/maubaocao.js?v=1.0.0.0"></script>
+<script type="text/javascript">
+    var main_doc = {};
+    main_doc['MauBaoCao'] = new MauBaoCao();
+    $(document).ready(function () {
+        main_doc.MauBaoCao.init();
+    });
+</script>
