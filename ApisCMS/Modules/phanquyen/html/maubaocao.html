@@ -43,7 +43,7 @@
     #zoneMauBaoCao .mb-tab.is-active { color: var(--mb-primary); border-bottom-color: var(--mb-primary); }
     #zoneMauBaoCao .mb-pane { display: none; padding: 14px 16px; }
     #zoneMauBaoCao .mb-pane.is-active { display: block; }
-    #zoneMauBaoCao .mb-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 12px; padding: 12px; border: 1px dashed #cbd5e1; border-radius: 10px; background: #f8fafc; }
+    #zoneMauBaoCao .mb-form { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 8px; align-items: end; margin-bottom: 12px; padding: 12px; border: 1px dashed #cbd5e1; border-radius: 10px; background: #f8fafc; }
     #zoneMauBaoCao .mb-label { display: block; font-size: 12px; font-weight: 600; color: var(--mb-muted); margin-bottom: 4px; }
     #zoneMauBaoCao .mb-table-wrap { max-height: 420px; overflow: auto; border: 1px solid var(--mb-line); border-radius: 10px; }
     #zoneMauBaoCao table.mb-table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -120,13 +120,14 @@
                                 <select class="mb-select" id="dropMb_ChucNangVT"></select>
                             </div>
                             <button type="button" class="mb-btn mb-btn-primary" id="btnMb_GanVaiTro"><i class="fa fa-plus"></i> Gán</button>
+                            <button type="button" class="mb-btn mb-btn-light" id="btnMb_DiDenVT" title="Mở chức năng đã chọn (theo vai trò đã chọn) ở tab mới"><i class="fa fa-external-link"></i> Đi đến chức năng</button>
                             <div style="grid-column: 1 / -1">
                                 <input type="text" class="mb-input" id="txtMb_TimChucNangVT" placeholder="Tìm chức năng khác (gõ tên hoặc mã rồi Enter)" />
                             </div>
                         </div>
                         <div class="mb-table-wrap">
                             <table class="mb-table">
-                                <thead><tr><th>Vai trò</th><th>Chức năng</th><th class="mb-num">Số người</th><th class="mb-act"></th></tr></thead>
+                                <thead><tr><th>Vai trò</th><th>Chức năng</th><th class="mb-num">Số người</th><th class="mb-act" style="width:150px"></th></tr></thead>
                                 <tbody id="tblMb_VaiTro"></tbody>
                             </table>
                         </div>
@@ -146,6 +147,7 @@
                                 <select class="mb-select" id="dropMb_ChucNangND"></select>
                             </div>
                             <button type="button" class="mb-btn mb-btn-primary" id="btnMb_GanNguoiDung"><i class="fa fa-plus"></i> Gán</button>
+                            <button type="button" class="mb-btn mb-btn-light" id="btnMb_DiDenND" title="Mở chức năng đã chọn ở tab mới"><i class="fa fa-external-link"></i> Đi đến chức năng</button>
                         </div>
                         <div class="mb-search" style="margin-bottom:8px">
                             <input type="text" class="mb-input" id="txtMb_LocNguoiDung" placeholder="Lọc người đã được gán (tài khoản, họ tên, chức năng)" />
@@ -178,7 +180,7 @@
     </div>
 </section>
 <script src="modules/phanquyen/script/maubaocao_thamso.js?v=1.0.0.0"></script>
-<script src="modules/phanquyen/script/maubaocao.js?v=1.0.0.0"></script>
+<script src="modules/phanquyen/script/maubaocao.js?v=1.0.0.1"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['MauBaoCao'] = new MauBaoCao();

@@ -58,6 +58,9 @@ MauBaoCao.prototype = {
             if (e.which === 13) { e.preventDefault(); me.getList_ChucNang($(this).val()); }
         });
         $("#tblMb_VaiTro").on("click", ".btnMb_XoaVT", function () { me.delete_VaiTro($(this).attr("data-id")); });
+        $("#tblMb_VaiTro").on("click", ".btnMb_MoVT", function () { me.diDenChucNang($(this).attr("data-cn"), $(this).attr("data-vt")); });
+        $("#btnMb_DiDenVT").click(function () { me.diDenChucNang($("#dropMb_ChucNangVT").val(), $("#dropMb_VaiTro").val()); });
+        $("#btnMb_DiDenND").click(function () { me.diDenChucNang($("#dropMb_ChucNangND").val(), ""); });
 
         // Người dùng
         $("#txtMb_TimNguoiDung").keypress(function (e) {
@@ -236,7 +239,9 @@ MauBaoCao.prototype = {
                 html += '<tr><td><b>' + me.esc(e.VAITRO_TEN || e.VAITRO_ID) + '</b></td>';
                 html += '<td>' + me.esc(e.CHUCNANG_TEN) + '<div class="mb-sub">' + me.esc(e.UNGDUNG_TEN || '') + '</div></td>';
                 html += '<td class="mb-num">' + (e.SO_NGUOI || 0) + '</td>';
-                html += '<td class="mb-act"><button type="button" class="mb-btn mb-btn-danger btnMb_XoaVT" data-id="' + me.esc(e.ID) + '" title="Gỡ quyền"><i class="fa fa-trash"></i> Gỡ</button></td></tr>';
+                html += '<td class="mb-act" style="white-space:nowrap">';
+                html += '<button type="button" class="mb-btn mb-btn-light btnMb_MoVT" style="height:30px;padding:0 10px;font-size:12.5px" data-cn="' + me.esc(e.CHUCNANG_ID) + '" data-vt="' + me.esc(e.VAITRO_ID) + '" title="Mở chức năng theo vai trò này"><i class="fa fa-external-link"></i> Mở</button> ';
+                html += '<button type="button" class="mb-btn mb-btn-danger btnMb_XoaVT" data-id="' + me.esc(e.ID) + '" title="Gỡ quyền"><i class="fa fa-trash"></i> Gỡ</button></td></tr>';
             });
             $("#tblMb_VaiTro").html(html || '<tr><td colspan="4" class="mb-empty">Chưa gán cho vai trò nào</td></tr>');
             $("#lblMb_SoVaiTro").text("(" + dt.length + ")");
@@ -267,6 +272,21 @@ MauBaoCao.prototype = {
                 me.capNhatDem();
             });
         });
+    },
+
+    // Mở chức năng ở tab mới: indexi.aspx#<ChucNang_Id><VaiTro_Id> (Core/Corei tự vào nếu người đăng nhập có vai trò + chức năng đó).
+    // Chưa chọn vai trò thì dùng ứng dụng của chức năng (vai trò = ứng dụng).
+    diDenChucNang: function (strChucNang_Id, strVaiTro_Id) {
+        var me = this;
+        if (!strChucNang_Id) { edu.system.alert("Vui lòng chọn chức năng!"); return; }
+        if (!strVaiTro_Id) {
+            var cn = me.dtChucNang.find(function (e) { return e.ID === strChucNang_Id; }) || {};
+            strVaiTro_Id = cn.CHUNG_UNGDUNG_ID || "";
+        }
+        if (!strVaiTro_Id) { edu.system.alert("Không xác định được vai trò của chức năng này."); return; }
+        var strUrl = window.location.pathname.replace(/[^\/]*$/, "") + "indexi.aspx#" + (strChucNang_Id + strVaiTro_Id).toLowerCase();
+        var win = window.open(strUrl, "_blank");
+        if (!win) edu.system.alert("Trình duyệt chặn mở tab mới. Đường dẫn: " + me.esc(window.location.origin + strUrl));
     },
 
     /*------------------------------------------
