@@ -4998,6 +4998,21 @@ systemroot.prototype = {
                 }
             }
         } catch (ex) { console.error('[AUTO-THU-VAI][checkChucNang] clear err', ex); }
+        // [2026-11-29] Link thang toi chuc nang: indexi.aspx#<ChucNang_Id 32 ky tu><VaiTro_Id 32 ky tu> (vd nut "Di den chuc nang").
+        // Khac voi chuc nang dang mo trong tab (sessionStorage) -> bo session cu, cho nap danh sach vai tro roi tu vao (moLinkThang).
+        if (!me.appId) {
+            var objLinkThang = me.docLinkThang();
+            if (objLinkThang) {
+                var strAppCu = "";
+                try { strAppCu = String((JSON.parse(sessionStorage.getItem("strChucNang") || "{}").appId) || "").toLowerCase(); } catch (exLT) { }
+                var strCnCu = String(sessionStorage.getItem("strChucNang_Id") || "").toLowerCase();
+                if (!(strAppCu === objLinkThang.vaiTro && strCnCu === objLinkThang.chucNang)) {
+                    sessionStorage.removeItem("strChucNang");
+                    sessionStorage.removeItem("strChucNang_Id");
+                    me._linkThang = objLinkThang;
+                }
+            }
+        }
         if (!me.appId) {
             var strChucNang = sessionStorage.getItem("strChucNang");
             if (strChucNang) {
@@ -5036,6 +5051,8 @@ systemroot.prototype = {
                                 }
                             }
                         } catch (ex) { console.error('[AUTO-THU-VAI][dtUngDung] parse err', ex); }
+                        // [2026-11-29] Link thang: co vai tro trong duong dan thi vao vai tro do va mo chuc nang
+                        if (me._linkThang && me.moLinkThang(data)) return;
                         var html = '';
                         var arrMau = ["#26465e", "#7aacf3", "#d36f51", "#0232b9", "#a12529", "#71b636", "#f94341", "#f6c531"];
                         data.forEach((e, index) => {
@@ -5150,6 +5167,31 @@ systemroot.prototype = {
             data: obj_save,
             fakedb: []
         }, false, false, false, null);
+    },
+    /*----------------------------------------------
+    -- [2026-11-29] Link thang toi chuc nang: "#<ChucNang_Id><VaiTro_Id>" (2 Id 32 ky tu hex, viet thuong nhu initMain tao ra).
+    ----------------------------------------------*/
+    docLinkThang: function () {
+        var m = /^#([0-9a-fA-F]{32})([0-9a-fA-F]{32})$/.exec(window.location.hash || "");
+        return m ? { chucNang: m[1].toLowerCase(), vaiTro: m[2].toLowerCase() } : null;
+    },
+    // dtVaiTro = danh sach vai tro cua nguoi dang nhap (LayDSVaiTroNguoiDung). Co vai tro -> chon vai tro, menu ve xong tu mo chuc nang.
+    moLinkThang: function (dtVaiTro) {
+        var me = this;
+        var obj = me._linkThang;
+        me._linkThang = null;
+        if (!obj) return false;
+        var objVaiTro = (dtVaiTro || []).find(function (e) { return String(e.ID || "").toLowerCase() === obj.vaiTro; });
+        if (!objVaiTro) {
+            me.alert("Bạn không có vai trò chứa chức năng trong đường dẫn. Hãy liên hệ quản trị để được gán vai trò.", "w");
+            return false;
+        }
+        me._pendingChucNang_IdLower = obj.chucNang;
+        me._linkThangKiemTra = true;
+        $("#lbLogo_mini").html(objVaiTro.TENVAITRO);
+        $("#lbLogo_large").html(objVaiTro.TENVAITRO);
+        me.setUngDung(objVaiTro);
+        return true;
     },
     setUngDung: function (objUngDung) {
         var me = this;
@@ -6555,6 +6597,8 @@ systemroot.prototype = {
             var arrChucNang = me.dtChucNang || [];
             console.log('[AUTO-THU-VAI][menu-render] target chucNang_Id (lower) =', strTargetLower, '| dtChucNang.length =', arrChucNang.length);
             var cnMatch = arrChucNang.find(function (cn) { return cn.ID && String(cn.ID).toLowerCase() === strTargetLower; });
+            if (!cnMatch && me._linkThangKiemTra) me.alert("Vai trò trong đường dẫn không có chức năng này (hoặc bạn chưa được phân quyền chức năng này).", "w");
+            me._linkThangKiemTra = false;
             console.log('[AUTO-THU-VAI][menu-render] cnMatch =', cnMatch);
             if (cnMatch) {
                 // Nếu hash trỏ tới parent group (DUONGDANFILE = null) → tự tìm child đầu tiên có DUONGDANFILE để mount
