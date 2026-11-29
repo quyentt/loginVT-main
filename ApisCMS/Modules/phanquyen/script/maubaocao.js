@@ -163,7 +163,7 @@ MauBaoCao.prototype = {
         var html = '';
         me.dtMau.forEach(function (e) {
             var ts = me.timThamSo(e);
-            var coFile = ts && ts.file && ts.file.length;
+            var coFile = (ts && ts.file && ts.file.length) || me.laDuongDanFile(e.DUONGDAN);
             html += '<div class="mb-item' + (me.objMau && me.objMau.ID === e.ID ? ' is-active' : '') + '" role="button" tabindex="0" data-id="' + me.esc(e.ID) + '">';
             html += '<div class="mb-item-main">';
             html += '<div class="mb-item-ten">' + me.esc(e.TENHIENTHI || e.TEN || e.MA) + '</div>';
@@ -174,7 +174,7 @@ MauBaoCao.prototype = {
             if (!ts) html += '<span class="mb-tag">Chưa thấy trong code báo cáo</span>';
             html += '</div></div>';
             html += '<div class="mb-item-act">';
-            html += '<button type="button" class="mb-mini btnMb_TaiMau" data-id="' + me.esc(e.ID) + '"' + (coFile ? ' title="Tải file mẫu: ' + me.esc(ts.file.join(", ")) + '"' : ' disabled title="Không thấy file mẫu trong code báo cáo"') + '><i class="fa fa-file-excel-o"></i> Tải file mẫu</button>';
+            html += '<button type="button" class="mb-mini btnMb_TaiMau" data-id="' + me.esc(e.ID) + '"' + (coFile ? ' title="Tải file mẫu: ' + me.esc(ts && ts.file && ts.file.length ? ts.file.join(", ") : e.DUONGDAN) + '"' : ' disabled title="Không thấy file mẫu trong code báo cáo"') + '><i class="fa fa-file-excel-o"></i> Tải file mẫu</button>';
             html += '<button type="button" class="mb-mini btnMb_DiDenMau" data-id="' + me.esc(e.ID) + '" title="Mở chức năng dùng mẫu này nhiều nhất"><i class="fa fa-external-link"></i> Đi đến chức năng</button>';
             html += '</div></div>';
         });
@@ -300,6 +300,13 @@ MauBaoCao.prototype = {
         var me = this;
         if (!objMau) return;
         var ts = me.timThamSo(objMau);
+        // Mẫu import: THONGTIN2 là đường dẫn file Excel/Word -> tải thẳng
+        if ((!ts || !ts.file || !ts.file.length) && me.laDuongDanFile(objMau.DUONGDAN)) {
+            var d = String(objMau.DUONGDAN).replace(/\\/g, "/");
+            if (!/^https?:\/\//i.test(d)) d = (d.charAt(0) === "/" ? "" : "/") + d;
+            me.taiVe(d);
+            return;
+        }
         if (!ts || !ts.file || !ts.file.length) { edu.system.alert("Không thấy file mẫu trong code báo cáo của mã " + me.esc(objMau.MA) + "."); return; }
         var trang = (objMau.DUONGDAN || ts.trang || "");
         var i = trang.toLowerCase().indexOf("/modules/");
@@ -341,6 +348,9 @@ MauBaoCao.prototype = {
                 return '<a href="' + me.esc(u) + '" download>' + me.esc(decodeURIComponent(u.split("/").pop())) + '</a>';
             }).join("<br>"));
         }
+    },
+    laDuongDanFile: function (s) {
+        return /\.(xlsx?|docx?|csv)(\?.*)?$/i.test(String(s || ""));
     },
     taiVe: function (strUrl) {
         var a = document.createElement("a");
