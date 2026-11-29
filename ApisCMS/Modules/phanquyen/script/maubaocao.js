@@ -133,6 +133,8 @@ MauBaoCao.prototype = {
         var ds = me.mapThamSo[(objMau.MA || "").toUpperCase()] || [];
         if (ds.length <= 1) return ds[0] || null;
         var duongDan = (objMau.DUONGDAN || "").toLowerCase();
+        var dung = ds.filter(function (o) { return (o.trang || "").toLowerCase() === duongDan; });
+        if (dung.length) return dung[0];
         var khop = ds.filter(function (o) {
             var goc = (o.trang || "").toLowerCase().split("/modules/")[0];   // vd "/reportquanlydiem"
             return goc && duongDan.indexOf(goc + "/") === 0;
