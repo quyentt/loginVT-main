@@ -44,6 +44,9 @@ MauBaoCao.prototype = {
         });
         $("#btnMb_TrangTruoc").click(function () { if (me.iTrang > 1) { me.iTrang--; me.locMau(); } });
         $("#btnMb_TrangSau").click(function () { if (me.iTrang * me.iSoDong < me.iTongMau) { me.iTrang++; me.locMau(); } });
+        // Rê chuột vào mã báo cáo → hiện mô tả
+        $("#zoneMauBaoCao").on("mouseenter", "[data-mb-tip]", function () { me.hienTip(this); })
+            .on("mouseleave", "[data-mb-tip]", function () { $("#zoneMb_Tip").removeClass("is-show"); });
         $("#zoneMb_Loc").on("click", ".mb-seg-btn", function () {
             $("#zoneMb_Loc .mb-seg-btn").removeClass("is-active");
             $(this).addClass("is-active");
@@ -184,6 +187,33 @@ MauBaoCao.prototype = {
             me.locMau();
         });
     },
+    hienTip: function (el) {
+        var me = this;
+        var id = $(el).attr("data-mb-tip");
+        var m = (me.dtMauTatCa || []).find(function (x) { return x.ID === id; }) || (me.objMau && me.objMau.ID === id ? me.objMau : null);
+        if (!m) return;
+        var ts = me.timThamSo(m);
+        var $t = $("#zoneMb_Tip");
+        if (!$t.length) $t = $('<div id="zoneMb_Tip" role="tooltip"></div>').appendTo("body");
+        var dong = function (n, v) { return v ? '<dt>' + n + '</dt><dd>' + v + '</dd>' : ''; };
+        var html = '<div class="tip-ten">' + me.esc(m.TENHIENTHI || m.TEN || m.MA) + '</div>';
+        html += '<div class="tip-ma">' + me.esc(m.MA) + '</div>';
+        html += '<div class="tip-mota">' + (m.MOTA ? me.esc(m.MOTA) : '<i style="color:#94a3b8">Chưa có mô tả</i>') + '</div>';
+        html += '<dl>';
+        html += dong('Trang', me.esc(m.DUONGDAN || (ts ? ts.trang : '')));
+        html += dong('Hàm', ts ? me.esc(ts.project) + ' → ' + me.esc(ts.ham) + '()' : '<i>không thấy trong code báo cáo</i>');
+        html += dong('File mẫu', ts && ts.file && ts.file.length ? me.esc(ts.file.join(', ')) : '');
+        html += dong('Tham số', ts ? String(ts.thamso.length) : '');
+        html += dong('Phân quyền', (m.SO_VAITRO || 0) + ' vai trò · ' + (m.SO_NGUOIDUNG || 0) + ' người');
+        html += dong('Xem trước', m.XEMFILE ? me.esc(m.XEMFILE) : '');
+        html += '</dl>';
+        $t.html(html).addClass("is-show");
+        var r = el.getBoundingClientRect(), w = $t.outerWidth(), h = $t.outerHeight();
+        var x = Math.min(Math.max(8, r.left), window.innerWidth - w - 8);
+        var y = r.bottom + 8;
+        if (y + h > window.innerHeight - 8) y = Math.max(8, r.top - h - 8);
+        $t.css({ left: x + "px", top: y + "px" });
+    },
     // Nap ca danh sach (vai chuc - vai tram mau) roi loc da phan / chua phan + chia trang tren trinh duyet
     daPhanQuyen: function (e) { return (parseInt(e.SO_VAITRO, 10) || 0) + (parseInt(e.SO_NGUOIDUNG, 10) || 0) > 0; },
     locMau: function () {
@@ -212,7 +242,7 @@ MauBaoCao.prototype = {
             html += '<div class="mb-item' + (me.objMau && me.objMau.ID === e.ID ? ' is-active' : '') + '" role="button" tabindex="0" data-id="' + me.esc(e.ID) + '">';
             html += '<div class="mb-item-main">';
             html += '<div class="mb-item-ten">' + me.esc(e.TENHIENTHI || e.TEN || e.MA) + '</div>';
-            html += '<div class="mb-item-ma">' + me.esc(e.MA) + '</div>';
+            html += '<div class="mb-item-ma"><span data-mb-tip="' + me.esc(e.ID) + '">' + me.esc(e.MA) + '</span></div>';
             html += '<div class="mb-tags">';
             html += '<span class="mb-tag is-vt"><i class="fa fa-users"></i> ' + (e.SO_VAITRO || 0) + ' vai trò</span>';
             html += '<span class="mb-tag is-nd"><i class="fa fa-user"></i> ' + (e.SO_NGUOIDUNG || 0) + ' người</span>';
@@ -255,12 +285,12 @@ MauBaoCao.prototype = {
         $("#lblMb_TenMau").text(m.TENHIENTHI || m.TEN || m.MA);
         var dong = function (nhan, giatri) { return '<dt>' + nhan + '</dt><dd>' + giatri + '</dd>'; };
         var html = '';
-        html += dong('Mã báo cáo', '<code>' + me.esc(m.MA) + '</code>');
+        html += dong('Mã báo cáo', '<code data-mb-tip="' + me.esc(m.ID) + '">' + me.esc(m.MA) + '</code>');
         html += dong('Trang báo cáo', me.esc(m.DUONGDAN || (ts ? ts.trang : '')) || '<span class="mb-sub">(chưa khai)</span>');
         html += dong('Xem trước', m.XEMFILE ? 'Có (' + me.esc(m.XEMFILE) + ')' : 'Không — tải thẳng file');
         if (m.MOTA) html += dong('Mô tả', me.esc(m.MOTA));
         if (ts) {
-            html += dong('Project / hàm', me.esc(ts.project) + ' → <code>' + me.esc(ts.ham) + '()</code>');
+            html += dong('Project / hàm', me.esc(ts.project) + ' → <code data-mb-tip="' + me.esc(m.ID) + '">' + me.esc(ts.ham) + '()</code>');
             html += dong('Tham số đọc', '<div class="mb-tags">' + ts.thamso.map(function (k) { return '<span class="mb-tag is-ts">' + me.esc(k) + '</span>'; }).join('') + '</div>');
         } else {
             html += dong('Project / hàm', '<span class="mb-sub">Không tìm thấy mã này trong code báo cáo (có thể nằm ở project khác hoặc đã bị bỏ).</span>');

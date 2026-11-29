@@ -102,6 +102,16 @@
     #zoneMauBaoCao .mb-seg-btn b { min-width: 22px; padding: 1px 6px; border-radius: 10px; background: #e2e8f0; color: #334155; font-size: 11.5px; }
     #zoneMauBaoCao .mb-seg-btn.is-active b { background: var(--mb-soft); color: var(--mb-primary); }
     #zoneMauBaoCao .mb-seg-btn[data-loc="DA"] .fa { color: #16a34a; }
+    /* Tooltip mô tả mã báo cáo */
+    #zoneMauBaoCao [data-mb-tip] { cursor: help; text-decoration: underline dotted #94a3b8; text-underline-offset: 3px; }
+    #zoneMb_Tip { position: fixed; z-index: 3000; max-width: 380px; padding: 10px 12px; background: #0f172a; color: #e2e8f0; border-radius: 10px; box-shadow: 0 10px 30px rgba(15, 23, 42, .3); font-size: 12.5px; line-height: 1.5; pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s; }
+    #zoneMb_Tip.is-show { opacity: 1; transform: none; }
+    #zoneMb_Tip .tip-ten { font-weight: 700; font-size: 13.5px; color: #fff; margin-bottom: 2px; }
+    #zoneMb_Tip .tip-ma { font-family: Consolas, monospace; color: #fda4af; word-break: break-all; }
+    #zoneMb_Tip .tip-mota { margin: 6px 0; padding: 6px 8px; background: rgba(255,255,255,.08); border-radius: 6px; color: #f8fafc; }
+    #zoneMb_Tip dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 6px 0 0; }
+    #zoneMb_Tip dt { color: #94a3b8; font-weight: 500; }
+    #zoneMb_Tip dd { margin: 0; word-break: break-all; }
 </style>
 <section class="content">
     <div id="zoneMauBaoCao">
@@ -264,7 +274,7 @@
     </div>
 </section>
 <script src="modules/phanquyen/script/maubaocao_thamso.js?v=1.0.0.2"></script>
-<script src="modules/phanquyen/script/maubaocao.js?v=1.0.0.7"></script>
+<script src="modules/phanquyen/script/maubaocao.js?v=1.0.0.8"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['MauBaoCao'] = new MauBaoCao();
