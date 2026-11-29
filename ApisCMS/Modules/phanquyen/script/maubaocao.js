@@ -241,7 +241,7 @@ MauBaoCao.prototype = {
             var coFile = (ts && ts.file && ts.file.length) || me.laDuongDanFile(e.DUONGDAN);
             html += '<div class="mb-item' + (me.objMau && me.objMau.ID === e.ID ? ' is-active' : '') + '" role="button" tabindex="0" data-id="' + me.esc(e.ID) + '">';
             html += '<div class="mb-item-main">';
-            html += '<div class="mb-item-ten"><span data-mb-tip="' + me.esc(e.ID) + '">' + me.esc(e.TENHIENTHI || e.TEN || e.MA) + '</span></div>';
+            html += '<div class="mb-item-ten">' + me.esc(e.TENHIENTHI || e.TEN || e.MA) + '</div>';
             html += '<div class="mb-tags">';
             html += '<span class="mb-tag is-vt"><i class="fa fa-users"></i> ' + (e.SO_VAITRO || 0) + ' vai trò</span>';
             html += '<span class="mb-tag is-nd"><i class="fa fa-user"></i> ' + (e.SO_NGUOIDUNG || 0) + ' người</span>';
