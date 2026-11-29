@@ -42,7 +42,21 @@ MauBaoCao.prototype = {
         });
         $("#btnMb_TrangTruoc").click(function () { if (me.iTrang > 1) { me.iTrang--; me.getList_Mau(); } });
         $("#btnMb_TrangSau").click(function () { if (me.iTrang * me.iSoDong < me.iTongMau) { me.iTrang++; me.getList_Mau(); } });
-        $("#zoneMb_DSMau").on("click", ".mb-item", function () { me.chonMau($(this).attr("data-id")); });
+        $("#zoneMb_DSMau").on("click", ".mb-item", function (e) {
+            if ($(e.target).closest(".mb-item-act").length) return;
+            me.chonMau($(this).attr("data-id"));
+        });
+        $("#zoneMb_DSMau").on("keydown", ".mb-item", function (e) {
+            if ((e.which === 13 || e.which === 32) && !$(e.target).closest(".mb-item-act").length) { e.preventDefault(); me.chonMau($(this).attr("data-id")); }
+        });
+        $("#zoneMb_DSMau").on("click", ".btnMb_TaiMau", function (e) {
+            e.stopPropagation();
+            me.taiFileMau(me.dtMau.find(function (x) { return x.ID === $(e.currentTarget).attr("data-id"); }), this);
+        });
+        $("#zoneMb_DSMau").on("click", ".btnMb_DiDenMau", function (e) {
+            e.stopPropagation();
+            me.diDenTuMau(me.dtMau.find(function (x) { return x.ID === $(e.currentTarget).attr("data-id"); }), this);
+        });
 
         $("#zoneMauBaoCao").on("click", ".mb-tab", function () {
             var tab = $(this).attr("data-tab");
@@ -59,8 +73,6 @@ MauBaoCao.prototype = {
         });
         $("#tblMb_VaiTro").on("click", ".btnMb_XoaVT", function () { me.delete_VaiTro($(this).attr("data-id")); });
         $("#tblMb_VaiTro").on("click", ".btnMb_MoVT", function () { me.diDenChucNang($(this).attr("data-cn"), $(this).attr("data-vt")); });
-        $("#btnMb_DiDenVT").click(function () { me.diDenChucNang($("#dropMb_ChucNangVT").val(), $("#dropMb_VaiTro").val()); });
-        $("#btnMb_DiDenND").click(function () { me.diDenChucNang($("#dropMb_ChucNangND").val(), ""); });
 
         // Người dùng
         $("#txtMb_TimNguoiDung").keypress(function (e) {
@@ -149,14 +161,20 @@ MauBaoCao.prototype = {
         var html = '';
         me.dtMau.forEach(function (e) {
             var ts = me.timThamSo(e);
-            html += '<button type="button" class="mb-item' + (me.objMau && me.objMau.ID === e.ID ? ' is-active' : '') + '" data-id="' + me.esc(e.ID) + '">';
+            var coFile = ts && ts.file && ts.file.length;
+            html += '<div class="mb-item' + (me.objMau && me.objMau.ID === e.ID ? ' is-active' : '') + '" role="button" tabindex="0" data-id="' + me.esc(e.ID) + '">';
+            html += '<div class="mb-item-main">';
             html += '<div class="mb-item-ten">' + me.esc(e.TENHIENTHI || e.TEN || e.MA) + '</div>';
             html += '<div class="mb-item-ma">' + me.esc(e.MA) + '</div>';
             html += '<div class="mb-tags">';
             html += '<span class="mb-tag is-vt"><i class="fa fa-users"></i> ' + (e.SO_VAITRO || 0) + ' vai trò</span>';
             html += '<span class="mb-tag is-nd"><i class="fa fa-user"></i> ' + (e.SO_NGUOIDUNG || 0) + ' người</span>';
             if (!ts) html += '<span class="mb-tag">Chưa thấy trong code báo cáo</span>';
-            html += '</div></button>';
+            html += '</div></div>';
+            html += '<div class="mb-item-act">';
+            html += '<button type="button" class="mb-mini btnMb_TaiMau" data-id="' + me.esc(e.ID) + '"' + (coFile ? ' title="Tải file mẫu: ' + me.esc(ts.file.join(", ")) + '"' : ' disabled title="Không thấy file mẫu trong code báo cáo"') + '><i class="fa fa-file-excel-o"></i> Tải file mẫu</button>';
+            html += '<button type="button" class="mb-mini btnMb_DiDenMau" data-id="' + me.esc(e.ID) + '" title="Mở chức năng dùng mẫu này nhiều nhất"><i class="fa fa-external-link"></i> Đi đến chức năng</button>';
+            html += '</div></div>';
         });
         $("#zoneMb_DSMau").html(html || '<div class="mb-empty">Chưa có dữ liệu</div>');
         var iSoTrang = Math.max(1, Math.ceil(me.iTongMau / me.iSoDong));
@@ -274,13 +292,78 @@ MauBaoCao.prototype = {
         });
     },
 
+    // Tải file mẫu mà code báo cáo nạp: thử lần lượt <gốc report>/Upload/<thư mục>/<file> (thư mục theo code: Template/{MT}, Template/Common, Common...),
+    // {MT} = strMaTruong nhập ở tab Xuất, mã trường mặc định trong code (vd COKHIVINHPHUC), rồi Common. Tải file đầu tiên có thật.
+    taiFileMau: function (objMau, nut) {
+        var me = this;
+        if (!objMau) return;
+        var ts = me.timThamSo(objMau);
+        if (!ts || !ts.file || !ts.file.length) { edu.system.alert("Không thấy file mẫu trong code báo cáo của mã " + me.esc(objMau.MA) + "."); return; }
+        var trang = (objMau.DUONGDAN || ts.trang || "");
+        var i = trang.toLowerCase().indexOf("/modules/");
+        var goc = i > 0 ? trang.substring(0, i) : (ts.trang || "").split("/Modules/")[0];
+        if (!goc) { edu.system.alert("Không xác định được thư mục báo cáo của mẫu này."); return; }
+        var dsMT = [];
+        var mtNhap = $.trim($('#zoneMb_ThamSo .mb-thamso[data-key="strMaTruong"]').val() || "");
+        [mtNhap].concat(ts.mt || [], ["Common"]).forEach(function (x) { if (x && dsMT.indexOf(x) < 0) dsMT.push(x); });
+        var dsUrl = [];
+        ts.file.forEach(function (f) {
+            (ts.thumuc && ts.thumuc.length ? ts.thumuc : ["Template/{MT}", "Template/Common", "Common", "{MT}"]).forEach(function (tm) {
+                tm = String(tm || "").replace(/^\/+|\/+$/g, "");
+                (tm.indexOf("{MT}") >= 0 ? dsMT : [""]).forEach(function (mt) {
+                    var thuMuc = tm.replace("{MT}", mt);
+                    var u = goc + "/Upload/" + (thuMuc ? thuMuc + "/" : "") + f;
+                    if (dsUrl.indexOf(u) < 0) dsUrl.push(u);
+                });
+            });
+        });
+        var $nut = $(nut), htmlCu = $nut.html();
+        $nut.prop("disabled", true).html('<i class="fa fa-spinner fa-spin"></i> Đang tìm...');
+        var thay = [], k = 0;
+        (function thu() {
+            if (k >= dsUrl.length) { ketThuc(); return; }
+            var u = dsUrl[k++];
+            $.ajax({ url: u, type: "HEAD", cache: false })
+                .done(function () { var f = u.split("/").pop(); if (!thay.some(function (x) { return x.split("/").pop() === f; })) thay.push(u); })
+                .always(function () { if (thay.length >= ts.file.length) ketThuc(); else thu(); });
+        })();
+        function ketThuc() {
+            if (ketThuc.xong) return; ketThuc.xong = true;
+            $nut.prop("disabled", false).html(htmlCu);
+            if (!thay.length) {
+                edu.system.alert("Không tìm thấy file mẫu trên máy chủ. Đã thử:<br>" + dsUrl.map(me.esc).join("<br>"), "w");
+                return;
+            }
+            if (thay.length === 1) { me.taiVe(thay[0]); return; }
+            edu.system.alert("Mẫu dùng " + thay.length + " file:<br>" + thay.map(function (u) {
+                return '<a href="' + me.esc(u) + '" download>' + me.esc(decodeURIComponent(u.split("/").pop())) + '</a>';
+            }).join("<br>"));
+        }
+    },
+    taiVe: function (strUrl) {
+        var a = document.createElement("a");
+        a.href = strUrl; a.download = decodeURIComponent(strUrl.split("/").pop());
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    },
+    // Đi đến chức năng dùng mẫu nhiều nhất (theo phân quyền người dùng / vai trò hiện có)
+    diDenTuMau: function (objMau, nut) {
+        var me = this;
+        if (!objMau) return;
+        $(nut).prop("disabled", true);
+        me.goiApi(me.A_CHUCNANG, 'LayDSChucNang_TheoMau', { 'strMauImport_Id': objMau.ID, 'strTuKhoa': '' }, function (data) {
+            $(nut).prop("disabled", false);
+            var ds = data.Data || [];
+            if (!ds.length) { edu.system.alert("Mẫu này chưa gắn với chức năng nào (chưa phân quyền cho ai)."); return; }
+            me.diDenChucNang(ds[0].ID, ds[0].CHUNG_UNGDUNG_ID, ds[0]);
+        });
+    },
     // Mở chức năng ở tab mới: indexi.aspx#<ChucNang_Id><VaiTro_Id> (Core/Corei tự vào nếu người đăng nhập có vai trò + chức năng đó).
     // Chưa chọn vai trò thì dùng ứng dụng của chức năng (vai trò = ứng dụng).
-    diDenChucNang: function (strChucNang_Id, strVaiTro_Id) {
+    diDenChucNang: function (strChucNang_Id, strVaiTro_Id, objCN) {
         var me = this;
         if (!strChucNang_Id) { edu.system.alert("Vui lòng chọn chức năng!"); return; }
         if (!strVaiTro_Id) {
-            var cn = me.dtChucNang.find(function (e) { return e.ID === strChucNang_Id; }) || {};
+            var cn = objCN || me.dtChucNang.find(function (e) { return e.ID === strChucNang_Id; }) || {};
             strVaiTro_Id = cn.CHUNG_UNGDUNG_ID || "";
         }
         if (!strVaiTro_Id) { edu.system.alert("Không xác định được vai trò của chức năng này."); return; }

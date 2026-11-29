@@ -23,9 +23,14 @@
     #zoneMauBaoCao .mb-btn-danger:hover { background: #fef2f2; }
     #zoneMauBaoCao .mb-btn:disabled { opacity: .55; cursor: not-allowed; }
     #zoneMauBaoCao .mb-list { max-height: 640px; overflow: auto; }
-    #zoneMauBaoCao .mb-item { display: block; width: 100%; text-align: left; padding: 10px 16px; border: 0; border-bottom: 1px solid #f1f5f9; background: #fff; cursor: pointer; font: inherit; color: var(--mb-text); }
+    #zoneMauBaoCao .mb-item { display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left; padding: 10px 16px; border: 0; border-bottom: 1px solid #f1f5f9; background: #fff; cursor: pointer; font: inherit; color: var(--mb-text); }
     #zoneMauBaoCao .mb-item:hover { background: #f8fafc; }
     #zoneMauBaoCao .mb-item.is-active { background: var(--mb-soft); box-shadow: inset 3px 0 0 var(--mb-primary); }
+    #zoneMauBaoCao .mb-item-main { flex: 1 1 auto; min-width: 0; }
+    #zoneMauBaoCao .mb-item-act { flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; }
+    #zoneMauBaoCao .mb-mini { height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: var(--mb-text); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+    #zoneMauBaoCao .mb-mini:hover { border-color: var(--mb-primary); color: var(--mb-primary); }
+    #zoneMauBaoCao .mb-mini:disabled { opacity: .5; cursor: not-allowed; }
     #zoneMauBaoCao .mb-item-ten { font-weight: 600; font-size: 13.5px; line-height: 1.35; }
     #zoneMauBaoCao .mb-item-ma { font-size: 12px; color: var(--mb-muted); word-break: break-all; }
     #zoneMauBaoCao .mb-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
@@ -43,7 +48,7 @@
     #zoneMauBaoCao .mb-tab.is-active { color: var(--mb-primary); border-bottom-color: var(--mb-primary); }
     #zoneMauBaoCao .mb-pane { display: none; padding: 14px 16px; }
     #zoneMauBaoCao .mb-pane.is-active { display: block; }
-    #zoneMauBaoCao .mb-form { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 8px; align-items: end; margin-bottom: 12px; padding: 12px; border: 1px dashed #cbd5e1; border-radius: 10px; background: #f8fafc; }
+    #zoneMauBaoCao .mb-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 12px; padding: 12px; border: 1px dashed #cbd5e1; border-radius: 10px; background: #f8fafc; }
     #zoneMauBaoCao .mb-label { display: block; font-size: 12px; font-weight: 600; color: var(--mb-muted); margin-bottom: 4px; }
     #zoneMauBaoCao .mb-table-wrap { max-height: 420px; overflow: auto; border: 1px solid var(--mb-line); border-radius: 10px; }
     #zoneMauBaoCao table.mb-table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -120,7 +125,6 @@
                                 <select class="mb-select" id="dropMb_ChucNangVT"></select>
                             </div>
                             <button type="button" class="mb-btn mb-btn-primary" id="btnMb_GanVaiTro"><i class="fa fa-plus"></i> Gán</button>
-                            <button type="button" class="mb-btn mb-btn-light" id="btnMb_DiDenVT" title="Mở chức năng đã chọn (theo vai trò đã chọn) ở tab mới"><i class="fa fa-external-link"></i> Đi đến chức năng</button>
                             <div style="grid-column: 1 / -1">
                                 <input type="text" class="mb-input" id="txtMb_TimChucNangVT" placeholder="Tìm chức năng khác (gõ tên hoặc mã rồi Enter)" />
                             </div>
@@ -147,7 +151,6 @@
                                 <select class="mb-select" id="dropMb_ChucNangND"></select>
                             </div>
                             <button type="button" class="mb-btn mb-btn-primary" id="btnMb_GanNguoiDung"><i class="fa fa-plus"></i> Gán</button>
-                            <button type="button" class="mb-btn mb-btn-light" id="btnMb_DiDenND" title="Mở chức năng đã chọn ở tab mới"><i class="fa fa-external-link"></i> Đi đến chức năng</button>
                         </div>
                         <div class="mb-search" style="margin-bottom:8px">
                             <input type="text" class="mb-input" id="txtMb_LocNguoiDung" placeholder="Lọc người đã được gán (tài khoản, họ tên, chức năng)" />
@@ -179,8 +182,8 @@
         </div>
     </div>
 </section>
-<script src="modules/phanquyen/script/maubaocao_thamso.js?v=1.0.0.0"></script>
-<script src="modules/phanquyen/script/maubaocao.js?v=1.0.0.1"></script>
+<script src="modules/phanquyen/script/maubaocao_thamso.js?v=1.0.0.1"></script>
+<script src="modules/phanquyen/script/maubaocao.js?v=1.0.0.2"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['MauBaoCao'] = new MauBaoCao();
