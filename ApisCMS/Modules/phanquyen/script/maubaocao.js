@@ -241,8 +241,7 @@ MauBaoCao.prototype = {
             var coFile = (ts && ts.file && ts.file.length) || me.laDuongDanFile(e.DUONGDAN);
             html += '<div class="mb-item' + (me.objMau && me.objMau.ID === e.ID ? ' is-active' : '') + '" role="button" tabindex="0" data-id="' + me.esc(e.ID) + '">';
             html += '<div class="mb-item-main">';
-            html += '<div class="mb-item-ten">' + me.esc(e.TENHIENTHI || e.TEN || e.MA) + '</div>';
-            html += '<div class="mb-item-ma"><span data-mb-tip="' + me.esc(e.ID) + '">' + me.esc(e.MA) + '</span></div>';
+            html += '<div class="mb-item-ten"><span data-mb-tip="' + me.esc(e.ID) + '">' + me.esc(e.TENHIENTHI || e.TEN || e.MA) + '</span></div>';
             html += '<div class="mb-tags">';
             html += '<span class="mb-tag is-vt"><i class="fa fa-users"></i> ' + (e.SO_VAITRO || 0) + ' vai trò</span>';
             html += '<span class="mb-tag is-nd"><i class="fa fa-user"></i> ' + (e.SO_NGUOIDUNG || 0) + ' người</span>';
@@ -282,18 +281,14 @@ MauBaoCao.prototype = {
     genThongTin: function () {
         var me = this;
         var m = me.objMau, ts = me.timThamSo(m);
-        $("#lblMb_TenMau").text(m.TENHIENTHI || m.TEN || m.MA);
+        $("#lblMb_TenMau").text(m.TENHIENTHI || m.TEN || m.MA).attr("data-mb-tip", m.ID);
         var dong = function (nhan, giatri) { return '<dt>' + nhan + '</dt><dd>' + giatri + '</dd>'; };
         var html = '';
-        html += dong('Mã báo cáo', '<code data-mb-tip="' + me.esc(m.ID) + '">' + me.esc(m.MA) + '</code>');
-        html += dong('Trang báo cáo', me.esc(m.DUONGDAN || (ts ? ts.trang : '')) || '<span class="mb-sub">(chưa khai)</span>');
         html += dong('Xem trước', m.XEMFILE ? 'Có (' + me.esc(m.XEMFILE) + ')' : 'Không — tải thẳng file');
-        if (m.MOTA) html += dong('Mô tả', me.esc(m.MOTA));
         if (ts) {
-            html += dong('Project / hàm', me.esc(ts.project) + ' → <code data-mb-tip="' + me.esc(m.ID) + '">' + me.esc(ts.ham) + '()</code>');
             html += dong('Tham số đọc', '<div class="mb-tags">' + ts.thamso.map(function (k) { return '<span class="mb-tag is-ts">' + me.esc(k) + '</span>'; }).join('') + '</div>');
         } else {
-            html += dong('Project / hàm', '<span class="mb-sub">Không tìm thấy mã này trong code báo cáo (có thể nằm ở project khác hoặc đã bị bỏ).</span>');
+            html += dong('Code báo cáo', '<span class="mb-sub">Không tìm thấy mã này trong code báo cáo (có thể nằm ở project khác hoặc đã bị bỏ).</span>');
         }
         $("#zoneMb_ThongTin").html(html);
     },
