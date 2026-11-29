@@ -89,6 +89,13 @@ MauBaoCao.prototype = {
 
         // Xuất
         $("#btnMb_Xuat").click(function () { me.xuatBaoCao(); });
+
+        // File mẫu
+        $("#zoneMauBaoCao").on("click", '.mb-tab[data-tab="filemau"]', function () { me.getFileMau(); });
+        $("#dropMb_FileMau").on("change", function () { me.chonFileMau(parseInt($(this).val(), 10) || 0); });
+        $("#btnMb_TaiLenFile").click(function () { me.taiLenFileMau(); });
+        $("#tblMb_PhienBan").on("click", ".btnMb_KichHoatPB", function () { me.kichHoatPhienBan($(this).attr("data-pb")); });
+        $("#tblMb_PhienBan").on("click", ".btnMb_TaiPB", function () { me.taiPhienBan($(this).attr("data-pb")); });
     },
 
     /*------------------------------------------
@@ -201,6 +208,8 @@ MauBaoCao.prototype = {
         me.getList_NguoiDungTheoMau();
         me.getList_ChucNang("");
         $("#dropMb_NguoiDung").html('<option value="">— Gõ tên rồi Enter để tìm —</option>');
+        me.objFileMau = null; me.dsFileMau = [];
+        if ($('#zoneMauBaoCao .mb-tab[data-tab="filemau"]').hasClass("is-active")) me.getFileMau();
     },
     genThongTin: function () {
         var me = this;
@@ -308,10 +317,29 @@ MauBaoCao.prototype = {
             return;
         }
         if (!ts || !ts.file || !ts.file.length) { edu.system.alert("Không thấy file mẫu trong code báo cáo của mã " + me.esc(objMau.MA) + "."); return; }
+        var $nut = $(nut), htmlCu = $nut.html();
+        $nut.prop("disabled", true).html('<i class="fa fa-spinner fa-spin"></i> Đang tìm...');
+        me.timFileMau(objMau, function (thay, dsUrl) {
+            $nut.prop("disabled", false).html(htmlCu);
+            if (!thay.length) {
+                edu.system.alert("Không tìm thấy file mẫu trên máy chủ. Đã thử:<br>" + dsUrl.map(me.esc).join("<br>"), "w");
+                return;
+            }
+            if (thay.length === 1) { me.taiVe(thay[0]); return; }
+            edu.system.alert("Mẫu dùng " + thay.length + " file:<br>" + thay.map(function (u) {
+                return '<a href="' + me.esc(u) + '" download>' + me.esc(decodeURIComponent(u.split("/").pop())) + '</a>';
+            }).join("<br>"));
+        });
+    },
+    // Dò file mẫu có thật trên máy chủ: cb(dsTimThay, dsDaThu). dsTimThay = ["/reportquanlydiem/Upload/Template/X/a.xlsx", ...]
+    timFileMau: function (objMau, cb) {
+        var me = this;
+        var ts = me.timThamSo(objMau);
+        if (!ts || !ts.file || !ts.file.length) { cb([], []); return; }
         var trang = (objMau.DUONGDAN || ts.trang || "");
         var i = trang.toLowerCase().indexOf("/modules/");
         var goc = i > 0 ? trang.substring(0, i) : (ts.trang || "").split("/Modules/")[0];
-        if (!goc) { edu.system.alert("Không xác định được thư mục báo cáo của mẫu này."); return; }
+        if (!goc) { cb([], []); return; }
         var dsMT = [];
         var mtNhap = $.trim($('#zoneMb_ThamSo .mb-thamso[data-key="strMaTruong"]').val() || "");
         [mtNhap].concat(ts.mt || [], ["Common"]).forEach(function (x) { if (x && dsMT.indexOf(x) < 0) dsMT.push(x); });
@@ -326,9 +354,7 @@ MauBaoCao.prototype = {
                 });
             });
         });
-        var $nut = $(nut), htmlCu = $nut.html();
-        $nut.prop("disabled", true).html('<i class="fa fa-spinner fa-spin"></i> Đang tìm...');
-        var thay = [], k = 0;
+        var thay = [], k = 0, xong = false;
         (function thu() {
             if (k >= dsUrl.length) { ketThuc(); return; }
             var u = dsUrl[k++];
@@ -336,18 +362,160 @@ MauBaoCao.prototype = {
                 .done(function () { var f = u.split("/").pop(); if (!thay.some(function (x) { return x.split("/").pop() === f; })) thay.push(u); })
                 .always(function () { if (thay.length >= ts.file.length) ketThuc(); else thu(); });
         })();
-        function ketThuc() {
-            if (ketThuc.xong) return; ketThuc.xong = true;
-            $nut.prop("disabled", false).html(htmlCu);
+        function ketThuc() { if (xong) return; xong = true; cb(thay, dsUrl); }
+    },
+
+    /*------------------------------------------
+    --Discription: Tab File mẫu — tải lên bản sửa, kích hoạt bản gốc / bản tải lên, log (API CMS_AICreate_FileMau)
+    -------------------------------------------*/
+    urlApiFile: function (strHam) {
+        var cms = (edu.system.objApi && edu.system.objApi.CMS) || "/cmsapi/api";
+        if (cms.indexOf("http") !== 0) cms = (edu.system.apiUrlTemp || "") + cms;
+        return cms + "/CMS_AICreate_FileMau/" + strHam;
+    },
+    tenNguoiDung: function () {
+        return $.trim($("#lbUserName, .user-header .hidden-xs, .user-menu .hidden-xs").first().text() || edu.system.userName || "");
+    },
+    // Vào tab: dò file mẫu rồi nạp thông tin phiên bản
+    getFileMau: function () {
+        var me = this;
+        if (!me.objMau) return;
+        var strId = me.objMau.ID;
+        $("#zoneMb_FileMau_ThongTin").html('<span class="mb-sub"><i class="fa fa-spinner fa-spin"></i> Đang tìm file mẫu trên máy chủ...</span>');
+        $("#zoneMb_FileMau_Chon, #zoneMb_FileMau_Noi").hide();
+        me.timFileMau(me.objMau, function (thay, dsUrl) {
+            if (!me.objMau || me.objMau.ID !== strId) return;
+            me.dsFileMau = thay;
             if (!thay.length) {
-                edu.system.alert("Không tìm thấy file mẫu trên máy chủ. Đã thử:<br>" + dsUrl.map(me.esc).join("<br>"), "w");
+                $("#zoneMb_FileMau_ThongTin").html('<span class="mb-sub">Không tìm thấy file mẫu trên máy chủ' + (dsUrl.length ? ' (đã thử ' + dsUrl.length + ' đường dẫn)' : ' — mã này không có file mẫu trong code báo cáo') + '. Chỉ quản lý được file mẫu đã có trên máy chủ.</span>');
                 return;
             }
-            if (thay.length === 1) { me.taiVe(thay[0]); return; }
-            edu.system.alert("Mẫu dùng " + thay.length + " file:<br>" + thay.map(function (u) {
-                return '<a href="' + me.esc(u) + '" download>' + me.esc(decodeURIComponent(u.split("/").pop())) + '</a>';
-            }).join("<br>"));
-        }
+            var html = '';
+            thay.forEach(function (u, i) { html += '<option value="' + i + '">' + me.esc(decodeURIComponent(u)) + '</option>'; });
+            $("#dropMb_FileMau").html(html);
+            $("#zoneMb_FileMau_Chon").toggle(thay.length > 1);
+            $("#zoneMb_FileMau_Noi").show();
+            me.chonFileMau(0);
+        });
+    },
+    chonFileMau: function (i) {
+        var me = this;
+        var u = (me.dsFileMau || [])[i];
+        if (!u) return;
+        var m = /^(\/[^\/]+)\/(.+)$/.exec(decodeURIComponent(u));
+        me.objFileMau = m ? { strGoc: m[1], strDuongDan: m[2], url: u } : null;
+        var duoi = (u.match(/\.[^.\/]+$/) || [""])[0].toLowerCase();
+        $("#fileMb_TaiLen").attr("accept", duoi).val("");
+        me.getThongTinFileMau();
+    },
+    goiApiFile: function (strHam, obj, fnOk) {
+        var me = this;
+        obj.strGoc = me.objFileMau.strGoc;
+        obj.strDuongDan = me.objFileMau.strDuongDan;
+        obj.strNguoiTen = me.tenNguoiDung();
+        $.ajax({
+            url: me.urlApiFile(strHam), type: "POST", contentType: "application/json", data: JSON.stringify(obj),
+            headers: { "Authorization": "Bearer " + edu.system.tokenJWT }
+        }).done(function (d) {
+            if (d && d.Success) fnOk(d);
+            else edu.system.alert(strHam + ": " + me.esc((d && d.Message) || "Lỗi"), "w");
+        }).fail(function (x) {
+            if (x.status === 401 && edu.system.xuLy401) { edu.system.xuLy401(); return; }
+            edu.system.alert(strHam + " (er): " + x.status, "w");
+        });
+    },
+    getThongTinFileMau: function () {
+        var me = this;
+        if (!me.objFileMau) return;
+        $("#zoneMb_FileMau_ThongTin").html('<span class="mb-sub"><i class="fa fa-spinner fa-spin"></i> Đang tải...</span>');
+        me.goiApiFile("LayThongTin", {}, function (d) {
+            var t = d.Data || {};
+            var tenPB = function (ten) { return ten === "goc" ? "Bản gốc" : ten; };
+            var kb = function (n) { return n ? (Math.round(n / 102.4) / 10) + " KB" : ""; };
+            $("#zoneMb_FileMau_ThongTin").html(
+                '<div><b>File đang dùng:</b> <code>' + me.esc(t.fileDangDung || me.objFileMau.strDuongDan) + '</code> — ' + kb(t.kichThuocDangDung) + ', sửa lúc ' + me.esc(t.ngaySuaDangDung || "") + '</div>' +
+                '<div style="margin-top:4px"><b>Phiên bản đang kích hoạt:</b> <span class="mb-tag ' + (t.dangDung === "goc" ? 'is-vt' : 'is-nd') + '">' + me.esc(tenPB(t.dangDung || "goc")) + '</span></div>');
+            var ds = (t.phienBan || []).slice();
+            if (!ds.some(function (x) { return x.ten === "goc"; })) ds.unshift({ ten: "goc", loai: "GOC", ngay: "", nguoiTen: "", ghiChu: "File hiện tại (chưa có bản sửa nào)", kichThuoc: t.kichThuocDangDung });
+            var html = '';
+            ds.forEach(function (x) {
+                var dangDung = (t.dangDung || "goc") === x.ten;
+                html += '<tr><td>' + (x.loai === "GOC" ? '<span class="mb-tag is-vt">Gốc</span>' : '<span class="mb-tag is-nd">Người dùng</span>') + (dangDung ? ' <span class="mb-tag" style="background:#dcfce7;color:#166534"><i class="fa fa-check"></i> Đang dùng</span>' : '') + '</td>';
+                html += '<td>' + me.esc(x.ngay || "") + '<div class="mb-sub">' + me.esc(x.ten === "goc" ? "" : x.ten) + '</div></td>';
+                html += '<td>' + me.esc(x.nguoiTen || x.nguoiId || "") + '</td>';
+                html += '<td>' + me.esc(x.ghiChu || "") + '</td>';
+                html += '<td class="mb-num">' + kb(x.kichThuoc) + '</td>';
+                html += '<td class="mb-act" style="white-space:nowrap;width:190px">';
+                html += '<button type="button" class="mb-mini btnMb_TaiPB" data-pb="' + me.esc(x.ten) + '"><i class="fa fa-download"></i> Tải về</button> ';
+                if (!dangDung) html += '<button type="button" class="mb-mini btnMb_KichHoatPB" data-pb="' + me.esc(x.ten) + '"><i class="fa fa-bolt"></i> Kích hoạt</button>';
+                html += '</td></tr>';
+            });
+            $("#tblMb_PhienBan").html(html);
+            var log = t.log || [], hl = '';
+            var tenHD = { TAILEN: "Tải lên", KICHHOAT: "Kích hoạt", SAOLUU_GOC: "Sao lưu bản gốc" };
+            log.forEach(function (l) {
+                hl += '<tr><td>' + me.esc(l.ngay) + '</td><td>' + me.esc(l.nguoiTen || l.nguoiId || "") + '</td><td>' + me.esc(tenHD[l.hanhDong] || l.hanhDong) + '</td><td>' + me.esc(tenPB(l.phienBan || "")) + '</td><td>' + me.esc(l.ghiChu || "") + '</td></tr>';
+            });
+            $("#tblMb_LogFile").html(hl || '<tr><td colspan="5" class="mb-empty">Chưa có thay đổi nào</td></tr>');
+        });
+    },
+    taiLenFileMau: function () {
+        var me = this;
+        if (!me.objFileMau) return;
+        var f = $("#fileMb_TaiLen")[0].files[0];
+        if (!f) { edu.system.alert("Vui lòng chọn file mẫu đã sửa!"); return; }
+        var duoi = (me.objFileMau.strDuongDan.match(/\.[^.\/]+$/) || [""])[0].toLowerCase();
+        if ((f.name.match(/\.[^.]+$/) || [""])[0].toLowerCase() !== duoi) { edu.system.alert("File tải lên phải có đuôi " + duoi + " giống file mẫu."); return; }
+        if (f.size > 20 * 1024 * 1024) { edu.system.alert("File lớn hơn 20MB."); return; }
+        var fd = new FormData();
+        fd.append("file", f);
+        fd.append("strGoc", me.objFileMau.strGoc);
+        fd.append("strDuongDan", me.objFileMau.strDuongDan);
+        fd.append("strGhiChu", $.trim($("#txtMb_GhiChuFile").val()));
+        fd.append("strNguoiTen", me.tenNguoiDung());
+        fd.append("dKichHoat", $("#chkMb_KichHoatNgay").is(":checked") ? "1" : "0");
+        var $nut = $("#btnMb_TaiLenFile").prop("disabled", true);
+        $.ajax({
+            url: me.urlApiFile("TaiLen"), type: "POST", data: fd, processData: false, contentType: false,
+            headers: { "Authorization": "Bearer " + edu.system.tokenJWT }
+        }).done(function (d) {
+            if (d && d.Success) {
+                edu.system.alert($("#chkMb_KichHoatNgay").is(":checked") ? "Đã tải lên và kích hoạt bản sửa." : "Đã tải lên bản sửa (chưa kích hoạt).", "s");
+                $("#fileMb_TaiLen").val(""); $("#txtMb_GhiChuFile").val("");
+                me.getThongTinFileMau();
+            }
+            else edu.system.alert("TaiLen: " + me.esc((d && d.Message) || "Lỗi"), "w");
+        }).fail(function (x) {
+            if (x.status === 401 && edu.system.xuLy401) { edu.system.xuLy401(); return; }
+            edu.system.alert("TaiLen (er): " + x.status, "w");
+        }).always(function () { $nut.prop("disabled", false); });
+    },
+    kichHoatPhienBan: function (strPB) {
+        var me = this;
+        edu.system.confirm("Kích hoạt " + (strPB === "goc" ? "bản gốc" : "bản " + me.esc(strPB)) + "? Báo cáo sẽ dùng file này ngay.");
+        $("#btnYes").off("click").on("click", function () {
+            me.goiApiFile("KichHoat", { strPhienBan: strPB }, function () {
+                edu.system.alert("Đã kích hoạt.", "s");
+                me.getThongTinFileMau();
+            });
+        });
+    },
+    taiPhienBan: function (strPB) {
+        var me = this;
+        var xhr = new XMLHttpRequest();
+        xhr.open("POST", me.urlApiFile("TaiPhienBan"));
+        xhr.setRequestHeader("Content-Type", "application/json");
+        xhr.setRequestHeader("Authorization", "Bearer " + edu.system.tokenJWT);
+        xhr.responseType = "blob";
+        xhr.onload = function () {
+            if (xhr.status !== 200) { edu.system.alert("Không tải được phiên bản (" + xhr.status + ").", "w"); return; }
+            var ten = me.objFileMau.strDuongDan.split("/").pop().replace(/(\.[^.]+)$/, "_" + strPB + "$1");
+            var a = document.createElement("a");
+            a.href = URL.createObjectURL(xhr.response); a.download = ten;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+        };
+        xhr.send(JSON.stringify({ strGoc: me.objFileMau.strGoc, strDuongDan: me.objFileMau.strDuongDan, strPhienBan: strPB }));
     },
     laDuongDanFile: function (s) {
         return /\.(xlsx?|docx?|csv)(\?.*)?$/i.test(String(s || ""));

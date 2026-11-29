@@ -111,6 +111,7 @@
                         <button type="button" class="mb-tab is-active" data-tab="vaitro" role="tab"><i class="fa fa-users"></i> Theo vai trò <span id="lblMb_SoVaiTro"></span></button>
                         <button type="button" class="mb-tab" data-tab="nguoidung" role="tab"><i class="fa fa-user"></i> Theo người dùng <span id="lblMb_SoNguoiDung"></span></button>
                         <button type="button" class="mb-tab" data-tab="xuat" role="tab"><i class="fa fa-download"></i> Xuất báo cáo</button>
+                        <button type="button" class="mb-tab" data-tab="filemau" role="tab"><i class="fa fa-file-excel-o"></i> File mẫu</button>
                     </div>
 
                     <!-- Tab vai trò -->
@@ -177,13 +178,51 @@
                         </div>
                         <div class="mb-note" id="lblMb_GhiChuXuat"></div>
                     </div>
+
+                    <!-- Tab file mẫu: tải lên bản sửa, kích hoạt bản gốc / bản người dùng, log -->
+                    <div class="mb-pane" data-pane="filemau">
+                        <div id="zoneMb_FileMau_Chon" style="display:none; margin-bottom:10px">
+                            <label class="mb-label" for="dropMb_FileMau">File mẫu</label>
+                            <select id="dropMb_FileMau" class="form-control"></select>
+                        </div>
+                        <div class="mb-note" id="zoneMb_FileMau_ThongTin" style="margin-top:0"></div>
+                        <div id="zoneMb_FileMau_Noi" style="display:none">
+                            <div style="margin-top:12px; padding:12px; border:1px dashed var(--mb-line); border-radius:10px; display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end">
+                                <div style="flex:1 1 220px">
+                                    <label class="mb-label" for="fileMb_TaiLen">File mẫu đã sửa</label>
+                                    <input type="file" id="fileMb_TaiLen" class="form-control" />
+                                </div>
+                                <div style="flex:2 1 260px">
+                                    <label class="mb-label" for="txtMb_GhiChuFile">Ghi chú thay đổi</label>
+                                    <input type="text" id="txtMb_GhiChuFile" class="form-control" maxlength="300" placeholder="Ví dụ: sửa tiêu đề, thêm cột chữ ký" />
+                                </div>
+                                <label style="display:flex; align-items:center; gap:6px; margin:0 0 8px; font-weight:600; font-size:13px; cursor:pointer"><input type="checkbox" id="chkMb_KichHoatNgay" checked /> Kích hoạt ngay</label>
+                                <button type="button" class="mb-btn mb-btn-primary" id="btnMb_TaiLenFile"><i class="fa fa-upload"></i> Tải lên</button>
+                            </div>
+                            <div class="mb-card-head" style="padding:14px 0 8px; border:0"><i class="fa fa-history"></i> Phiên bản</div>
+                            <div class="mb-table-wrap">
+                                <table class="mb-table">
+                                    <thead><tr><th>Loại</th><th>Ngày</th><th>Người tải</th><th>Ghi chú</th><th class="mb-num">Dung lượng</th><th class="mb-act">Thao tác</th></tr></thead>
+                                    <tbody id="tblMb_PhienBan"></tbody>
+                                </table>
+                            </div>
+                            <div class="mb-card-head" style="padding:14px 0 8px; border:0"><i class="fa fa-list-alt"></i> Nhật ký</div>
+                            <div class="mb-table-wrap" style="max-height:260px">
+                                <table class="mb-table">
+                                    <thead><tr><th>Thời gian</th><th>Người</th><th>Hành động</th><th>Phiên bản</th><th>Ghi chú</th></tr></thead>
+                                    <tbody id="tblMb_LogFile"></tbody>
+                                </table>
+                            </div>
+                            <div class="mb-note"><i class="fa fa-info-circle"></i> Lần tải lên đầu tiên hệ thống tự sao lưu file đang dùng thành <b>bản gốc</b>. Kích hoạt phiên bản nào thì báo cáo dùng ngay file đó; có thể quay về bản gốc bất cứ lúc nào.</div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </section>
 <script src="modules/phanquyen/script/maubaocao_thamso.js?v=1.0.0.2"></script>
-<script src="modules/phanquyen/script/maubaocao.js?v=1.0.0.4"></script>
+<script src="modules/phanquyen/script/maubaocao.js?v=1.0.0.5"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['MauBaoCao'] = new MauBaoCao();
