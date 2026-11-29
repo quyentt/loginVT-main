@@ -519,6 +519,12 @@ HeSoPhamVi.prototype = {
     /* API danh sach khong nhan tu khoa -> loc tai cho tren du lieu da tai */
     locTuKhoa: function (data) {
         var me = this;
+        // API dang chay co the chua truyen ParamLoaiBang_Id xuong DB (tra ca danh sach) -> loc them tai cho theo
+        // LOAIBANG_ID ma proc da tra ve; chi loc khi du lieu co cot nay (proc cu khong co thi giu nguyen)
+        var strLB = edu.util.getValById("dropSearch_LoaiBang");
+        if (strLB && data.length && data[0].hasOwnProperty("LOAIBANG_ID")) {
+            data = data.filter(function (e) { return String(edu.util.returnEmpty(e.LOAIBANG_ID)) === String(strLB); });
+        }
         var s = me.boDau(edu.util.getValById("txtSearch_TuKhoa")).trim();
         if (!s) return data;
         return data.filter(function (e) {

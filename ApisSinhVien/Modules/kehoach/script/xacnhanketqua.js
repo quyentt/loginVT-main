@@ -11,6 +11,7 @@ XacNhanKetQua.prototype = {
     dtThongTin: [],
     dtThongTin_View: [],
     dtSinhVien: [],
+    cacheKetQuaBySV: {},
     strHead: '',
 
     init: function () {
@@ -359,6 +360,7 @@ XacNhanKetQua.prototype = {
         // Mỗi lần nạp bảng (Tìm kiếm / đổi trang / tự nạp lại sau Duyệt) là 1 "lượt": request tải giá trị của lượt cũ
         // còn chờ trong hàng đợi thì bỏ, đã gửi đi thì lúc về tự bỏ qua — trước đây bấm lại là cộng dồn (CNGT 25/11/2026: 43.279 request chờ).
         me.iLuotTai = (me.iLuotTai || 0) + 1;
+        me.cacheKetQuaBySV = {};
         var iLuot = me.iLuotTai;
         me.huy_TaiGiaTriCu();
         var obj_list = {
@@ -533,10 +535,11 @@ XacNhanKetQua.prototype = {
 
     getList_KetQua: function (strId, strDoiTuong_Id, strQLSV_NguoiHoc_Id, iLuot) {
         var me = this;
+        var strKeHoach_Id = edu.util.getValById('dropSearch_KeHoach');
         var obj_list = {
             'action': 'SV_KeHoach_DuLieu/LayKQQLSV_KeHoach_DuLieu',
             'type': 'GET',
-            'strQLSV_KeHoach_NguoiHoc_Id': edu.util.getValById('dropSearch_KeHoach'),
+            'strQLSV_KeHoach_NguoiHoc_Id': strKeHoach_Id,
             'strTruongThongTin_Id': strDoiTuong_Id,
             'strQLSV_NguoiHoc_Id': strQLSV_NguoiHoc_Id,
         };
@@ -547,6 +550,9 @@ XacNhanKetQua.prototype = {
                 if (iLuot !== undefined && iLuot !== me.iLuotTai) { edu.system.endLoading(); return; }// lượt cũ: bảng đã nạp lại
                 if (data.Success) {
                     var arrKQ = data.Data || [];
+                    me.cacheKetQuaBySV = me.cacheKetQuaBySV || {};
+                    me.cacheKetQuaBySV[strKeHoach_Id] = me.cacheKetQuaBySV[strKeHoach_Id] || {};
+                    me.cacheKetQuaBySV[strKeHoach_Id][strQLSV_NguoiHoc_Id] = arrKQ;
                     for (var i = 0; i < arrKQ.length; i++) {
                         var json = arrKQ[i];
                         //if (json.KETQUAXACNHAN_TEN) {
@@ -1274,12 +1280,13 @@ XacNhanKetQua.prototype = {
     /*------------------------------------------
     --Discription: Xuất Excel dữ liệu hồ sơ (client-side)
     --Nguồn: LayDSQLSV_KeHoach_PhamVi_DL (DS SV) + LayKQQLSV_KeHoach_DuLieu (giá trị từng trường)
-    --Lib: XLSX (SheetJS) load lazy từ CDN trong xacnhanketqua.html
+    --Tái sử dụng kết quả đã tải trên bảng; chỉ gọi API cho sinh viên chưa có trong cache.
+    --Dựng file bằng edu.exporter (Corei/exportexcel.js).
     -------------------------------------------*/
     exportExcel_OpenModal: function () {
         var me = this;
-        if (typeof XLSX === 'undefined') {
-            edu.system.alert('Thư viện Excel chưa load xong. Vui lòng thử lại sau vài giây.', 'w');
+        if (!edu.exporter || typeof edu.exporter.exportData !== 'function') {
+            edu.system.alert('Trang chưa nạp bộ xuất Excel dùng chung (Corei/exportexcel.js).', 'w');
             return;
         }
         var strKeHoach_Id = edu.util.getValById('dropSearch_KeHoach');
@@ -1384,6 +1391,10 @@ XacNhanKetQua.prototype = {
         $("#lblExport_ProgressLog").text('Đang lấy danh sách sinh viên…');
 
         var obj = me._exportBuildQueryParams(1, iPageSize);
+        var strKeHoach_Id = edu.util.getValById('dropSearch_KeHoach');
+        me.cacheKetQuaBySV = me.cacheKetQuaBySV || {};
+        me.cacheKetQuaBySV[strKeHoach_Id] = me.cacheKetQuaBySV[strKeHoach_Id] || {};
+        var cacheKetQuaBySV = me.cacheKetQuaBySV[strKeHoach_Id];
         edu.system.makeRequest({
             success: function (data) {
                 if (me.exportCancelled) return;
@@ -1400,7 +1411,7 @@ XacNhanKetQua.prototype = {
                     $("#zoneExport_Progress").show();
                     return;
                 }
-                me.exportExcel_FetchAllKetQua(arrSV);
+                me.exportExcel_FetchAllKetQua(arrSV, cacheKetQuaBySV, strKeHoach_Id);
             },
             error: function () {
                 $("#lblExport_ProgressLog").text('Lỗi mạng khi lấy danh sách SV.');
@@ -1416,20 +1427,36 @@ XacNhanKetQua.prototype = {
         }, false, false, false, null);
     },
 
-    exportExcel_FetchAllKetQua: function (arrSV) {
+    exportExcel_FetchAllKetQua: function (arrSV, cacheKetQuaBySV, strKeHoach_Id) {
         var me = this;
         var iTotal = arrSV.length;
-        var iDone = 0, iFail = 0;
+        var iDone = 0, iFail = 0, iCached = 0;
         var iRunning = 0, iNext = 0;
         var CONCURRENCY = 6;
         var TIMEOUT_MS = 20000;
         var mapKetQua = {};
-        var strKeHoach_Id = edu.util.getValById('dropSearch_KeHoach');
+        var arrMissing = [];
+        cacheKetQuaBySV = cacheKetQuaBySV || {};
+
+        arrSV.forEach(function (sv) {
+            var strNguoiHoc_Id = sv.QLSV_NGUOIHOC_ID;
+            if (!Object.prototype.hasOwnProperty.call(cacheKetQuaBySV, strNguoiHoc_Id)) {
+                arrMissing.push(sv);
+                return;
+            }
+            var row = mapKetQua[strNguoiHoc_Id] = {};
+            (cacheKetQuaBySV[strNguoiHoc_Id] || []).forEach(function (kq) {
+                if (kq && kq.TRUONGTHONGTIN_ID) row[kq.TRUONGTHONGTIN_ID] = kq;
+            });
+            iCached++;
+            iDone++;
+        });
 
         function updateProgress() {
             var iper = iTotal ? Math.round((iDone / iTotal) * 100) : 100;
             $("#barExport_Progress").css('width', iper + '%').text(iper + '%');
-            $("#lblExport_ProgressLog").text('Đã tải ' + iDone + '/' + iTotal + ' SV (Lỗi/timeout: ' + iFail + ')');
+            $("#lblExport_ProgressLog").text('Đã xử lý ' + iDone + '/' + iTotal + ' SV (dùng dữ liệu đã tải: '
+                + iCached + ', lỗi/timeout: ' + iFail + ')');
         }
         updateProgress();
 
@@ -1446,7 +1473,8 @@ XacNhanKetQua.prototype = {
                 edu.system.makeRequest({
                     success: function (data) {
                         clearTimeout(timer);
-                        resolve({ data: (data && data.Success) ? (data.Data || []) : [] });
+                        if (data && data.Success) resolve({ data: data.Data || [] });
+                        else resolve({ error: data && data.Message ? data.Message : 'api' });
                     },
                     error: function () {
                         clearTimeout(timer);
@@ -1464,8 +1492,8 @@ XacNhanKetQua.prototype = {
 
         function tick() {
             if (me.exportCancelled) return;
-            while (iRunning < CONCURRENCY && iNext < iTotal) {
-                var sv = arrSV[iNext++];
+            while (iRunning < CONCURRENCY && iNext < arrMissing.length) {
+                var sv = arrMissing[iNext++];
                 iRunning++;
                 (function (svCur) {
                     fetchOne(svCur).then(function (res) {
@@ -1475,6 +1503,7 @@ XacNhanKetQua.prototype = {
                         if (res.error) {
                             iFail++;
                         } else {
+                            cacheKetQuaBySV[svCur.QLSV_NGUOIHOC_ID] = res.data || [];
                             var row = mapKetQua[svCur.QLSV_NGUOIHOC_ID] = mapKetQua[svCur.QLSV_NGUOIHOC_ID] || {};
                             (res.data || []).forEach(function (kq) {
                                 if (kq && kq.TRUONGTHONGTIN_ID) row[kq.TRUONGTHONGTIN_ID] = kq;
@@ -1482,7 +1511,7 @@ XacNhanKetQua.prototype = {
                         }
                         updateProgress();
                         if (iDone === iTotal) {
-                            me.exportExcel_Generate(arrSV, mapKetQua, iFail);
+                            me.exportExcel_Generate(arrSV, mapKetQua, iFail, iCached);
                         } else {
                             tick();
                         }
@@ -1490,18 +1519,24 @@ XacNhanKetQua.prototype = {
                 })(sv);
             }
         }
+        if (iDone === iTotal) {
+            me.exportExcel_Generate(arrSV, mapKetQua, iFail, iCached);
+            return;
+        }
         tick();
     },
 
-    exportExcel_Generate: function (arrSV, mapKetQua, iFail) {
+    exportExcel_Generate: function (arrSV, mapKetQua, iFail, iCached) {
         var me = this;
         if (me.exportCancelled) return;
-        if (typeof XLSX === 'undefined') {
-            $("#lblExport_ProgressLog").text('Lỗi: XLSX chưa load. Thử refresh trang.');
-            me._exportResetModalUI(); $("#zoneExport_Progress").show();
+        if (!edu.exporter || typeof edu.exporter.exportData !== 'function') {
+            $("#lblExport_ProgressLog").text('Lỗi: chưa nạp Corei/exportexcel.js.');
+            me._exportResetModalUI();
+            $("#zoneExport_Progress").show();
             return;
         }
         $("#lblExport_ProgressLog").text('Đang tạo file Excel…');
+        $("#btnExport_Huy").hide();
 
         var strTruongTT_Id = edu.util.getValById('dropSearch_TruongThongTin');
         var arrTT_All = (me.dtThongTin || []).filter(function (e) { return e && e.ID && e.TEN; });
@@ -1568,30 +1603,41 @@ XacNhanKetQua.prototype = {
             return row;
         });
 
-        var ws = XLSX.utils.json_to_sheet(rows);
-        var headers = Object.keys(rows[0] || {});
-        ws['!cols'] = headers.map(function (h) {
-            var maxLen = h.length;
-            for (var i = 0; i < rows.length; i++) {
-                var l = String(rows[i][h] == null ? '' : rows[i][h]).length;
-                if (l > maxLen) maxLen = l;
-            }
-            return { wch: Math.min(maxLen + 2, 50) };
+        var columns = [
+            { header: 'STT', field: 'STT', type: 'number', align: 'center' },
+            { header: 'Lớp', field: 'Lớp' },
+            { header: 'Mã số', field: 'Mã số' },
+            { header: 'Họ và tên', field: 'Họ và tên' },
+            { header: 'Ngày sinh', field: 'Ngày sinh' },
+            { header: 'Giới tính', field: 'Giới tính' }
+        ];
+        colTT.forEach(function (c) {
+            columns.push({ header: c.name, field: c.name });
         });
-        var wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, 'XacNhanKetQua');
 
-        var now = new Date();
-        var pad = function (n) { return n < 10 ? '0' + n : n; };
-        var stamp = now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate())
-            + '_' + pad(now.getHours()) + pad(now.getMinutes());
-        var fileName = 'XacNhanKetQua_' + stamp + '.xlsx';
-        XLSX.writeFile(wb, fileName);
-
-        var msg = 'Đã xuất: ' + fileName + ' (' + arrSV.length + ' SV × ' + colTT.length + ' trường)';
-        if (iFail > 0) msg += ' — có ' + iFail + ' SV bị lỗi/timeout, cột trường TT để trống.';
-        $("#lblExport_ProgressLog").text(msg);
-        me._exportResetModalUI();
-        $("#zoneExport_Progress").show();
+        var opts = {
+            fileName: 'XacNhanKetQua',
+            title: 'XÁC NHẬN KẾT QUẢ KÊ KHAI HỒ SƠ',
+            stt: false,
+            subTitles: [
+                'Kế hoạch: ' + ($("#dropSearch_KeHoach option:selected").text() || ''),
+                'Số sinh viên: ' + arrSV.length.toLocaleString('vi-VN'),
+                'Dữ liệu tái sử dụng từ giao diện: ' + (iCached || 0).toLocaleString('vi-VN') + ' sinh viên'
+            ],
+            columns: columns,
+            data: rows
+        };
+        edu.exporter.exportData(opts).then(function (ok) {
+            var msg = ok ? ('Đã xuất ' + arrSV.length.toLocaleString('vi-VN') + ' SV × ' + colTT.length + ' trường.')
+                : 'Không tạo được file Excel.';
+            if (iFail > 0) msg += ' Có ' + iFail + ' SV lỗi/timeout, dữ liệu trường thông tin có thể trống.';
+            me._exportResetModalUI();
+            $("#lblExport_ProgressLog").text(msg);
+            $("#zoneExport_Progress").show();
+        }, function (er) {
+            me._exportResetModalUI();
+            $("#lblExport_ProgressLog").text('Lỗi tạo file Excel: ' + (er && er.message ? er.message : er));
+            $("#zoneExport_Progress").show();
+        });
     }
 }
