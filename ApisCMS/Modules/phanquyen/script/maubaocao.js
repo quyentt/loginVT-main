@@ -23,6 +23,8 @@ MauBaoCao.prototype = {
     iSoDong: 20,
     iTrang: 1,
     iTongMau: 0,
+    strLoc: "",          // "" tat ca | DA da phan quyen | CHUA chua phan quyen
+    dtMauTatCa: [],
     iTrangND: 1,
     iTongND: 0,
     dtMau: [],
@@ -40,8 +42,15 @@ MauBaoCao.prototype = {
         $("#txtMb_TuKhoa").keypress(function (e) {
             if (e.which === 13) { e.preventDefault(); me.iTrang = 1; me.getList_Mau(); }
         });
-        $("#btnMb_TrangTruoc").click(function () { if (me.iTrang > 1) { me.iTrang--; me.getList_Mau(); } });
-        $("#btnMb_TrangSau").click(function () { if (me.iTrang * me.iSoDong < me.iTongMau) { me.iTrang++; me.getList_Mau(); } });
+        $("#btnMb_TrangTruoc").click(function () { if (me.iTrang > 1) { me.iTrang--; me.locMau(); } });
+        $("#btnMb_TrangSau").click(function () { if (me.iTrang * me.iSoDong < me.iTongMau) { me.iTrang++; me.locMau(); } });
+        $("#zoneMb_Loc").on("click", ".mb-seg-btn", function () {
+            $("#zoneMb_Loc .mb-seg-btn").removeClass("is-active");
+            $(this).addClass("is-active");
+            me.strLoc = $(this).attr("data-loc") || "";
+            me.iTrang = 1;
+            me.locMau();
+        });
         $("#zoneMb_DSMau").on("click", ".mb-item", function (e) {
             if ($(e.target).closest(".mb-item-act").length) return;
             me.chonMau($(this).attr("data-id"));
@@ -168,13 +177,31 @@ MauBaoCao.prototype = {
         $("#zoneMb_DSMau").html('<div class="mb-empty"><i class="fa fa-spinner fa-spin"></i> Đang tải...</div>');
         me.goiApi(me.A_DSMAU, 'LayDSMauBaoCao', {
             'strTuKhoa': $.trim($("#txtMb_TuKhoa").val()),
-            'pageIndex': me.iTrang,
-            'pageSize': me.iSoDong
+            'pageIndex': 1,
+            'pageSize': 5000
         }, function (data) {
-            me.dtMau = data.Data || [];
-            me.iTongMau = parseInt(data.Pager, 10) || 0;
-            me.genList_Mau();
+            me.dtMauTatCa = data.Data || [];
+            me.locMau();
         });
+    },
+    // Nap ca danh sach (vai chuc - vai tram mau) roi loc da phan / chua phan + chia trang tren trinh duyet
+    daPhanQuyen: function (e) { return (parseInt(e.SO_VAITRO, 10) || 0) + (parseInt(e.SO_NGUOIDUNG, 10) || 0) > 0; },
+    locMau: function () {
+        var me = this;
+        var tc = me.dtMauTatCa || [];
+        var nDa = tc.filter(function (e) { return me.daPhanQuyen(e); }).length;
+        $("#lblMb_LocTatCa").text(tc.length);
+        $("#lblMb_LocDa").text(nDa);
+        $("#lblMb_LocChua").text(tc.length - nDa);
+        var ds = tc.filter(function (e) {
+            return !me.strLoc || (me.strLoc === "DA") === me.daPhanQuyen(e);
+        });
+        me.iTongMau = ds.length;
+        var iSoTrang = Math.max(1, Math.ceil(ds.length / me.iSoDong));
+        if (me.iTrang > iSoTrang) me.iTrang = iSoTrang;
+        if (me.iTrang < 1) me.iTrang = 1;
+        me.dtMau = ds.slice((me.iTrang - 1) * me.iSoDong, me.iTrang * me.iSoDong);
+        me.genList_Mau();
     },
     genList_Mau: function () {
         var me = this;
@@ -196,7 +223,7 @@ MauBaoCao.prototype = {
             html += '<button type="button" class="mb-mini btnMb_DiDenMau" data-id="' + me.esc(e.ID) + '" title="Mở chức năng dùng mẫu này nhiều nhất"><i class="fa fa-external-link"></i> Đi đến chức năng</button>';
             html += '</div></div>';
         });
-        $("#zoneMb_DSMau").html(html || '<div class="mb-empty">Chưa có dữ liệu</div>');
+        $("#zoneMb_DSMau").html(html || '<div class="mb-empty">' + (me.strLoc === "DA" ? "Chưa có mẫu nào được phân quyền" : me.strLoc === "CHUA" ? "Mọi mẫu đều đã được phân quyền" : "Chưa có dữ liệu") + '</div>');
         var iSoTrang = Math.max(1, Math.ceil(me.iTongMau / me.iSoDong));
         $("#lblMb_TongMau").text(me.iTongMau + " mẫu");
         $("#lblMb_Trang").text("Trang " + me.iTrang + "/" + iSoTrang);
@@ -672,11 +699,10 @@ MauBaoCao.prototype = {
     capNhatDem: function () {
         var me = this;
         var strId = me.objMau.ID;
-        me.goiApi(me.A_DSMAU, 'LayDSMauBaoCao', { 'strTuKhoa': $.trim($("#txtMb_TuKhoa").val()), 'pageIndex': me.iTrang, 'pageSize': me.iSoDong }, function (data) {
-            me.dtMau = data.Data || [];
-            me.iTongMau = parseInt(data.Pager, 10) || 0;
-            me.objMau = me.dtMau.find(function (e) { return e.ID === strId; }) || me.objMau;
-            me.genList_Mau();
+        me.goiApi(me.A_DSMAU, 'LayDSMauBaoCao', { 'strTuKhoa': $.trim($("#txtMb_TuKhoa").val()), 'pageIndex': 1, 'pageSize': 5000 }, function (data) {
+            me.dtMauTatCa = data.Data || [];
+            me.objMau = me.dtMauTatCa.find(function (e) { return e.ID === strId; }) || me.objMau;
+            me.locMau();
         });
     },
 

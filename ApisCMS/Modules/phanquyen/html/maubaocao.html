@@ -94,6 +94,14 @@
     #zoneMauBaoCao .mb-switch input:focus-visible + span { box-shadow: 0 0 0 3px rgba(37, 99, 235, .25); }
     #zoneMauBaoCao [data-pane="filemau"] .mb-tag { white-space: nowrap; }
     #zoneMauBaoCao [data-pane="filemau"] .mb-pb-loai { display: flex; gap: 4px; flex-wrap: wrap; }
+    /* Lọc đã phân / chưa phân */
+    #zoneMauBaoCao .mb-seg { display: flex; gap: 4px; margin-top: 10px; padding: 3px; background: #f1f5f9; border-radius: 10px; }
+    #zoneMauBaoCao .mb-seg-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: var(--mb-muted); cursor: pointer; white-space: nowrap; }
+    #zoneMauBaoCao .mb-seg-btn:hover { color: var(--mb-text); }
+    #zoneMauBaoCao .mb-seg-btn.is-active { background: #fff; color: var(--mb-primary); box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
+    #zoneMauBaoCao .mb-seg-btn b { min-width: 22px; padding: 1px 6px; border-radius: 10px; background: #e2e8f0; color: #334155; font-size: 11.5px; }
+    #zoneMauBaoCao .mb-seg-btn.is-active b { background: var(--mb-soft); color: var(--mb-primary); }
+    #zoneMauBaoCao .mb-seg-btn[data-loc="DA"] .fa { color: #16a34a; }
 </style>
 <section class="content">
     <div id="zoneMauBaoCao">
@@ -113,6 +121,11 @@
                     <div class="mb-search">
                         <input type="text" class="mb-input" id="txtMb_TuKhoa" placeholder="Tìm theo mã, tên hoặc trang báo cáo" />
                         <button type="button" class="mb-btn mb-btn-primary" id="btnMb_Tim"><i class="fa fa-search"></i> Tìm</button>
+                    </div>
+                    <div class="mb-seg" id="zoneMb_Loc" role="tablist" aria-label="Lọc mẫu theo phân quyền">
+                        <button type="button" class="mb-seg-btn is-active" data-loc="" role="tab">Tất cả <b id="lblMb_LocTatCa"></b></button>
+                        <button type="button" class="mb-seg-btn" data-loc="DA" role="tab"><i class="fa fa-check-circle"></i> Đã phân <b id="lblMb_LocDa"></b></button>
+                        <button type="button" class="mb-seg-btn" data-loc="CHUA" role="tab"><i class="fa fa-circle-o"></i> Chưa phân <b id="lblMb_LocChua"></b></button>
                     </div>
                 </div>
                 <div class="mb-list" id="zoneMb_DSMau"></div>
@@ -251,7 +264,7 @@
     </div>
 </section>
 <script src="modules/phanquyen/script/maubaocao_thamso.js?v=1.0.0.2"></script>
-<script src="modules/phanquyen/script/maubaocao.js?v=1.0.0.6"></script>
+<script src="modules/phanquyen/script/maubaocao.js?v=1.0.0.7"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['MauBaoCao'] = new MauBaoCao();
