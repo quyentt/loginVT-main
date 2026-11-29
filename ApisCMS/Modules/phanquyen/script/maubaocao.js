@@ -94,6 +94,17 @@ MauBaoCao.prototype = {
         $("#zoneMauBaoCao").on("click", '.mb-tab[data-tab="filemau"]', function () { me.getFileMau(); });
         $("#dropMb_FileMau").on("change", function () { me.chonFileMau(parseInt($(this).val(), 10) || 0); });
         $("#btnMb_TaiLenFile").click(function () { me.taiLenFileMau(); });
+        $("#zoneMb_Drop").on("click", function (e) { if (!$(e.target).closest("#btnMb_BoFile").length) $("#fileMb_TaiLen")[0].click(); })
+            .on("keydown", function (e) { if (e.which === 13 || e.which === 32) { e.preventDefault(); $("#fileMb_TaiLen")[0].click(); } })
+            .on("dragenter dragover", function (e) { e.preventDefault(); $(this).addClass("is-over"); })
+            .on("dragleave dragend", function () { $(this).removeClass("is-over"); })
+            .on("drop", function (e) {
+                e.preventDefault(); $(this).removeClass("is-over");
+                var dt = e.originalEvent.dataTransfer;
+                if (dt && dt.files && dt.files.length) { $("#fileMb_TaiLen")[0].files = dt.files; me.hienFileChon(); }
+            });
+        $("#fileMb_TaiLen").on("change", function () { me.hienFileChon(); });
+        $("#btnMb_BoFile").on("click", function (e) { e.stopPropagation(); $("#fileMb_TaiLen").val(""); me.hienFileChon(); });
         $("#tblMb_PhienBan").on("click", ".btnMb_KichHoatPB", function () { me.kichHoatPhienBan($(this).attr("data-pb")); });
         $("#tblMb_PhienBan").on("click", ".btnMb_TaiPB", function () { me.taiPhienBan($(this).attr("data-pb")); });
     },
@@ -406,6 +417,8 @@ MauBaoCao.prototype = {
         me.objFileMau = m ? { strGoc: m[1], strDuongDan: m[2], url: u } : null;
         var duoi = (u.match(/\.[^.\/]+$/) || [""])[0].toLowerCase();
         $("#fileMb_TaiLen").attr("accept", duoi).val("");
+        me.duoiFileMau = duoi;
+        me.hienFileChon();
         me.getThongTinFileMau();
     },
     goiApiFile: function (strHam, obj, fnOk) {
@@ -440,7 +453,7 @@ MauBaoCao.prototype = {
             var html = '';
             ds.forEach(function (x) {
                 var dangDung = (t.dangDung || "goc") === x.ten;
-                html += '<tr><td>' + (x.loai === "GOC" ? '<span class="mb-tag is-vt">Gốc</span>' : '<span class="mb-tag is-nd">Người dùng</span>') + (dangDung ? ' <span class="mb-tag" style="background:#dcfce7;color:#166534"><i class="fa fa-check"></i> Đang dùng</span>' : '') + '</td>';
+                html += '<tr><td><div class="mb-pb-loai">' + (x.loai === "GOC" ? '<span class="mb-tag is-vt">Gốc</span>' : '<span class="mb-tag is-nd">Người dùng</span>') + (dangDung ? ' <span class="mb-tag" style="background:#dcfce7;color:#166534"><i class="fa fa-check"></i> Đang dùng</span>' : '') + '</div></td>';
                 html += '<td>' + me.esc(x.ngay || "") + '<div class="mb-sub">' + me.esc(x.ten === "goc" ? "" : x.ten) + '</div></td>';
                 html += '<td>' + me.esc(x.nguoiTen || x.nguoiId || "") + '</td>';
                 html += '<td>' + me.esc(x.ghiChu || "") + '</td>';
@@ -458,6 +471,22 @@ MauBaoCao.prototype = {
             });
             $("#tblMb_LogFile").html(hl || '<tr><td colspan="5" class="mb-empty">Chưa có thay đổi nào</td></tr>');
         });
+    },
+    // O chon file gia lap: hien ten/dung luong file da chon
+    hienFileChon: function () {
+        var me = this;
+        var f = ($("#fileMb_TaiLen")[0].files || [])[0];
+        var duoi = me.duoiFileMau || "";
+        $("#zoneMb_Drop").toggleClass("has-file", !!f);
+        $("#btnMb_BoFile").toggle(!!f);
+        $("#zoneMb_Drop .mb-drop-icon i").attr("class", f ? "fa fa-file-excel-o" : "fa fa-cloud-upload");
+        if (f) {
+            $("#lblMb_TenFile").text(f.name).attr("title", f.name);
+            $("#lblMb_MoTaFile").text((Math.round(f.size / 102.4) / 10) + " KB · bấm để chọn file khác");
+        } else {
+            $("#lblMb_TenFile").text("Chọn file mẫu đã sửa").removeAttr("title");
+            $("#lblMb_MoTaFile").text("Kéo thả file " + duoi + " vào đây hoặc bấm để chọn · tối đa 20MB");
+        }
     },
     taiLenFileMau: function () {
         var me = this;
@@ -481,7 +510,7 @@ MauBaoCao.prototype = {
         }).done(function (d) {
             if (d && d.Success) {
                 edu.system.alert($("#chkMb_KichHoatNgay").is(":checked") ? "Đã tải lên và kích hoạt bản sửa." : "Đã tải lên bản sửa (chưa kích hoạt).", "s");
-                $("#fileMb_TaiLen").val(""); $("#txtMb_GhiChuFile").val("");
+                $("#fileMb_TaiLen").val(""); $("#txtMb_GhiChuFile").val(""); me.hienFileChon();
                 me.getThongTinFileMau();
             }
             else edu.system.alert("TaiLen: " + me.esc((d && d.Message) || "Lỗi"), "w");
