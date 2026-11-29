@@ -28,6 +28,9 @@
     #zoneMauBaoCao .mb-item.is-active { background: var(--mb-soft); box-shadow: inset 3px 0 0 var(--mb-primary); }
     #zoneMauBaoCao .mb-item-main { flex: 1 1 auto; min-width: 0; }
     #zoneMauBaoCao .mb-item-act { flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; }
+    /* Danh sách đủ rộng (màn to) → 2 nút cùng hàng */
+    #zoneMauBaoCao .mb-list { container-type: inline-size; }
+    @container (min-width: 560px) { #zoneMauBaoCao .mb-item { align-items: center; } #zoneMauBaoCao .mb-item-act { flex-direction: row; } }
     #zoneMauBaoCao .mb-mini { height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: var(--mb-text); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
     #zoneMauBaoCao .mb-mini:hover { border-color: var(--mb-primary); color: var(--mb-primary); }
     #zoneMauBaoCao .mb-mini:disabled { opacity: .5; cursor: not-allowed; }
@@ -274,7 +277,7 @@
     </div>
 </section>
 <script src="modules/phanquyen/script/maubaocao_thamso.js?v=1.0.0.2"></script>
-<script src="modules/phanquyen/script/maubaocao.js?v=1.0.1.1"></script>
+<script src="modules/phanquyen/script/maubaocao.js?v=1.0.1.2"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['MauBaoCao'] = new MauBaoCao();
