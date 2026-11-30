@@ -1023,6 +1023,7 @@ NguoiDung.prototype = {
             'iM': edu.system.iM,
             'strId': strUser_Id,
             'strLoaiThongTin': edu.util.getValById("dropLoaiThongTin"),
+            'strNguoiThucHienId': edu.system.userId, // du phong: server uu tien ID trong token, khong giai ma duoc moi dung ID nay
             'strMatKhau': edu.util.getValById("strPassResetA").replace(/ /g, '')
         };
         //
