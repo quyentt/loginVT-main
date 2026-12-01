@@ -859,12 +859,21 @@ InBangDiem.prototype = {
         ////$("#dropSearch_KhoaQuanLy_QD").select2();
         //if (data.length != 1) $("#dropSearch_NguoiThu_QD").val("").trigger("change");
         var html = "";
+        // [2026-12-01] Được phân quyền > 1 khoa thì thêm "Tất cả khoa quản lý" (value rỗng) để xem / xuất toàn trường 1 lần.
+        // Khi lọc danh sách SV, KQHT, nợ môn: gửi danh sách Id các khoa được phân quyền (_khoaQuanLy_Loc), KHÔNG gửi rỗng -> không vượt phân quyền khoa.
+        me.strDSKhoaPhanQuyen = (data || []).map(function (e) { return e.ID; }).join(",");
+        if (data.length > 1) html += '<option value="">Tất cả khoa quản lý</option>';
         data.forEach(e => {
             html += '<option value="'+ e.ID +'" name="undefined"> '+ e.TEN +'</option>'
         })
         $("#dropSearch_KhoaQuanLy_QD").html(html);
         $("#dropSearch_KhoaQuanLy_QD").trigger({ type: 'select2:select' });
         if (data.length != 1) $("#dropSearch_KhoaQuanLy_QD").val(data[0].ID).trigger("change");
+    },
+    // Giá trị khoa để lọc: chọn 1 khoa -> Id khoa đó; chọn "Tất cả khoa quản lý" -> các Id khoa được phân quyền, cách nhau dấu phẩy
+    // (pkg_diem_baocao.LayDanhSachHoSoNhieuNganh / LayDanhSachNoMon nhận nhiều Id).
+    _khoaQuanLy_Loc: function () {
+        return edu.util.getValById('dropSearch_KhoaQuanLy_QD') || this.strDSKhoaPhanQuyen || "";
     },
 
     // Tham số API danh sách SV (chưa có trang) — dùng chung cho nạp từng trang và Xuất Excel toàn bộ
@@ -875,7 +884,7 @@ InBangDiem.prototype = {
             'iM': edu.system.iM,
             'strTuKhoa': edu.util.getValById('txtSearch_QD'),
             'strNamNhapHoc': edu.util.getValById('txtAAAA'),
-            'strKhoaQuanLy_Id': edu.util.getValById('dropSearch_KhoaQuanLy_QD'),
+            'strKhoaQuanLy_Id': this._khoaQuanLy_Loc(),
             'strHeDaoTao_Id': edu.util.getValById('dropSearch_HeDaoTao_QD'),
             'strKhoaDaoTao_Id': edu.util.getValById('dropSearch_KhoaDaoTao_QD'),
             'strChuongTrinh_Id': edu.util.getValById('dropSearch_ChuongTrinh_QD'),
@@ -3771,7 +3780,7 @@ InBangDiem.prototype = {
             'iM': edu.system.iM,
             'strTuKhoa': edu.util.getValById('txtSearch_QD'),
             'strNamNhapHoc': edu.util.getValById('txtAAAA'),
-            'strKhoaQuanLy_Id': edu.util.getValById('dropSearch_KhoaQuanLy_QD'),
+            'strKhoaQuanLy_Id': me._khoaQuanLy_Loc(),
             'strHeDaoTao_Id': edu.util.getValById('dropSearch_HeDaoTao_QD'),
             'strKhoaDaoTao_Id': edu.util.getValById('dropSearch_KhoaDaoTao_QD'),
             'strChuongTrinh_Id': edu.util.getValById('dropSearch_ChuongTrinh_QD'),
@@ -3945,7 +3954,7 @@ InBangDiem.prototype = {
 
             'strTuKhoa': edu.util.getValById('txtSearch_QD'),
             'strNamNhapHoc': edu.util.getValById('txtAAAA'),
-            'strKhoaQuanLy_Id': edu.util.getValById('dropSearch_KhoaQuanLy_QD'),
+            'strKhoaQuanLy_Id': me._khoaQuanLy_Loc(),
             'strHeDaoTao_Id': edu.util.getValById('dropSearch_HeDaoTao_QD'),
             'strKhoaDaoTao_Id': edu.util.getValById('dropSearch_KhoaDaoTao_QD'),
             'strChuongTrinh_Id': edu.util.getValById('dropSearch_ChuongTrinh_QD'),
