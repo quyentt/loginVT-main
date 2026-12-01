@@ -713,7 +713,12 @@ HeSoQuyMo.prototype = {
         };
         me.callGet(obj_list, function (data) {
             var arrChon = me.getMulti("dropCTDT_ChuongTrinh");
-            me.genCombo_KB(data, ["drop" + p + "_ChuongTrinh"], "TENCHUONGTRINH", p == "CTDT" ? "" : "Tất cả chương trình đào tạo");
+            // [2026-12-01] Hiện tên + mã chương trình (nhiều CTĐT trùng tên giữa các khóa, vd "Công nghệ chế tạo máy" x5) — mặc định cho mọi ô chương trình
+            (data || []).forEach(function (x) {
+                var strMa = $.trim(edu.util.returnEmpty(x.MACHUONGTRINH));
+                x.TEN_HIENTHI = edu.util.returnEmpty(x.TENCHUONGTRINH) + (strMa ? " (" + strMa + ")" : "");
+            });
+            me.genCombo_KB(data, ["drop" + p + "_ChuongTrinh"], "TEN_HIENTHI", p == "CTDT" ? "" : "Tất cả chương trình đào tạo");
             if (p == "CTDT") $("#dropCTDT_ChuongTrinh").val(arrChon).trigger("change");
         });
     },
