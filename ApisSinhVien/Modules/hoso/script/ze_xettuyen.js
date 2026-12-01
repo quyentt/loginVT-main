@@ -10,7 +10,9 @@
 --  Lưu: nút "Lưu xét tuyển & gia đình" trong tab, hoặc nút Lưu chung của form (nếu tab đã bị sửa).
 ----------------------------------------------*/
 (function () {
-    if (window.ZeXetTuyen) return;
+    // Trang quản trị nạp màn hình kiểu SPA: mở lại màn = dựng #zoneEdit mới nhưng file này không chạy lại
+    // từ đầu (đã có window.ZeXetTuyen) -> chỉ bật lại bộ canh để gắn tab vào form mới.
+    if (window.ZeXetTuyen && window.ZeXetTuyen.canh) { window.ZeXetTuyen.canh(); return; }
 
     var A_LAY = 'SV_AICreate_XetTuyen_MH/DSA4FRUeESQzMi4vGSQ1FTQ4JC8P';
     var F_LAY = 'AICREATE_PERSON_XT.LayTT_PersonXetTuyen';
@@ -121,6 +123,10 @@
             bar.appendChild(tab);
             var panes = modal.querySelectorAll('.zoneEdit-pane');
             var last = panes.length ? panes[panes.length - 1] : null;
+            // Form mới (ô trống) -> quên dữ liệu đã nạp cho form cũ, lần mở tab sẽ nạp lại
+            Z.strPerson_Id = '';
+            Z.data = null;
+            Z.bDaSua = false;
             var wrap = document.createElement('div');
             wrap.innerHTML = Z.htmlPane();
             if (last) last.parentNode.insertBefore(wrap.firstChild, last.nextSibling);
@@ -315,6 +321,8 @@
         }
     };
 
+    // Gỡ sự kiện của bản cũ (nếu trình duyệt đang giữ bản trước khi cập nhật) để không bị gắn 2 lần
+    $(document).off('.zext');
     // Chuyển tab (phòng khi trang không có bộ chuyển tab chung) + nạp dữ liệu khi mở tab
     $(document).on('click.zext', '#zoneEdit .zoneEdit-tab', function () {
         var target = this.getAttribute('data-zetab');
@@ -348,14 +356,32 @@
         DeXuatHoSo.prototype._zeXTBoc = true;
     }
 
-    // #zoneEdit có thể được chèn muộn (zoneEditModal_inject.js thử lại mỗi 100ms) -> canh cho tới khi gắn được
-    var n = 0;
-    var t = setInterval(function () {
-        n++;
-        boc();
-        var daBoc = typeof DeXuatHoSo === 'function' && DeXuatHoSo.prototype._zeXTBoc;
-        if ((Z.ganTab() && daBoc) || n > 120) clearInterval(t);
-    }, 500);
+    // Bộ canh: #zoneEdit có thể được chèn muộn (zoneEditModal_inject.js thử lại mỗi 100ms) hoặc dựng lại
+    // khi mở lại màn (SPA), dexuathoso.js nạp lại thì DeXuatHoSo.prototype là bản mới -> phải bọc lại.
+    //  - Theo dõi DOM (MutationObserver, gom 300ms): thấy #zoneEdit chưa có tab thì gắn.
+    //  - Thêm vòng lặp 60s sau mỗi lần nạp màn để chắc chắn (trình duyệt cũ / sự kiện bị lỡ).
+    var tCanh = null, tGom = null;
+    Z.canh = function () {
+        var n = 0;
+        if (tCanh) clearInterval(tCanh);
+        tCanh = setInterval(function () {
+            n++;
+            boc();
+            Z.ganTab();
+            if (n > 120) { clearInterval(tCanh); tCanh = null; }
+        }, 500);
+    };
+    if (window.MutationObserver && document.body) {
+        new MutationObserver(function () {
+            if (tGom) return;
+            tGom = setTimeout(function () {
+                tGom = null;
+                var m = document.getElementById('zoneEdit');
+                if (m && !m.querySelector('[data-zetab="tabXetTuyen"]')) { boc(); Z.ganTab(); }
+            }, 300);
+        }).observe(document.body, { childList: true, subtree: true });
+    }
+    Z.canh();
 
     window.ZeXetTuyen = Z;
 })();
