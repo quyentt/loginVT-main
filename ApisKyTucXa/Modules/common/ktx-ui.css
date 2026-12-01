@@ -666,3 +666,39 @@ html body.skin-blue #main-content-wrapper .aps-kyTucXa #zoneBox_ToaNha .small-bo
     font-size: 11px;
     font-weight: normal;
 }
+
+/* =====================================================================
+   C. Chiều cao trang khớp nội dung (mọi màn KTX: .aps-kyTucXa, dashboard .ktxdb)
+   CSS chung (Custom_V1/styles.css) ép .content-wrapper min-height 10000px để phủ thanh ứng dụng
+   bên phải (aside.control-sidebar, absolute, ~2000px) → thanh cuộn trang dài gấp nhiều lần nội dung.
+   - Bỏ 10000px, tối thiểu bằng màn hình (header 60 + khoảng 10 + footer 30 + 5).
+   - Form Thêm/Sửa (.form-container) dàn theo nội dung, không absolute.
+   - Thanh ứng dụng phải: fixed + cuộn riêng; sidebar trái: cuộn riêng (ẩn vạch cuộn)
+     để không kéo dài .wrapper (overflow-y:auto) → không còn 2 thanh cuộn lồng nhau.
+   Dùng :has() nên chỉ có hiệu lực khi trang đang mở màn KTX.
+   ===================================================================== */
+.content-wrapper:has(.aps-kyTucXa, .ktxdb) {
+    min-height: calc(100vh - 105px) !important;
+    height: auto !important;
+}
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .form-container.box {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+}
+.wrapper:has(.aps-kyTucXa, .ktxdb) > .control-sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    height: 100vh !important;
+    overflow-y: auto !important;
+}
+.wrapper:has(.aps-kyTucXa, .ktxdb) > .main-sidebar {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    scrollbar-width: none !important;
+}
+.wrapper:has(.aps-kyTucXa, .ktxdb) > .main-sidebar::-webkit-scrollbar {
+    display: none !important;
+}
