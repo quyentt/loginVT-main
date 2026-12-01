@@ -633,6 +633,20 @@
     overflow-y: auto !important;
 }
 
+/* Đầu form: CSS chung khóa height 52px + line-height 52px + overflow hidden → với padding và nút X 36px,
+   tiêu đề bị đẩy xuống, nút bị cắt đáy. Cho tự cao theo nội dung, căn giữa dọc */
+#zoneEdit#zoneEdit > .box-header,
+#zonePhamVi#zonePhamVi > .box-header,
+#zoneSendEmail#zoneSendEmail > .box-header {
+    height: auto !important;
+    min-height: 60px !important;
+    line-height: normal !important;
+    overflow: visible !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    padding: 12px 20px !important;
+}
+
 /* ─── Responsive ─── */
 @media (max-width: 768px) {
     .aps-tt-ui.aps-tt-ui .area-search .item-search { flex: 1 1 100%; max-width: none; }
