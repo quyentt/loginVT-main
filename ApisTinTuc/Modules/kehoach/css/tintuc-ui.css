@@ -552,6 +552,59 @@
 .aps-tt-ui.aps-tt-ui #zoneEdit .tt-uutien label { color: #b45309 !important; }
 .aps-tt-ui.aps-tt-ui #zoneEdit .tt-uutien p { color: #92400e !important; opacity: .8; }
 
+/* Nhập tin: 7 điều kiện + nút Tìm kiếm chia đều 2 hàng x 4 ô */
+.aps-tt-ui.aps-tt-ui .aps-tintuc-detail .area-search .inputSearch {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px 16px;
+    align-items: end;
+}
+.aps-tt-ui.aps-tt-ui .aps-tintuc-detail .area-search .item-search {
+    max-width: none !important;
+    min-width: 0;
+}
+.aps-tt-ui.aps-tt-ui .aps-tintuc-detail .area-search .item-search.tt-search-btn .btn-search { width: 100%; justify-content: center; }
+@media (max-width: 992px) {
+    .aps-tt-ui.aps-tt-ui .aps-tintuc-detail .area-search .inputSearch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 576px) {
+    .aps-tt-ui.aps-tt-ui .aps-tintuc-detail .area-search .inputSearch { grid-template-columns: 1fr; }
+}
+
+/* Nút đóng (X) góc phải form: CSS toàn cục để chữ trắng (dành cho đầu form nền xanh) → trên nền trắng bị tàng hình.
+   Lặp id để thắng rule có id của indexi.aspx */
+#zoneEdit#zoneEdit > .box-header a.btn.btnClose,
+#zonePhamVi#zonePhamVi > .box-header a.btn.btnClose,
+#zoneSendEmail#zoneSendEmail > .box-header a.btn.btnClose {
+    width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    background: #fff !important;
+    color: #334155 !important;
+    opacity: 1 !important;
+}
+#zoneEdit#zoneEdit > .box-header a.btn.btnClose i,
+#zonePhamVi#zonePhamVi > .box-header a.btn.btnClose i,
+#zoneSendEmail#zoneSendEmail > .box-header a.btn.btnClose i {
+    color: #334155 !important;
+    font-size: 16px !important;
+    font-weight: 400 !important;
+}
+#zoneEdit#zoneEdit > .box-header a.btn.btnClose:hover,
+#zonePhamVi#zonePhamVi > .box-header a.btn.btnClose:hover,
+#zoneSendEmail#zoneSendEmail > .box-header a.btn.btnClose:hover {
+    background: #fef2f2 !important;
+    border-color: #fca5a5 !important;
+}
+#zoneEdit#zoneEdit > .box-header a.btn.btnClose:hover i,
+#zonePhamVi#zonePhamVi > .box-header a.btn.btnClose:hover i,
+#zoneSendEmail#zoneSendEmail > .box-header a.btn.btnClose:hover i { color: #dc2626 !important; }
+
 /* ─── Responsive ─── */
 @media (max-width: 768px) {
     .aps-tt-ui.aps-tt-ui .area-search .item-search { flex: 1 1 100%; max-width: none; }
