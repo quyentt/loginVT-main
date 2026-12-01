@@ -4255,6 +4255,8 @@ InBangDiem.prototype = {
             { header: "ĐTBTL Hệ 4", field: "DTBTICHLUYHE4TOANKHOA", type: "number", align: "center", group: TK },
             { header: "ĐTBTL Hệ 10", field: "DTBTICHLUYHE10TOANKHOA", type: "number", align: "center", group: TK },
             { header: "Số TCTL", field: "SOTCTICHLUYTOANKHOA", type: "number", align: "center", group: TK },
+            { header: "Tổng số ĐVHT/TC", field: "TONGSOTC", type: "number", align: "center", group: KQ },          // tổng TC trong phạm vi (DIEM_TONGHOPKETQUA.TONGSOTINCHI)
+            { header: "Tổng số ĐVHT/TC tích lũy", field: "SOTCDAT", type: "number", align: "center", group: KQ }, // TC đạt trong phạm vi (SOTCDAT)
             { header: "Số học phần học lại", field: "SOHPHOCLAI", type: "number", align: "center", group: KQ },
             { header: "Số học phần thi lại", field: "SOHPTHILAI", type: "number", align: "center", group: KQ },
             { header: "Điểm trung bình học tập hệ 10", field: "DTBCHE10", type: "number", align: "center", group: KQ },
