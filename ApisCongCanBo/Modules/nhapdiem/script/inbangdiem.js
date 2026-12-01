@@ -867,8 +867,9 @@ InBangDiem.prototype = {
             html += '<option value="'+ e.ID +'" name="undefined"> '+ e.TEN +'</option>'
         })
         $("#dropSearch_KhoaQuanLy_QD").html(html);
+        // Mặc định vẫn là khoa đầu như cũ: chọn khoa TRƯỚC rồi mới phát select2:select (nạp danh sách), nếu không lần nạp đầu lấy nhầm "Tất cả"
+        if (data.length > 1) $("#dropSearch_KhoaQuanLy_QD").val(data[0].ID).trigger("change");
         $("#dropSearch_KhoaQuanLy_QD").trigger({ type: 'select2:select' });
-        if (data.length != 1) $("#dropSearch_KhoaQuanLy_QD").val(data[0].ID).trigger("change");
     },
     // Giá trị khoa để lọc: chọn 1 khoa -> Id khoa đó; chọn "Tất cả khoa quản lý" -> các Id khoa được phân quyền, cách nhau dấu phẩy
     // (pkg_diem_baocao.LayDanhSachHoSoNhieuNganh / LayDanhSachNoMon nhận nhiều Id).
