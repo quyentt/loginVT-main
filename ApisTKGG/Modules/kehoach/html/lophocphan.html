@@ -112,6 +112,10 @@
                     </h3>
                     <div class="pull-right">
                         <a id="btnLopHocPhan" class="btn btn-default"><i class="fa fa-trash"></i> Xóa</a>
+                        <!-- [2026-12-01] Khôi phục nút như giao diện cũ (Đông Á): xử lý sẵn ở lophocphan.js -> PKG_KLGV_V2_TINHTOAN.ThucHienXacNhanTuDong cho các dòng đã tích -->
+                        <a class="btn btn-primary" id="btnXacNhanTuDong" href="#" title="Xác nhận tự động khối lượng cho các lớp học phần đã tích chọn">
+                            <i class="fa-solid fa-paper-plane"></i> Xác nhận tự động
+                        </a>
                         <a class="btn btn-danger" id="btnKhoaDuLieu" href="#">
                             <i class="fa-solid fa-nfc-lock"></i> Khóa
                             dữ liệu
@@ -715,7 +719,7 @@
         tryNext();
     })();
 </script>
-<script src="modules/kehoach/script/lophocphan.js?v=1.0.0.5"></script>
+<script src="modules/kehoach/script/lophocphan.js?v=1.0.0.6"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['LopHocPhan'] = new LopHocPhan();

@@ -398,6 +398,7 @@ LopHocPhan.prototype = {
                 edu.system.alert("Vui lòng chọn đối tượng!");
                 return;
             }
+            me._xacNhanTuDong = { tong: arrChecked_Id.length, loi: [] };
             edu.system.alert('<div id="zoneprocessXXXX"></div>');
             edu.system.genHTML_Progress("zoneprocessXXXX", arrChecked_Id.length);
             for (var i = 0; i < arrChecked_Id.length; i++) {
@@ -1279,16 +1280,15 @@ LopHocPhan.prototype = {
                 {
                     //"mDataProp": "GIANGVIEN",
                     "mRender": function (nRow, aData) {
-                        if (!aData.GIANGVIEN_ID) return ""
-                        var arrGiangVien_Id = [aData.GIANGVIEN_ID];
-                        var arrGiangVien = [aData.GIANGVIEN];
-                        if (aData.GIANGVIEN_ID.indexOf(',') != -1) {
-                            arrGiangVien_Id = aData.GIANGVIEN_ID.split(',');
-                            arrGiangVien = aData.GIANGVIEN.split(',');
-                        }
+                        // [2026-12-01] Chịu được dữ liệu thiếu: có GIANGVIEN_ID nhiều người nhưng GIANGVIEN (tên) null -> trước đây .split() lỗi,
+                        // cả bảng không vẽ được (Đông Á: lớp FL1219 N06 gán 2 định danh của cùng 1 GV, 1 định danh không có hồ sơ -> tên null).
+                        if (!aData.GIANGVIEN_ID) return "";
+                        var arrGiangVien_Id = String(aData.GIANGVIEN_ID).split(',');
+                        var arrGiangVien = String(aData.GIANGVIEN == null ? "" : aData.GIANGVIEN).split(',');
                         var row = '';
                         arrGiangVien_Id.forEach((e, i) => {
-                            row += '<a class="btn btn-default btnKhoiLuongCaNhan" id="' + aData.ID + '" name="' + e + '" title="' + arrGiangVien[i] + '">' + arrGiangVien[i] + '</a>';
+                            var strTen = $.trim(arrGiangVien[i] || "") || "(chưa có tên giảng viên)";
+                            row += '<a class="btn btn-default btnKhoiLuongCaNhan" id="' + aData.ID + '" name="' + $.trim(e) + '" title="' + strTen + '">' + strTen + '</a>';
                         })
                         return row;
                     }
@@ -2983,31 +2983,27 @@ LopHocPhan.prototype = {
             'strNguoiThucHien_Id': edu.system.userId,
         };
 
+        // [2026-12-01] Không bật "Thành công" từng dòng (đè mất thanh tiến trình -> tiến trình kẹt khi chọn nhiều dòng):
+        // gom lỗi, chạy xong báo tổng kết 1 lần rồi nạp lại danh sách
+        var kq = me._xacNhanTuDong || (me._xacNhanTuDong = { tong: 1, loi: [] });
+        var tenDong = function () {
+            var r = (me.dtLopHocPhan || []).find(function (x) { return x.ID == strKLGD_DuLieu_Id; });
+            return r ? edu.util.returnEmpty(r.DAOTAO_LOPHOCPHAN_TEN) : strKLGD_DuLieu_Id;
+        };
         edu.system.makeRequest({
             success: function (data) {
-                var strKeHoachXuLy_Id = obj_save.strId;
-                if (data.Success) {
-                    edu.system.alert("Thành công");
-                    //$("#lblKetQua" + obj.ID).html("Thành công");
-                    if (!obj_save.strId)
-                        strKeHoachXuLy_Id = data.Id;
-                }
-                else {
-                    edu.system.alert(data.Message);
-                    //$("#lblKetQua" + obj.ID).html(data.Message);
-                }
-                //$("#tblInputDanhSachNhanSu tbody tr").each(function () {
-                //    me.save_ThanhVien($(this).attr("name"), this.id.replace(/rm_row/g, ''), strKeHoachXuLy_Id);
-                //});
-                //me.getList_XacDinhPhamVi();
-                //me.toggle_form();
+                if (!data.Success) kq.loi.push(tenDong() + ": " + edu.util.returnEmpty(data.Message));
             },
             error: function (er) {
-                edu.system.alert(obj_save.action + " (er): " + JSON.stringify(er), "w");
+                kq.loi.push(tenDong() + ": " + (er && er.statusText ? er.statusText : JSON.stringify(er)));
             },
             complete: function () {
                 edu.system.start_Progress("zoneprocessXXXX", function () {
-                    //me.getList_XacDinhPhamVi();
+                    var iOk = kq.tong - kq.loi.length;
+                    if (kq.loi.length) edu.system.alert("Xác nhận tự động xong " + iOk + "/" + kq.tong + " lớp học phần. Lỗi:<br/>" + kq.loi.join("<br/>"), "w");
+                    else edu.system.alert("Đã xác nhận tự động " + kq.tong + " lớp học phần.", "s");
+                    me._xacNhanTuDong = null;
+                    me.getList_LopHocPhan();
                 });
             },
             type: 'POST',
