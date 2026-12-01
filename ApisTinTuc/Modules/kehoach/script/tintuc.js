@@ -872,7 +872,7 @@ TinTuc.prototype = {
                 {
                     "mData": "SOLUONG",
                     "mRender": function (nRow, aData) {
-                        return aData.TIEUDIEM == 1 ? "Quan trọng": "";
+                        return aData.TIEUDIEM == 1 ? '<span class="tt-badge uutien"><i class="fa-solid fa-star"></i> Quan trọng</span>' : "";
                     }
                 },
                 {
