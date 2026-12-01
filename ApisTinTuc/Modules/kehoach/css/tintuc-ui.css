@@ -171,9 +171,11 @@
 /* ─── Bảng ─── */
 .aps-tt-ui.aps-tt-ui .aps-table-select {
     margin-top: 0 !important;
-    max-height: calc(100vh - 330px);
-    min-height: 200px;
-    overflow: auto;
+    /* Không cố định chiều cao: bảng dài ra theo số dòng, trang tự cuộn như cũ; chỉ cuộn ngang khi bảng rộng hơn màn hình */
+    height: auto !important;
+    max-height: none !important;
+    overflow-x: auto;
+    overflow-y: visible;
     border: 1px solid var(--tt-border);
     border-radius: 10px;
 }
@@ -184,9 +186,6 @@
     border-spacing: 0;
 }
 .aps-tt-ui.aps-tt-ui .aps-table-select > .table > thead > tr > th {
-    position: sticky;
-    top: 0;
-    z-index: 2;
     background: #f1f5f9 !important;
     color: var(--tt-text) !important;
     font-size: 13px !important;
@@ -611,7 +610,6 @@
     .aps-tt-ui.aps-tt-ui .area-search .item-search.tt-search-btn .btn-search { width: 100%; justify-content: center; }
     .aps-tt-ui.aps-tt-ui .aps-danhsach > .box-header .box-tools { width: 100%; }
     .aps-tt-ui.aps-tt-ui .aps-danhsach > .box-header .box-tools .btn { flex: 1; justify-content: center; }
-    .aps-tt-ui.aps-tt-ui .aps-table-select { max-height: none; }
     .aps-tt-ui.aps-tt-ui #zoneEdit .aps-form-item { flex-direction: column; align-items: stretch; }
     .aps-tt-ui.aps-tt-ui #zoneEdit .aps-form-item > div { width: 100%; }
     .aps-tt-ui.aps-tt-ui .box-tools .btn,
