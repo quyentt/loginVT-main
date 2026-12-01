@@ -21,6 +21,12 @@
     #zoneMauBaoCao .mb-btn-light:hover { border-color: var(--mb-primary); color: var(--mb-primary); }
     #zoneMauBaoCao .mb-btn-danger { background: #fff; border-color: #fecaca; color: var(--mb-danger); height: 30px; padding: 0 10px; font-size: 12.5px; }
     #zoneMauBaoCao .mb-btn-danger:hover { background: #fef2f2; }
+    #zoneMauBaoCao .mb-btn-sm { height: 30px; padding: 0 10px; font-size: 12.5px; font-weight: 600; }
+    #zoneMauBaoCao #btnMb_SuaTen { margin-left: auto; flex: none; }
+    #zoneMauBaoCao .mb-sua-ten { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+    #zoneMauBaoCao .mb-sua-ten .mb-input { flex: 1; min-width: 0; height: 32px; font-weight: 600; }
+    #zoneMauBaoCao .mb-btn-go-het { height: 38px; flex: none; }
+    #zoneMauBaoCao .mb-btn:disabled { opacity: .55; cursor: not-allowed; }
     #zoneMauBaoCao .mb-btn:disabled { opacity: .55; cursor: not-allowed; }
     #zoneMauBaoCao .mb-list { max-height: 640px; overflow: auto; }
     #zoneMauBaoCao .mb-item { display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left; padding: 10px 16px; border: 0; border-bottom: 1px solid #f1f5f9; background: #fff; cursor: pointer; font: inherit; color: var(--mb-text); }
@@ -153,7 +159,7 @@
             <div class="mb-card" id="zoneMb_ChiTiet">
                 <div class="mb-placeholder" id="zoneMb_ChuaChon"><i class="fa fa-hand-o-left"></i>Chọn một mẫu báo cáo ở danh sách bên trái.</div>
                 <div id="zoneMb_DaChon" style="display:none">
-                    <div class="mb-card-head"><i class="fa fa-info-circle"></i> <span id="lblMb_TenMau"></span></div>
+                    <div class="mb-card-head" id="zoneMb_TieuDe"><i class="fa fa-info-circle"></i> <span id="lblMb_TenMau"></span><button type="button" class="mb-btn mb-btn-light mb-btn-sm" id="btnMb_SuaTen" title="Sửa tên hiển thị của mẫu"><i class="fa fa-pencil"></i> Sửa tên</button><span class="mb-sua-ten" id="zoneMb_SuaTen" style="display:none"><input type="text" class="mb-input" id="txtMb_TenMoi" maxlength="500" aria-label="Tên mẫu mới" /><button type="button" class="mb-btn mb-btn-primary mb-btn-sm" id="btnMb_LuuTen"><i class="fa fa-check"></i> Lưu</button><button type="button" class="mb-btn mb-btn-light mb-btn-sm" id="btnMb_HuyTen">Hủy</button></span></div>
                     <div class="mb-card-body">
                         <dl class="mb-info" id="zoneMb_ThongTin"></dl>
                     </div>
@@ -206,6 +212,7 @@
                         <div class="mb-search" style="margin-bottom:8px">
                             <input type="text" class="mb-input" id="txtMb_LocNguoiDung" placeholder="Lọc người đã được gán (tài khoản, họ tên, chức năng)" />
                             <button type="button" class="mb-btn mb-btn-light" id="btnMb_LocNguoiDung"><i class="fa fa-filter"></i> Lọc</button>
+                            <button type="button" class="mb-btn mb-btn-danger mb-btn-go-het" id="btnMb_GoTatCaND" title="Gỡ quyền dùng mẫu này của toàn bộ người dùng"><i class="fa fa-trash"></i> Gỡ tất cả</button>
                         </div>
                         <div class="mb-table-wrap">
                             <table class="mb-table">
@@ -277,7 +284,7 @@
     </div>
 </section>
 <script src="modules/phanquyen/script/maubaocao_thamso.js?v=1.0.0.2"></script>
-<script src="modules/phanquyen/script/maubaocao.js?v=1.0.1.3"></script>
+<script src="modules/phanquyen/script/maubaocao.js?v=1.0.1.4"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['MauBaoCao'] = new MauBaoCao();

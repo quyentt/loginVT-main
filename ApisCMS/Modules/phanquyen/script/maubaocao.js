@@ -98,6 +98,14 @@ MauBaoCao.prototype = {
         $("#btnMb_NDTruoc").click(function () { if (me.iTrangND > 1) { me.iTrangND--; me.getList_NguoiDungTheoMau(); } });
         $("#btnMb_NDSau").click(function () { if (me.iTrangND * me.iSoDong < me.iTongND) { me.iTrangND++; me.getList_NguoiDungTheoMau(); } });
         $("#tblMb_NguoiDung").on("click", ".btnMb_XoaND", function () { me.delete_NguoiDung($(this).attr("data-id")); });
+        $("#btnMb_GoTatCaND").click(function () { me.goTatCaNguoiDung(); });
+        $("#btnMb_SuaTen").click(function () { me.batSuaTen(true); });
+        $("#btnMb_HuyTen").click(function () { me.batSuaTen(false); });
+        $("#btnMb_LuuTen").click(function () { me.luuTenMau(); });
+        $("#txtMb_TenMoi").keydown(function (e) {
+            if (e.which === 13) { e.preventDefault(); me.luuTenMau(); }
+            else if (e.which === 27) { e.preventDefault(); me.batSuaTen(false); }
+        });
 
         // Xuất
         $("#btnMb_Xuat").click(function () { me.xuatBaoCao(); });
@@ -281,6 +289,7 @@ MauBaoCao.prototype = {
     genThongTin: function () {
         var me = this;
         var m = me.objMau, ts = me.timThamSo(m);
+        me.batSuaTen(false);
         $("#lblMb_TenMau").text(m.TENHIENTHI || m.TEN || m.MA).attr("data-mb-tip", m.ID);
         var dong = function (nhan, giatri) { return '<dt>' + nhan + '</dt><dd>' + giatri + '</dd>'; };
         var html = '';
@@ -705,7 +714,8 @@ MauBaoCao.prototype = {
         var me = this;
         edu.system.confirm("Gỡ quyền dùng mẫu này của người dùng đã chọn?");
         $("#btnYes").off("click").on("click", function () {
-            var obj_delete = { 'action': 'CMS_PhanQuyen_MauImport/Xoa', 'strIds': strId, 'strNguoiThucHien_Id': edu.system.userId };
+            // strNguoiTao_Id = người thực hiện, thủ tục ghi vào PHANQUYEN_MAUIMPORT_LS
+            var obj_delete = { 'action': 'CMS_PhanQuyen_MauImport/Xoa', 'strIds': strId, 'strNguoiTao_Id': edu.system.userId, 'strNguoiThucHien_Id': edu.system.userId };
             edu.system.makeRequest({
                 success: function (data) {
                     if (data.Success) {
@@ -719,6 +729,114 @@ MauBaoCao.prototype = {
                 type: 'POST', action: obj_delete.action, contentType: true, data: obj_delete, fakedb: []
             }, false, false, false, null);
         });
+    },
+    // Gỡ quyền dùng mẫu của toàn bộ người dùng: lấy hết dòng gán rồi xóa theo lô (ParamIds VARCHAR2 4000 → 100 ID/lần)
+    goTatCaNguoiDung: function () {
+        var me = this;
+        if (!me.objMau) return;
+        var objMau = me.objMau;
+        var strTen = objMau.TENHIENTHI || objMau.TEN || objMau.MA;
+        me.goiApi(me.A_ND_THEOMAU, 'LayDSNguoiDung_TheoMau', {
+            'strMauImport_Id': objMau.ID, 'strTuKhoa': '', 'pageIndex': 1, 'pageSize': 100000
+        }, function (data) {
+            var dsId = (data.Data || []).map(function (e) { return e.ID; }).filter(function (x) { return x; });
+            if (!dsId.length) { edu.system.alert("Mẫu này chưa gán cho người dùng nào."); return; }
+            edu.system.confirm("Gỡ quyền dùng mẫu <b>" + me.esc(strTen) + "</b> của <b>toàn bộ " + dsId.length + " người dùng</b>?<br>Quyền theo vai trò giữ nguyên. Lịch sử gỡ được lưu ở PHANQUYEN_MAUIMPORT_LS.");
+            $("#btnYes").off("click").on("click", function () {
+                var lo = [], i;
+                for (i = 0; i < dsId.length; i += 100) lo.push(dsId.slice(i, i + 100));
+                var nut = $("#btnMb_GoTatCaND"), htmlNut = nut.html(), daGo = 0, iLo = 0;
+                nut.prop("disabled", true);
+                var xong = function (strLoi) {
+                    nut.prop("disabled", false).html(htmlNut);
+                    me.getList_NguoiDungTheoMau();
+                    me.capNhatDem();
+                    if (strLoi) edu.system.alert("Đã gỡ " + daGo + "/" + dsId.length + " người dùng, dừng vì lỗi: " + me.esc(strLoi), "w");
+                    else edu.system.alert("Đã gỡ quyền của " + daGo + " người dùng.", "s");
+                };
+                var goLo = function () {
+                    if (iLo >= lo.length) { xong(""); return; }
+                    nut.html('<i class="fa fa-spinner fa-spin"></i> Đang gỡ ' + daGo + '/' + dsId.length);
+                    var obj = { 'action': 'CMS_PhanQuyen_MauImport/Xoa', 'strIds': lo[iLo].join(','), 'strNguoiTao_Id': edu.system.userId, 'strNguoiThucHien_Id': edu.system.userId };
+                    edu.system.makeRequest({
+                        success: function (d) {
+                            if (d.Success) { daGo += lo[iLo].length; iLo++; goLo(); }
+                            else xong(d.Message || "không rõ");
+                        },
+                        error: function (er) { xong(JSON.stringify(er)); },
+                        type: 'POST', action: obj.action, contentType: true, data: obj, fakedb: []
+                    }, false, false, false, null);
+                };
+                goLo();
+            });
+        });
+    },
+
+    /*------------------------------------------
+    --Discription: Sửa tên hiển thị mẫu (THONGTIN1 của CHUNG_DULIEUDANHMUC) qua API có sẵn CMS_DanhMucDuLieu
+    -------------------------------------------*/
+    batSuaTen: function (bat) {
+        var me = this;
+        if (bat && me.objMau) {
+            $("#txtMb_TenMoi").val(me.objMau.TENHIENTHI || me.objMau.TEN || '');
+            $("#lblMb_TenMau, #btnMb_SuaTen").hide();
+            $("#zoneMb_SuaTen").css("display", "flex");
+            $("#txtMb_TenMoi").focus().select();
+        } else {
+            $("#zoneMb_SuaTen").hide();
+            $("#lblMb_TenMau, #btnMb_SuaTen").show();
+        }
+    },
+    luuTenMau: function () {
+        var me = this;
+        if (!me.objMau) return;
+        var strId = me.objMau.ID, strTenMoi = $.trim($("#txtMb_TenMoi").val());
+        if (!strTenMoi) { edu.system.alert("Vui lòng nhập tên mẫu!"); return; }
+        if (strTenMoi === (me.objMau.TENHIENTHI || '')) { me.batSuaTen(false); return; }
+        var nut = $("#btnMb_LuuTen").prop("disabled", true);
+        var loi = function (s) { nut.prop("disabled", false); edu.system.alert(s, "w"); };
+        // SuaDuLieuDanhMuc ghi đè cả dòng → lấy chi tiết hiện tại rồi gửi lại nguyên, chỉ đổi THONGTIN1
+        var obj_ct = { 'action': 'CMS_DanhMucDuLieu/LayChiTiet', 'type': 'GET', 'strId': strId, 'strTieuChiSapXep': '' };
+        edu.system.makeRequest({
+            success: function (data) {
+                var r = data.Success && data.Data ? (Array.isArray(data.Data) ? data.Data[0] : data.Data) : null;
+                if (!r) { loi("CMS_DanhMucDuLieu/LayChiTiet: " + (data.Message || "không đọc được dòng mẫu")); return; }
+                var v = function (k) { var x = r[k]; if (x === undefined) x = r[k.toLowerCase()]; return x == null ? "" : String(x); };
+                var so = function (k) { var x = parseFloat(v(k)); return isNaN(x) ? 0 : x; };
+                if (v("ID") && v("ID") !== strId) { loi("Dòng đọc về không khớp mẫu đang chọn."); return; }
+                var obj = {
+                    'action': 'CMS_DanhMucDuLieu/CapNhat',
+                    'strId': strId,
+                    'strTen': v("TEN"),
+                    'strMa': v("MA"),
+                    'strQuanHeCha_Id': v("QUANHECHA_ID"),
+                    'strChung_TenDanhMuc_Id': v("CHUNG_TENDANHMUC_ID"),
+                    'dHeSo1': so("HESO1"), 'dHeSo2': so("HESO2"), 'dHeSo3': so("HESO3"),
+                    'strThongTin1': strTenMoi,
+                    'strThongTin2': v("THONGTIN2"), 'strThongTin3': v("THONGTIN3"), 'strThongTin4': v("THONGTIN4"),
+                    'strThongTin5': v("THONGTIN5"), 'strThongTin6': v("THONGTIN6"), 'strThongTin7': v("THONGTIN7"), 'strThongTin8': v("THONGTIN8"),
+                    'strMoTa': v("MOTA"),
+                    'dTrangThai': so("TRANGTHAI"),
+                    'strNguoiThucHien_Id': edu.system.userId
+                };
+                if (!obj.strMa || !obj.strChung_TenDanhMuc_Id) { loi("Thiếu mã / danh mục của mẫu, không sửa để tránh mất dữ liệu."); return; }
+                edu.system.makeRequest({
+                    success: function (d) {
+                        nut.prop("disabled", false);
+                        if (!d.Success) { edu.system.alert("CMS_DanhMucDuLieu/CapNhat: " + d.Message, "w"); return; }
+                        [me.objMau].concat(me.dtMauTatCa || [], me.dtMau || []).forEach(function (e) { if (e && e.ID === strId) e.TENHIENTHI = strTenMoi; });
+                        $("#lblMb_TenMau").text(strTenMoi);
+                        me.batSuaTen(false);
+                        me.locMau();
+                        edu.system.alert("Đã đổi tên mẫu. Màn in báo cáo cần F5 để thấy tên mới.", "s");
+                    },
+                    error: function (er) { loi("CMS_DanhMucDuLieu/CapNhat (er): " + JSON.stringify(er)); },
+                    type: 'POST', action: obj.action, contentType: true, data: obj, fakedb: []
+                }, false, false, false, null);
+            },
+            error: function (er) { loi("CMS_DanhMucDuLieu/LayChiTiet (er): " + JSON.stringify(er)); },
+            type: 'GET', action: obj_ct.action, contentType: true, data: obj_ct, fakedb: []
+        }, false, false, false, null);
     },
     // Cập nhật số vai trò / người trên danh sách mẫu mà không tải lại cả trang
     capNhatDem: function () {
