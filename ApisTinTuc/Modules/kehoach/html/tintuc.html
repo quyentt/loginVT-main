@@ -81,7 +81,17 @@
         display: none !important;
     }
 </style>
-<link rel="stylesheet" href="modules/kehoach/css/tintuc-ui.css?v=1.0.0.0" />
+<script>
+    // Nạp CSS chung của module Tin tức (link tĩnh không được trình nạp màn hình thêm tiền tố ApisTinTuc/ như <script>)
+    (function () {
+        if (document.getElementById('tintuc-ui-css')) return;
+        var l = document.createElement('link');
+        l.id = 'tintuc-ui-css';
+        l.rel = 'stylesheet';
+        l.href = ((window.edu && edu.system && edu.system.appCode) ? edu.system.appCode + '/' : '') + 'modules/kehoach/css/tintuc-ui.css?v=1.0.0.1';
+        document.head.appendChild(l);
+    })();
+</script>
 <section class="content aps-tintuc aps-tt-ui">
     <div class="row aps-tintuc-detail">
         <div class="zone-bus" id="zonebatdau">
