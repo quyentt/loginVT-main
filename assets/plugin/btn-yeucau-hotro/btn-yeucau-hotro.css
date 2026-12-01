@@ -209,20 +209,14 @@
 .yh-ngucanh .yh-item__ma { margin-left: auto; }
 .yh-ngucanh .yh-tag { align-self: center; }
 
-/* ---------- Hướng dẫn dạng slide (lần đầu bấm "Tạo yêu cầu mới") ---------- */
+/* ---------- Thông báo lần đầu: tài khoản chưa từng gửi yêu cầu (11/11, thay hướng dẫn dạng slide) ---------- */
 .yh-hd__box { width: min(480px, 100%); }
-.yh-hd__than { padding: 24px 24px 8px; text-align: center; min-height: 230px; }
-.yh-hd__icon { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center;
-    background: var(--ums-blue-l, #e8f0ff); color: var(--ums-blue, #0d6efd); font-size: 28px; }
+.yh-hd__than { padding: 24px 24px 12px; text-align: center; }
+.yh-hd__tieu { padding: 14px 16px; font-size: 18px; letter-spacing: .3px; text-transform: uppercase; }
+.yh-hd__tieu > i { font-size: 22px; color: #ffc53d; }
 .yh-hd__than h3 { margin: 0 0 8px; font-size: 17px; color: var(--ums-navy, #223771); }
 .yh-hd__than p { margin: 0; font-size: 14px; line-height: 1.55; }
-.yh-hd__ghi { display: flex; gap: 8px; margin-top: 14px; padding: 8px 10px; border-radius: 8px; text-align: left;
-    background: #f4f6fb; color: var(--ums-ink-2, #47536a); font-size: 12px; }
-.yh-hd__ghi i { margin-top: 2px; color: var(--ums-blue, #0d6efd); }
-.yh-hd__cham { display: flex; justify-content: center; gap: 6px; padding: 6px 0 12px; }
-.yh-hd__cham i { width: 8px; height: 8px; border-radius: 50%; background: var(--ums-line, #d8dee9); }
-.yh-hd__cham i.is-on { background: var(--ums-navy, #223771); }
-.yh-hd .yh-btn[hidden] { display: none; }
+a.yh-btn, a.yh-btn:hover { text-decoration: none; }
 
 /* ---------- Gợi ý bấm "Allow" khi trình duyệt hỏi chia sẻ tab ---------- */
 .yh-goiy {
