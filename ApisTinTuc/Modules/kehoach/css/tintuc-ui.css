@@ -586,6 +586,11 @@
     background: #fff !important;
     color: #334155 !important;
     opacity: 1 !important;
+    /* CSS toàn cục: position absolute; top 15px; right 5px → lệch xuống, sát mép. Đưa về flex của header */
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    margin: 0 !important;
 }
 #zoneEdit#zoneEdit > .box-header a.btn.btnClose i,
 #zonePhamVi#zonePhamVi > .box-header a.btn.btnClose i,
@@ -603,6 +608,30 @@
 #zoneEdit#zoneEdit > .box-header a.btn.btnClose:hover i,
 #zonePhamVi#zonePhamVi > .box-header a.btn.btnClose:hover i,
 #zoneSendEmail#zoneSendEmail > .box-header a.btn.btnClose:hover i { color: #dc2626 !important; }
+
+/* ─── Chiều cao trang khớp nội dung (chỉ khi đang ở màn Tin tức) ───
+   CSS chung ép .content-wrapper min-height 10000px (để phủ thanh ứng dụng bên phải aside.control-sidebar
+   position absolute cao ~2200px) → thanh cuộn trang dài gấp nhiều lần form. Ở màn này:
+   - bỏ 10000px, chỉ tối thiểu bằng màn hình;
+   - form Thêm/Sửa (add-absolue = position absolute, không đẩy chiều cao) về position relative — danh sách đã ẩn khi mở form;
+   - thanh ứng dụng bên phải thành fixed + cuộn riêng để không kéo dài .wrapper. */
+.content-wrapper:has(.aps-tt-ui) {
+    min-height: calc(100vh - 100px) !important;
+    height: auto !important;
+}
+.aps-tt-ui.aps-tt-ui .zone-bus.form-container {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+}
+.wrapper:has(.aps-tt-ui) > .control-sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    height: 100vh !important;
+    overflow-y: auto !important;
+}
 
 /* ─── Responsive ─── */
 @media (max-width: 768px) {
