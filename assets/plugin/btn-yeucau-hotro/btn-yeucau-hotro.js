@@ -1086,6 +1086,59 @@
         canhDialog.fab = b;
         canhDialog();
         batDauHoi();
+        batTranh();
+    }
+
+    /* ---------- Tránh nút khác (1/12/2026, Đông Á): nút nổi ở góc phải dưới hay che nút cố định của màn (vd "Lưu" .btn-save-fixed ở
+       Thu hồ sơ / Phân lớp, right/bottom 20px) và nút cuối hộp thoại (modal). Cứ ~0,7 s dò ô của nút nổi: có nút bấm được (button, a,
+       input, .btn...) nằm trong khung cố định (position fixed/sticky: nút nổi của màn, modal) thì nhấc nút nổi lên trên nó; hết vướng
+       thì hạ về chỗ cũ. Nội dung cuộn bình thường (bảng, danh sách) không tính để nút không nhảy khi cuộn. ---------- */
+    var TRANH = { hen: null, cach: 10, goc: 18 };
+    function khungCoDinh(e) {
+        for (var n = e; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+            var p = global.getComputedStyle(n).position;
+            if (p === 'fixed' || p === 'sticky') return n;
+        }
+        return null;
+    }
+    function vatCan(x, y, fab) {
+        var ds = document.elementsFromPoint ? document.elementsFromPoint(x, y) : [];
+        for (var i = 0; i < ds.length; i++) {
+            var e = ds[i];
+            if (e === fab || fab.contains(e) || !e.closest) continue;
+            if (e.closest('[class*="yh-"]')) continue;
+            var b = e.closest('button, a[href], input, select, textarea, [role="button"], .btn, .btn-save');
+            if (!b || b === document.body) continue;
+            var k = khungCoDinh(b);
+            if (!k) continue;
+            /* nút nằm trong khung cố định nhỏ (vd div .btn-save-fixed bọc thẻ a) → lấy cả khung; khung to (modal cả màn) → lấy riêng nút */
+            var rk = k.getBoundingClientRect(), r = (rk.width < global.innerWidth / 2 && rk.height < global.innerHeight / 3) ? rk : b.getBoundingClientRect();
+            if (r.width < 4 || r.height < 4) continue;
+            return r;
+        }
+        return null;
+    }
+    function tranhCho() {
+        var fab = canhDialog.fab;
+        if (!fab || !fab.isConnected || fab.hidden || document.hidden) return;
+        var w = fab.offsetWidth || 150, h = fab.offsetHeight || 40, W = global.innerWidth, H = global.innerHeight;
+        var day = TRANH.goc, trai = W - TRANH.goc - w;
+        for (var lan = 0; lan < 6; lan++) {
+            var tren = H - day - h, cao = null;
+            [[trai + 4, tren + 4], [trai + w - 4, tren + 4], [trai + w / 2, tren + h / 2], [trai + 4, tren + h - 4], [trai + w - 4, tren + h - 4]].forEach(function (p) {
+                var r = vatCan(p[0], p[1], fab);
+                if (r && (cao === null || r.top < cao)) cao = r.top;
+            });
+            if (cao === null) break;
+            day = Math.max(day + 1, Math.ceil(H - cao + TRANH.cach));
+            if (day > H * 0.6) { day = TRANH.goc; break; }   // vướng tới quá nửa màn: thôi, về chỗ cũ
+        }
+        var v = day === TRANH.goc ? '' : day + 'px';
+        if (fab.style.bottom !== v) fab.style.bottom = v;
+    }
+    function batTranh() {
+        if (!TRANH.hen) TRANH.hen = setInterval(function () { try { tranhCho(); } catch (ex) { } }, 700);
+        try { tranhCho(); } catch (ex) { }
     }
 
     /* Hỗ trợ dò lỗi ảnh chụp: btnYeuCauHoTro.taiAnh() trên console khi popup đang mở → tải ảnh trong popup về máy

@@ -13,7 +13,7 @@
     background: var(--ums-navy, #223771); color: #fff;
     font: 600 13px/1 var(--ums-font, Arial, Helvetica, sans-serif);
     box-shadow: 0 6px 18px rgba(15, 23, 42, .25);
-    transition: transform .15s ease, box-shadow .15s ease;
+    transition: transform .15s ease, box-shadow .15s ease, bottom .2s ease;   /* bottom: JS nhấc nút lên khi vướng nút cố định của màn (1/12/2026) */
 }
 .yh-fab i { font-size: 16px; }
 .yh-fab:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(15, 23, 42, .3); }
