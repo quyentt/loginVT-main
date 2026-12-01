@@ -2336,6 +2336,38 @@ systemroot.prototype = {
     -- discription: Render data into <Select2_combo>
     -- date: 02/06/2018
    */
+    /* [2026-12-01] O chon co nhieu dong TRUNG TEN (vd "Hoc thuc hanh/thuc tap ngoai truong" x6, CTDT cung ten giua cac khoa) -> tu ghep ma
+       vao sau ten cac dong trung: "Ten (Ma)". Ma lay theo renderInfor.code, khong co thi cot MA / MA... / ..._MA dau tien co gia tri.
+       Ten khong trung giu nguyen; ten da chua ma thi thoi. Goi trong loadToCombo_data (bindData) nen ap cho moi o chon dung ham nay. */
+    ghepMaKhiTrungTen: function (strDrop, data, strId, strCode) {
+        try {
+            if (!data || data.length < 2 || !strId) return;
+            var $o = $(strDrop).find("option").filter(function () { return this.value !== "" && this.value !== "SELECTALL"; });
+            if ($o.length < 2) return;
+            var dem = {}, coTrung = false, k;
+            $o.each(function () { var t = $.trim($(this).text()).toLowerCase(); dem[t] = (dem[t] || 0) + 1; });
+            for (k in dem) if (dem[k] > 1) { coTrung = true; break; }
+            if (!coTrung) return;
+            var theoId = {};
+            for (var i = 0; i < data.length; i++) if (data[i] && data[i][strId] != null) theoId[String(data[i][strId])] = data[i];
+            var giaTri = function (v) { return v == null ? "" : String(v).trim(); };
+            var layMa = function (r) {
+                if (strCode && giaTri(r[strCode])) return giaTri(r[strCode]);
+                if (giaTri(r.MA)) return giaTri(r.MA);
+                for (var key in r) if ((/^MA[A-Z_]+$/.test(key) || /_MA$/.test(key)) && key !== "MAU" && giaTri(r[key])) return giaTri(r[key]);
+                return "";
+            };
+            $o.each(function () {
+                var t = $.trim($(this).text());
+                if (dem[t.toLowerCase()] < 2) return;
+                var r = theoId[String(this.value)];
+                if (!r) return;
+                var ma = layMa(r);
+                if (!ma || t.indexOf(ma) >= 0) return;
+                $(this).text(t + " (" + ma + ")");
+            });
+        } catch (ex) { }
+    },
     loadToCombo_data: function (obj) {
         var me = this;
         var render_places = obj.renderPlace;
@@ -2497,6 +2529,7 @@ systemroot.prototype = {
         function bindData() {
 
             $(dropToGen).html(getList);//fill data
+            me.ghepMaKhiTrungTen(dropToGen, data, id, code); // [2026-12-01] ten trung -> ghep ma
 
             if ($(dropToGen).attr("multiple") !== undefined) {
                 $(dropToGen).val("").trigger("change");
