@@ -210,6 +210,14 @@
 .aps-tt-ui.aps-tt-ui .aps-table-select > .table > tbody > tr:nth-child(even) > td { background: #fafbfd !important; }
 .aps-tt-ui.aps-tt-ui .aps-table-select > .table > tbody > tr:hover > td { background: var(--tt-sky) !important; }
 .aps-tt-ui.aps-tt-ui .aps-table-select > .table > tbody > tr > td:nth-child(2) { font-weight: 600; }
+/* Nhập tin có 14 cột: giữ cột Tiêu đề đủ rộng (trước bị ép, chữ rớt từng từ), các cột ngắn không xuống dòng */
+.aps-tt-ui.aps-tt-ui #tblTinTuc > tbody > tr > td:nth-child(2) { min-width: 300px; max-width: 460px; white-space: normal; }
+.aps-tt-ui.aps-tt-ui #tblTinTuc > tbody > tr > td:nth-child(3) { min-width: 140px; }
+.aps-tt-ui.aps-tt-ui #tblTinTuc > tbody > tr > td:nth-child(6) { min-width: 180px; }
+.aps-tt-ui.aps-tt-ui #tblTinTuc > tbody > tr > td:nth-child(4),
+.aps-tt-ui.aps-tt-ui #tblTinTuc > tbody > tr > td:nth-child(5),
+.aps-tt-ui.aps-tt-ui #tblTinTuc > tbody > tr > td:nth-child(9) { white-space: nowrap; }
+.aps-tt-ui.aps-tt-ui #tblBanTin > tbody > tr > td:nth-child(2) { min-width: 260px; }
 /* Trạng thái rỗng (systemroot sinh 1 ô colspan) */
 .aps-tt-ui.aps-tt-ui .aps-table-select > .table > tbody > tr > td[colspan] {
     text-align: center !important;
@@ -349,6 +357,93 @@
     border-radius: 6px;
 }
 
+/* Clearfix ::before/::after của AdminLTE thành phần tử flex làm tiêu đề + nút dồn vào giữa */
+.aps-tt-ui.aps-tt-ui .aps-danhsach > .box-header::before,
+.aps-tt-ui.aps-tt-ui .aps-danhsach > .box-header::after,
+.aps-tt-ui.aps-tt-ui .zone-bus.form-container > .box-header::before,
+.aps-tt-ui.aps-tt-ui .zone-bus.form-container > .box-header::after,
+.aps-tt-ui.aps-tt-ui .zone-bus.form-container > .box-footer::before,
+.aps-tt-ui.aps-tt-ui .zone-bus.form-container > .box-footer::after,
+.aps-tt-ui.aps-tt-ui .area-search .inputSearch::before,
+.aps-tt-ui.aps-tt-ui .area-search .inputSearch::after {
+    display: none !important;
+    content: none !important;
+}
+.aps-tt-ui.aps-tt-ui .aps-danhsach > .box-header .box-tools { margin-left: auto !important; }
+
+/* indexi.aspx dựng file đính kèm bằng ul.mailbox-attachments (khác uploadfile.js) → chip gọn */
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .mailbox-attachments {
+    display: flex !important;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin: 0 !important;
+    padding: 0 !important;
+    list-style: none;
+}
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .mailbox-attachments > li {
+    float: none !important;
+    width: auto !important;
+    min-height: 0 !important;
+    height: 30px !important;
+    max-width: 230px;
+    margin: 0 !important;
+    padding: 0 10px !important;
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--tt-border) !important;
+    border-radius: 8px !important;
+    background: var(--tt-soft) !important;
+    box-shadow: none !important;
+    cursor: pointer;
+}
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .mailbox-attachments > li:hover {
+    border-color: var(--tt-primary) !important;
+    background: var(--tt-sky) !important;
+}
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .mailbox-attachment-icon {
+    display: inline-flex !important;
+    align-items: center;
+    width: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 16px !important;
+    line-height: 1 !important;
+    background: none !important;
+    border: 0 !important;
+}
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .mailbox-attachment-icon i {
+    font-size: 16px !important;
+    line-height: 1 !important;
+    cursor: pointer;
+}
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .mailbox-attachment-icon i[class*=pdf] { color: #dc2626 !important; }
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .mailbox-attachment-icon i[class*=word] { color: #2563eb !important; }
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .mailbox-attachment-icon i[class*=excel] { color: #16a34a !important; }
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .mailbox-attachment-icon i[class*=image] { color: #7c3aed !important; }
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .mailbox-attachment-info {
+    padding: 0 !important;
+    margin: 0 !important;
+    background: none !important;
+    border: 0 !important;
+    min-width: 0;
+}
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .mailbox-attachment-name {
+    display: block !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: #1e3a8a !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 190px;
+    line-height: 1.2 !important;
+    text-align: left !important;
+}
+
 /* ─── Form Thêm/Sửa ─── */
 .aps-tt-ui.aps-tt-ui .zone-bus.form-container > .box-header {
     background: #fff !important;
@@ -433,6 +528,8 @@
     margin-bottom: 16px !important;
 }
 .aps-tt-ui.aps-tt-ui #zoneEdit .box-body > .row > .col > .box.box-solid > .box-header {
+    background: #fff !important;
+    border-radius: 8px 8px 0 0 !important;
     padding: 12px 16px !important;
     border-bottom: 1px solid var(--tt-border) !important;
 }
