@@ -1452,8 +1452,8 @@ var obj_save = {
                 edu.system.alert("CMS_UngDung/LayDanhSach (ex): " + JSON.stringify(er), "w");
 
             },
-            type: 'GET',
-            action: 'CMS_UngDung/LayDanhSach',
+            type: 'POST',
+            action: obj_save.action,
 
             contentType: true,
 
