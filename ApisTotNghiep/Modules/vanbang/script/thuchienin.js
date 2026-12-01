@@ -22,6 +22,7 @@ ThucHienIn.prototype = {
     dtPhoi_current: [],
     dtLastData: [],
     strLastZone: '',
+    _iLanTim: 0, // tăng mỗi lần Tìm kiếm — chặn kết quả kiểm tra "chưa gán mẫu" của lần tìm cũ ghi đè thông báo
 
     init: function () {
         var me = this;
@@ -95,6 +96,8 @@ ThucHienIn.prototype = {
             if (x.length > 0) {
                 me.printHTML(x[0].id);
                 me.save_InBang(x[0].id.substring(6));
+            } else {
+                me._baoChuaCoPhoi();
             }
         });
         async function saveAsImage() {
@@ -123,6 +126,8 @@ ThucHienIn.prototype = {
             if (x.length > 0) {
                 me.printHTML("zoneMotherPhoi");
                 // me.save_InBang(x[0].id.substring(6));
+            } else {
+                me._baoChuaCoPhoi();
             }
         });
 
@@ -172,8 +177,38 @@ ThucHienIn.prototype = {
     -------------------------------------------*/
     getList_ThucHienIn: function () {
         var me = this;
+        me._iLanTim++;
+        var obj_list = me._thamSoDanhSach();
+        //
+        edu.system.makeRequest({
+            success: function (data) {
+                if (data.Success) {
+                    var dtReRult = data.Data;
+                    me.dtThucHienIn = dtReRult;
+                    me.genTable_ThucHienIn(dtReRult, data.Pager);
+                }
+                else {
+                    edu.system.alert((obj_list.func || obj_list.action) + " : " + data.Message, "s");
+                }
+            },
+            error: function (er) {
+
+                edu.system.alert((obj_list.func || obj_list.action) + " (er): " + JSON.stringify(er), "w");
+            },
+            type: 'GET',
+            action: obj_list.action,
+
+            contentType: true,
+            data: obj_list,
+            fakedb: [
+
+            ]
+        }, false, false, false, null);
+    },
+    // Tham số danh sách người học — dùng chung cho Tìm kiếm và lần gọi kiểm tra "chưa gán mẫu" (_thongBaoKhongCoNguoiHoc)
+    _thamSoDanhSach: function () {
         //--Edit
-        var obj_list = {
+        return {
             'action': 'TN_VanBang_ChungChi_MH/DSA4BRIVDx4KJDUQNCAeAi4vJg8pIC8eFwMP',
             'func': 'PKG_VANBANG_CHUNGCHI.LayDSTN_KetQua_CongNhan_VB',
             'iM': edu.system.iM,
@@ -198,31 +233,6 @@ ThucHienIn.prototype = {
 			'strSoHieuBatDau' : edu.system.getValById('txtSoHieuBatDau'),
 			'strSoHieuKetThuc' : edu.system.getValById('txtSoHieuKetThuc'),
         };
-        //
-        edu.system.makeRequest({
-            success: function (data) {
-                if (data.Success) {
-                    var dtReRult = data.Data;
-                    me.dtThucHienIn = dtReRult;
-                    me.genTable_ThucHienIn(dtReRult, data.Pager);
-                }
-                else {
-                    edu.system.alert(obj_list + " : " + data.Message, "s");
-                }
-            },
-            error: function (er) {
-
-                edu.system.alert(obj_list + " (er): " + JSON.stringify(er), "w");
-            },
-            type: 'GET',
-            action: obj_list.action,
-
-            contentType: true,
-            data: obj_list,
-            fakedb: [
-
-            ]
-        }, false, false, false, null);
     },
     genTable_ThucHienIn: function (data, iPager) {
         var me = this;
@@ -249,11 +259,28 @@ ThucHienIn.prototype = {
             $(".zone-pag-footer" + strzoneId).replaceWith('');
             $(".change-" + strzoneId).html('');
             $(".light-pagination" + strzoneId).remove();
-            $("#" + strzoneId).html("Không tìm thấy dữ liệu");
+            // Không ghi "Không tìm thấy dữ liệu" vào vùng phôi nữa: getList_NoiDungTheoMa xóa ngay -> màn hình trắng.
+            // Lý do 0 người học được báo ở #zoneThongBaoIn (_thongBaoKhongCoNguoiHoc).
+            $("#" + strzoneId).html("");
         }
         //edu.system.pagButtonRender("main_doc.ThucHienIn.getList_ThucHienIn()", "zoneMotherPhoi", iPager);
-        var strPhoi = edu.util.getValById("dropSearch_Phoi") != "" ? edu.util.getValById("dropSearch_Phoi") : edu.util.getValById("dropMauPhoi_BanSao");
-        me.getList_NoiDungTheoMa(strPhoi, "zoneMotherPhoi", data);
+        var strPhoi = me._maMauDangChon();
+        var iTong = parseInt(iPager, 10) || 0;
+        if (iTong > 0) me._veThongBao("zoneThongBaoIn", null);
+        else me._thongBaoKhongCoNguoiHoc(strPhoi);
+        if (!strPhoi) {
+            // Chưa chọn mẫu: không gọi CMS_MauPhoiIn_ChiTiet với strId rỗng; dọn phôi + panel test của lần trước
+            $("#" + strzoneId).html("");
+            me.dtLastData = [];
+            me.dtPhoi_current = [];
+            me.renderPanelTest([], null);
+            if (iTong > 0) {
+                me._veThongBao("zoneThongBaoIn", "info", '<b>Tìm thấy ' + iTong + ' người học nhưng chưa chọn mẫu phôi.</b> '
+                    + 'Chọn <b>Mẫu phôi</b> (bản chính) hoặc <b>Mẫu bản sao</b> rồi bấm <b>Tìm kiếm</b> để hiện phôi và in.');
+            }
+            return;
+        }
+        me.getList_NoiDungTheoMa(strPhoi, strzoneId, data);
         return;
         var jsonForm = {
             strTable_Id: "tblThucHienIn",
@@ -691,16 +718,24 @@ ThucHienIn.prototype = {
                         } else {
                             me.genData_Phoi(zoneMauIn, dataIn, dtReRult);
                         }
+                    } else {
+                        // Mẫu chưa khai báo ô nào -> trước đây im lặng giữ phôi cũ; giờ dọn và báo
+                        $("#" + zoneMauIn).html("");
+                        me.dtLastData = [];
+                        me.dtPhoi_current = [];
+                        me.renderPanelTest([], null);
+                        me._veThongBao("zoneThongBaoIn", "warn", '<b>Mẫu phôi «' + me._esc(me._tenMauDangChon()) + '» chưa có ô nội dung nào.</b> '
+                            + 'Khai báo các ô (biểu thức, tọa độ) ở màn <b>Mẫu phôi in</b> rồi bấm Tìm kiếm lại.');
                     }
                 }
                 else {
-                    edu.system.alert(obj_list + " : " + data.Message, "s");
+                    edu.system.alert((obj_list.func || obj_list.action) + " : " + data.Message, "s");
                 }
 
             },
             error: function (er) {
 
-                edu.system.alert(obj_list + " (er): " + JSON.stringify(er), "w");
+                edu.system.alert((obj_list.func || obj_list.action) + " (er): " + JSON.stringify(er), "w");
             },
             type: 'GET',
             action: obj_list.action,
@@ -899,13 +934,13 @@ ThucHienIn.prototype = {
                     me.genCombo_MauPhoiIn(dtReRult, data.Pager);
                 }
                 else {
-                    edu.system.alert(obj_list + " : " + data.Message, "s");
+                    edu.system.alert((obj_list.func || obj_list.action) + " : " + data.Message, "s");
                 }
 
             },
             error: function (er) {
 
-                edu.system.alert(obj_list + " (er): " + JSON.stringify(er), "w");
+                edu.system.alert((obj_list.func || obj_list.action) + " (er): " + JSON.stringify(er), "w");
             },
             type: 'GET',
             action: obj_list.action,
@@ -956,13 +991,13 @@ ThucHienIn.prototype = {
                     me.genCombo_MauPhoiInBanSao(dtReRult, data.Pager);
                 }
                 else {
-                    edu.system.alert(obj_list + " : " + data.Message, "s");
+                    edu.system.alert((obj_list.func || obj_list.action) + " : " + data.Message, "s");
                 }
 
             },
             error: function (er) {
 
-                edu.system.alert(obj_list + " (er): " + JSON.stringify(er), "w");
+                edu.system.alert((obj_list.func || obj_list.action) + " (er): " + JSON.stringify(er), "w");
             },
             type: 'GET',
             action: obj_list.action,
@@ -1010,13 +1045,13 @@ ThucHienIn.prototype = {
                     $("#" + strDivId).html('<img src="data:image/png;base64, ' + strQRData + '" alt="Red dot" style="width: ' + dChieuDai + 'px;" />')
                 }
                 else {
-                    edu.system.alert(obj_list + " : " + data.Message, "s");
+                    edu.system.alert((obj_list.func || obj_list.action) + " : " + data.Message, "s");
                 }
 
             },
             error: function (er) {
 
-                edu.system.alert(obj_list + " (er): " + JSON.stringify(er), "w");
+                edu.system.alert((obj_list.func || obj_list.action) + " (er): " + JSON.stringify(er), "w");
             },
             type: 'GET',
             action: obj_list.action,
@@ -1207,7 +1242,8 @@ ThucHienIn.prototype = {
     _reBuildPhoi: function () {
         var me = this;
         if (!me.dtLastData || me.dtLastData.length === 0) return;
-        var strPhoi = edu.util.getValById("dropSearch_Phoi") != "" ? edu.util.getValById("dropSearch_Phoi") : edu.util.getValById("dropMauPhoi_BanSao");
+        var strPhoi = me._maMauDangChon();
+        if (!strPhoi) return;
         me.getList_NoiDungTheoMa(strPhoi, "zoneMotherPhoi", me.dtLastData);
     },
     _bindDragPhoi: function () {
@@ -1322,6 +1358,7 @@ ThucHienIn.prototype = {
         var $tbody = $("#tblTestPhoi tbody");
         $tbody.empty();
         var escapeHtml = function (s) { return $('<div>').text(s == null ? "" : String(s)).html(); };
+        var arrLoi = [], arrNull = [], arrTrong = []; // ký hiệu các ô sẽ in sai -> banner #zoneCanhBaoMau
         for (var i = 0; i < dataPhoi.length; i++) {
             var f = dataPhoi[i];
             var strSaved = edu.util.returnEmpty(me.getTestValue(f.ID));
@@ -1330,25 +1367,41 @@ ThucHienIn.prototype = {
             var strNoiDungShort = strNoiDungRaw.replace(/aData\./g, '');
             var strNoiDung = escapeHtml(strNoiDungShort);
 
-            // Giá trị mẫu — eval NOIDUNG trên bản ghi đầu tiên
+            // Giá trị mẫu — eval NOIDUNG trên bản ghi đầu tiên; đồng thời gom các ô sẽ in sai
             var strSample = "";
             var strSampleCls = "text-muted";
-            if (aDataSample && strNoiDungRaw) {
-                if (strNoiDungRaw.includes("[x].")) {
-                    strSample = "(template lặp)";
-                } else if (/^\s*me\./.test(strNoiDungRaw)) {
-                    strSample = "(gọi hàm)";
-                } else {
-                    try {
-                        var aData = aDataSample;
-                        var v = eval(strNoiDungRaw);
-                        if (v === null || v === undefined) strSample = "(null)";
-                        else if (typeof v === "string" || typeof v === "number") { strSample = String(v); strSampleCls = ""; }
-                        else strSample = "(" + (typeof v) + ")";
-                    } catch (ex) {
-                        strSample = "(lỗi: " + ex.message + ")";
-                        strSampleCls = "text-danger";
+            var strKyHieu = "(" + (i + 1) + ")";
+            var strLoiCuPhap = me._kiemTraCuPhap(strNoiDungRaw);
+            if (!strNoiDungRaw) {
+                // ô không có biểu thức
+            } else if (strLoiCuPhap) {
+                // Lỗi cú pháp (VD thiếu dấu nháy) thì người học nào cũng lỗi -> báo được cả khi chưa có người học mẫu
+                strSample = "(lỗi: " + strLoiCuPhap + ")";
+                strSampleCls = "text-danger";
+                arrLoi.push(strKyHieu);
+            } else if (!aDataSample) {
+                strSample = "(chưa có người học mẫu)";
+            } else if (strNoiDungRaw.includes("[x].")) {
+                strSample = "(template lặp)";
+            } else if (/^\s*me\./.test(strNoiDungRaw)) {
+                strSample = "(gọi hàm)";
+            } else {
+                try {
+                    var aData = aDataSample;
+                    var v = eval(strNoiDungRaw);
+                    // Cùng điều kiện bỏ qua của genData_ChiTiet: null/undefined/"" -> ô in trống
+                    if (v === null || v === undefined || v === "") { strSample = "(trống)"; arrTrong.push(strKyHieu); }
+                    else if (typeof v === "string" || typeof v === "number") {
+                        strSample = String(v);
+                        strSampleCls = "";
+                        // Ghép chuỗi với cột rỗng -> in ra chữ "null"/"undefined" trên bằng
+                        if (/\b(null|undefined)\b/.test(strSample)) { strSampleCls = "text-danger"; arrNull.push(strKyHieu); }
                     }
+                    else strSample = "(" + (typeof v) + ")";
+                } catch (ex) {
+                    strSample = "(lỗi: " + ex.message + ")";
+                    strSampleCls = "text-danger";
+                    arrLoi.push(strKyHieu);
                 }
             }
             var strSampleEsc = escapeHtml(strSample);
@@ -1371,5 +1424,112 @@ ThucHienIn.prototype = {
             $tbody.append(html);
         }
         me.capNhatCanhBaoToaDoTest();
+        // ẨN (01/12/2026, user yêu cầu bỏ banner "Mẫu phôi «...»: N ô sẽ in sai"). Mở lại: bỏ comment dòng dưới + thẻ #zoneCanhBaoMau trong thuchienin.html
+        // me._veCanhBaoMau(arrLoi, arrNull, arrTrong, aDataSample);
+    },
+
+    /*------------------------------------------
+    --Thông báo (01/12/2026): thay cho màn hình trắng / console.log / "[object Object]".
+    --  #zoneThongBaoIn : vì sao chưa có phôi (chưa chọn kế hoạch, chưa chọn mẫu, người học chưa gán mẫu, mẫu chưa có ô)
+    --  #zoneCanhBaoMau : ô sẽ in sai (biểu thức lỗi, in ra chữ "null", ô trống) — thử trên người học đầu tiên
+    --                    -> ĐANG ẨN từ 01/12/2026 (user yêu cầu), xem "ẨN (01/12/2026" trong renderPanelTest
+    -------------------------------------------*/
+    _esc: function (s) {
+        return $("<div>").text(s == null ? "" : String(s)).html();
+    },
+    _maMauDangChon: function () {
+        return edu.util.getValById("dropSearch_Phoi") || edu.util.getValById("dropMauPhoi_BanSao") || "";
+    },
+    _tenMauDangChon: function () {
+        var $d = edu.util.getValById("dropSearch_Phoi") ? $("#dropSearch_Phoi") : $("#dropMauPhoi_BanSao");
+        return $.trim($d.find("option:selected").text());
+    },
+    // Trả "" nếu biểu thức NOIDUNG hợp lệ cú pháp, ngược lại trả thông báo lỗi (không chạy biểu thức)
+    _kiemTraCuPhap: function (strBieuThuc) {
+        if (!strBieuThuc) return "";
+        try { new Function("aData", "me", "zoneMauIn", strBieuThuc); return ""; }
+        catch (ex) { return ex.message; }
+    },
+    // strTone: "info" | "warn" | null (ẩn). strHtml đã escape phần dữ liệu.
+    _veThongBao: function (strZoneId, strTone, strHtml) {
+        var $z = $("#" + strZoneId);
+        if (!$z.length) return;
+        if (!strTone) { $z.hide().html(""); return; }
+        var t = strTone === "warn"
+            ? { bg: "#fffbeb", bd: "#fcd34d", accent: "#d97706", color: "#78350f", icon: "fa-exclamation-triangle" }
+            : { bg: "#eff6ff", bd: "#bfdbfe", accent: "#2563eb", color: "#0f172a", icon: "fa-info-circle" };
+        $z.html('<div style="display:flex;align-items:flex-start;gap:12px;background:' + t.bg + ';border:1px solid ' + t.bd + ';border-left:4px solid ' + t.accent + ';border-radius:8px;padding:10px 14px;margin:8px 0;color:' + t.color + ';font-size:13px;line-height:1.5">'
+            + '<i class="fa ' + t.icon + '" style="color:' + t.accent + ';font-size:16px;margin-top:2px"></i>'
+            + '<div style="flex:1 1 auto;min-width:0">' + strHtml + '</div></div>').show();
+    },
+    // Tìm ra 0 người học: nói rõ lý do. Có chọn mẫu thì gọi lại 1 lần KHÔNG lọc mẫu để biết có phải do người học chưa được gán mẫu
+    // (BE lọc LayDSTN_KetQua_CongNhan_VB theo strPhoi_MauPhoiIn_Id — xác minh bằng Console 01/12/2026).
+    _thongBaoKhongCoNguoiHoc: function (strPhoi) {
+        var me = this;
+        if (!edu.util.getValById("dropSearch_KeHoach")) {
+            me._veThongBao("zoneThongBaoIn", "info", '<b>Chưa có người học để in.</b> Chọn <b>Phân loại</b> → <b>Kế hoạch</b> rồi bấm <b>Tìm kiếm</b>.');
+            return;
+        }
+        var strKhongKhop = '<b>Không có người học nào khớp bộ lọc.</b> Kiểm tra lại Kế hoạch, Lớp, Đối tượng, Số hiệu hoặc từ khóa tìm kiếm.';
+        if (!strPhoi) { me._veThongBao("zoneThongBaoIn", "info", strKhongKhop); return; }
+        var bBanSao = !edu.util.getValById("dropSearch_Phoi");
+        var strLoaiMau = bBanSao ? "mẫu bản sao" : "mẫu phôi";
+        var strOGan = bBanSao ? "Mẫu phôi bản sao" : "Mẫu phôi";
+        var strMau = me._esc(me._tenMauDangChon());
+        var strChuaGan = '<b>Không có người học nào được gán ' + strLoaiMau + ' «' + strMau + '».</b> ';
+        var strCachGan = 'Gán ở màn <b>Thông tin văn bằng</b>: Sửa người học → ô <b>' + strOGan + '</b> → Lưu, rồi quay lại bấm Tìm kiếm.';
+        me._veThongBao("zoneThongBaoIn", "info", strChuaGan + 'Đang kiểm tra nguyên nhân…');
+        var iLan = me._iLanTim;
+        var obj = me._thamSoDanhSach();
+        obj.strPhoi_MauPhoiIn_Id = "";
+        obj.strPhoi_MauPhoiIn_BanSao_Id = "";
+        obj.pageIndex = 1;
+        edu.system.makeRequest({
+            success: function (data) {
+                if (iLan !== me._iLanTim) return; // đã bấm Tìm kiếm lần khác
+                if (!data || !data.Success) { me._veThongBao("zoneThongBaoIn", "info", strChuaGan + strCachGan); return; }
+                var n = parseInt(data.Pager, 10) || 0;
+                if (n > 0) {
+                    me._veThongBao("zoneThongBaoIn", "warn", '<b>Bộ lọc này có ' + n + ' người học nhưng chưa ai được gán ' + strLoaiMau + ' «' + strMau + '».</b> ' + strCachGan);
+                } else {
+                    me._veThongBao("zoneThongBaoIn", "info", strKhongKhop);
+                }
+            },
+            error: function () {
+                if (iLan !== me._iLanTim) return;
+                me._veThongBao("zoneThongBaoIn", "info", strChuaGan + strCachGan);
+            },
+            type: 'GET',
+            action: obj.action,
+            contentType: true,
+            data: obj,
+            fakedb: []
+        }, false, false, false, null);
+    },
+    // Bấm In lần lượt / Tải danh sách in khi không còn phôi nào
+    _baoChuaCoPhoi: function () {
+        var me = this;
+        if (me.dtLastData && me.dtLastData.length > 0) {
+            edu.system.alert("Đã in hết " + me.dtLastData.length + " phôi của trang này. Chuyển sang trang tiếp theo hoặc bấm Tìm kiếm để tải lại danh sách.", "w");
+        } else {
+            edu.system.alert("Chưa có phôi để in. Chọn Kế hoạch và Mẫu phôi rồi bấm Tìm kiếm.", "w");
+        }
+    },
+    _veCanhBaoMau: function (arrLoi, arrNull, arrTrong, aDataSample) {
+        var me = this;
+        var n = arrLoi.length + arrNull.length + arrTrong.length;
+        if (!n) { me._veThongBao("zoneCanhBaoMau", null); return; }
+        var strNguoi = "";
+        if (aDataSample && aDataSample.QLSV_NGUOIHOC_HOVATEN) {
+            strNguoi = me._esc(aDataSample.QLSV_NGUOIHOC_HOVATEN) + (aDataSample.QLSV_NGUOIHOC_MASO ? ' – ' + me._esc(aDataSample.QLSV_NGUOIHOC_MASO) : '');
+        }
+        var arrDong = [];
+        if (arrLoi.length) arrDong.push('<li><b>Biểu thức lỗi, ô in trống:</b> ' + arrLoi.join(", ") + ' — sửa biểu thức ở màn Mẫu phôi in.</li>');
+        if (arrNull.length) arrDong.push('<li><b>In ra chữ "null":</b> ' + arrNull.join(", ") + ' — biểu thức ghép với cột dữ liệu đang rỗng; bổ sung dữ liệu hoặc sửa biểu thức ở màn Mẫu phôi in.</li>');
+        if (arrTrong.length) arrDong.push('<li><b>Ô trống do thiếu dữ liệu:</b> ' + arrTrong.join(", ") + ' — cột dữ liệu đang rỗng, kiểm tra ở màn Thông tin văn bằng.</li>');
+        me._veThongBao("zoneCanhBaoMau", "warn", '<b>Mẫu phôi «' + me._esc(me._tenMauDangChon()) + '»: ' + n + ' ô sẽ in sai</b>'
+            + (strNguoi ? ' (kiểm tra trên người học đầu tiên: ' + strNguoi + ')' : '')
+            + '<ul style="margin:4px 0 4px 18px;padding:0">' + arrDong.join("") + '</ul>'
+            + '<span style="color:#92400e">Số trong ngoặc là ký hiệu ô — bật <b>Chế độ test</b> để xem vị trí trên phôi.</span>');
     },
 }

@@ -228,6 +228,12 @@
                     </div>
                 </div>
                 <div class="clear"></div>
+                <!-- Vì sao chưa có phôi: chưa chọn kế hoạch / chưa chọn mẫu / người học chưa gán mẫu / mẫu chưa có ô (_thongBaoKhongCoNguoiHoc) -->
+                <div id="zoneThongBaoIn" style="display:none"></div>
+                <!-- ẨN (01/12/2026, user yêu cầu bỏ): banner "Mẫu phôi «...»: N ô sẽ in sai" (_veCanhBaoMau).
+                     Mở lại: bỏ comment thẻ div dưới + lời gọi me._veCanhBaoMau cuối renderPanelTest (thuchienin.js)
+                <div id="zoneCanhBaoMau" style="display:none"></div>
+                -->
                 <!-- Cảnh báo: máy này có tọa độ test đè tọa độ mẫu khi in (capNhatCanhBaoToaDoTest) -->
                 <div id="zoneCanhBaoToaDoTest" style="display:none"></div>
                 <div id="zoneTestPhoi" class="box box-solid mb-10 zoneTestPhoi" style="display:none">
@@ -271,7 +277,7 @@
 </section>
 
 <!-- page script -->
-<script src="modules/vanbang/script/thuchienin.js?v=1.0.0.3"></script>
+<script src="modules/vanbang/script/thuchienin.js?v=1.0.0.5"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script type="text/javascript">
     var main_doc = {};
