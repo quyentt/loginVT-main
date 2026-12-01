@@ -1,4 +1,11 @@
 ﻿<section class="content aps-kyTucXa">
+    <div class="ktx-hero">
+        <div class="ktx-hero-ico"><i class="fa fa-calendar"></i></div>
+        <div>
+            <h2>Kế hoạch đăng ký</h2>
+            <p>Kế hoạch tổ chức đăng ký ở ký túc xá; chọn kế hoạch bên trái để xem chi tiết</p>
+        </div>
+    </div>
     <div class="row">
         <!-- /.left-content -->
         <div class="col-lg-3">
@@ -24,9 +31,7 @@
                 </div>
                 <div class="box-body">
                     <table id="tblKeHoach" class="table table-hover">
-                        <tbody>
-                            <!-- Load from js -->
-                        </tbody>
+                        <tbody><!-- Load from js --></tbody>
                     </table>
                 </div>
             </div>
@@ -46,7 +51,14 @@
                 </div>
             </div>
             <!-- box ChiTiet KeHoach -->
-            <div class="box box-solid form-container zone-bus" id="zone_detail_KeHoach">
+            <div class="ktx-chon-trong">
+                <div class="ktx-empty">
+                    <div class="ktx-empty-ico"><i class="fa fa-hand-pointer-o"></i></div>
+                    <h3>Chưa chọn kế hoạch</h3>
+                    <p>Chọn một kế hoạch trong danh sách bên trái để xem chi tiết, hoặc bấm <b>Thêm</b> để tạo kế hoạch đăng ký mới.</p>
+                </div>
+            </div>
+            <div class="box box-solid form-container zone-bus ktx-cho-chon" id="zone_detail_KeHoach">
                 <div class="box-header with-border">
                     <h3 class="box-title"><i class="fa fa-file-text-o"></i> Chi tiết sản phẩm </h3>
                     <div class="pull-right title-note">
@@ -116,7 +128,7 @@
                 </div>
             </div>
             <!-- box Add/Edit KeHoach -->
-            <div class="box box-solid form-container zone-bus" id="zone_input_KeHoach">
+            <div class="box box-solid form-container zone-bus ktx-cho-chon" id="zone_input_KeHoach">
                 <div class="box-header with-border">
                     <h3 class="box-title">.. <i class="fa fa-pencil"></i> Lập kế hoạch đăng ký ký túc xá</h3>
                     <div class="pull-right">
@@ -196,7 +208,7 @@
         var l = document.createElement('link');
         l.id = 'ktx-ui-css';
         l.rel = 'stylesheet';
-        l.href = ((window.edu && edu.system && edu.system.appCode) ? edu.system.appCode + '/' : '') + 'modules/common/ktx-ui.css?v=1.0.2.0';
+        l.href = ((window.edu && edu.system && edu.system.appCode) ? edu.system.appCode + '/' : '') + 'modules/common/ktx-ui.css?v=1.0.3.2';
         document.head.appendChild(l);
     })();
 </script>

@@ -1,5 +1,12 @@
 ﻿<!-- Main content -->
 <section class="content aps-kyTucXa">
+    <div class="ktx-hero">
+        <div class="ktx-hero-ico"><i class="fa fa-bed"></i></div>
+        <div>
+            <h2>Phòng & công tơ</h2>
+            <p>Danh sách phòng; chọn một phòng để gán công tơ điện, công tơ nước</p>
+        </div>
+    </div>
     <div class="row">
         <div class="col-lg-3">
             <div class="box box-solid">
@@ -32,7 +39,14 @@
                 </div>
             </div>
         </div>
-        <div class="col-lg-9" id="zoneEdit" style="display: none">
+        <div class="col-lg-9 ktx-chon-trong">
+            <div class="ktx-empty">
+                <div class="ktx-empty-ico"><i class="fa fa-hand-pointer-o"></i></div>
+                <h3>Chưa chọn phòng</h3>
+                <p>Bấm biểu tượng <i class="fa fa-eye"></i> ở một phòng trong danh sách bên trái để xem và gán công tơ điện, công tơ nước cho phòng đó.</p>
+            </div>
+        </div>
+        <div class="col-lg-9 ktx-cho-chon" id="zoneEdit" style="display: none">
             <div class="box box-solid zonecontent" id="zone_main">
                 <div class="nav-tabs-custom">
                     <ul class="nav nav-tabs">
@@ -117,9 +131,7 @@
                                                                 <th class="td-fixed td-center">Xóa</th>
                                                             </tr>
                                                         </thead>
-                                                        <tbody>
-                                                            <!-- load from js -->
-                                                        </tbody>
+                                                        <tbody><!-- load from js --></tbody>
                                                     </table>
                                                 </div>
                                             </div>
@@ -215,7 +227,7 @@
         var l = document.createElement('link');
         l.id = 'ktx-ui-css';
         l.rel = 'stylesheet';
-        l.href = ((window.edu && edu.system && edu.system.appCode) ? edu.system.appCode + '/' : '') + 'modules/common/ktx-ui.css?v=1.0.2.0';
+        l.href = ((window.edu && edu.system && edu.system.appCode) ? edu.system.appCode + '/' : '') + 'modules/common/ktx-ui.css?v=1.0.3.2';
         document.head.appendChild(l);
     })();
 </script>
