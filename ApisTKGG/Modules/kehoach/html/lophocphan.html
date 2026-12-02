@@ -135,7 +135,7 @@
                             nhận
                         </a>
                         <a class="btn btn-primary btnAdd" href="#"><i class="fa fa-plus"></i> Thêm lớp cần tính</a>
-                        <a class="btn btn-success" id="btnXuatExcel_LopHocPhan" href="javascript:void(0);" title="Xuất danh sách theo dữ liệu đang hiển thị (Ctrl+G). Chọn 'Hiển thị Tất cả' trước để xuất toàn bộ kết quả lọc." style="background:#1e8e3e;border-color:#1e8e3e;color:#fff;font-weight:500;">
+                        <a class="btn btn-success" id="btnXuatExcel_LopHocPhan" href="javascript:void(0);" title="Xuất toàn bộ kết quả theo bộ lọc, chọn thêm tiêu chí trước khi xuất (Ctrl+G)" style="background:#1e8e3e;border-color:#1e8e3e;color:#fff;font-weight:500;">
                             <i class="fa-solid fa-file-excel" style="color:#fff;"></i> Xuất Excel
                             <kbd style="background:rgba(255,255,255,.22);color:#fff;border:0;padding:1px 6px;border-radius:3px;font-size:11px;margin-left:6px;">Ctrl+G</kbd>
                         </a>
@@ -698,28 +698,8 @@
     </div>
 </div>
 <!-- page script -->
-<!-- XLSX-JS-STYLE (fork SheetJS có hỗ trợ style cell) — phục vụ Xuất Excel cho Lớp học phần. Load 1 lần, idempotent. -->
-<script>
-    (function loadXLSX() {
-        if (typeof XLSX !== 'undefined' && XLSX.version && XLSX._styleEnabled) return;
-        var cdnList = [
-            'https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js',
-            'https://unpkg.com/xlsx-js-style@1.2.0/dist/xlsx.bundle.js',
-            'https://cdnjs.cloudflare.com/ajax/libs/xlsx-js-style/1.2.0/xlsx.bundle.js'
-        ];
-        var i = 0;
-        function tryNext() {
-            if (i >= cdnList.length) { console.error('[XLSX] không load được từ tất cả CDN'); return; }
-            var s = document.createElement('script');
-            s.src = cdnList[i]; s.crossOrigin = 'anonymous';
-            s.onload = function () { try { XLSX._styleEnabled = true; } catch (er) { } console.log('[XLSX] loaded từ', cdnList[i]); };
-            s.onerror = function () { console.warn('[XLSX] fail', cdnList[i]); i++; tryNext(); };
-            document.head.appendChild(s);
-        }
-        tryNext();
-    })();
-</script>
-<script src="modules/kehoach/script/lophocphan.js?v=1.0.0.6"></script>
+<!-- [2026-12-02] Xuất Excel dùng bộ xuất chung edu.exporter (Corei/exportexcel.js) - bỏ nạp thư viện XLSX từ CDN -->
+<script src="modules/kehoach/script/lophocphan.js?v=1.0.0.7"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['LopHocPhan'] = new LopHocPhan();
