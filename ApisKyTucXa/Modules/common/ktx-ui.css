@@ -883,6 +883,8 @@ html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-pag
 /* E1. Lưới cột: khoảng cách đều 20px, màn < 1200px xếp dọc */
 html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) > .row { display: flex; flex-wrap: wrap; margin: 0 -10px !important; }
 html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) > .row > [class*="col-"] { float: none; padding: 0 10px !important; }
+/* khối con không có lớp col-* (vd #zone_dangky_toanha ở Tìm & xếp phòng): giữ rộng 100% như khi .row chưa là flex */
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) > .row > :not([class*="col-"]):not(script):not(style) { flex: 1 1 100%; width: 100%; max-width: 100%; padding: 0 10px; box-sizing: border-box; }
 @media (max-width: 1199px) { html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) > .row > [class*="col-lg-"] { width: 100%; } }
 
 /* E2. Thẻ trắng bo 16px (chỉ thẻ ngoài cùng, không áp cho thẻ lồng trong thẻ) */
