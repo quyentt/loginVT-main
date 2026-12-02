@@ -34,6 +34,7 @@
                         </span>
                     </h3>
                     <div class="box-tools pull-right hsqm-tools">
+                        <a id="btnAdd_HeSoQuyMo_CTHP" class="btn hsqm-btn-line" href="#" title="Thêm khai báo theo từng CTĐT – đến chi tiết học phần (phạm vi = CTĐT + Loại + Học phần)"><i class="fa fa-book"></i> Khai theo CTĐT – học phần</a>
                         <a id="btnDelete_HeSoQuyMo" class="btn btn-danger"><i class="fa fa-trash"></i> Xóa</a>
                         <a id="btnKhaiNhieu_HeSoQuyMo" class="btn hsqm-btn-line" href="#" title="Khai 1 lần cho nhiều loại × nhiều dải quy mô"><i class="fa fa-th-list"></i> Khai nhiều loại</a>
                         <a id="btnAdd_HeSoQuyMo_CTDT" class="btn hsqm-btn-line" href="#" title="Thêm khai báo theo từng chương trình đào tạo"><i class="fa fa-sitemap"></i> Khai theo CTĐT</a>
@@ -247,6 +248,56 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times-circle-o"></i> Đóng</button>
                 <a class="btn btn-primary" id="btnSave_HeSoCTDT"><i class="fa fa-check-circle"></i> Lưu</a>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- [2026-12-02] Khai theo CTĐT – đến chi tiết học phần (Đông Á): mỗi học phần chọn = 1 lần gọi Them_KLGD_HeSo_QuyMoSoLuong
+     với ParamPhamViApDung_Id = Id CTĐT + Id Loại (hình thức) + Id học phần; các tham số khác như khai từng bản ghi -->
+<div class="modal fade hsqm-modal" id="myModal_HeSoCTHP" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span><span class="sr-only">Close</span></button>
+                <h3 class="box-title"><i class="fa fa-book"></i> Thêm khai báo theo từng CTĐT – đến chi tiết học phần</h3>
+            </div>
+            <div class="modal-body">
+                <p class="hsqm-hint"><i class="fa fa-info-circle"></i> Chọn một chương trình đào tạo rồi chọn các học phần của chương trình. Mỗi học phần ghép với chương trình đào tạo và hình thức (Loại) thành một phạm vi áp dụng (CTĐT + Loại + Học phần), mỗi học phần thêm một dòng hệ số.</p>
+                <div class="hsqm-section">1. Chọn chương trình đào tạo và học phần</div>
+                <div class="hsqm-grid">
+                    <label for="dropCTHP_ThoiGian">Thời gian <span class="hsqm-req">*</span></label>
+                    <div><select id="dropCTHP_ThoiGian" class="select-opt"></select></div>
+                    <label for="dropCTHP_HeDaoTao">Hệ đào tạo</label>
+                    <div><select id="dropCTHP_HeDaoTao" class="select-opt"></select></div>
+                    <label for="dropCTHP_KhoaDaoTao">Khóa đào tạo</label>
+                    <div><select id="dropCTHP_KhoaDaoTao" class="select-opt"></select></div>
+                    <label for="dropCTHP_ChuongTrinh">Chương trình đào tạo <span class="hsqm-req">*</span></label>
+                    <div><select id="dropCTHP_ChuongTrinh" class="select-opt"></select></div>
+                    <label for="dropCTHP_HocPhan">Học phần <span class="hsqm-req">*</span></label>
+                    <div>
+                        <select id="dropCTHP_HocPhan" class="select-opt" multiple="multiple"></select>
+                        <div class="hsqm-sub">Chọn được nhiều học phần — <a href="#" id="btnCTHP_ChonTatCa">chọn tất cả</a> · <a href="#" id="btnCTHP_BoChon">bỏ chọn</a> · <b id="lblCTHP_SoChon">0</b> / <span id="lblCTHP_TongHP">0</span> học phần</div>
+                    </div>
+                </div>
+                <div class="hsqm-section">2. Hình thức và hệ số</div>
+                <div class="hsqm-grid">
+                    <label for="dropCTHP_LoaiBang">Loại hệ số</label>
+                    <div><select id="dropCTHP_LoaiBang" class="select-opt"></select></div>
+                    <label for="dropCTHP_PhamVi">Phạm vi <span class="hsqm-req">*</span></label>
+                    <div><select id="dropCTHP_PhamVi" class="select-opt"></select></div>
+                    <label for="dropCTHP_LoaiApDung">Loại (hình thức) <span class="hsqm-req">*</span></label>
+                    <div><select id="dropCTHP_LoaiApDung" class="select-opt"></select></div>
+                    <label for="txtCTHP_SoBatDau">Số bắt đầu</label>
+                    <div><input type="text" id="txtCTHP_SoBatDau" class="form-control" inputmode="decimal" /></div>
+                    <label for="txtCTHP_SoKetThuc">Số kết thúc</label>
+                    <div><input type="text" id="txtCTHP_SoKetThuc" class="form-control" inputmode="decimal" /></div>
+                    <label for="txtCTHP_HeSo">Hệ số <span class="hsqm-req">*</span></label>
+                    <div><input type="text" id="txtCTHP_HeSo" class="form-control" inputmode="decimal" /></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times-circle-o"></i> Đóng</button>
+                <a class="btn btn-primary" id="btnSave_HeSoCTHP"><i class="fa fa-check-circle"></i> Lưu</a>
             </div>
         </div>
     </div>
