@@ -1,6 +1,7 @@
 /*----------------------------------------------
 --Discription: [2026-12-02] Ngôn ngữ đào tạo — màn Chương trình - học phần (KHCT.CTHP), yêu cầu của CMC
---  Khai ngôn ngữ đào tạo cho từng chương trình (Tiếng Việt / Tiếng Anh / Song ngữ Việt - Anh) và khai riêng cho từng sinh viên.
+--  Khai ngôn ngữ đào tạo cho từng chương trình và khai riêng cho từng sinh viên. Danh mục ngôn ngữ do trường tự khai
+--  (nút "Danh mục ngôn ngữ" trong hộp thoại; bảng AICREATE_NGONNGU_DM - mặc định có Tiếng Việt / Tiếng Anh / Song ngữ Việt - Anh).
 --  Phụ lục văn bằng (ô "Ngôn ngữ đào tạo") lấy theo thứ tự: khai riêng SV > khai cho chương trình > mặc định Tiếng Việt.
 --  API: SV_AICreate_NgonNgu_MH (SinhVienAPI) -> package AICREATE_NGONNGU, bảng AICREATE_NGONNGU_DAOTAO (+ _LICHSU).
 --  Chỗ mở: dòng "Ngôn ngữ ĐT" trên thẻ chương trình, nút "Ngôn ngữ ĐT" ở dạng cây và ở tiêu đề màn Cập nhật CTĐT.
@@ -18,7 +19,9 @@
             CTDT: [A + "DSA4BRIPJi4vDyY0HgIVBRUP", "AICREATE_NGONNGU.LayDSNgonNgu_CTDT"],
             SV: [A + "DSA4BRISKC8pFygkLx4PJi4vDyY0", "AICREATE_NGONNGU.LayDSSinhVien_NgonNgu"],
             LUU_CTDT: [A + "DTQ0Hg8mLi8PJjQeAhUFFQPP", "AICREATE_NGONNGU.Luu_NgonNgu_CTDT"],
-            LUU_SV: [A + "DTQ0Hg8mLi8PJjQeEigvKRcoJC8P", "AICREATE_NGONNGU.Luu_NgonNgu_SinhVien"]
+            LUU_SV: [A + "DTQ0Hg8mLi8PJjQeEigvKRcoJC8P", "AICREATE_NGONNGU.Luu_NgonNgu_SinhVien"],
+            DM_LUU: [A + "DTQ0HgUMDyYuLw8mNAPP", "AICREATE_NGONNGU.Luu_DMNgonNgu"],
+            DM_XOA: [A + "GS4gHgUMDyYuLw8mNAPP", "AICREATE_NGONNGU.Xoa_DMNgonNgu"]
         },
         LO: 100,          // số Id mỗi lần gửi (tham số API tối đa 4000 ký tự)
         coAPI: null,      // null: chưa biết; false: trường chưa có API -> ẩn
@@ -94,8 +97,8 @@
             kq.forEach(function (dt) { (dt || []).forEach(function (r) { N.map[r.DAOTAO_TOCHUCCHUONGTRINH_ID] = r; }); });
         }, function (err) { danhDauAPI(err); throw err; });
     };
-    N.layDSNgonNgu = function () {
-        if (N.dsNgonNgu.length) return Promise.resolve(N.dsNgonNgu);
+    N.layDSNgonNgu = function (bTaiLai) {
+        if (N.dsNgonNgu.length && !bTaiLai) return Promise.resolve(N.dsNgonNgu);
         return goi(N.ACT.DS, {}).then(function (dt) { N.dsNgonNgu = dt || []; return N.dsNgonNgu; });
     };
 
@@ -181,12 +184,39 @@
             + '<div class="modal-header" style="display:flex;align-items:center">'
             + ' <h4 class="modal-title" style="flex:1;min-width:0;margin:0"><i class="fa-solid fa-language" style="color:#0f766e"></i> Ngôn ngữ đào tạo'
             + '  <div id="lblNNDT_CT" style="font-size:13px;font-weight:400;color:#6b7280;margin-top:2px"></div></h4>'
+            + ' <button type="button" id="btnNNDT_DMToggle" class="btn btn-default btn-sm" style="margin-right:10px" title="Khai báo danh mục ngôn ngữ đào tạo (thêm / sửa / đặt mặc định / ngừng dùng)"><i class="fa-solid fa-list-check"></i> Danh mục ngôn ngữ</button>'
             + ' <button type="button" class="close btn-close" data-bs-dismiss="modal" data-dismiss="modal" aria-label="Đóng"><span aria-hidden="true" class="nndt-x">&times;</span></button>'
             + '</div>'
             + '<div class="modal-body" style="background:#f7f9fc">'
             + ' <div style="font-size:12.5px;color:#4b5563;background:#eef6ff;border:1px solid #d6e6fb;border-radius:8px;padding:8px 12px;margin-bottom:12px">'
             + '  <i class="fa-solid fa-circle-info" style="color:#2563eb"></i> Dùng cho ô <b>Ngôn ngữ đào tạo</b> trên <b>Phụ lục văn bằng</b>. Thứ tự áp dụng: '
-            + '  <b>khai riêng sinh viên</b> → <b>khai cho chương trình</b> → mặc định <b>Tiếng Việt (Vietnamese)</b>.</div>'
+            + '  <b>khai riêng sinh viên</b> → <b>khai cho chương trình</b> → mặc định <b id="lblNNDT_MacDinh">Tiếng Việt (Vietnamese)</b>.</div>'
+            // Danh muc ngon ngu (an, mo bang nut "Danh muc ngon ngu")
+            + ' <div id="zoneNNDT_DM" style="display:none;background:#fff;border:1px solid #c7d2fe;border-radius:10px;padding:14px 16px;margin-bottom:12px">'
+            + '  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">'
+            + '   <div style="font-weight:600;font-size:14px;color:#1f2d3d"><i class="fa-solid fa-list-check" style="color:#4f46e5"></i> Danh mục ngôn ngữ đào tạo</div>'
+            + '   <span style="font-size:12px;color:#6b7280">Thêm ngôn ngữ mới, sửa tên in, đặt mặc định hoặc ngừng dùng. Ngôn ngữ đã khai cho chương trình / SV thì không xóa được, chỉ ngừng dùng.</span>'
+            + '  </div>'
+            + '  <div class="row" style="margin:0 -6px">'
+            + '   <div class="col-sm-2" style="padding:0 6px;margin-bottom:8px"><label style="font-size:12px;color:#6b7280;margin-bottom:3px;display:block">Mã <span style="color:#dc2626">*</span></label><input id="txtNNDT_DM_Ma" type="text" class="form-control" maxlength="20" placeholder="VD: JA"></div>'
+            + '   <div class="col-sm-3" style="padding:0 6px;margin-bottom:8px"><label style="font-size:12px;color:#6b7280;margin-bottom:3px;display:block">Tên in (tiếng Việt) <span style="color:#dc2626">*</span></label><input id="txtNNDT_DM_Ten" type="text" class="form-control" maxlength="500" placeholder="VD: Tiếng Nhật"></div>'
+            + '   <div class="col-sm-3" style="padding:0 6px;margin-bottom:8px"><label style="font-size:12px;color:#6b7280;margin-bottom:3px;display:block">Tên in (tiếng Anh)</label><input id="txtNNDT_DM_TenTA" type="text" class="form-control" maxlength="500" placeholder="VD: Japanese"></div>'
+            + '   <div class="col-sm-1" style="padding:0 6px;margin-bottom:8px"><label style="font-size:12px;color:#6b7280;margin-bottom:3px;display:block">Thứ tự</label><input id="txtNNDT_DM_ThuTu" type="text" class="form-control" maxlength="5"></div>'
+            + '   <div class="col-sm-3" style="padding:0 6px;margin-bottom:8px"><label style="font-size:12px;color:#6b7280;margin-bottom:3px;display:block">&nbsp;</label>'
+            + '    <label style="font-weight:500;margin:6px 14px 0 0"><input type="checkbox" id="chkNNDT_DM_HieuLuc" checked> Đang dùng</label>'
+            + '    <label style="font-weight:500;margin:6px 0 0 0" title="Áp dụng khi chương trình / SV chưa khai"><input type="checkbox" id="chkNNDT_DM_MacDinh"> Mặc định</label></div>'
+            + '  </div>'
+            + '  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">'
+            + '   <input id="txtNNDT_DM_GhiChu" type="text" class="form-control" maxlength="2000" placeholder="Ghi chú" style="flex:1;min-width:200px">'
+            + '   <button type="button" id="btnNNDT_DM_Moi" class="btn btn-default"><i class="fa-solid fa-plus"></i> Nhập mới</button>'
+            + '   <button type="button" id="btnNNDT_DM_Luu" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Lưu danh mục</button>'
+            + '  </div>'
+            + '  <div style="overflow:auto;max-height:240px;border:1px solid #e3e8ef;border-radius:8px">'
+            + '   <table id="tblNNDT_DM" class="table table-bordered table-sm table-condensed" style="margin:0;font-size:12.5px"><thead style="position:sticky;top:0;background:#f3f6fb"><tr>'
+            + '    <th style="width:90px">Mã</th><th>Tên in (tiếng Việt)</th><th>Tên in (tiếng Anh)</th><th style="width:60px;text-align:center">Thứ tự</th>'
+            + '    <th style="width:150px;text-align:center">Trạng thái</th><th style="width:140px;text-align:center">Đang khai cho</th><th style="width:130px;text-align:center">Thao tác</th></tr></thead><tbody></tbody></table>'
+            + '  </div>'
+            + ' </div>'
             // Khối 1: chương trình
             + ' <div style="background:#fff;border:1px solid #e3e8ef;border-radius:10px;padding:14px 16px;margin-bottom:12px">'
             + '  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">'
@@ -239,10 +269,24 @@
     };
 
     function napChon($sel, chon) {
-        $sel.html(N.dsNgonNgu.map(function (r) {
-            return '<option value="' + esc(r.MA) + '">' + esc(r.TEN_HIENTHI || hienThi(r.TEN, r.TENTA)) + '</option>';
+        $sel.html(N.dsNgonNgu.filter(function (r) { return String(r.HIEULUC) !== "0" || r.MA === chon; }).map(function (r) {
+            return '<option value="' + esc(r.MA) + '">' + esc(r.TEN_HIENTHI || hienThi(r.TEN, r.TENTA)) + (String(r.HIEULUC) === "0" ? " (ngừng dùng)" : "") + '</option>';
         }).join(""));
         if (chon) $sel.val(chon);
+    }
+    function ngonNguMacDinh() {
+        for (var i = 0; i < N.dsNgonNgu.length; i++) if (String(N.dsNgonNgu[i].MACDINH) === "1") return N.dsNgonNgu[i];
+        return N.dsNgonNgu[0] || null;
+    }
+    function maSVMacDinh() {
+        var md = ngonNguMacDinh(), en = timNgonNgu("EN");
+        if (en && String(en.HIEULUC) !== "0") return "EN";
+        var khac = N.dsNgonNgu.filter(function (r) { return String(r.HIEULUC) !== "0" && (!md || r.MA !== md.MA); })[0];
+        return khac ? khac.MA : (md ? md.MA : "");
+    }
+    function capNhatNhanMacDinh() {
+        var md = ngonNguMacDinh();
+        if (md) $("#lblNNDT_MacDinh").text(md.TEN_HIENTHI || hienThi(md.TEN, md.TENTA));
     }
     function timNgonNgu(ma) {
         for (var i = 0; i < N.dsNgonNgu.length; i++) if (N.dsNgonNgu[i].MA === ma) return N.dsNgonNgu[i];
@@ -265,12 +309,82 @@
         $("#tblNNDT_SV tbody").html('<tr><td colspan="6" style="text-align:center;color:#6b7280;padding:18px"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</td></tr>');
         $("#modalNNDT").modal("show");
         N.layDSNgonNgu().then(function () {
-            napChon($("#selNNDT_CT")); napChon($("#selNNDT_SV"), "EN");
+            napChon($("#selNNDT_CT")); napChon($("#selNNDT_SV"), maSVMacDinh()); capNhatNhanMacDinh();
+            if ($("#zoneNNDT_DM").is(":visible")) N.veDM();
             return N.napCT();
         }).then(function () { return N.napSV(); }).catch(function (e) {
             thongBao("Không lấy được dữ liệu ngôn ngữ đào tạo: " + e.message, "w");
         });
     };
+    /* ---------- danh mục ngôn ngữ ---------- */
+    N.veDM = function () {
+        var h = N.dsNgonNgu.map(function (r) {
+            var dung = (Number(r.SO_CTDT) || 0) + (Number(r.SO_SV) || 0);
+            var tt = (String(r.MACDINH) === "1" ? '<span style="display:inline-block;padding:1px 7px;border-radius:10px;background:#e0e7ff;color:#3730a3;font-weight:600;font-size:11px;margin:1px">Mặc định</span>' : "")
+                + (String(r.HIEULUC) === "0" ? '<span style="display:inline-block;padding:1px 7px;border-radius:10px;background:#f1f3f6;color:#6b7280;font-weight:600;font-size:11px;margin:1px">Ngừng dùng</span>'
+                    : '<span style="display:inline-block;padding:1px 7px;border-radius:10px;background:#e8f7f4;color:#0f766e;font-weight:600;font-size:11px;margin:1px">Đang dùng</span>');
+            var xoaDuoc = !dung && String(r.MACDINH) !== "1";
+            return '<tr' + (String(r.HIEULUC) === "0" ? ' style="color:#9aa3af"' : "") + '><td><b>' + esc(r.MA) + '</b></td><td>' + esc(r.TEN) + '</td><td>' + esc(r.TENTA) + '</td>'
+                + '<td style="text-align:center">' + esc(r.THUTU) + '</td><td style="text-align:center">' + tt + '</td>'
+                + '<td style="text-align:center">' + (dung ? esc((Number(r.SO_CTDT) || 0) + " CTĐT · " + (Number(r.SO_SV) || 0) + " SV") : '<span style="color:#9aa3af">—</span>') + '</td>'
+                + '<td style="text-align:center;white-space:nowrap"><button type="button" class="btn btn-default btn-sm btnNNDT_DM_Sua" data-ma="' + esc(r.MA) + '" title="Sửa"><i class="fa-solid fa-pen"></i> Sửa</button> '
+                + '<button type="button" class="btn btn-default btn-sm btnNNDT_DM_Xoa" data-ma="' + esc(r.MA) + '"' + (xoaDuoc ? "" : ' disabled title="' + (String(r.MACDINH) === "1" ? "Không xóa ngôn ngữ mặc định" : "Đang được khai - chỉ ngừng dùng được") + '"') + '><i class="fa-solid fa-trash"></i></button></td></tr>';
+        });
+        $("#tblNNDT_DM tbody").html(h.join("") || '<tr><td colspan="7" style="text-align:center;color:#6b7280;padding:12px">Chưa có ngôn ngữ nào.</td></tr>');
+    };
+    N.moiDM = function () {
+        $("#txtNNDT_DM_Ma").val("").prop("readonly", false);
+        $("#txtNNDT_DM_Ten, #txtNNDT_DM_TenTA, #txtNNDT_DM_GhiChu").val("");
+        $("#txtNNDT_DM_ThuTu").val(N.dsNgonNgu.length + 1);
+        $("#chkNNDT_DM_HieuLuc").prop("checked", true);
+        $("#chkNNDT_DM_MacDinh").prop("checked", false);
+    };
+    N.suaDM = function (ma) {
+        var r = timNgonNgu(ma);
+        if (!r) return;
+        $("#txtNNDT_DM_Ma").val(r.MA).prop("readonly", true);
+        $("#txtNNDT_DM_Ten").val(r.TEN || ""); $("#txtNNDT_DM_TenTA").val(r.TENTA || "");
+        $("#txtNNDT_DM_ThuTu").val(r.THUTU == null ? "" : r.THUTU); $("#txtNNDT_DM_GhiChu").val(r.GHICHU || "");
+        $("#chkNNDT_DM_HieuLuc").prop("checked", String(r.HIEULUC) !== "0");
+        $("#chkNNDT_DM_MacDinh").prop("checked", String(r.MACDINH) === "1");
+        $("#txtNNDT_DM_Ten").focus();
+    };
+    N.taiLaiDM = function () {
+        var giuCT = $("#selNNDT_CT").val(), giuSV = $("#selNNDT_SV").val();
+        return N.layDSNgonNgu(true).then(function () {
+            N.veDM();
+            napChon($("#selNNDT_CT"), giuCT); napChon($("#selNNDT_SV"), giuSV || maSVMacDinh());
+            capNhatNhanMacDinh();
+            if (N.ct) { delete N.map[N.ct.ID]; return N.napCT().then(function () { return N.napSV(); }).then(function () { N.lamMoiChoGan(N.ct.ID); }); }
+        });
+    };
+    N.luuDM = function () {
+        var ma = $.trim($("#txtNNDT_DM_Ma").val()).toUpperCase(), ten = $.trim($("#txtNNDT_DM_Ten").val());
+        if (!ma || !/^[A-Z0-9_]{1,20}$/.test(ma)) { thongBao("Mã ngôn ngữ chỉ gồm chữ không dấu, số, dấu gạch dưới (tối đa 20 ký tự). VD: JA, VI_JA.", "w"); return; }
+        if (!ten) { thongBao("Hãy nhập tên in tiếng Việt của ngôn ngữ.", "w"); return; }
+        var cu = timNgonNgu(ma);
+        if (cu && !$("#txtNNDT_DM_Ma").prop("readonly") && !window.confirm("Mã " + ma + " đã có trong danh mục (" + cu.TEN + "). Ghi đè thông tin ngôn ngữ này?")) return;
+        $("#btnNNDT_DM_Luu").prop("disabled", true);
+        goi(N.ACT.DM_LUU, {
+            strMa_NgonNgu: ma, strTen_NgonNgu: ten, strTenTA_NgonNgu: $.trim($("#txtNNDT_DM_TenTA").val()),
+            strThuTu: $.trim($("#txtNNDT_DM_ThuTu").val()), strHieuLuc: $("#chkNNDT_DM_HieuLuc").is(":checked") ? "1" : "0",
+            strMacDinh: $("#chkNNDT_DM_MacDinh").is(":checked") ? "1" : "0", strGhiChu: $.trim($("#txtNNDT_DM_GhiChu").val())
+        }).then(function () {
+            thongBao("Đã lưu ngôn ngữ " + ma + " vào danh mục.", "s");
+            N.moiDM();
+            return N.taiLaiDM();
+        }).catch(function (e) { thongBao("Lưu danh mục không được: " + e.message, "w"); })
+            .then(function () { $("#btnNNDT_DM_Luu").prop("disabled", false); });
+    };
+    N.xoaDM = function (ma) {
+        var r = timNgonNgu(ma);
+        if (!r || !window.confirm("Xóa ngôn ngữ " + ma + " - " + r.TEN + " khỏi danh mục?")) return;
+        goi(N.ACT.DM_XOA, { strMa_NgonNgu: ma }).then(function () {
+            thongBao("Đã xóa ngôn ngữ " + ma + ".", "s");
+            return N.taiLaiDM();
+        }).catch(function (e) { thongBao("Xóa không được: " + e.message, "w"); });
+    };
+
     N.napCT = function () {
         var id = N.ct.ID;
         return N.layCTDT([id]).then(function () {
@@ -392,6 +506,16 @@
     };
 
     $(document).off(NS)
+        .on("click" + NS, "#btnNNDT_DMToggle", function () {
+            var $z = $("#zoneNNDT_DM");
+            if ($z.is(":visible")) { $z.slideUp(150); return; }
+            N.layDSNgonNgu(true).then(function () { N.veDM(); N.moiDM(); $z.slideDown(150); }, function (e) { thongBao("Không tải được danh mục: " + e.message, "w"); });
+        })
+        .on("click" + NS, ".btnNNDT_DM_Sua", function () { N.suaDM($(this).attr("data-ma")); })
+        .on("click" + NS, ".btnNNDT_DM_Xoa", function () { N.xoaDM($(this).attr("data-ma")); })
+        .on("click" + NS, "#btnNNDT_DM_Moi", function () { N.moiDM(); })
+        .on("click" + NS, "#btnNNDT_DM_Luu", function () { N.luuDM(); })
+        .on("input" + NS, "#txtNNDT_DM_Ma", function () { var p = this.selectionStart; this.value = this.value.toUpperCase(); try { this.setSelectionRange(p, p); } catch (e) { } })
         .on("change" + NS, "#selNNDT_CT", function () {
             var r = timNgonNgu($(this).val()) || {};
             $("#txtNNDT_Ten").val(r.TEN || ""); $("#txtNNDT_TenTA").val(r.TENTA || ""); xemTruoc();
