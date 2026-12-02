@@ -4,7 +4,8 @@
 --  (nút "Danh mục ngôn ngữ" trong hộp thoại; bảng AICREATE_NGONNGU_DM - mặc định có Tiếng Việt / Tiếng Anh / Song ngữ Việt - Anh).
 --  Phụ lục văn bằng (ô "Ngôn ngữ đào tạo") lấy theo thứ tự: khai riêng SV > khai cho chương trình > mặc định Tiếng Việt.
 --  API: SV_AICreate_NgonNgu_MH (SinhVienAPI) -> package AICREATE_NGONNGU, bảng AICREATE_NGONNGU_DAOTAO (+ _LICHSU).
---  Chỗ mở: dòng "Ngôn ngữ ĐT" trên thẻ chương trình, nút "Ngôn ngữ ĐT" ở dạng cây và ở tiêu đề màn Cập nhật CTĐT.
+--  Chỗ mở: dòng "Ngôn ngữ ĐT" trên thẻ chương trình, nút "Ngôn ngữ ĐT" ở dạng cây và ở tiêu đề màn Cập nhật CTĐT;
+--  nút "Danh mục ngôn ngữ ĐT" cạnh Dạng thẻ / Dạng cây mở thẳng danh mục.
 --  Trường chưa có API (404) thì không hiện gì. Gắn vào cthp.js bằng cách bọc genBox_ChuongTrinh / genTree_ChuongTrinh /
 --  viewEdit_ChuongTrinh của ChuongTrinhHocPhan.prototype (không sửa cthp.js).
 ----------------------------------------------*/
@@ -149,6 +150,7 @@
     };
     N.ganTieuDe = function (id) {
         $("#btnNNDT_TieuDe").remove();
+        N.idTieuDe = id;
         if (!id || N.coAPI === false) return;
         N.layCTDT([id]).then(function () {
             $("#btnNNDT_TieuDe").remove();
@@ -219,7 +221,7 @@
             + '  </div>'
             + ' </div>'
             // Khối 1: chương trình
-            + ' <div style="background:#fff;border:1px solid #e3e8ef;border-radius:10px;padding:14px 16px;margin-bottom:12px">'
+            + ' <div id="zoneNNDT_KhoiCT" style="background:#fff;border:1px solid #e3e8ef;border-radius:10px;padding:14px 16px;margin-bottom:12px">'
             + '  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">'
             + '   <div style="font-weight:600;font-size:14px;color:#1f2d3d"><i class="fa-solid fa-graduation-cap" style="color:#3380db"></i> Ngôn ngữ chung của chương trình</div>'
             + '   <div id="lblNNDT_HienTai" style="font-size:12.5px;color:#4b5563"></div>'
@@ -238,7 +240,7 @@
             + '  </div>'
             + ' </div>'
             // Khối 2: sinh viên
-            + ' <div style="background:#fff;border:1px solid #e3e8ef;border-radius:10px;padding:14px 16px">'
+            + ' <div id="zoneNNDT_KhoiSV" style="background:#fff;border:1px solid #e3e8ef;border-radius:10px;padding:14px 16px">'
             + '  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">'
             + '   <div style="font-weight:600;font-size:14px;color:#1f2d3d"><i class="fa-solid fa-user-graduate" style="color:#7c3aed"></i> Khai riêng cho sinh viên</div>'
             + '   <div id="lblNNDT_TongSV" style="font-size:12.5px;color:#6b7280"></div>'
@@ -305,6 +307,8 @@
         N.ct = { ID: id, TEN: r.TENCHUONGTRINH || info.TENCHUONGTRINH || "", MA: r.MACHUONGTRINH || info.MACHUONGTRINH || "", KHOA: r.DAOTAO_KHOADAOTAO_TEN || "" };
         N.sv = []; N.chon = {};
         if (!$("#modalNNDT").length) N.dungHop();
+        $("#zoneNNDT_KhoiCT, #zoneNNDT_KhoiSV, #btnNNDT_DMToggle").show();
+        $("#zoneNNDT_DM").hide();
         $("#lblNNDT_CT").html(esc(N.ct.TEN) + (N.ct.MA ? ' <span style="color:#9aa3af">·</span> Mã: ' + esc(N.ct.MA) : "") + (N.ct.KHOA ? ' <span style="color:#9aa3af">·</span> Khóa: ' + esc(N.ct.KHOA) : ""));
         $("#txtNNDT_Tim").val(""); $("#selNNDT_Loc").val("");
         $("#tblNNDT_SV tbody").html('<tr><td colspan="6" style="text-align:center;color:#6b7280;padding:18px"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</td></tr>');
@@ -356,7 +360,8 @@
             N.veDM();
             napChon($("#selNNDT_CT"), giuCT); napChon($("#selNNDT_SV"), giuSV || maSVMacDinh());
             capNhatNhanMacDinh();
-            if (N.ct) { delete N.map[N.ct.ID]; return N.napCT().then(function () { return N.napSV(); }).then(function () { N.lamMoiChoGan(N.ct.ID); }); }
+            if (N.ct) { delete N.map[N.ct.ID]; return N.napCT().then(function () { return N.napSV(); }).then(function () { N.lamMoiTatCa(); }); }
+            N.lamMoiTatCa();
         });
     };
     N.luuDM = function () {
@@ -384,6 +389,34 @@
             thongBao("Đã xóa ngôn ngữ " + ma + ".", "s");
             return N.taiLaiDM();
         }).catch(function (e) { thongBao("Xóa không được: " + e.message, "w"); });
+    };
+
+    // [2026-12-02] Mở thẳng danh mục từ màn danh sách chương trình (nút "Danh mục ngôn ngữ ĐT" cạnh Dạng thẻ / Dạng cây)
+    N.moDanhMuc = function () {
+        if (!$("#modalNNDT").length) N.dungHop();
+        N.ct = null; N.sv = []; N.chon = {};
+        $("#lblNNDT_CT").text("Danh mục dùng chung cho mọi chương trình đào tạo");
+        $("#zoneNNDT_KhoiCT, #zoneNNDT_KhoiSV, #btnNNDT_DMToggle").hide();
+        $("#tblNNDT_DM tbody").html('<tr><td colspan="7" style="text-align:center;color:#6b7280;padding:12px"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải danh mục...</td></tr>');
+        $("#zoneNNDT_DM").show();
+        $("#modalNNDT").modal("show");
+        N.layDSNgonNgu(true).then(function () { N.veDM(); N.moiDM(); capNhatNhanMacDinh(); }, function (e) {
+            thongBao("Không tải được danh mục ngôn ngữ: " + e.message, "w");
+        });
+    };
+    // làm mới dòng "Ngôn ngữ ĐT" trên mọi thẻ / nút cây đang hiện (sau khi sửa danh mục)
+    N.lamMoiTatCa = function () {
+        N.map = {};
+        var me = main_doc && main_doc.ChuongTrinhHocPhan;
+        if (me && me.dtChuongTrinh && me.dtChuongTrinh.length) N.ganThe(me.dtChuongTrinh);
+        N.ganCay();
+        if ($("#btnNNDT_TieuDe").length && N.idTieuDe) N.ganTieuDe(N.idTieuDe);
+    };
+    N.ganNutDanhMuc = function () {
+        if (N.coAPI === false || $("#btnNNDT_DanhMucDS").length || !$("#cthpViewTabs").length) return;
+        $("#cthpViewTabs").after('<a id="btnNNDT_DanhMucDS" class="btn btn-default btn-sm poiter" title="Khai báo danh mục ngôn ngữ đào tạo dùng cho phụ lục văn bằng (thêm / sửa / đặt mặc định / ngừng dùng)" '
+            + 'style="margin-left:10px;background:#fff;border:1px solid #6366f1;color:#4338ca;font-weight:600;border-radius:8px;padding:5px 12px">'
+            + '<i class="fa-solid fa-language"></i> Danh mục ngôn ngữ ĐT</a>');
     };
 
     N.napCT = function () {
@@ -507,6 +540,7 @@
     };
 
     $(document).off(NS)
+        .on("click" + NS, "#btnNNDT_DanhMucDS", function (e) { e.preventDefault(); N.moDanhMuc(); })
         .on("click" + NS, "#btnNNDT_DMToggle", function () {
             var $z = $("#zoneNNDT_DM");
             if ($z.is(":visible")) { $z.slideUp(150); return; }
@@ -542,6 +576,10 @@
             N.capNhatChon();
         });
 
+    setTimeout(function () {
+        N.layDSNgonNgu(true).then(function () { N.coAPI = true; N.ganNutDanhMuc(); }, function (err) { danhDauAPI(err); });
+    }, 0);
+
     /* ---------- bọc các hàm vẽ của cthp.js ---------- */
     var P = window.ChuongTrinhHocPhan.prototype;
     if (!P.__nndt) {
@@ -549,7 +587,7 @@
         var gocThe = P.genBox_ChuongTrinh, gocCay = P.genTree_ChuongTrinh, gocSua = P.viewEdit_ChuongTrinh;
         if (typeof gocThe === "function") P.genBox_ChuongTrinh = function (data) {
             var kq = gocThe.apply(this, arguments);
-            try { N.ganThe(data); } catch (e) { }
+            try { N.ganThe(data); if (N.coAPI) N.ganNutDanhMuc(); } catch (e) { }
             return kq;
         };
         if (typeof gocCay === "function") P.genTree_ChuongTrinh = function () {
