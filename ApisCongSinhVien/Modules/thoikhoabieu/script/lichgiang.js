@@ -444,7 +444,7 @@ LichGiang.prototype = {
         var me = this;
         //--Edit
         var obj_save = {
-            'action': 'SV_ThongTin_MH/DSA4BRINKCIpAiAPKSAv',
+            'action': 'SV_ThongTin_MH/IUPc4pzv4x4eJVQiSMnn8bUP',
             'func': 'pkg_congthongtin_hssv_thongtin.LayDSLichCaNhan',
             'iM': edu.system.iM,
             'strQLSV_NguoiHoc_Id': me.strGiangVien_Id,

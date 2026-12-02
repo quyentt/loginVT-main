@@ -760,7 +760,7 @@ DangKy.prototype = {
         //return;
         //--Edit
         var obj_save = {
-            'action': 'DKH_DangKyMH/DangKyHocTrucTiep',
+            'action': 'DKH_DangKyMH/A28OymBAKYlGuRNpI0Dru4WP',
 
 
             'strThuocTinhLop_Id': edu.util.getValById('dropAAAA'),
@@ -881,7 +881,7 @@ DangKy.prototype = {
         }
         //--Edit
         var obj_save = {
-            'action': 'DKH_DangKyMH/ThucHienHuyDangKyHoc',
+            'action': 'DKH_DangKyMH/NAqAfAhhJ8TKh796Kk4zSL9P',
 
             'strQLSV_NguoiHoc_Id': me.strSinhVien_Id,
             'strDaoTao_ChuongTrinh_Id': temp.DAOTAO_TOCHUCCHUONGTRINH_ID,
