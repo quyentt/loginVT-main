@@ -633,6 +633,8 @@
     #main-content-wrapper .dn-page .dn-btn-import i { color: #15803d !important; }
     #main-content-wrapper .dn-page .dn-import .dropdown-menu { width: 100%; z-index: 100000 !important; border-radius: 10px; padding: 6px; }
     #main-content-wrapper .dn-page .dn-import .dropdown-menu > li > a { padding: 8px 12px; border-radius: 8px; font-weight: 600; }
+    /* Thẻ có nút Import: không cắt menu thả xuống, nổi trên thẻ Danh sách phòng */
+    #main-content-wrapper .dn-page .dn-card:has(.dn-import) { overflow: visible; position: relative; z-index: 5; }
     #main-content-wrapper .dn-page .dn-btn-add {
         height: 34px; padding: 0 12px !important; display: inline-flex; align-items: center; gap: 6px;
         background: #1e40af !important; border: 1px solid #1e40af !important; border-radius: 8px !important;
@@ -654,7 +656,7 @@
         var l = document.createElement('link');
         l.id = 'ktx-ui-css';
         l.rel = 'stylesheet';
-        l.href = ((window.edu && edu.system && edu.system.appCode) ? edu.system.appCode + '/' : '') + 'modules/common/ktx-ui.css?v=1.0.4.9';
+        l.href = ((window.edu && edu.system && edu.system.appCode) ? edu.system.appCode + '/' : '') + 'modules/common/ktx-ui.css?v=1.0.5.0';
         document.head.appendChild(l);
     })();
 </script>

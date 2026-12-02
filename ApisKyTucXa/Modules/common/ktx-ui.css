@@ -1054,3 +1054,24 @@ html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-sv-tt dd { margin: 2
 html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-sv-card .btnAddHoSoDaoTao { align-self: stretch; justify-content: center; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; border-radius: 10px !important; background: #1e40af !important; border-color: #1e40af !important; font-weight: 600 !important; }
 html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-sv-card .btnAddHoSoDaoTao i { color: #fff !important; }
 html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-sv-rong { grid-column: 1 / -1; padding: 28px; text-align: center; color: #64748b; font-style: italic; }
+
+/* G1. Viên số đếm cạnh tiêu đề thẻ (vd 218 phòng): line-height 25px + padding làm chữ lệch xuống -> căn giữa tuyệt đối */
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .box-header .badge,
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .dn-list-head .badge,
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .hd-list-head .badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 24px !important;
+    min-width: 30px;
+    padding: 0 10px !important;
+    line-height: 1 !important;
+    vertical-align: middle !important;
+    float: none !important;
+}
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .box-header .badge *,
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .dn-list-head .badge *,
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .hd-list-head .badge * {
+    line-height: 1 !important;
+    vertical-align: baseline !important;
+}
