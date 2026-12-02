@@ -414,8 +414,8 @@
     };
     N.ganNutDanhMuc = function () {
         if (N.coAPI === false || $("#btnNNDT_DanhMucDS").length || !$("#cthpViewTabs").length) return;
-        $("#cthpViewTabs").after('<a id="btnNNDT_DanhMucDS" class="btn btn-default btn-sm poiter" title="Khai báo danh mục ngôn ngữ đào tạo dùng cho phụ lục văn bằng (thêm / sửa / đặt mặc định / ngừng dùng)" '
-            + 'style="margin-left:10px;background:#fff;border:1px solid #6366f1;color:#4338ca;font-weight:600;border-radius:8px;padding:5px 12px">'
+        $("#cthpViewTabs").after('<a id="btnNNDT_DanhMucDS" href="#" class="poiter" title="Khai báo danh mục ngôn ngữ đào tạo dùng cho phụ lục văn bằng (thêm / sửa / đặt mặc định / ngừng dùng)" '
+            + 'style="display:inline-flex;align-items:center;gap:6px;margin-left:10px;background:#eef2ff;border:1px solid #a5b4fc;color:#3730a3;font-size:13px;font-weight:600;line-height:19px;border-radius:8px;padding:6px 14px;text-decoration:none;white-space:nowrap">'
             + '<i class="fa-solid fa-language"></i> Danh mục ngôn ngữ ĐT</a>');
     };
 
