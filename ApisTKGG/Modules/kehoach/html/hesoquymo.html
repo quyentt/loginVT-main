@@ -254,54 +254,120 @@
 </div>
 <!-- [2026-12-02] Khai theo CTĐT – đến chi tiết học phần (Đông Á): mỗi học phần chọn = 1 lần gọi Them_KLGD_HeSo_QuyMoSoLuong
      với ParamPhamViApDung_Id = Id CTĐT + Id Loại (hình thức) + Id học phần; các tham số khác như khai từng bản ghi -->
+<!-- [2026-12-02 chiều] Chọn học phần kiểu 2 khung như "Thêm mới cho tổ hợp học phần - CTĐT" (hesophamvi): trái = danh sách CTĐT,
+     phải = bảng học phần của CTĐT đang xem có ô tích; chọn được học phần của nhiều CTĐT rồi lưu một lần -->
 <div class="modal fade hsqm-modal" id="myModal_HeSoCTHP" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog" style="width: 1180px; max-width: 97%;">
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span><span class="sr-only">Close</span></button>
                 <h3 class="box-title"><i class="fa fa-book"></i> Thêm khai báo theo từng CTĐT – đến chi tiết học phần</h3>
             </div>
             <div class="modal-body">
-                <p class="hsqm-hint"><i class="fa fa-info-circle"></i> Chọn một chương trình đào tạo rồi chọn các học phần của chương trình. Mỗi học phần ghép với chương trình đào tạo và hình thức (Loại) thành một phạm vi áp dụng (CTĐT + Loại + Học phần), mỗi học phần thêm một dòng hệ số.</p>
-                <div class="hsqm-section">1. Chọn chương trình đào tạo và học phần</div>
-                <div class="hsqm-grid">
-                    <label for="dropCTHP_ThoiGian">Thời gian <span class="hsqm-req">*</span></label>
-                    <div><select id="dropCTHP_ThoiGian" class="select-opt"></select></div>
-                    <label for="dropCTHP_HeDaoTao">Hệ đào tạo</label>
-                    <div><select id="dropCTHP_HeDaoTao" class="select-opt"></select></div>
-                    <label for="dropCTHP_KhoaDaoTao">Khóa đào tạo</label>
-                    <div><select id="dropCTHP_KhoaDaoTao" class="select-opt"></select></div>
-                    <label for="dropCTHP_ChuongTrinh">Chương trình đào tạo <span class="hsqm-req">*</span></label>
-                    <div><select id="dropCTHP_ChuongTrinh" class="select-opt"></select></div>
-                    <label for="dropCTHP_HocPhan">Học phần <span class="hsqm-req">*</span></label>
-                    <div>
-                        <select id="dropCTHP_HocPhan" class="select-opt" multiple="multiple"></select>
-                        <div class="hsqm-sub">Chọn được nhiều học phần — <a href="#" id="btnCTHP_ChonTatCa">chọn tất cả</a> · <a href="#" id="btnCTHP_BoChon">bỏ chọn</a> · <b id="lblCTHP_SoChon">0</b> / <span id="lblCTHP_TongHP">0</span> học phần</div>
+                <div class="cthp-n">
+                    <div class="cthp-sec">
+                        <div class="cthp-sec-h"><span class="cthp-no">1</span> Chọn chương trình đào tạo, rồi tick học phần của chương trình</div>
+                        <div class="cthp-filter">
+                            <select id="dropCTHP_ThoiGian" class="select-opt"></select>
+                            <select id="dropCTHP_HeDaoTao" class="select-opt"></select>
+                            <select id="dropCTHP_KhoaDaoTao" class="select-opt"></select>
+                            <input type="text" id="txtCTHP_TuKhoa" class="form-control" placeholder="Tên / mã chương trình" />
+                            <a class="btn btn-default btn-search" id="btnCTHP_Search"><i class="fa fa-search"></i> Tìm CTĐT</a>
+                        </div>
+                        <div class="cthp-split">
+                            <div class="cthp-pane">
+                                <div class="cthp-pane-h">Chương trình đào tạo <span class="badge bg-light-blue" id="lblCTHP_TongCT">0</span></div>
+                                <div id="zoneCTHP_ChuongTrinh" class="cthp-ctlist"><div class="cthp-empty">Chọn thời gian / hệ / khóa rồi bấm Tìm CTĐT.</div></div>
+                            </div>
+                            <div class="cthp-pane">
+                                <div class="cthp-pane-h"><span>Học phần của: <b id="lblCTHP_TenCT">(chưa chọn CTĐT)</b></span></div>
+                                <div class="cthp-toolbar2">
+                                    <input type="text" id="txtCTHP_LocHP" class="form-control" placeholder="Lọc theo mã / tên học phần" />
+                                    <label class="cthp-chkall"><input type="checkbox" id="chkCTHP_All" /> Chọn tất cả</label>
+                                </div>
+                                <div class="cthp-tblwrap">
+                                    <table id="tblCTHP_HocPhan" class="cthp-tbl">
+                                        <thead><tr><th class="cthp-c-chk"></th><th style="width: 120px">Mã HP</th><th>Tên học phần</th><th style="width: 70px">Số TC</th></tr></thead>
+                                        <tbody><tr><td colspan="4" class="cthp-empty">Bấm "Xem học phần" ở một chương trình bên trái.</td></tr></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="cthp-picked"><i class="fa fa-check-square-o"></i> Đã chọn <b id="lblCTHP_SoChon">0</b> tổ hợp học phần - CTĐT · <a href="#" id="btnCTHP_BoChon">bỏ chọn tất cả</a></div>
                     </div>
-                </div>
-                <div class="hsqm-section">2. Hình thức và hệ số</div>
-                <div class="hsqm-grid">
-                    <label for="dropCTHP_LoaiBang">Loại hệ số</label>
-                    <div><select id="dropCTHP_LoaiBang" class="select-opt"></select></div>
-                    <label for="dropCTHP_PhamVi">Phạm vi <span class="hsqm-req">*</span></label>
-                    <div><select id="dropCTHP_PhamVi" class="select-opt"></select></div>
-                    <label for="dropCTHP_LoaiApDung">Loại (hình thức) <span class="hsqm-req">*</span></label>
-                    <div><select id="dropCTHP_LoaiApDung" class="select-opt"></select></div>
-                    <label for="txtCTHP_SoBatDau">Số bắt đầu</label>
-                    <div><input type="text" id="txtCTHP_SoBatDau" class="form-control" inputmode="decimal" /></div>
-                    <label for="txtCTHP_SoKetThuc">Số kết thúc</label>
-                    <div><input type="text" id="txtCTHP_SoKetThuc" class="form-control" inputmode="decimal" /></div>
-                    <label for="txtCTHP_HeSo">Hệ số <span class="hsqm-req">*</span></label>
-                    <div><input type="text" id="txtCTHP_HeSo" class="form-control" inputmode="decimal" /></div>
+                    <div class="cthp-sec">
+                        <div class="cthp-sec-h"><span class="cthp-no">2</span> Hình thức và hệ số</div>
+                        <div class="cthp-grid3">
+                            <div class="cthp-field"><label>Loại hệ số</label><select id="dropCTHP_LoaiBang" class="select-opt"></select></div>
+                            <div class="cthp-field"><label>Phạm vi <b class="hsqm-req">*</b></label><select id="dropCTHP_PhamVi" class="select-opt"></select></div>
+                            <div class="cthp-field"><label>Loại (hình thức) <b class="hsqm-req">*</b></label><select id="dropCTHP_LoaiApDung" class="select-opt"></select></div>
+                            <div class="cthp-field"><label>Số bắt đầu</label><input type="text" id="txtCTHP_SoBatDau" class="form-control" inputmode="decimal" placeholder="VD: 1" /></div>
+                            <div class="cthp-field"><label>Số kết thúc</label><input type="text" id="txtCTHP_SoKetThuc" class="form-control" inputmode="decimal" placeholder="VD: 40" /></div>
+                            <div class="cthp-field"><label>Hệ số <b class="hsqm-req">*</b></label><input type="text" id="txtCTHP_HeSo" class="form-control" inputmode="decimal" placeholder="VD: 1,2" /></div>
+                        </div>
+                        <div class="cthp-note"><i class="fa fa-info-circle"></i> Mỗi học phần đã tick ghép với chương trình và hình thức (Loại) thành một phạm vi áp dụng (CTĐT + Loại + Học phần), mỗi tổ hợp thêm một dòng hệ số.</div>
+                    </div>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times-circle-o"></i> Đóng</button>
-                <a class="btn btn-primary" id="btnSave_HeSoCTHP"><i class="fa fa-check-circle"></i> Lưu</a>
+                <div class="cthp-foot">
+                    <span class="cthp-sum" id="lblCTHP_TongHop">Tick học phần và nhập hệ số để lưu.</span>
+                    <div>
+                        <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times-circle-o"></i> Đóng</button>
+                        <a class="btn btn-primary" id="btnSave_HeSoCTHP"><i class="fa fa-check-circle"></i> <span id="lblCTHP_Luu">Lưu</span></a>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </div>
+<style>
+    /* [2026-12-02] Khai theo CTĐT – học phần: bố cục 2 khung (theo #myModal_HeSoPhamVi_HPCT của hesophamvi) */
+    #myModal_HeSoCTHP .modal-body { background: #f6f8fb; }
+    #myModal_HeSoCTHP .cthp-n { display: flex; flex-direction: column; gap: 14px; }
+    #myModal_HeSoCTHP .cthp-sec { min-width: 0; padding: 14px 16px 16px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; }
+    #myModal_HeSoCTHP .cthp-sec-h { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 14px; font-weight: 700; color: #0f172a; }
+    #myModal_HeSoCTHP .cthp-no { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 24px; width: 24px; height: 24px; border-radius: 50%; background: #223771; color: #fff; font-size: 12px; }
+    #myModal_HeSoCTHP .cthp-filter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr) auto; gap: 10px; align-items: center; margin-bottom: 12px; }
+    #myModal_HeSoCTHP .cthp-filter .btn { margin: 0 !important; white-space: nowrap; height: 38px; }
+    #myModal_HeSoCTHP .cthp-split { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 14px; }
+    #myModal_HeSoCTHP .cthp-pane { min-width: 0; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; background: #fcfdff; }
+    #myModal_HeSoCTHP .cthp-pane-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-weight: 600; color: #0f172a; }
+    #myModal_HeSoCTHP .cthp-ctlist { max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    #myModal_HeSoCTHP .cthp-ct { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; cursor: pointer; }
+    #myModal_HeSoCTHP .cthp-ct:hover { border-color: #93c5fd; }
+    #myModal_HeSoCTHP .cthp-ct.on { border-color: #2563eb; background: #eff6ff; }
+    #myModal_HeSoCTHP .cthp-ct-b { flex: 1 1 auto; min-width: 0; }
+    #myModal_HeSoCTHP .cthp-ct-t { font-weight: 600; color: #0f172a; line-height: 1.35; }
+    #myModal_HeSoCTHP .cthp-ct-s { font-size: 12px; color: #64748b; margin-top: 2px; }
+    #myModal_HeSoCTHP .cthp-ct-n { flex: 0 0 auto; padding: 1px 8px; border-radius: 999px; background: #dcfce7; color: #166534; font-size: 12px; font-weight: 700; }
+    #myModal_HeSoCTHP .cthp-ct-btn { flex: 0 0 auto; padding: 5px 10px; border: 1px solid #2563eb; border-radius: 6px; background: #fff; color: #2563eb; font-weight: 600; font-size: 12px; cursor: pointer; white-space: nowrap; }
+    #myModal_HeSoCTHP .cthp-ct-btn:hover { background: #eff6ff; }
+    #myModal_HeSoCTHP .cthp-toolbar2 { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+    #myModal_HeSoCTHP .cthp-toolbar2 .form-control { flex: 1 1 auto; min-width: 0; }
+    #myModal_HeSoCTHP .cthp-chkall { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 600; color: #334155; white-space: nowrap; cursor: pointer; }
+    #myModal_HeSoCTHP .cthp-tblwrap { max-height: 300px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 6px; background: #fff; }
+    #myModal_HeSoCTHP .cthp-tblwrap thead th { position: sticky; top: 0; z-index: 1; background: #f4f6f9; }
+    #myModal_HeSoCTHP table.cthp-tbl { width: 100%; border-collapse: collapse; }
+    #myModal_HeSoCTHP table.cthp-tbl th { padding: 8px; font-size: 12px; font-weight: 700; color: #475569; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    #myModal_HeSoCTHP table.cthp-tbl td { padding: 7px 8px; border-bottom: 1px solid #f1f5f9; color: #0f172a; vertical-align: middle; }
+    #myModal_HeSoCTHP table.cthp-tbl tr.cthp-row { cursor: pointer; }
+    #myModal_HeSoCTHP table.cthp-tbl tr.cthp-row:hover td { background: #f8fbff; }
+    #myModal_HeSoCTHP .cthp-c-chk { width: 36px; text-align: center; }
+    #myModal_HeSoCTHP tr.cthp-row-picked > td { background: #eaf6ee !important; }
+    #myModal_HeSoCTHP .cthp-empty { padding: 22px 12px !important; text-align: center; color: #64748b; background: #f8fafc; }
+    #myModal_HeSoCTHP .cthp-picked { margin-top: 10px; color: #166534; font-weight: 500; }
+    #myModal_HeSoCTHP .cthp-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 16px; }
+    #myModal_HeSoCTHP .cthp-field { min-width: 0; }
+    #myModal_HeSoCTHP .cthp-field > label { display: block; margin-bottom: 6px; font-weight: 600; color: #334155; }
+    #myModal_HeSoCTHP .cthp-note { margin-top: 12px; font-size: 12px; color: #64748b; }
+    #myModal_HeSoCTHP .cthp-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    #myModal_HeSoCTHP .cthp-sum { color: #475569; text-align: left; }
+    #myModal_HeSoCTHP .cthp-sum b { color: #166534; }
+    @media (max-width: 991px) {
+        #myModal_HeSoCTHP .cthp-split, #myModal_HeSoCTHP .cthp-grid3, #myModal_HeSoCTHP .cthp-filter { grid-template-columns: minmax(0, 1fr); }
+    }
+</style>
 <div class="modal fade hsqm-modal" id="myModal_HeSoLHP" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
@@ -380,7 +446,7 @@
     }
 </style>
 <!-- page script -->
-<script src="modules/kehoach/script/HeSoQuyMo.js?v=1.0.0.7"></script>
+<script src="modules/kehoach/script/HeSoQuyMo.js?v=1.0.0.9"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['HeSoQuyMo'] = new HeSoQuyMo();
