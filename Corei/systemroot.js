@@ -709,7 +709,6 @@ systemroot.prototype = {
     },
     makeLog: function (strHanhDong, strMoTa, strUrl) {
         var me = this;
-        if (strHanhDong != "ERRORAPI") return; // [2026-12-02] chi ghi log loi API, cac loai khac van tat nhu cu
         switch (strHanhDong) {
             case "VAOCHUCNANG": {
                 if (me.socket) {
