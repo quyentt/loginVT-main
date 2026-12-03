@@ -2929,12 +2929,12 @@ if (typeof DeXuatHoSo === 'function' && !DeXuatHoSo.prototype._loadTabInfoExtras
             } catch (e) { console.warn('[TabInfo] loadDMDL error', e); }
             dx._infoDMDLLoaded = true;
         }
-        if ((!$('#dropNS_Tinh option[value!=""]').length || !$('#dropHK_Tinh option[value!=""]').length) && edu.extend && typeof edu.extend.genDropTinhThanh === 'function') {
+        if (!dx._cascadeInited && edu.extend && typeof edu.extend.genDropTinhThanh === 'function') {
             try {
                 edu.extend.genDropTinhThanh('dropNS_Tinh', 'dropNS_Huyen', 'dropNS_Xa');
                 edu.extend.genDropTinhThanh('dropHK_Tinh', 'dropHK_Huyen', 'dropHK_Xa');
             } catch (e) { console.warn('[TabInfo] genDropTinhThanh error', e); }
-            // Danh sach rong se duoc thu lai lan mo tiep theo.
+            dx._cascadeInited = true;
         }
         var arrClear = [
             "dropQuocTich", "dropDanToc", "dropTonGiao", "txtEmailCaNhan", "txtDienThoai",
