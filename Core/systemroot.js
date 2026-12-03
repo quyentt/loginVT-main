@@ -5086,8 +5086,8 @@ systemroot.prototype = {
                             }
                         } catch (ex) { console.error('[AUTO-THU-VAI][dtUngDung] parse err', ex); }
                         // [2026-11-29] Link thang: co vai tro trong duong dan thi vao vai tro do va mo chuc nang
-                        // [2026-12-03] Tai khoan chi co vai tro sinh vien (CSV) -> chuyen sang cong sinh vien
-                        if (me.chuyenCongSinhVienNeuLaSV(data)) return;
+                        // [2026-12-03] Tai khoan sinh vien (XacMinhTaiKhoanDangNhap = THISINH) -> chuyen sang cong sinh vien
+                        if (me.chuyenCongSinhVienNeuLaSV()) return;
                         if (me._linkThang && me.moLinkThang(data)) return;
                         var html = '';
                         var arrMau = ["#26465e", "#7aacf3", "#d36f51", "#0232b9", "#a12529", "#71b636", "#f94341", "#f6c531"];
@@ -5136,32 +5136,45 @@ systemroot.prototype = {
         
     },
     // [2026-12-03] Sinh viên đăng nhập nhầm vào cổng quản trị (/qtdh) → chuyển sang cổng sinh viên.
-    // Là sinh viên = MỌI vai trò của tài khoản (CORE_PERSON_ROLE, LayDSVaiTroNguoiDung) đều là vai trò sinh viên
-    // (MAVAITRO 'CSV' = "Cổng sinh viên mặc định khi nhập học", 'APPSINHVIEN'). Cán bộ có thêm vai trò khác → không chuyển.
+    // Kiểm tra bằng TS_TaiKhoanDangNhap/XacMinhTaiKhoanDangNhap (pkg_tuyensinh_chung.XacMinhTaiKhoanDangNhap):
+    // trả "THISINH" khi người dùng có PERSON_CONTEXT = STUDENT, ngược lại "CANBO".
     // Config.js (Init_API) có thể đặt: urlCongSinhVien: "/sinhvien" (mặc định "/congthongtin"),
-    //   maVaiTroSinhVien: ["CSV", ...] (thay danh sách mã), chuyenCongSinhVien: false (tắt).
-    chuyenCongSinhVienNeuLaSV: function (dtVaiTro) {
+    //   chuyenCongSinhVien: false (tắt).
+    chuyenCongSinhVienNeuLaSV: function () {
         var me = this;
         try {
             var api = me.objApi || {};
             if (api.chuyenCongSinhVien === false) return false;
-            if (me.currentThuVai) return false;
-            if (!dtVaiTro || !dtVaiTro.length) return false;
-            var arrMa = (api.maVaiTroSinhVien && api.maVaiTroSinhVien.length ? api.maVaiTroSinhVien : ["CSV", "APPSINHVIEN"])
-                .map(function (x) { return String(x).trim().toUpperCase(); });
-            var laSV = dtVaiTro.every(function (e) {
-                return arrMa.indexOf(String(e.MAVAITRO || "").trim().toUpperCase()) >= 0;
-            });
+            if (me.currentThuVai || !edu.system.userId) return false;
+            var laSV = false;
+            var obj_save = {
+                'action': 'TS_TaiKhoanDangNhap/XacMinhTaiKhoanDangNhap',
+                'type': 'POST',
+                'strNguoiDung_Id': edu.system.userId,
+            };
+            edu.system.makeRequest({
+                success: function (data) {
+                    if (data.Success && data.Data == "THISINH") laSV = true;
+                },
+                error: function (er) { },
+                type: 'POST',
+                async: false,
+                contentType: true,
+                complete: function () { },
+                action: obj_save.action,
+                data: obj_save,
+                fakedb: []
+            }, false, false, false, null, null, true); // block=true: không xếp hàng, cần kết quả ngay
             if (!laSV) return false;
             var strUrl = api.urlCongSinhVien || "/congthongtin";
-            console.log("[CONG-SV] tài khoản chỉ có vai trò sinh viên → chuyển sang", strUrl);
+            console.log("[CONG-SV] tài khoản sinh viên → chuyển sang", strUrl);
             $("#zonedashbroad").html('<div style="padding:24px;color:#475569">Tài khoản sinh viên — đang chuyển sang Cổng sinh viên...</div>');
             sessionStorage.removeItem("strChucNang");
             sessionStorage.removeItem("strChucNang_Id");
             window.location.replace(strUrl);
             return true;
         } catch (ex) {
-            console.error("[CONG-SV] lỗi kiểm tra vai trò sinh viên", ex);
+            console.error("[CONG-SV] lỗi kiểm tra tài khoản sinh viên", ex);
             return false;
         }
     },
