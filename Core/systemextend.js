@@ -1,4 +1,4 @@
-﻿/*----------------------------------------------
+/*----------------------------------------------
 --Author: 
 --Phone: 
 --Description:
@@ -1447,8 +1447,6 @@ systemextend.prototype = {
                                 'QUANHECHA_ID': dt_TinhThanh[i].QUANHECHA_ID,
                             });
                         }
-                        localStorage.removeItem("strTinhThanh6");
-                        localStorage.setItem("strTinhThanh6", JSON.stringify(arr));
                     }
                 },
             };
@@ -1481,8 +1479,6 @@ systemextend.prototype = {
                                 'QUANHECHA_ID': dt_TinhThanh[i].QUANHECHA_ID,
                             });
                         }
-                        localStorage.removeItem("strTinhThanh6");
-                        localStorage.setItem("strTinhThanh6", JSON.stringify(arr));
                     }
 
                 }
@@ -1614,23 +1610,8 @@ systemextend.prototype = {
         }
 
         function getList_TinhThanh() {
-            try {
-                var strTinhThanh = localStorage.getItem("strTinhThanh6");
-                if (edu.util.checkValue(strTinhThanh)) {
-                    dt_TinhThanh = $.parseJSON(strTinhThanh);
-                    if (dt_TinhThanh.length > 0) {
-                        getData_Tinh(dt_TinhThanh);
-                    } else {
-                        getData();
-                    }
-                }
-                else {
-                    getData();
-                }
-            }
-            catch (Ex) {
-                getData();
-            }
+            // Lay danh muc tinh/thanh truc tiep tu API, khong dung localStorage.
+            getData();
 
             function getData() {
                 var obj_list = {
@@ -1655,16 +1636,7 @@ systemextend.prototype = {
                                         'QUANHECHA_ID': dt_TinhThanh[i].QUANHECHA_ID,
                                     });
                                 }
-                                try {
-
-                                    localStorage.removeItem("strTinhThanh6");
-                                    localStorage.setItem("strTinhThanh6", JSON.stringify(arr));
-                                    getData_Tinh(arr);
-                                } catch (ex) {
-                                    localStorage.clear();
-                                    localStorage.setItem("strTinhThanh6", JSON.stringify(arr));
-                                    getData_Tinh(arr);
-                                }
+                                getData_Tinh(arr);
                             }
 
                         }
@@ -1920,19 +1892,8 @@ systemextend.prototype = {
         }
 
         function getList_TinhThanh() {
-            try {
-                var strTinhThanh = localStorage.getItem("strTinhThanh6");
-                if (edu.util.checkValue(strTinhThanh)) {
-                    dt_TinhThanh = $.parseJSON(strTinhThanh);
-                    getData_Tinh(dt_TinhThanh);
-                }
-                else {
-                    getData();
-                }
-            }
-            catch (Ex) {
-                getData();
-            }
+            // Lay danh muc tinh/thanh truc tiep tu API, khong dung localStorage.
+            getData();
 
             function getData() {
                 var obj_list = {
@@ -1957,8 +1918,6 @@ systemextend.prototype = {
                                         'QUANHECHA_ID': dt_TinhThanh[i].QUANHECHA_ID,
                                     });
                                 }
-                                localStorage.removeItem("strTinhThanh6");
-                                localStorage.setItem("strTinhThanh6", JSON.stringify(arr));
                                 getData_Tinh(arr);
                             }
 
