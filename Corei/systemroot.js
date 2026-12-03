@@ -1,4 +1,4 @@
-﻿/*----------------------------------------------
+/*----------------------------------------------
 --Author: nxduong
 --Phone: 0983029603
 --Description:
@@ -681,7 +681,11 @@ systemroot.prototype = {
             },
             error: function (x, t, m) {
                 me.iSoLuong--;
-                try { me.makeLog("ERRORAPI", JSON.stringify(x)); } catch (e) { } // [2026-12-02] goi API loi -> ghi log ERRORAPI (bang logError tren SystemCall)
+                try {
+                    var logLoi = JSON.parse(JSON.stringify(x));
+                    logLoi.ham = (dtShow && dtShow.func) || op.func || op.action;
+                    me.makeLog("ERRORAPI", JSON.stringify(logLoi));
+                } catch (e) { } // [2026-12-02] goi API loi -> ghi log ERRORAPI (bang logError tren SystemCall)
                 if (x.status === 401) {
                     me["CheckDangNhap"] = true;
                     me.xuLy401(); // [2026-11-27] tai lai trang lay token moi
