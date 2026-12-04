@@ -1,4 +1,4 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="index.aspx.cs" Inherits="Apis.LoginVT.Index" ResponseEncoding="utf-8" ContentType="text/html" %>
+<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="index.aspx.cs" Inherits="Apis.LoginVT.Index" ResponseEncoding="utf-8" ContentType="text/html" %>
 <% Response.Charset = "utf-8"; Response.ContentEncoding = System.Text.Encoding.UTF8; %>
   <!DOCTYPE html>
   <html lang="en">
@@ -1968,49 +1968,7 @@
             }
           }
 
-          // (1) Nếu đang ở role picker: tra hash -> ứng dụng -> setUngDung.
-          var hashKey = normalizeHash();
-          if (hashKey && !sys.appId) {
-            edu.system.makeRequest({
-              type: 'GET',
-              action: 'CMS_ChucNang/LayDanhSach',
-              contentType: true,
-              data: {
-                action: 'CMS_ChucNang/LayDanhSach',
-                versionAPI: 'v1.0',
-                strTuKhoa: '', strChung_UngDung_Id: '', strCHUCNANGCHA_Id: '',
-                pageIndex: 1, pageSize: 5000,
-                strNGUONTRUYCAP_Id: '', dTrangThai: 1
-              },
-              success: function (data) {
-                if (!(data && data.Success && data.Data)) return;
-                var obj = matchByHash(data.Data, hashKey);
-                if (!obj) return;
-                var appId = obj.CHUNG_UNGDUNG_ID || obj.UNGDUNG_ID;
-                if (!appId) return;
-
-                var tries = 0;
-                var timer = setInterval(function () {
-                  tries++;
-                  var apps = sys.dtUngDung || [];
-                  if (apps.length) {
-                    var app = apps.find(function (a) { return a.ID === appId; });
-                    if (app && !sys.appId) {
-                      clearInterval(timer);
-                      try { sessionStorage.setItem('strChucNang_Id', obj.ID); } catch (e) { }
-                      sys.strChucNang_Id = obj.ID;
-                      sys.setUngDung(app);
-                    } else if (!app || sys.appId) {
-                      clearInterval(timer);
-                    }
-                  }
-                  if (tries > 100) clearInterval(timer);
-                }, 150);
-              },
-              error: function () { },
-              fakedb: []
-            }, false, false, false, null);
-          }
+          // Khong goi CMS_ChucNang/LayDanhSach de tra hash khi chua chon ung dung.
 
           // Nút/link dạng a[href="#"] trong các module (vd "Xem thông tin" ở Đăng ký công nhận
           // điểm) khi click sẽ đổi URL hash về rỗng -> listener hashchange bên dưới hiểu nhầm là
