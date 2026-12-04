@@ -160,9 +160,9 @@ HeSoQuyMo.prototype = {
 	-------------------------------------------*/
     getList_PhamVi: function () {
         // Loai he so = LIST theo ma bang danh muc KLGD.LOAIBANG -> strLoaiBang_Id (o loc + moi form them)
-        this.napDanhMuc("KLGD.LOAIBANG", ["dropSearch_PhanLoai", "dropLoaiBang", "dropLoaiBang_N", "dropCTDT_LoaiBang", "dropLHP_LoaiBang"], "Chọn loại hệ số");
+        this.napDanhMuc("KLGD.LOAIBANG", ["dropSearch_PhanLoai", "dropLoaiBang", "dropLoaiBang_N", "dropCTDT_LoaiBang", "dropLHP_LoaiBang", "dropCTHP_LoaiBang"], "Chọn loại hệ số");
         // Pham vi = KLGD.PHANLOAIXACNHAN -> nap danh sach loai (hinh thuc)
-        this.napDanhMuc("KLGD.PHANLOAIXACNHAN", ["dropPhamViApDung", "dropPhamVi_N", "dropCTDT_PhamVi"], "Chọn phạm vi");
+        this.napDanhMuc("KLGD.PHANLOAIXACNHAN", ["dropPhamViApDung", "dropPhamVi_N", "dropCTDT_PhamVi", "dropCTHP_PhamVi"], "Chọn phạm vi");
     },
     /* Nap danh muc theo ma bang vao cac combo, hien "TEN - MA"; danh muc rong van hien dong tieu de */
     napDanhMuc: function (strMaBang, arrDrop, strTitle) {
@@ -211,7 +211,7 @@ HeSoQuyMo.prototype = {
                 code: "",
                 avatar: ""
             },
-            renderPlace: ["dropThoiGian", "dropSearch_ThoiGian", "dropThoiGian_N", "dropCTDT_ThoiGian", "dropLHP_ThoiGian"],
+            renderPlace: ["dropThoiGian", "dropSearch_ThoiGian", "dropThoiGian_N", "dropCTDT_ThoiGian", "dropLHP_ThoiGian", "dropCTHP_ThoiGian"],
             type: "",
             title: "Chọn thời gian",
         }
@@ -666,6 +666,278 @@ HeSoQuyMo.prototype = {
         $("#btnSave_HeSoLHP").click(function () {
             me.save_HeSoLHP();
         });
+        me.initKhaiBao_CTHP();
+    },
+
+    /*------------------------------------------
+    --Discription: [2026-12-02] Khai theo CTĐT – đến chi tiết học phần (Đông Á)
+    --  Bố cục 2 khung như "Thêm mới cho tổ hợp học phần - CTĐT" (hesophamvi): trái = danh sách CTĐT
+    --  (DKH_PhanCong_LopHP/LayDSChuongTrinhToChuc theo thời gian / hệ / khóa, lọc tên-mã tại chỗ),
+    --  phải = học phần của CTĐT đang xem (KHCT_HocPhan_ChuongTrinh/LayDSKS_DaoTao_HocPhan_CT_N) có ô tích.
+    --  Tích được học phần của nhiều CTĐT; mỗi tổ hợp (học phần, CTĐT) = 1 lần Them_KLGD_HeSo_QuyMoSoLuong,
+    --  ParamPhamViApDung_Id = Id CTĐT + Id Loại (hình thức) + Id học phần; còn lại như khai từng bản ghi.
+    -------------------------------------------*/
+    dtCT_CTHP: [],
+    objCT_CTHP: null,
+    dtHP_CTHP: [],
+    cacheHP_CTHP: {},
+    objChon_CTHP: {},
+    initKhaiBao_CTHP: function () {
+        var me = this;
+        $("#btnAdd_HeSoQuyMo_CTHP").click(function (e) {
+            e.preventDefault();
+            if (!edu.util.getValById("dropCTHP_ThoiGian")) $("#dropCTHP_ThoiGian").val(edu.util.getValById("dropSearch_ThoiGian")).trigger("change");
+            if (!edu.util.getValById("dropCTHP_LoaiBang")) me.macDinh("dropCTHP_LoaiBang", "dropSearch_PhanLoai");
+            if (!me.dtCT_CTHP.length) {
+                me.getList_KB_KhoaDaoTao("CTHP");
+                me.getList_CT_CTHP();
+            }
+            me.capNhat_CTHP();
+            $("#myModal_HeSoCTHP").modal("show");
+        });
+        $("#dropCTHP_ThoiGian, #dropCTHP_HeDaoTao").on("select2:select", function () {
+            me.getList_KB_KhoaDaoTao("CTHP");
+            me.getList_CT_CTHP();
+        });
+        $("#dropCTHP_KhoaDaoTao").on("select2:select", function () {
+            me.getList_CT_CTHP();
+        });
+        $("#btnCTHP_Search").click(function (e) {
+            e.preventDefault();
+            me.getList_CT_CTHP();
+        });
+        $("#txtCTHP_TuKhoa").on("input", function () {
+            me.genList_CT_CTHP();
+        }).on("keydown", function (e) {
+            if (e.keyCode === 13) { e.preventDefault(); me.getList_CT_CTHP(); }
+        });
+        $("#zoneCTHP_ChuongTrinh").on("click", ".cthp-ct", function () {
+            me.getList_HP_CTHP($(this).attr("data-id"));
+        });
+        $("#txtCTHP_LocHP").on("input", function () {
+            me.locHP_CTHP($(this).val());
+        });
+        $("#tblCTHP_HocPhan").on("change", "input.chkHP", function () {
+            me.chonHP_CTHP($(this).attr("data-id"), this.checked);
+            me.capNhatChkAll_CTHP();
+        });
+        $("#tblCTHP_HocPhan").on("click", "tr.cthp-row", function (e) {
+            if ($(e.target).is("input")) return;
+            var $c = $(this).find("input.chkHP");
+            $c.prop("checked", !$c.prop("checked")).trigger("change");
+        });
+        $("#chkCTHP_All").on("change", function () {
+            var b = this.checked;
+            $("#tblCTHP_HocPhan tr.cthp-row:visible input.chkHP").each(function () {
+                if (this.checked !== b) { this.checked = b; me.chonHP_CTHP($(this).attr("data-id"), b); }
+            });
+        });
+        $("#btnCTHP_BoChon").click(function (e) {
+            e.preventDefault();
+            me.boChon_CTHP();
+        });
+        $("#dropCTHP_PhamVi").on("select2:select", function () {
+            me.getList_LoaiApDung("dropCTHP_PhamVi", "dropCTHP_LoaiApDung");
+        });
+        $("#btnSave_HeSoCTHP").click(function () {
+            me.save_HeSoCTHP();
+        });
+    },
+    getList_CT_CTHP: function () {
+        var me = this;
+        if (!edu.util.getValById("dropCTHP_ThoiGian")) {
+            me.dtCT_CTHP = [];
+            $("#lblCTHP_TongCT").text(0);
+            $("#zoneCTHP_ChuongTrinh").html('<div class="cthp-empty">Chọn thời gian rồi bấm Tìm CTĐT.</div>');
+            return;
+        }
+        var strKey = [edu.util.getValById("dropCTHP_ThoiGian"), edu.util.getValById("dropCTHP_HeDaoTao"), edu.util.getValById("dropCTHP_KhoaDaoTao")].join("|");
+        me._keyCT_CTHP = strKey;
+        $("#zoneCTHP_ChuongTrinh").html('<div class="cthp-empty"><i class="fa fa-spinner fa-spin"></i> Đang tải chương trình…</div>');
+        me.callGet({
+            'action': 'DKH_PhanCong_LopHP/LayDSChuongTrinhToChuc',
+            'type': 'GET',
+            'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('dropCTHP_ThoiGian'),
+            'strDaoTao_KhoaDaoTao_Id': edu.util.getValById('dropCTHP_KhoaDaoTao'),
+            'strDaoTao_HeDaoTao_Id': edu.util.getValById('dropCTHP_HeDaoTao'),
+            'strDaoTao_KhoaQuanLy_Id': '',
+        }, function (data) {
+            if (me._keyCT_CTHP !== strKey) return;   // đã đổi bộ lọc trong lúc chờ
+            var map = {};
+            me.dtCT_CTHP = (data || []).filter(function (x) {
+                if (!x.ID || map[x.ID]) return false;
+                map[x.ID] = 1;
+                x._loc = me.boDau(edu.util.returnEmpty(x.TENCHUONGTRINH) + " " + edu.util.returnEmpty(x.MACHUONGTRINH));
+                return true;
+            });
+            me.genList_CT_CTHP();
+        });
+    },
+    demChon_CT_CTHP: function (strCT_Id) {
+        var me = this;
+        return Object.keys(me.objChon_CTHP).filter(function (k) { return String(me.objChon_CTHP[k].ct.ID) === String(strCT_Id); }).length;
+    },
+    genList_CT_CTHP: function () {
+        var me = this;
+        var s = me.boDau($.trim($("#txtCTHP_TuKhoa").val() || ""));
+        var arr = me.dtCT_CTHP.filter(function (ct) { return !s || ct._loc.indexOf(s) !== -1; });
+        $("#lblCTHP_TongCT").text(arr.length);
+        var h = "";
+        arr.forEach(function (ct) {
+            var n = me.demChon_CT_CTHP(ct.ID);
+            var bOn = me.objCT_CTHP && String(me.objCT_CTHP.ID) === String(ct.ID);
+            var arrPhu = [];
+            if (ct.MACHUONGTRINH) arrPhu.push("Mã: " + me.esc(ct.MACHUONGTRINH));
+            // hàm lấy CTĐT tổ chức không trả tên khóa -> lấy từ ô Khóa đào tạo của bộ lọc
+            var strKhoa = ct.DAOTAO_KHOADAOTAO_TEN || (ct.DAOTAO_KHOADAOTAO_ID ? $.trim($("#dropCTHP_KhoaDaoTao option").filter(function () { return this.value === ct.DAOTAO_KHOADAOTAO_ID; }).first().text()) : "");
+            if (strKhoa) arrPhu.push(me.esc(strKhoa));
+            if (ct.DAOTAO_N_CN_TEN) arrPhu.push(me.esc(ct.DAOTAO_N_CN_TEN));
+            h += '<div class="cthp-ct' + (bOn ? ' on' : '') + '" data-id="' + me.esc(ct.ID) + '">'
+                + '<div class="cthp-ct-b"><div class="cthp-ct-t">' + me.esc(ct.TENCHUONGTRINH) + '</div>'
+                + (arrPhu.length ? '<div class="cthp-ct-s">' + arrPhu.join(' · ') + '</div>' : '') + '</div>'
+                + (n ? '<span class="cthp-ct-n" title="Số học phần đã chọn">' + n + '</span>' : '')
+                + '<button type="button" class="cthp-ct-btn"><i class="fa fa-eye"></i> Xem học phần</button>'
+                + '</div>';
+        });
+        $("#zoneCTHP_ChuongTrinh").html(h || '<div class="cthp-empty">' + (me.dtCT_CTHP.length ? 'Không có chương trình khớp từ khóa.' : 'Không có chương trình phù hợp.') + '</div>');
+    },
+    getList_HP_CTHP: function (strCT_Id) {
+        var me = this;
+        var ct = me.dtCT_CTHP.find(function (x) { return String(x.ID) === String(strCT_Id); });
+        if (!ct) return;
+        me.objCT_CTHP = ct;
+        $("#zoneCTHP_ChuongTrinh .cthp-ct").removeClass("on").filter('[data-id="' + strCT_Id + '"]').addClass("on");
+        $("#lblCTHP_TenCT").text(edu.util.returnEmpty(ct.TENCHUONGTRINH) + (ct.MACHUONGTRINH ? " (" + ct.MACHUONGTRINH + ")" : ""));
+        $("#txtCTHP_LocHP").val("");
+        if (me.cacheHP_CTHP[ct.ID]) { me.dtHP_CTHP = me.cacheHP_CTHP[ct.ID]; me.genTable_HP_CTHP(); return; }
+        $("#tblCTHP_HocPhan tbody").html('<tr><td colspan="4" class="cthp-empty"><i class="fa fa-spinner fa-spin"></i> Đang tải học phần…</td></tr>');
+        me.callGet({
+            'action': 'KHCT_HocPhan_ChuongTrinh/LayDSKS_DaoTao_HocPhan_CT_N',
+            'type': 'GET',
+            'strTuKhoa': '',
+            'strDaoTao_ThoiGian_KH_Id': '',
+            'strDaoTao_ThoiGian_TT_Id': '',
+            'strThuocTinhHocPhan_Id': '',
+            'strPhanCongPhamViDamNhiem_Id': '',
+            'strDaoTao_HocPhan_Id': '',
+            'strDaoTao_ChuongTrinh_Id': ct.ID,
+            'strNguoiThucHien_Id': edu.system.userId,
+            'pageIndex': 1,
+            'pageSize': 100000
+        }, function (data) {
+            // Một học phần có thể nằm ở nhiều khối của CTĐT -> gộp theo Id học phần
+            var map = {}, arr = [];
+            (data || []).forEach(function (x) {
+                var id = edu.util.returnEmpty(x.DAOTAO_HOCPHAN_ID);
+                if (!id || map[id]) return;
+                map[id] = 1;
+                var ma = $.trim(edu.util.returnEmpty(x.DAOTAO_HOCPHAN_MA)), ten = $.trim(edu.util.returnEmpty(x.DAOTAO_HOCPHAN_TEN));
+                var tc = edu.util.returnEmpty(x.HOCTRINHAPDUNGHOCTAP !== undefined ? x.HOCTRINHAPDUNGHOCTAP : (x.DAOTAO_HOCPHAN_HOCTRINH !== undefined ? x.DAOTAO_HOCPHAN_HOCTRINH : x.SOTINCHI));
+                arr.push({ ID: id, MA: ma, TEN: ten, TC: tc, _loc: me.boDau(ma + " " + ten) });
+            });
+            arr.sort(function (a, b) { return String(a.MA).localeCompare(String(b.MA)); });
+            me.cacheHP_CTHP[ct.ID] = arr;
+            if (!me.objCT_CTHP || String(me.objCT_CTHP.ID) !== String(ct.ID)) return;   // đã chuyển sang CTĐT khác
+            me.dtHP_CTHP = arr;
+            me.genTable_HP_CTHP();
+        });
+    },
+    genTable_HP_CTHP: function () {
+        var me = this;
+        var ct = me.objCT_CTHP;
+        var h = "";
+        me.dtHP_CTHP.forEach(function (hp) {
+            var b = !!me.objChon_CTHP[hp.ID + "|" + ct.ID];
+            h += '<tr class="cthp-row' + (b ? ' cthp-row-picked' : '') + '" data-loc="' + me.esc(hp._loc) + '">'
+                + '<td class="cthp-c-chk"><input type="checkbox" class="chkHP" data-id="' + me.esc(hp.ID) + '"' + (b ? ' checked' : '') + ' /></td>'
+                + '<td>' + me.esc(hp.MA) + '</td>'
+                + '<td>' + me.esc(hp.TEN) + '</td>'
+                + '<td>' + me.esc(hp.TC) + '</td></tr>';
+        });
+        $("#tblCTHP_HocPhan tbody").html(h || '<tr><td colspan="4" class="cthp-empty">Chương trình này chưa có học phần.</td></tr>');
+        me.capNhatChkAll_CTHP();
+    },
+    locHP_CTHP: function (strText) {
+        var s = this.boDau(strText).trim();
+        $("#tblCTHP_HocPhan tr.cthp-row").each(function () {
+            $(this).toggle(!s || ($(this).attr("data-loc") || "").indexOf(s) !== -1);
+        });
+        this.capNhatChkAll_CTHP();
+    },
+    capNhatChkAll_CTHP: function () {
+        var $v = $("#tblCTHP_HocPhan tr.cthp-row:visible input.chkHP");
+        $("#chkCTHP_All").prop("checked", $v.length > 0 && $v.filter(":not(:checked)").length === 0);
+    },
+    chonHP_CTHP: function (strHP_Id, bChon) {
+        var me = this;
+        var ct = me.objCT_CTHP;
+        if (!ct) return;
+        var hp = me.dtHP_CTHP.find(function (x) { return String(x.ID) === String(strHP_Id); });
+        var key = strHP_Id + "|" + ct.ID;
+        if (bChon && hp) me.objChon_CTHP[key] = { hp: hp, ct: ct };
+        else delete me.objChon_CTHP[key];
+        $("#tblCTHP_HocPhan input.chkHP[data-id='" + strHP_Id + "']").closest("tr").toggleClass("cthp-row-picked", !!bChon);
+        var n = me.demChon_CT_CTHP(ct.ID);
+        var $ct = $("#zoneCTHP_ChuongTrinh .cthp-ct[data-id='" + ct.ID + "']");
+        $ct.find(".cthp-ct-n").remove();
+        if (n) $ct.find(".cthp-ct-btn").before('<span class="cthp-ct-n" title="Số học phần đã chọn">' + n + '</span>');
+        me.capNhat_CTHP();
+    },
+    boChon_CTHP: function () {
+        this.objChon_CTHP = {};
+        $("#tblCTHP_HocPhan input.chkHP, #chkCTHP_All").prop("checked", false);
+        $("#tblCTHP_HocPhan tr").removeClass("cthp-row-picked");
+        $("#zoneCTHP_ChuongTrinh .cthp-ct-n").remove();
+        this.capNhat_CTHP();
+    },
+    capNhat_CTHP: function () {
+        var me = this;
+        var arr = Object.keys(me.objChon_CTHP);
+        var n = arr.length;
+        var nCT = {};
+        arr.forEach(function (k) { nCT[me.objChon_CTHP[k].ct.ID] = 1; });
+        $("#lblCTHP_SoChon").text(n);
+        if (n) {
+            $("#lblCTHP_TongHop").html("Sẽ lưu <b>" + n + "</b> tổ hợp học phần - CTĐT (" + Object.keys(nCT).length + " chương trình)");
+            $("#lblCTHP_Luu").text("Lưu " + n + " khai báo");
+        } else {
+            $("#lblCTHP_TongHop").text("Tick học phần và nhập hệ số để lưu.");
+            $("#lblCTHP_Luu").text("Lưu");
+        }
+    },
+    save_HeSoCTHP: function () {
+        var me = this;
+        var strThoiGian = edu.util.getValById("dropCTHP_ThoiGian");
+        var arr = Object.keys(me.objChon_CTHP).map(function (k) { return me.objChon_CTHP[k]; });
+        var strPhamVi = edu.util.getValById("dropCTHP_PhamVi");
+        var strLoai = edu.util.getValById("dropCTHP_LoaiApDung");
+        if (!strThoiGian) { edu.system.alert("Vui lòng chọn thời gian"); return; }
+        if (!arr.length) { edu.system.alert("Vui lòng tick ít nhất một học phần"); return; }
+        if (!strPhamVi) { edu.system.alert("Vui lòng chọn phạm vi"); return; }
+        if (!strLoai) { edu.system.alert("Vui lòng chọn loại (hình thức)"); return; }
+        var strLoi = me.kiemTraSo([
+            { id: "txtCTHP_SoBatDau", ten: "số bắt đầu" },
+            { id: "txtCTHP_SoKetThuc", ten: "số kết thúc" },
+            { id: "txtCTHP_HeSo", ten: "hệ số", batBuoc: true }
+        ]);
+        if (strLoi) { edu.system.alert(strLoi); return; }
+        arr.sort(function (a, b) {
+            return String(a.ct.MACHUONGTRINH || a.ct.TENCHUONGTRINH).localeCompare(String(b.ct.MACHUONGTRINH || b.ct.TENCHUONGTRINH)) || String(a.hp.MA).localeCompare(String(b.hp.MA));
+        });
+        var arrSave = arr.map(function (x) {
+            var strCT = edu.util.returnEmpty(x.ct.TENCHUONGTRINH) + (x.ct.MACHUONGTRINH ? " (" + x.ct.MACHUONGTRINH + ")" : "");
+            return {
+                strPhamViApDung_Id: x.ct.ID + strLoai + x.hp.ID,
+                strTen: strCT + " – " + (x.hp.MA ? x.hp.MA + " - " : "") + x.hp.TEN,
+                strLoaiBang_Id: edu.util.getValById("dropCTHP_LoaiBang"),
+                strDaoTao_ThoiGianDaoTao_Id: strThoiGian,
+                dSoBatDau: me.laySo("txtCTHP_SoBatDau"),
+                dSoKetThuc: me.laySo("txtCTHP_SoKetThuc"),
+                dHeSo: me.laySo("txtCTHP_HeSo")
+            };
+        });
+        me.them_NhieuHeSo(arrSave, "myModal_HeSoCTHP");
+        me.boChon_CTHP();   // đã gửi đi lưu -> lần sau tick lại từ đầu
     },
     getMulti: function (strDrop_Id) {
         var v = $("#" + strDrop_Id).val();
@@ -686,7 +958,7 @@ HeSoQuyMo.prototype = {
             pageSize: 1000000
         };
         edu.system.getList_HeDaoTao(objList, "", "", function (data) {
-            me.genCombo_KB(data, ["dropCTDT_HeDaoTao", "dropLHP_HeDaoTao"], "TENHEDAOTAO", "Tất cả hệ đào tạo");
+            me.genCombo_KB(data, ["dropCTDT_HeDaoTao", "dropLHP_HeDaoTao", "dropCTHP_HeDaoTao"], "TENHEDAOTAO", "Tất cả hệ đào tạo");
         });
     },
     getList_KB_KhoaDaoTao: function (p) {
@@ -713,7 +985,12 @@ HeSoQuyMo.prototype = {
         };
         me.callGet(obj_list, function (data) {
             var arrChon = me.getMulti("dropCTDT_ChuongTrinh");
-            me.genCombo_KB(data, ["drop" + p + "_ChuongTrinh"], "TENCHUONGTRINH", p == "CTDT" ? "" : "Tất cả chương trình đào tạo");
+            // [2026-12-01] Hiện tên + mã chương trình (nhiều CTĐT trùng tên giữa các khóa, vd "Công nghệ chế tạo máy" x5) — mặc định cho mọi ô chương trình
+            (data || []).forEach(function (x) {
+                var strMa = $.trim(edu.util.returnEmpty(x.MACHUONGTRINH));
+                x.TEN_HIENTHI = edu.util.returnEmpty(x.TENCHUONGTRINH) + (strMa ? " (" + strMa + ")" : "");
+            });
+            me.genCombo_KB(data, ["drop" + p + "_ChuongTrinh"], "TEN_HIENTHI", p == "CTDT" ? "" : (p == "CTHP" ? "Chọn chương trình đào tạo" : "Tất cả chương trình đào tạo"));
             if (p == "CTDT") $("#dropCTDT_ChuongTrinh").val(arrChon).trigger("change");
         });
     },
@@ -911,16 +1188,17 @@ HeSoQuyMo.prototype = {
         };
         if (edu.process && typeof edu.process.run === "function") {
             var bCTDT = strModal_Id === "myModal_HeSoCTDT";
+            var bCTHP = strModal_Id === "myModal_HeSoCTHP";   // [2026-12-02] CTĐT – học phần
             edu.process.run({
-                title: bCTDT ? "Thêm khai báo hệ số theo từng chương trình đào tạo" : "Thêm khai báo hệ số theo từng lớp học phần",
+                title: bCTHP ? "Thêm khai báo hệ số theo CTĐT – học phần" : (bCTDT ? "Thêm khai báo hệ số theo từng chương trình đào tạo" : "Thêm khai báo hệ số theo từng lớp học phần"),
                 unit: "khai báo",
                 columns: [
-                    { header: bCTDT ? "Chương trình đào tạo" : "Lớp học phần", render: function (x) { return x.strTen; } },
+                    { header: bCTHP ? "CTĐT – học phần" : (bCTDT ? "Chương trình đào tạo" : "Lớp học phần"), render: function (x) { return x.strTen; } },
                     { header: "Dải quy mô - Hệ số", render: function (x) { return "Từ " + (x.dSoBatDau || "…") + " đến " + (x.dSoKetThuc || "…") + " - hệ số " + x.dHeSo; } }
                 ],
                 items: arrSave.map(function (x, i) { x.ID = x.strPhamViApDung_Id + "_" + i; return x; }),
                 request: fnReq,
-                fileName: bCTDT ? "KhaiHeSo_TheoCTDT" : "KhaiHeSo_TheoLopHocPhan",
+                fileName: bCTHP ? "KhaiHeSo_TheoCTDT_HocPhan" : (bCTDT ? "KhaiHeSo_TheoCTDT" : "KhaiHeSo_TheoLopHocPhan"),
                 autoStart: true,
                 hideModal: "#" + strModal_Id,
                 refresh: function () { me.getList_HeSoQuyMo(); }

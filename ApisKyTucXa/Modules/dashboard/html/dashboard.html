@@ -1,4 +1,15 @@
-﻿<!-- Trang mở đầu Ký túc xá: luồng sử dụng các chức năng -->
+﻿<script>
+    // Nạp CSS chung KTX (chiều cao trang khớp nội dung)
+    (function () {
+        if (document.getElementById('ktx-ui-css')) return;
+        var l = document.createElement('link');
+        l.id = 'ktx-ui-css';
+        l.rel = 'stylesheet';
+        l.href = ((window.edu && edu.system && edu.system.appCode) ? edu.system.appCode + '/' : '') + 'modules/common/ktx-ui.css?v=1.0.5.0';
+        document.head.appendChild(l);
+    })();
+</script>
+<!-- Trang mở đầu Ký túc xá: luồng sử dụng các chức năng -->
 <style>
     #main-content-wrapper .ktxdb {
         --db-primary: var(--color-blue, #2563eb);

@@ -489,7 +489,7 @@
        Thiếu một trong hai thì hiện ô nhập. hoSoPhien chỉ nhớ trong phiên trang, để lần mở popup sau chưa phải chờ Help ghi nhận. */
     var hoSoPhien = null;
     /* Số yêu cầu đã gửi của người này theo cửa danh sách (phamVi=toi, KHÔNG lọc): null = chưa biết. = 0 là YÊU CẦU ĐẦU TIÊN → popup luôn
-       hiện ô số điện thoại / phòng ban (điền sẵn nếu có) và bấm "Tạo yêu cầu mới" hiện hướng dẫn nhanh (người dùng 2/11). Cập nhật ở mọi chỗ
+       hiện ô số điện thoại / phòng ban (điền sẵn nếu có) (người dùng 2/11); lúc vào ứng dụng thì hiện thông báo lần đầu (11/11). Cập nhật ở mọi chỗ
        gọi cửa danh sách không lọc (bảng, hỏi tin mới, napHoSo) và +1 khi Help xác nhận đã nhận. */
     var soYeuCauToi = null;
     function ghiSoYeuCau(kq) { if (kq && kq.tong != null && !isNaN(Number(kq.tong))) soYeuCauToi = Number(kq.tong); }
@@ -548,6 +548,8 @@
     function layToken(ad, hs) {
         return Promise.all([ad.roles(), hs ? hs : (ad.nguoiDung ? ad.nguoiDung() : { sdt: '', donvi: '' })]).then(function (kq) {
             var roles = kq[0], nd = hs || gopHoSo(hoSoPhien, kq[1]);
+            /* Không có vai trò thì không gọi: help-sso.aspx chắc chắn trả 400 (vỏ vừa mở, danh sách vai trò chưa về — hỏi tin mới / thông báo lần đầu chạy nền) */
+            if (!roles || !roles.length) throw new Error('Ứng dụng chưa nạp xong danh sách vai trò của bạn. Chờ vài giây rồi thử lại.');
             var body = new URLSearchParams({ roles: JSON.stringify(roles), uid: ad.uid() || '', sdt: nd.sdt || '', donvi: nd.donvi || '', json: '1' });
             return fetch(CFG.tokenUrl, { method: 'POST', body: body, credentials: 'same-origin', cache: 'no-store' })
                 .then(function (r) { return r.text().then(function (t) { var j; try { j = JSON.parse(t); } catch (e) { throw new Error('HTTP ' + r.status + ' — ' + t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)); } if (!j.token) throw new Error(j.error || 'không có token'); return j; }); });
@@ -632,6 +634,7 @@
             khoaNut(false);
             if (!d.ok) { thongBao('Help chưa nhận: ' + (d.thongBao || d.loi || 'không rõ lý do') + '. Ảnh và nội dung vẫn còn, bấm gửi lại.', 'canh'); return; }
             soYeuCauToi = (soYeuCauToi || 0) + 1;   // hết là "yêu cầu đầu tiên"
+            ghiDaBiet(adapter().uid());
             themDongMoi(d, noiDung, nc);
             if (CFG.nhung) { vaoChat(d); return; }   // mục 11: iframe đã là trang vấn đề nhúng → thu ảnh / mô tả, hiện khung trao đổi
             var tt = popup.veil.querySelector('[data-yh="tt"]'); tt.hidden = false; tt.className = 'yh-tt yh-tt--tot';
@@ -915,80 +918,61 @@
         bang.tong++; veDs();
         var h = bang.box.querySelector('[data-yh="ds"]'); if (h) h.scrollTop = 0;
     }
-    /* ---------- Hướng dẫn dạng slide — hiện MỘT lần, ở lần đầu bấm "Tạo yêu cầu mới" (trước khi chụp, để người dùng biết
-       trình duyệt sắp hỏi chia sẻ tab). Xong / bỏ qua thì nhớ vào localStorage (khoá theo trình duyệt); bấm lại: btnYeuCauHoTro.huongDan(). */
-    var KHOA_HD = 'yh-huongdan-v1', hdPhien = false;
-    /* Cần hiện hướng dẫn: trình duyệt này chưa xem, HOẶC người này chưa gửi yêu cầu nào (soYeuCauToi === 0, người dùng 2/11) — trường hợp
-       sau chỉ hiện một lần mỗi phiên trang (bấm Bỏ qua rồi bấm Tạo lại thì không hiện nữa) tới khi Help nhận yêu cầu đầu tiên */
-    function canHuongDan() { return !daXemHuongDan() || (soYeuCauToi === 0 && !hdPhien); }
-    function daXemHuongDan() { try { return !!localStorage.getItem(KHOA_HD); } catch (e) { return false; } }
-    function nhoDaXem() { hdPhien = true; try { localStorage.setItem(KHOA_HD, '1'); } catch (e) { /* trình duyệt chặn lưu: lần sau hiện lại, chấp nhận */ } }
-    function huongDan(tiepTuc) {
+    /* ---------- Thông báo lần đầu (11/11) — thay hướng dẫn dạng slide (đã bỏ: lúc chụp đã có hộp gợi ý .yh-goiy, các bước nằm ở bài
+       hướng dẫn trên Help). Sau khi vào ứng dụng, tài khoản CHƯA TỪNG gửi yêu cầu (cửa danh sách phamVi=toi trả tong = 0) thấy MỘT lần
+       modal báo có thể gửi yêu cầu hỗ trợ ngay từ ứng dụng, kèm nút "Cách thực hiện" = CFG.huongDanUrl (cùng link nút "?" cạnh
+       "Tạo yêu cầu mới"). Nhớ theo tài khoản trong localStorage (yh-thongbao-v1:<uid>): đã hiện, hoặc đã có yêu cầu → lần sau không
+       hỏi Help nữa. Help lỗi / chưa trả lời: im lặng, lần vào sau thử lại. Tắt: config.thongBao = false. Mở tay: btnYeuCauHoTro.thongBao(). */
+    var KHOA_TB = 'yh-thongbao-v1:';
+    function daBiet(uid) { try { return !!localStorage.getItem(KHOA_TB + uid); } catch (e) { return false; } }
+    function ghiDaBiet(uid) { if (!uid) return; try { localStorage.setItem(KHOA_TB + uid, '1'); } catch (e) { /* trình duyệt chặn lưu: lần sau hiện lại, chấp nhận */ } }
+    function moThongBao() {
         if (document.querySelector('.yh-hd')) return;
         napCss();
-        var that = coChupThat();
-        var slides = [
-            { icon: 'fa-life-ring', tieu: 'Gửi yêu cầu hỗ trợ trong 4 bước',
-              nd: 'Bạn chụp lại màn hình đang gặp vấn đề, khoanh chỗ cần hỗ trợ, ghi vài dòng mô tả rồi gửi. Đội hỗ trợ thấy đúng màn hình bạn đang thấy.' },
-            that ? { icon: 'fa-browser', tieu: 'Bước 1 — Cho phép chụp tab này',
-                     nd: 'Ngay sau slide này, trình duyệt sẽ hỏi <b>"Chia sẻ tab này"</b>. Bạn chỉ cần bấm <b>Chia sẻ</b>.',
-                     ghi: 'Ứng dụng chỉ lấy đúng MỘT ảnh rồi dừng ngay, không quay phim, không xem tab khác. Nếu bấm Huỷ, ảnh vẫn được vẽ lại tự động nhưng có thể lệch đôi chút.' }
-                 : { icon: 'fa-camera', tieu: 'Bước 1 — Ảnh màn hình tự chụp',
-                     nd: 'Ngay sau slide này, ứng dụng tự chụp màn hình bạn đang xem và mở cửa sổ gửi yêu cầu.',
-                     ghi: 'Ảnh có thể lệch đôi chút so với thực tế. Cần ảnh đúng hơn, hãy chụp bằng Win+Shift+S rồi dán vào bằng Ctrl+V.' },
-            { icon: 'fa-vector-square', tieu: 'Bước 2 — Khoanh chỗ có vấn đề',
-              nd: 'Dùng <b>Khung</b> hoặc <b>Mũi tên</b> chỉ vào chỗ lỗi. <b>Cắt ảnh</b> để chỉ giữ vùng cần gửi, <b>Hoàn tác</b> nếu vẽ nhầm.',
-              ghi: 'Muốn thay ảnh: chụp bằng Win+Shift+S rồi dán bằng Ctrl+V.' },
-            { icon: 'fa-paper-plane', tieu: 'Bước 3 và 4 — Mô tả rồi gửi',
-              nd: 'Ghi ngắn gọn bạn đang làm gì và thấy gì, rồi bấm <b>' + (CFG.nhung ? 'Gửi' : 'Gửi nhanh') + '</b>. Theo dõi trạng thái trong danh sách "Yêu cầu của tôi".',
-              ghi: 'Người cùng trường gặp vấn đề tương tự sẽ thấy ảnh và nội dung này. Hãy cắt hoặc che thông tin không muốn gửi.' }
-        ];
-        var i = 0, xong = false;
         var veil = el('div', 'yh-veil yh-hd');
-        veil.innerHTML = '<div class="yh-popup yh-hd__box" role="dialog" aria-modal="true" aria-label="Hướng dẫn gửi yêu cầu hỗ trợ">' +
-            '<div class="yh-head"><i class="fa-light fa-circle-question"></i><span>Hướng dẫn nhanh</span>' +
-            '<button type="button" class="yh-x" data-hd="bo" title="Bỏ qua"><i class="fa-light fa-xmark"></i></button></div>' +
-            '<div class="yh-hd__than" data-hd="nd"></div>' +
-            '<div class="yh-hd__cham" data-hd="cham"></div>' +
-            '<div class="yh-foot"><button type="button" class="yh-btn" data-hd="bo">Bỏ qua</button><span class="yh-foot__cach"></span>' +
-            '<button type="button" class="yh-btn" data-hd="lui"><i class="fa-light fa-chevron-left"></i>Trước</button>' +
-            '<button type="button" class="yh-btn yh-btn--chinh" data-hd="tien"></button></div></div>';
+        veil.innerHTML = '<div class="yh-popup yh-hd__box" role="dialog" aria-modal="true" aria-label="Thông báo: gửi yêu cầu hỗ trợ từ ứng dụng">' +
+            '<div class="yh-head yh-hd__tieu"><i class="fa-solid fa-bullhorn"></i><span>Thông báo</span>' +
+            '<button type="button" class="yh-x" data-hd="dong" title="Đóng"><i class="fa-light fa-xmark"></i></button></div>' +
+            '<div class="yh-hd__than">' +
+            '<h3>Bạn có thể gửi yêu cầu hỗ trợ trực tiếp từ ứng dụng</h3>' +
+            '<p>Khi gặp vướng mắc, bấm nút <b>' + esc(CFG.text) + '</b> ở góc dưới bên phải màn hình. Ứng dụng chụp lại màn hình bạn đang mở, ' +
+            'bạn ghi vài dòng mô tả rồi gửi cho đội hỗ trợ.</p></div>' +
+            '<div class="yh-foot"><button type="button" class="yh-btn" data-hd="dong">Đóng</button><span class="yh-foot__cach"></span>' +
+            (CFG.huongDanUrl ? '<a class="yh-btn yh-btn--chinh" data-hd="cach" href="' + esc(CFG.huongDanUrl) + '" target="' + esc(CFG.target) +
+                '" rel="noopener"><i class="fa-light fa-circle-question"></i>Cách thực hiện</a>' : '') + '</div></div>';
         goc().appendChild(veil);
         veil.style.zIndex = 999997;
-        function ve() {
-            var s = slides[i], cuoi = i === slides.length - 1;
-            veil.querySelector('[data-hd="nd"]').innerHTML = '<div class="yh-hd__icon"><i class="fa-light ' + s.icon + '"></i></div>' +
-                '<h3>' + s.tieu + '</h3><p>' + s.nd + '</p>' + (s.ghi ? '<div class="yh-hd__ghi"><i class="fa-light fa-circle-info"></i><span>' + s.ghi + '</span></div>' : '');
-            veil.querySelector('[data-hd="cham"]').innerHTML = slides.map(function (_, k) { return '<i' + (k === i ? ' class="is-on"' : '') + '></i>'; }).join('');
-            veil.querySelector('[data-hd="lui"]').hidden = i === 0;
-            var t = veil.querySelector('[data-hd="tien"]');
-            t.innerHTML = cuoi ? '<i class="fa-light fa-camera"></i>Bắt đầu' : 'Tiếp<i class="fa-light fa-chevron-right"></i>';
-            t.focus();
-        }
-        function dong(chay) {
-            if (xong) return; xong = true; nhoDaXem();
+        function dong() {
             global.removeEventListener('keydown', phim, true);
             if (veil.parentNode) veil.parentNode.removeChild(veil);
-            if (chay && tiepTuc) tiepTuc();
         }
-        function phim(ev) {
-            if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); dong(false); }
-            else if (ev.key === 'ArrowRight') { ev.stopPropagation(); if (i < slides.length - 1) { i++; ve(); } }
-            else if (ev.key === 'ArrowLeft') { ev.stopPropagation(); if (i > 0) { i--; ve(); } }
-        }
+        function phim(ev) { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); dong(); } }
         veil.addEventListener('click', function (ev) {
             var b = ev.target.closest('[data-hd]'); if (!b) return;
-            var k = b.getAttribute('data-hd');
-            if (k === 'bo') dong(false);               // bỏ qua: không mở popup, người dùng bấm lại khi cần
-            else if (k === 'lui') { if (i > 0) { i--; ve(); } }
-            else if (k === 'tien') { if (i < slides.length - 1) { i++; ve(); } else dong(true); }
+            if (b.getAttribute('data-hd') === 'cach') setTimeout(dong, 0); else dong();   // "Cách thực hiện": để trình duyệt mở link rồi mới đóng
         });
-        global.addEventListener('keydown', phim, true);   // pha capture ở window: chạy trước Esc đóng bảng của plugin và Esc của vỏ
-        ve();
+        global.addEventListener('keydown', phim, true);   // pha capture ở window: chạy trước Esc của vỏ
+        var n = veil.querySelector('[data-hd="cach"]') || veil.querySelector('.yh-foot [data-hd="dong"]'); if (n) n.focus();
+    }
+    function thongBaoLanDau(lan, gia) {
+        if (CFG.an || CFG.thongBao === false) return;
+        var ad = adapter(), uid = ad.uid();
+        function choTiep() { if ((lan || 0) < 20) setTimeout(function () { thongBaoLanDau((lan || 0) + 1, gia); }, 1500); }   // chờ tối đa 30 giây
+        if (!uid) return choTiep();   // vỏ chưa nạp xong phiên
+        if (daBiet(uid)) return;
+        /* Vỏ chưa có danh sách vai trò (vừa vào trang chủ, vỏ cũ nạp dtUngDung sau) thì CHƯA xin token: help-sso.aspx trả 400
+           "Không có vai trò nào để gửi" (gặp trên host 11/11) */
+        Promise.resolve(ad.roles()).then(function (roles) {
+            if (!roles || !roles.length) return choTiep();
+            return hoSoTuHelp(ad).then(function () {
+                if (soYeuCauToi == null || ad.uid() !== uid) return;   // Help chưa trả lời → lần sau thử lại
+                if (soYeuCauToi === 0 || gia) moThongBao();
+                ghiDaBiet(uid);
+            });
+        }, choTiep);
     }
     /* "Tạo yêu cầu mới": giấu bảng trong khoảnh khắc chụp rồi mở popup bước 2 đè lên */
     function taoMoi() {
-        if (canHuongDan()) return huongDan(taoMoi);
         var b = bang; if (!b) return moTuNut();
         b.box.hidden = true; b.man.hidden = true;
         function hien() { if (bang === b) { b.box.hidden = false; b.man.hidden = false; } }
@@ -1006,7 +990,6 @@
 
     /* ---------- Nút nổi ---------- */
     function moTuNut() {
-        if (canHuongDan()) return huongDan(moTuNut);
         var fab = document.querySelector('.yh-fab'); if (fab) fab.classList.add('is-busy');
         chup().then(function (c) { moPopup(c, ''); }, function (e) { moPopup(null, e.message); })
               .then(function () { if (fab) fab.classList.remove('is-busy'); });
@@ -1086,7 +1069,61 @@
         canhDialog.fab = b;
         canhDialog();
         batDauHoi();
+        batTranh();
     }
+
+    /* ---------- Tránh nút khác (1/12/2026, Đông Á): nút nổi ở góc phải dưới hay che nút cố định của màn (vd "Lưu" .btn-save-fixed ở
+       Thu hồ sơ / Phân lớp, right/bottom 20px) và nút cuối hộp thoại (modal). Cứ ~0,7 s dò ô của nút nổi: có nút bấm được (button, a,
+       input, .btn...) nằm trong khung cố định (position fixed/sticky: nút nổi của màn, modal) thì nhấc nút nổi lên trên nó; hết vướng
+       thì hạ về chỗ cũ. Nội dung cuộn bình thường (bảng, danh sách) không tính để nút không nhảy khi cuộn. ---------- */
+    var TRANH = { hen: null, cach: 10, goc: 18 };
+    function khungCoDinh(e) {
+        for (var n = e; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+            var p = global.getComputedStyle(n).position;
+            if (p === 'fixed' || p === 'sticky') return n;
+        }
+        return null;
+    }
+    function vatCan(x, y, fab) {
+        var ds = document.elementsFromPoint ? document.elementsFromPoint(x, y) : [];
+        for (var i = 0; i < ds.length; i++) {
+            var e = ds[i];
+            if (e === fab || fab.contains(e) || !e.closest) continue;
+            if (e.closest('[class*="yh-"]')) continue;
+            var b = e.closest('button, a[href], input, select, textarea, [role="button"], .btn, .btn-save');
+            if (!b || b === document.body) continue;
+            var k = khungCoDinh(b);
+            if (!k) continue;
+            /* nút nằm trong khung cố định nhỏ (vd div .btn-save-fixed bọc thẻ a) → lấy cả khung; khung to (modal cả màn) → lấy riêng nút */
+            var rk = k.getBoundingClientRect(), r = (rk.width < global.innerWidth / 2 && rk.height < global.innerHeight / 3) ? rk : b.getBoundingClientRect();
+            if (r.width < 4 || r.height < 4) continue;
+            return r;
+        }
+        return null;
+    }
+    function tranhCho() {
+        var fab = canhDialog.fab;
+        if (!fab || !fab.isConnected || fab.hidden || document.hidden) return;
+        var w = fab.offsetWidth || 150, h = fab.offsetHeight || 40, W = global.innerWidth, H = global.innerHeight;
+        var day = TRANH.goc, trai = W - TRANH.goc - w;
+        for (var lan = 0; lan < 6; lan++) {
+            var tren = H - day - h, cao = null;
+            [[trai + 4, tren + 4], [trai + w - 4, tren + 4], [trai + w / 2, tren + h / 2], [trai + 4, tren + h - 4], [trai + w - 4, tren + h - 4]].forEach(function (p) {
+                var r = vatCan(p[0], p[1], fab);
+                if (r && (cao === null || r.top < cao)) cao = r.top;
+            });
+            if (cao === null) break;
+            day = Math.max(day + 1, Math.ceil(H - cao + TRANH.cach));
+            if (day > H * 0.6) { day = TRANH.goc; break; }   // vướng tới quá nửa màn: thôi, về chỗ cũ
+        }
+        var v = day === TRANH.goc ? '' : day + 'px';
+        if (fab.style.bottom !== v) fab.style.bottom = v;
+    }
+    function batTranh() {
+        if (!TRANH.hen) TRANH.hen = setInterval(function () { try { tranhCho(); } catch (ex) { } }, 700);
+        try { tranhCho(); } catch (ex) { }
+    }
+
 
     /* Hỗ trợ dò lỗi ảnh chụp: btnYeuCauHoTro.taiAnh() trên console khi popup đang mở → tải ảnh trong popup về máy
        (anh-chup.png) và in thông số môi trường (tỷ lệ, kích thước cửa sổ, zoom, cuộn, trình duyệt) để gửi người làm plugin. */
@@ -1120,11 +1157,13 @@
         p.veil.style.display = 'none';
         setTimeout(function () { p.dong(); }, 200);
     }
-    global.btnYeuCauHoTro = { config: CFG, mo: moBang, tao: moTuNut, huongDan: function () { huongDan(null); }, dong: function () { dongPopup(); dongBang(); }, taiLai: function () { tai(true); },
+    global.btnYeuCauHoTro = { config: CFG, mo: moBang, tao: moTuNut, thongBao: moThongBao,
+                              /* Thử trên console: giả định tài khoản này vào lần đầu và chưa gửi yêu cầu nào — xoá ghi nhớ, hỏi Help thật, coi tong = 0 */
+                              thuLanDau: function () { var u = adapter().uid(); try { localStorage.removeItem(KHOA_TB + u); } catch (e) { } thongBaoLanDau(0, true); return 'uid: ' + (u || '(trống)'); }, dong: function () { dongPopup(); dongBang(); }, taiLai: function () { tai(true); },
                               moChat: moChat, thuToken: thuToken, adapter: null, adapters: adapters, dung: dungNut, taiAnh: taiAnh };
     /* an: true → chưa dựng gì; hien() dựng nút + bật hỏi tin mới (gọi trên console hoặc từ vỏ) */
     function hien() { CFG.an = false; dungNut(); return !!document.querySelector('.yh-fab'); }
     global.btnYeuCauHoTro.hien = hien;
-    function khoiDong() { if (!CFG.an) dungNut(); }
+    function khoiDong() { if (!CFG.an) { dungNut(); thongBaoLanDau(0); } }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', khoiDong); else khoiDong();
 })(window);

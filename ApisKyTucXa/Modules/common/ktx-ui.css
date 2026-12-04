@@ -666,3 +666,412 @@ html body.skin-blue #main-content-wrapper .aps-kyTucXa #zoneBox_ToaNha .small-bo
     font-size: 11px;
     font-weight: normal;
 }
+
+/* =====================================================================
+   C. Chiều cao trang khớp nội dung (mọi màn KTX: .aps-kyTucXa, dashboard .ktxdb)
+   CSS chung (Custom_V1/styles.css) ép .content-wrapper min-height 10000px để phủ thanh ứng dụng
+   bên phải (aside.control-sidebar, absolute, ~2000px) → thanh cuộn trang dài gấp nhiều lần nội dung.
+   - Bỏ 10000px, tối thiểu bằng màn hình (header 60 + khoảng 10 + footer 30 + 5).
+   - Form Thêm/Sửa (.form-container) dàn theo nội dung, không absolute.
+   - Thanh ứng dụng phải: fixed + cuộn riêng; sidebar trái: cuộn riêng (ẩn vạch cuộn)
+     để không kéo dài .wrapper (overflow-y:auto) → không còn 2 thanh cuộn lồng nhau.
+   Dùng :has() nên chỉ có hiệu lực khi trang đang mở màn KTX.
+   ===================================================================== */
+.content-wrapper:has(.aps-kyTucXa, .ktxdb) {
+    min-height: calc(100vh - 105px) !important;
+    height: auto !important;
+}
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .form-container.box {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+}
+.wrapper:has(.aps-kyTucXa, .ktxdb) > .control-sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    height: 100vh !important;
+    overflow-y: auto !important;
+}
+.wrapper:has(.aps-kyTucXa, .ktxdb) > .main-sidebar {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    scrollbar-width: none !important;
+}
+.wrapper:has(.aps-kyTucXa, .ktxdb) > .main-sidebar::-webkit-scrollbar {
+    display: none !important;
+}
+
+/* =====================================================================
+   D. Thành phần chuẩn UI UX Pro Max dùng chung (theo mẫu các màn Hợp đồng / Xem điện nước)
+   ===================================================================== */
+/* D1. Băng tiêu đề trang: <div class="ktx-hero"><div class="ktx-hero-ico"><i class="fa ..."></i></div><div><h2>..</h2><p>..</p></div></div> */
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-hero {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 0 0 18px;
+    padding: 18px 22px;
+    background: linear-gradient(120deg, #1e3a8a 0%, #2563eb 55%, #3b82f6 100%);
+    border-radius: 16px;
+    box-shadow: 0 10px 24px rgba(37, 99, 235, .18);
+    color: #fff;
+}
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-hero-ico {
+    flex: none;
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: #fff;
+    background: rgba(255, 255, 255, .16);
+    border: 1px solid rgba(255, 255, 255, .25);
+    border-radius: 14px;
+}
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-hero-ico i { color: #fff !important; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-hero h2 {
+    margin: 0 0 2px;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #fff !important;
+}
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-hero p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, .88) !important;
+}
+@media (max-width: 575px) {
+    html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-hero { padding: 14px 16px; gap: 12px; }
+    html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-hero-ico { width: 42px; height: 42px; font-size: 18px; }
+    html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-hero h2 { font-size: 17px; }
+}
+
+/* D2. Nút chính: Thêm / Tạo mới và Tìm kiếm — một màu nhấn, cao 36px, chữ đậm */
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .box-header a.btnAdd, html body.skin-blue #main-content-wrapper .aps-kyTucXa .box-header a.btnAddnew,
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .box-header a[id^="btnAdd"], html body.skin-blue #main-content-wrapper .aps-kyTucXa .box-tools a[id^="btnAdd"],
+html body.skin-blue #main-content-wrapper .aps-kyTucXa a[id^="btnSearch"], html body.skin-blue #main-content-wrapper .aps-kyTucXa a.btn-search, html body.skin-blue #main-content-wrapper .aps-kyTucXa button[id^="btnSearch"], html body.skin-blue #main-content-wrapper .aps-kyTucXa a.btn[class*="btnSearch"] {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 14px !important;
+    background: #1e40af !important;
+    border: 1px solid #1e40af !important;
+    border-radius: 8px !important;
+    color: #fff !important;
+    font-weight: 600 !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .08);
+    white-space: nowrap;
+}
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .box-header a.btnAdd i, html body.skin-blue #main-content-wrapper .aps-kyTucXa .box-header a.btnAddnew i,
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .box-header a[id^="btnAdd"] i, html body.skin-blue #main-content-wrapper .aps-kyTucXa .box-tools a[id^="btnAdd"] i,
+html body.skin-blue #main-content-wrapper .aps-kyTucXa a[id^="btnSearch"] i, html body.skin-blue #main-content-wrapper .aps-kyTucXa a.btn-search i, html body.skin-blue #main-content-wrapper .aps-kyTucXa button[id^="btnSearch"] i, html body.skin-blue #main-content-wrapper .aps-kyTucXa a.btn[class*="btnSearch"] i { color: #fff !important; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .box-header a.btnAdd:hover, html body.skin-blue #main-content-wrapper .aps-kyTucXa .box-header a.btnAddnew:hover,
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .box-header a[id^="btnAdd"]:hover, html body.skin-blue #main-content-wrapper .aps-kyTucXa .box-tools a[id^="btnAdd"]:hover,
+html body.skin-blue #main-content-wrapper .aps-kyTucXa a[id^="btnSearch"]:hover, html body.skin-blue #main-content-wrapper .aps-kyTucXa a.btn-search:hover, html body.skin-blue #main-content-wrapper .aps-kyTucXa button[id^="btnSearch"]:hover, html body.skin-blue #main-content-wrapper .aps-kyTucXa a.btn[class*="btnSearch"]:hover {
+    background: #1e3a8a !important;
+    border-color: #1e3a8a !important;
+}
+
+/* D3. Trạng thái rỗng */
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .table > tbody > tr > td[colspan] {
+    text-align: center !important;
+    padding: 26px 12px !important;
+    color: #64748b !important;
+    font-style: italic;
+    background: #fff !important;
+}
+html body.skin-blue #main-content-wrapper .aps-kyTucXa :has(> table.table:not(.table-noborder) > tbody:empty)::after {
+    content: "Chưa có dữ liệu";
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    clear: both;
+    padding: 26px 12px;
+    text-align: center;
+    color: #64748b;
+    font-style: italic;
+    font-size: 13px;
+    border-top: 1px solid #eef2f7;
+}
+
+/* D4. Tab dạng nút viên (Phí dịch vụ, Tính phí, Chuyển dữ liệu kế toán...) */
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px !important;
+    margin: 0 0 12px !important;
+    background: #f1f5f9 !important;
+    border: 0 !important;
+    border-radius: 12px;
+}
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .nav-tabs::before, html body.skin-blue #main-content-wrapper .aps-kyTucXa .nav-tabs::after { display: none !important; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .nav-tabs > li { float: none !important; margin: 0 !important; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .nav-tabs > li > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    background: transparent !important;
+    color: #475569 !important;
+    font-weight: 600 !important;
+}
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .nav-tabs > li > a:hover { background: #e2e8f0 !important; color: #0f172a !important; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .nav-tabs > li.active > a, html body.skin-blue #main-content-wrapper .aps-kyTucXa .nav-tabs > li > a.active {
+    background: #fff !important;
+    color: #1e40af !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .12);
+}
+
+/* D5. Chữ gợi ý trong ô chọn / ô nhập: đủ tương phản */
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .select2-container .select2-selection__placeholder,
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .form-control::placeholder { color: #94a3b8 !important; opacity: 1; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .select2-container .select2-selection--single .select2-selection__rendered { color: #0f172a; }
+
+/* D6. Khung trạng thái trống / "chưa chọn" (theo mẫu hd-empty của màn Hợp đồng)
+   Dùng: <div class="col-lg-9 ktx-chon-trong"><div class="ktx-empty">...</div></div> đặt cạnh vùng chi tiết có class ktx-cho-chon;
+   khung chỉ hiện khi vùng chi tiết đang ẩn (style display: none do JS bật/tắt). */
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-chon-trong { display: none; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:has(.ktx-cho-chon):not(:has(.ktx-cho-chon:not([style*="display: none"]):not([style*="display:none"]))) .ktx-chon-trong { display: block; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 260px;
+    padding: 36px 24px;
+    text-align: center;
+    background: #fff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 14px;
+}
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-empty-ico {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    color: #2563eb;
+    background: #eef4ff;
+    border-radius: 50%;
+}
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-empty h3 { margin: 6px 0 0; font-size: 17px; font-weight: 700; color: #0f172a; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-empty p { margin: 0; max-width: 460px; font-size: 13px; line-height: 1.5; color: #64748b; }
+
+/* D7. Nhãn tiêu đề do JS gán (vd lblForm_KhoiTao_NO) bị CSS cũ tô trắng trên nền trắng → theo màu tiêu đề */
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .box-header .box-title > span[id^="lblForm"] { color: inherit !important; }
+
+/* =====================================================================
+   E. Bố cục thẻ theo mẫu màn Xem điện nước (dn-*) cho mọi màn KTX
+   (bỏ qua .dn-page / .hd-page vì đã có CShtml body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) riêng)
+   ===================================================================== */
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) {
+    --kt-blue: #2563eb; --kt-blue-soft: #eef4ff; --kt-line: #e6eaf2; --kt-text: #0f172a; --kt-muted: #64748b;
+}
+/* E1. Lưới cột: khoảng cách đều 20px, màn < 1200px xếp dọc */
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) > .row { display: flex; flex-wrap: wrap; margin: 0 -10px !important; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) > .row > [class*="col-"] { float: none; padding: 0 10px !important; }
+/* khối con không có lớp col-* (vd #zone_dangky_toanha ở Tìm & xếp phòng): giữ rộng 100% như khi .row chưa là flex */
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) > .row > :not([class*="col-"]):not(script):not(style) { flex: 1 1 100%; width: 100%; max-width: 100%; padding: 0 10px; box-sizing: border-box; }
+@media (max-width: 1199px) { html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) > .row > [class*="col-lg-"] { width: 100%; } }
+
+/* E2. Thẻ trắng bo 16px (chỉ thẻ ngoài cùng, không áp cho thẻ lồng trong thẻ) */
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .box:not(.box .box) {
+    margin: 0 0 18px !important;
+    background: #fff !important;
+    border: 1px solid var(--kt-line) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, .05) !important;
+}
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .box:not(.box .box) > .box-header { border-radius: 16px 16px 0 0; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .box:not(.box .box) > .box-footer { border-radius: 0 0 16px 16px; background: #fff !important; border-top: 1px solid var(--kt-line) !important; }
+
+/* E3. Đầu thẻ: tiêu đề đậm, biểu tượng trong ô màu nhạt */
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .box:not(.form-container) > .box-header {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 18px !important;
+    background: #fff !important;
+    border-bottom: 1px solid var(--kt-line) !important;
+}
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .box > .box-header::before, html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .box > .box-header::after { display: none !important; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .box:not(.form-container) > .box-header .box-title {
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+    margin: 0 !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: var(--kt-text) !important;
+}
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .box:not(.form-container) > .box-header .box-title > i:first-child,
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .box:not(.form-container) > .box-header .box-title > span > i:first-child {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: var(--kt-blue) !important;
+    background: var(--kt-blue-soft);
+    border-radius: 10px;
+}
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .box > .box-header .badge {
+    float: none !important;
+    min-width: 30px;
+    padding: 5px 10px !important;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--kt-blue) !important;
+    background: var(--kt-blue-soft) !important;
+    border-radius: 999px !important;
+}
+
+/* E4. Ô nhập / ô chọn trong thẻ: cao 42px, nền nhạt, viền bo 10px */
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .box .form-control:not(textarea),
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .box .select2-container .select2-selection--single {
+    min-height: 42px !important;
+    background: #f8fafc !important;
+    border: 1px solid #d7dde8 !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+}
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .box .select2-selection--single .select2-selection__rendered { line-height: 40px !important; padding-left: 12px !important; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .box .select2-selection--single .select2-selection__arrow { height: 40px !important; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .box .form-control:focus,
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .box .select2-container--focus .select2-selection--single,
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .box .select2-container--open .select2-selection--single {
+    background: #fff !important;
+    border-color: var(--kt-blue) !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .12) !important;
+}
+/* ô tìm kiếm + nút kính lúp liền khối */
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .input-group { display: flex !important; width: 100%; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .input-group > .form-control { flex: 1 1 auto; min-height: 42px !important; background: #f8fafc !important; border: 1px solid #d7dde8 !important; border-radius: 10px 0 0 10px !important; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .input-group > .input-group-addon {
+    width: 48px;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #fff !important;
+    background: var(--kt-blue) !important;
+    border: 1px solid var(--kt-blue) !important;
+    border-radius: 0 10px 10px 0 !important;
+}
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .input-group > .input-group-addon i { color: #fff !important; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .input-group > .input-group-addon:hover { filter: brightness(1.08); }
+
+/* E5. Danh sách chọn ở cột trái (phòng, kế hoạch...): dòng bo tròn, nút xem dạng ô nhạt */
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) > .row > .col-lg-3 .box:has(.table) > .box-body { padding: 6px 8px 10px !important; }
+/* thẻ tìm kiếm ở cột trái (không có bảng): đệm 16px + tiêu đề "Tìm kiếm" như mẫu dn-card-title */
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) > .row > .col-lg-3 > .box:not(:has(.table)) > .box-body { padding: 16px 16px 14px !important; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) > .row > .col-lg-3 > .box:not(:has(.table)):not(:has(.box-header)) > .box-body::before {
+    content: "Tìm kiếm";
+    display: block;
+    margin: 0 0 14px;
+    padding: 0 0 12px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+    border-bottom: 1px solid var(--kt-line);
+}
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) > .row > .col-lg-3 > .box:not(:has(.table)) .bs-item + .bs-item { margin-top: 10px !important; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) > .row > .col-lg-3 .table { border-collapse: separate !important; border-spacing: 0 4px; margin: 0; border: 0 !important; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) > .row > .col-lg-3 .table > tbody > tr > td {
+    padding: 9px 12px !important;
+    font-size: 13.5px;
+    vertical-align: middle !important;
+    color: var(--kt-text) !important;
+    background: transparent !important;
+    border: 0 !important;
+}
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) > .row > .col-lg-3 .table > tbody > tr > td:first-child { border-radius: 12px 0 0 12px; font-weight: 700; color: #94a3b8 !important; width: 40px; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) > .row > .col-lg-3 .table > tbody > tr > td:last-child { border-radius: 0 12px 12px 0; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) > .row > .col-lg-3 .table > tbody > tr:hover > td { background: #f5f8ff !important; cursor: pointer; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) > .row > .col-lg-3 .table .btn-circle {
+    width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; padding: 0 !important;
+    background: var(--kt-blue-soft) !important; border: 0 !important; border-radius: 10px !important;
+}
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) > .row > .col-lg-3 .table .btn-circle i { color: var(--kt-blue) !important; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) > .row > .col-lg-3 .table > tbody > tr:hover .btn-circle { background: var(--kt-blue) !important; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) > .row > .col-lg-3 .table > tbody > tr:hover .btn-circle i { color: #fff !important; }
+
+/* E6. Bảng dữ liệu trong thẻ: tiêu đề nền xám nhạt, chữ nhỏ đậm; dòng phân cách mảnh */
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .box .table:not(.table-noborder) > thead > tr > th {
+    padding: 11px 12px !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    color: #475569 !important;
+    background: #f8fafc !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--kt-line) !important;
+    vertical-align: middle !important;
+}
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .box .table:not(.table-noborder) > tbody > tr > td { border-left: 0 !important; border-right: 0 !important; border-top: 0 !important; border-bottom: 1px solid #eef0f4 !important; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .box .table-bordered { border: 0 !important; }
+
+/* E7. Bảng dàn form (Tính phí, Chuyển kế toán: table-noborder) -> hàng nhập liệu gọn, không nền xám */
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .table-noborder > tbody > tr > td {
+    padding: 8px 14px !important;
+    background: transparent !important;
+    border: 0 !important;
+    vertical-align: middle !important;
+}
+html body.skin-blue #main-content-wrapper .aps-kyTucXa:not(.dn-page):not(.hd-page) .table-noborder > tbody > tr > td:first-child { width: 32%; font-weight: 600; color: #334155 !important; }
+
+/* =====================================================================
+   F. Thẻ sinh viên "Khởi tạo hồ sơ từ đào tạo" (taomoihoso.js genList_DTDT)
+   ===================================================================== */
+html body.skin-blue #main-content-wrapper .aps-kyTucXa #zoneHoSo { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)) !important; gap: 16px; padding: 4px 2px 8px; overflow: visible !important; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-sv-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: #fff; border: 1px solid #e6eaf2; border-radius: 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, .05); }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-sv-card:hover { border-color: #93c5fd; box-shadow: 0 6px 18px rgba(37, 99, 235, .12); }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-sv-top { display: flex; align-items: center; gap: 12px; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-sv-anh { flex: none; width: 56px; height: 56px; object-fit: cover; border-radius: 50%; background: #e2e8f0; border: 2px solid #eef4ff; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-sv-ten { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-sv-ten b { font-size: 15px; font-weight: 700; color: #0f172a; line-height: 1.3; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-sv-ten span { font-size: 12.5px; font-weight: 600; color: #2563eb; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-sv-tt { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin: 0; padding: 10px 0 0; border-top: 1px solid #eef0f4; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-sv-tt dt { font-size: 11.5px; font-weight: 600; color: #64748b; margin: 0; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-sv-tt dt i { width: 14px; color: #94a3b8; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-sv-tt dd { margin: 2px 0 0; font-size: 13px; font-weight: 600; color: #0f172a; word-break: break-word; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-sv-card .btnAddHoSoDaoTao { align-self: stretch; justify-content: center; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; border-radius: 10px !important; background: #1e40af !important; border-color: #1e40af !important; font-weight: 600 !important; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-sv-card .btnAddHoSoDaoTao i { color: #fff !important; }
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .ktx-sv-rong { grid-column: 1 / -1; padding: 28px; text-align: center; color: #64748b; font-style: italic; }
+
+/* G1. Viên số đếm cạnh tiêu đề thẻ (vd 218 phòng): line-height 25px + padding làm chữ lệch xuống -> căn giữa tuyệt đối */
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .box-header .badge,
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .dn-list-head .badge,
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .hd-list-head .badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 24px !important;
+    min-width: 30px;
+    padding: 0 10px !important;
+    line-height: 1 !important;
+    vertical-align: middle !important;
+    float: none !important;
+}
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .box-header .badge *,
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .dn-list-head .badge *,
+html body.skin-blue #main-content-wrapper .aps-kyTucXa .hd-list-head .badge * {
+    line-height: 1 !important;
+    vertical-align: baseline !important;
+}

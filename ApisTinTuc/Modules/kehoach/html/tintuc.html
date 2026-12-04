@@ -81,7 +81,18 @@
         display: none !important;
     }
 </style>
-<section class="content aps-tintuc">
+<script>
+    // Nạp CSS chung của module Tin tức (link tĩnh không được trình nạp màn hình thêm tiền tố ApisTinTuc/ như <script>)
+    (function () {
+        if (document.getElementById('tintuc-ui-css')) return;
+        var l = document.createElement('link');
+        l.id = 'tintuc-ui-css';
+        l.rel = 'stylesheet';
+        l.href = ((window.edu && edu.system && edu.system.appCode) ? edu.system.appCode + '/' : '') + 'modules/kehoach/css/tintuc-ui.css?v=1.0.1.0';
+        document.head.appendChild(l);
+    })();
+</script>
+<section class="content aps-tintuc aps-tt-ui">
     <div class="row aps-tintuc-detail">
         <div class="zone-bus" id="zonebatdau">
             <!--Box search-->
@@ -96,27 +107,34 @@
                     <div class="area-search">
                         <div id="search" class="inputSearch">
                             <div class="col-sm-3 item-search">
+                                <label class="tt-lbl" for="txtSearch_TieuDe">Tiêu đề</label>
                                 <input type="text" id="txtSearch_TieuDe" class="form-control" placeholder="Tìm theo tiêu đề...">
                             </div>
                             <div class="col-sm-3 item-search">
-                                <input type="text" id="txtSearch_TuNgay" class="form-control input-datepicker" placeholder="Từ ngày">
+                                <label class="tt-lbl" for="txtSearch_TuNgay">Từ ngày</label>
+                                <input type="text" id="txtSearch_TuNgay" class="form-control input-datepicker" placeholder="dd/mm/yyyy">
                             </div>
                             <div class="col-sm-3 item-search">
-                                <input type="text" id="txtSearch_DenNgay" class="form-control input-datepicker" placeholder="Đến ngày">
+                                <label class="tt-lbl" for="txtSearch_DenNgay">Đến ngày</label>
+                                <input type="text" id="txtSearch_DenNgay" class="form-control input-datepicker" placeholder="dd/mm/yyyy">
                             </div>
                             <div class="col-sm-3 item-search">
+                                <label class="tt-lbl" for="dropSearch_DonVi">Đơn vị</label>
                                 <select id="dropSearch_DonVi" class="select-opt"></select>
                             </div>
                             <div class="col-sm-3 item-search">
+                                <label class="tt-lbl" for="dropSearch_UngDung">Ứng dụng</label>
                                 <select id="dropSearch_UngDung" class="select-opt"></select>
                             </div>
                             <div class="col-sm-3 item-search">
+                                <label class="tt-lbl" for="dropSearch_ChuyenMuc">Chuyên mục</label>
                                 <select id="dropSearch_ChuyenMuc" class="select-opt"></select>
                             </div>
                             <div class="col-sm-3 item-search">
+                                <label class="tt-lbl" for="dropSearch_TinhTrang">Tình trạng</label>
                                 <select id="dropSearch_TinhTrang" class="select-opt"></select>
                             </div>
-                            <div class="col-sm-3 item-search">
+                            <div class="col-sm-3 item-search tt-search-btn">
                                 <a id="btnSearch" class="btn btn-default btn-search"><i class="fa fa-search"></i> <span class="lang" key="">Tìm kiếm</span></a>
                             </div>
                         </div>
@@ -224,27 +242,6 @@
                             </div>
                         </div>
 
-                        <!-- Section 2: Phân loại & Hiển thị -->
-                        <div class="box box-solid" style="border-top: 3px solid #00c0ef; margin-bottom: 15px; border-radius: 4px;">
-                            <div class="box-header with-border" style="padding: 10px 15px;">
-                                <h4 class="box-title" style="margin: 0; font-size: 15px; color: #00c0ef; font-weight: 600;">
-                                    <i class="fa fa-share-alt"></i> Phân loại & Phạm vi hiển thị
-                                </h4>
-                            </div>
-                            <div class="box-body" style="padding: 15px;">
-                                <div class="row">
-                                    <div class="col-sm-6" style="margin-bottom: 5px;">
-                                        <label style="font-weight: 600; margin-bottom: 5px;"><i class="fa fa-building-o"></i> Tin tức từ đơn vị</label>
-                                        <select id="dropDonVi" class="select-opt"></select>
-                                    </div>
-                                    <div class="col-sm-6" style="margin-bottom: 5px;">
-                                        <label style="font-weight: 600; margin-bottom: 5px;"><i class="fa fa-mobile"></i> Hiển thị ở ứng dụng</label>
-                                        <select id="dropUngDung" class="select-opt"></select>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
                         <!-- Section 3: Nội dung + File đính kèm -->
                         <div class="box box-solid" style="border-top: 3px solid #00a65a; margin-bottom: 0; border-radius: 4px;">
                             <div class="box-header with-border" style="padding: 10px 15px;">
@@ -289,13 +286,34 @@
                             </div>
                         </div>
 
-                        <div class="box box-solid" style="border-top: 3px solid #dd4b39; margin-bottom: 0; border-radius: 4px;">
+                        <div class="box box-solid tt-uutien" style="border-top: 3px solid #dd4b39; margin-bottom: 0; border-radius: 4px;">
                             <div class="box-body" style="padding: 12px 15px;">
                                 <label style="display: flex; align-items: center; gap: 8px; font-weight: 600; color: #dd4b39; margin: 0; cursor: pointer;">
                                     <input type="checkbox" id="ckhTinUuTien" checked="checked" style="margin: 0; width: 16px; height: 16px;" />
                                     <span><i class="fa fa-star"></i> Đánh dấu là tin ưu tiên</span>
                                 </label>
                                 <p style="margin: 6px 0 0 24px; color: #999; font-size: 12px;">Tin ưu tiên sẽ được hiển thị nổi bật trên trang tin tức.</p>
+                            </div>
+                        </div>
+
+                        <!-- Phân loại & Phạm vi hiển thị (cột phải, dưới tin ưu tiên) -->
+                        <div class="box box-solid" style="border-top: 3px solid #00c0ef; margin-bottom: 0; border-radius: 4px;">
+                            <div class="box-header with-border" style="padding: 10px 15px;">
+                                <h4 class="box-title" style="margin: 0; font-size: 15px; color: #00c0ef; font-weight: 600;">
+                                    <i class="fa fa-share-alt"></i> Phân loại & Phạm vi hiển thị
+                                </h4>
+                            </div>
+                            <div class="box-body" style="padding: 15px;">
+                                <div class="row">
+                                    <div class="col-sm-12" style="margin-bottom: 12px;">
+                                        <label style="font-weight: 600; margin-bottom: 5px;"><i class="fa fa-building-o"></i> Tin tức từ đơn vị</label>
+                                        <select id="dropDonVi" class="select-opt"></select>
+                                    </div>
+                                    <div class="col-sm-12" style="margin-bottom: 12px;">
+                                        <label style="font-weight: 600; margin-bottom: 5px;"><i class="fa fa-mobile"></i> Hiển thị ở ứng dụng</label>
+                                        <select id="dropUngDung" class="select-opt"></select>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -661,7 +679,7 @@
         tryLoadScript();
     })();
 </script>
-<script src="modules/kehoach/script/tintuc.js?v=1.0.0.10"></script>
+<script src="modules/kehoach/script/tintuc.js?v=1.0.0.11"></script>
 <script>
 
     CKEDITOR.replace('ckeditor', {

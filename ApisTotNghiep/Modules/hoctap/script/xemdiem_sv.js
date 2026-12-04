@@ -27,7 +27,7 @@ XemDiemSV.prototype = {
             if (objSV && objSV.ID) strAppSV_Id = objSV.ID;
         } catch (ex) { }
         var obj_save = {
-            'action': 'SV_ThongTin_MH/CiQ1EDQgCS4iFSAxAiAPKSAv',
+            'action': 'SV_ThongTin_MH/Fwiwit8SgTXObSGajWbQ3X6P',
             'func': 'pkg_congthongtin_hssv_thongtin.KetQuaHocTapCaNhan',
             'iM': edu.system.iM,
             'strChucNang_Id': '',

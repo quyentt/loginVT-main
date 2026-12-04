@@ -859,12 +859,22 @@ InBangDiem.prototype = {
         ////$("#dropSearch_KhoaQuanLy_QD").select2();
         //if (data.length != 1) $("#dropSearch_NguoiThu_QD").val("").trigger("change");
         var html = "";
+        // [2026-12-01] Được phân quyền > 1 khoa thì thêm "Tất cả khoa quản lý" (value rỗng) để xem / xuất toàn trường 1 lần.
+        // Khi lọc danh sách SV, KQHT, nợ môn: gửi danh sách Id các khoa được phân quyền (_khoaQuanLy_Loc), KHÔNG gửi rỗng -> không vượt phân quyền khoa.
+        me.strDSKhoaPhanQuyen = (data || []).map(function (e) { return e.ID; }).join(",");
+        if (data.length > 1) html += '<option value="">Tất cả khoa quản lý</option>';
         data.forEach(e => {
             html += '<option value="'+ e.ID +'" name="undefined"> '+ e.TEN +'</option>'
         })
         $("#dropSearch_KhoaQuanLy_QD").html(html);
+        // Mặc định vẫn là khoa đầu như cũ: chọn khoa TRƯỚC rồi mới phát select2:select (nạp danh sách), nếu không lần nạp đầu lấy nhầm "Tất cả"
+        if (data.length > 1) $("#dropSearch_KhoaQuanLy_QD").val(data[0].ID).trigger("change");
         $("#dropSearch_KhoaQuanLy_QD").trigger({ type: 'select2:select' });
-        if (data.length != 1) $("#dropSearch_KhoaQuanLy_QD").val(data[0].ID).trigger("change");
+    },
+    // Giá trị khoa để lọc: chọn 1 khoa -> Id khoa đó; chọn "Tất cả khoa quản lý" -> các Id khoa được phân quyền, cách nhau dấu phẩy
+    // (pkg_diem_baocao.LayDanhSachHoSoNhieuNganh / LayDanhSachNoMon nhận nhiều Id).
+    _khoaQuanLy_Loc: function () {
+        return edu.util.getValById('dropSearch_KhoaQuanLy_QD') || this.strDSKhoaPhanQuyen || "";
     },
 
     // Tham số API danh sách SV (chưa có trang) — dùng chung cho nạp từng trang và Xuất Excel toàn bộ
@@ -875,7 +885,7 @@ InBangDiem.prototype = {
             'iM': edu.system.iM,
             'strTuKhoa': edu.util.getValById('txtSearch_QD'),
             'strNamNhapHoc': edu.util.getValById('txtAAAA'),
-            'strKhoaQuanLy_Id': edu.util.getValById('dropSearch_KhoaQuanLy_QD'),
+            'strKhoaQuanLy_Id': this._khoaQuanLy_Loc(),
             'strHeDaoTao_Id': edu.util.getValById('dropSearch_HeDaoTao_QD'),
             'strKhoaDaoTao_Id': edu.util.getValById('dropSearch_KhoaDaoTao_QD'),
             'strChuongTrinh_Id': edu.util.getValById('dropSearch_ChuongTrinh_QD'),
@@ -3771,7 +3781,7 @@ InBangDiem.prototype = {
             'iM': edu.system.iM,
             'strTuKhoa': edu.util.getValById('txtSearch_QD'),
             'strNamNhapHoc': edu.util.getValById('txtAAAA'),
-            'strKhoaQuanLy_Id': edu.util.getValById('dropSearch_KhoaQuanLy_QD'),
+            'strKhoaQuanLy_Id': me._khoaQuanLy_Loc(),
             'strHeDaoTao_Id': edu.util.getValById('dropSearch_HeDaoTao_QD'),
             'strKhoaDaoTao_Id': edu.util.getValById('dropSearch_KhoaDaoTao_QD'),
             'strChuongTrinh_Id': edu.util.getValById('dropSearch_ChuongTrinh_QD'),
@@ -3945,7 +3955,7 @@ InBangDiem.prototype = {
 
             'strTuKhoa': edu.util.getValById('txtSearch_QD'),
             'strNamNhapHoc': edu.util.getValById('txtAAAA'),
-            'strKhoaQuanLy_Id': edu.util.getValById('dropSearch_KhoaQuanLy_QD'),
+            'strKhoaQuanLy_Id': me._khoaQuanLy_Loc(),
             'strHeDaoTao_Id': edu.util.getValById('dropSearch_HeDaoTao_QD'),
             'strKhoaDaoTao_Id': edu.util.getValById('dropSearch_KhoaDaoTao_QD'),
             'strChuongTrinh_Id': edu.util.getValById('dropSearch_ChuongTrinh_QD'),
@@ -4255,6 +4265,8 @@ InBangDiem.prototype = {
             { header: "ĐTBTL Hệ 4", field: "DTBTICHLUYHE4TOANKHOA", type: "number", align: "center", group: TK },
             { header: "ĐTBTL Hệ 10", field: "DTBTICHLUYHE10TOANKHOA", type: "number", align: "center", group: TK },
             { header: "Số TCTL", field: "SOTCTICHLUYTOANKHOA", type: "number", align: "center", group: TK },
+            { header: "Tổng số ĐVHT/TC", field: "TONGSOTC", type: "number", align: "center", group: KQ },          // tổng TC trong phạm vi (DIEM_TONGHOPKETQUA.TONGSOTINCHI)
+            { header: "Tổng số ĐVHT/TC tích lũy", field: "SOTCDAT", type: "number", align: "center", group: KQ }, // TC đạt trong phạm vi (SOTCDAT)
             { header: "Số học phần học lại", field: "SOHPHOCLAI", type: "number", align: "center", group: KQ },
             { header: "Số học phần thi lại", field: "SOHPTHILAI", type: "number", align: "center", group: KQ },
             { header: "Điểm trung bình học tập hệ 10", field: "DTBCHE10", type: "number", align: "center", group: KQ },

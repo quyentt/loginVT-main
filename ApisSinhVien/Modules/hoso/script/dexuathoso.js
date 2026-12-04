@@ -1,4 +1,4 @@
-﻿/*----------------------------------------------
+/*----------------------------------------------
 --Author: Văn Hiệp
 --Phone: 
 --Date of created: 
@@ -5821,12 +5821,12 @@ DeXuatHoSo.prototype._loadTabInfoExtras = function (personId) {
         dx._infoDMDLLoaded = true;
     }
     // 2) Cascade Tỉnh/Huyện/Xã cho Nơi sinh + Hộ khẩu (idempotent)
-    if (!dx._cascadeInited && edu.extend && typeof edu.extend.genDropTinhThanh === 'function') {
+    if ((!$('#dropNS_Tinh option[value!=""]').length || !$('#dropHK_Tinh option[value!=""]').length) && edu.extend && typeof edu.extend.genDropTinhThanh === 'function') {
         try {
             edu.extend.genDropTinhThanh('dropNS_Tinh', 'dropNS_Huyen', 'dropNS_Xa');
             edu.extend.genDropTinhThanh('dropHK_Tinh', 'dropHK_Huyen', 'dropHK_Xa');
         } catch (e) { console.warn('[TabInfo] genDropTinhThanh error', e); }
-        dx._cascadeInited = true;
+        // Danh sach rong se duoc thu lai lan mo tiep theo.
     }
     // 3) Reset các field mới về rỗng khi mở record mới
     var arrClear = [

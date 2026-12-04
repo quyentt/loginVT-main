@@ -759,6 +759,11 @@ systemroot.prototype = {
             },
             error: function (x, t, m) {
                 me.iSoLuong--;
+                try {
+                    var logLoi = JSON.parse(JSON.stringify(x));
+                    logLoi.ham = (dtShow && dtShow.func) || op.func || op.action;
+                    me.makeLog("ERRORAPI", JSON.stringify(logLoi));
+                } catch (e) { } // [2026-12-02] goi API loi -> ghi log ERRORAPI (bang logError tren SystemCall)
                 if (x.status === 401) {
                     me["CheckDangNhap"] = true;
                     me.xuLy401(); // [2026-11-27] tai lai trang lay token moi
@@ -2336,6 +2341,38 @@ systemroot.prototype = {
     -- discription: Render data into <Select2_combo>
     -- date: 02/06/2018
    */
+    /* [2026-12-01] O chon co nhieu dong TRUNG TEN (vd "Hoc thuc hanh/thuc tap ngoai truong" x6, CTDT cung ten giua cac khoa) -> tu ghep ma
+       vao sau ten cac dong trung: "Ten (Ma)". Ma lay theo renderInfor.code, khong co thi cot MA / MA... / ..._MA dau tien co gia tri.
+       Ten khong trung giu nguyen; ten da chua ma thi thoi. Goi trong loadToCombo_data (bindData) nen ap cho moi o chon dung ham nay. */
+    ghepMaKhiTrungTen: function (strDrop, data, strId, strCode) {
+        try {
+            if (!data || data.length < 2 || !strId) return;
+            var $o = $(strDrop).find("option").filter(function () { return this.value !== "" && this.value !== "SELECTALL"; });
+            if ($o.length < 2) return;
+            var dem = {}, coTrung = false, k;
+            $o.each(function () { var t = $.trim($(this).text()).toLowerCase(); dem[t] = (dem[t] || 0) + 1; });
+            for (k in dem) if (dem[k] > 1) { coTrung = true; break; }
+            if (!coTrung) return;
+            var theoId = {};
+            for (var i = 0; i < data.length; i++) if (data[i] && data[i][strId] != null) theoId[String(data[i][strId])] = data[i];
+            var giaTri = function (v) { return v == null ? "" : String(v).trim(); };
+            var layMa = function (r) {
+                if (strCode && giaTri(r[strCode])) return giaTri(r[strCode]);
+                if (giaTri(r.MA)) return giaTri(r.MA);
+                for (var key in r) if ((/^MA[A-Z_]+$/.test(key) || /_MA$/.test(key)) && key !== "MAU" && giaTri(r[key])) return giaTri(r[key]);
+                return "";
+            };
+            $o.each(function () {
+                var t = $.trim($(this).text());
+                if (dem[t.toLowerCase()] < 2) return;
+                var r = theoId[String(this.value)];
+                if (!r) return;
+                var ma = layMa(r);
+                if (!ma || t.indexOf(ma) >= 0) return;
+                $(this).text(t + " (" + ma + ")");
+            });
+        } catch (ex) { }
+    },
     loadToCombo_data: function (obj) {
         var me = this;
         var render_places = obj.renderPlace;
@@ -2497,6 +2534,7 @@ systemroot.prototype = {
         function bindData() {
 
             $(dropToGen).html(getList);//fill data
+            me.ghepMaKhiTrungTen(dropToGen, data, id, code); // [2026-12-01] ten trung -> ghep ma
 
             if ($(dropToGen).attr("multiple") !== undefined) {
                 $(dropToGen).val("").trigger("change");
@@ -5052,6 +5090,8 @@ systemroot.prototype = {
                             }
                         } catch (ex) { console.error('[AUTO-THU-VAI][dtUngDung] parse err', ex); }
                         // [2026-11-29] Link thang: co vai tro trong duong dan thi vao vai tro do va mo chuc nang
+                        // [2026-12-03] Tai khoan sinh vien (XacMinhTaiKhoanDangNhap = THISINH) -> chuyen sang cong sinh vien
+                        if (me.chuyenCongSinhVienNeuLaSV()) return;
                         if (me._linkThang && me.moLinkThang(data)) return;
                         var html = '';
                         var arrMau = ["#26465e", "#7aacf3", "#d36f51", "#0232b9", "#a12529", "#71b636", "#f94341", "#f6c531"];
@@ -5098,6 +5138,49 @@ systemroot.prototype = {
             return true;
         }
         
+    },
+    // [2026-12-03] Sinh viên đăng nhập nhầm vào cổng quản trị (/qtdh) → chuyển sang cổng sinh viên.
+    // Kiểm tra bằng TS_TaiKhoanDangNhap/XacMinhTaiKhoanDangNhap (pkg_tuyensinh_chung.XacMinhTaiKhoanDangNhap):
+    // trả "THISINH" khi người dùng có PERSON_CONTEXT = STUDENT, ngược lại "CANBO".
+    // Config.js (Init_API) có thể đặt: urlCongSinhVien: "/sinhvien" (mặc định "/congthongtin"),
+    //   chuyenCongSinhVien: false (tắt).
+    chuyenCongSinhVienNeuLaSV: function () {
+        var me = this;
+        try {
+            var api = me.objApi || {};
+            if (api.chuyenCongSinhVien === false) return false;
+            if (me.currentThuVai || !edu.system.userId) return false;
+            var laSV = false;
+            var obj_save = {
+                'action': 'TS_TaiKhoanDangNhap/XacMinhTaiKhoanDangNhap',
+                'type': 'POST',
+                'strNguoiDung_Id': edu.system.userId,
+            };
+            edu.system.makeRequest({
+                success: function (data) {
+                    if (data.Success && data.Data == "THISINH") laSV = true;
+                },
+                error: function (er) { },
+                type: 'POST',
+                async: false,
+                contentType: true,
+                complete: function () { },
+                action: obj_save.action,
+                data: obj_save,
+                fakedb: []
+            }, false, false, false, null, null, true); // block=true: không xếp hàng, cần kết quả ngay
+            if (!laSV) return false;
+            var strUrl = api.urlCongSinhVien || "/congthongtin";
+            console.log("[CONG-SV] tài khoản sinh viên → chuyển sang", strUrl);
+            $("#zonedashbroad").html('<div style="padding:24px;color:#475569">Tài khoản sinh viên — đang chuyển sang Cổng sinh viên...</div>');
+            sessionStorage.removeItem("strChucNang");
+            sessionStorage.removeItem("strChucNang_Id");
+            window.location.replace(strUrl);
+            return true;
+        } catch (ex) {
+            console.error("[CONG-SV] lỗi kiểm tra tài khoản sinh viên", ex);
+            return false;
+        }
     },
     // [AUTO-THU-VAI] Tự động thủ vai 1 SV theo MSSV rồi mở chức năng chỉ định.
     // Được gọi khi user click 1 SV từ cổng cán bộ (module xét TN, học bổng, học vụ, ...).

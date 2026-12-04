@@ -872,7 +872,7 @@ TinTuc.prototype = {
                 {
                     "mData": "SOLUONG",
                     "mRender": function (nRow, aData) {
-                        return aData.TIEUDIEM == 1 ? "Quan trọng": "";
+                        return aData.TIEUDIEM == 1 ? '<span class="tt-badge uutien"><i class="fa-solid fa-star"></i> Quan trọng</span>' : "";
                     }
                 },
                 {
@@ -1452,8 +1452,8 @@ var obj_save = {
                 edu.system.alert("CMS_UngDung/LayDanhSach (ex): " + JSON.stringify(er), "w");
 
             },
-            type: 'GET',
-            action: 'CMS_UngDung/LayDanhSach',
+            type: 'POST',
+            action: obj_save.action,
 
             contentType: true,
 

@@ -208,6 +208,8 @@ ThuHoSo.prototype = {
 
         edu.util.resetHTMLById("lblHoTen_ThuHoSo");
         edu.util.resetHTMLById("lblNgaySinh_ThuHoSo");
+        edu.util.resetHTMLById("lblMaSinhVien_ThuHoSo");
+        edu.util.resetHTMLById("lblLop_ThuHoSo");
         edu.util.resetHTMLById("lblSoDienThoai_ThuHoSo");
         edu.util.resetHTMLById("lblQueQuan_ThuHoSo");
         edu.util.resetHTMLById("lblKhuVuc_ThuHoSo");
@@ -532,6 +534,11 @@ ThuHoSo.prototype = {
         //3. fill data into place
         edu.util.viewHTMLById("lblHoTen_ThuHoSo", strHoTen.toUpperCase());
         edu.util.viewHTMLById("lblNgaySinh_ThuHoSo", strNgaySinh);
+        // [2026-12-01] Mã sinh viên + Lớp (Đông Á): lớp thật sau phân lớp, chưa phân lớp thì hiện lớp dự kiến
+        var strLop = edu.util.returnEmpty(data.DAOTAO_LOPQUANLY_TEN) || edu.util.returnEmpty(data.DAOTAO_LOPQUANLY_MA);
+        if (!strLop && edu.util.returnEmpty(data.MALOPDUKIEN)) strLop = edu.util.returnEmpty(data.MALOPDUKIEN) + ' <i class="color-888">(dự kiến)</i>';
+        edu.util.viewHTMLById("lblMaSinhVien_ThuHoSo", edu.util.returnEmpty(data.MASO));
+        edu.util.viewHTMLById("lblLop_ThuHoSo", strLop);
         edu.util.viewHTMLById("lblSoBaoDanh_ThuHoSo", strSoBaoDanh);
         edu.util.viewHTMLById("lblSoDienThoai_ThuHoSo", strSoDienThoai);
         edu.util.viewHTMLById("lblQueQuan_ThuHoSo", strQueQuan);

@@ -1,4 +1,4 @@
-﻿/*----------------------------------------------
+/*----------------------------------------------
 --Author: 
 --Phone: 
 --Description:
@@ -1447,8 +1447,6 @@ systemextend.prototype = {
                                 'QUANHECHA_ID': dt_TinhThanh[i].QUANHECHA_ID,
                             });
                         }
-                        localStorage.removeItem("strTinhThanh6");
-                        localStorage.setItem("strTinhThanh6", JSON.stringify(arr));
                     }
                 },
             };
@@ -1481,8 +1479,6 @@ systemextend.prototype = {
                                 'QUANHECHA_ID': dt_TinhThanh[i].QUANHECHA_ID,
                             });
                         }
-                        localStorage.removeItem("strTinhThanh6");
-                        localStorage.setItem("strTinhThanh6", JSON.stringify(arr));
                     }
 
                 }
@@ -1614,23 +1610,20 @@ systemextend.prototype = {
         }
 
         function getList_TinhThanh() {
+            // Chi dung cache co du lieu tinh/thanh; cache rong/hong thi goi API lai.
             try {
-                var strTinhThanh = localStorage.getItem("strTinhThanh6");
-                if (edu.util.checkValue(strTinhThanh)) {
-                    dt_TinhThanh = $.parseJSON(strTinhThanh);
-                    if (dt_TinhThanh.length > 0) {
-                        getData_Tinh(dt_TinhThanh);
-                    } else {
-                        getData();
-                    }
+                var cached = JSON.parse(localStorage.getItem("strTinhThanh6") || "null");
+                if (Array.isArray(cached) && cached.length > 0 &&
+                    cached.every(function (row) { return row && row.ID && row.TEN; }) &&
+                    cached.some(function (row) { return row.QUANHECHA_ID === null; })) {
+                    getData_Tinh(cached);
+                    return;
                 }
-                else {
-                    getData();
-                }
+                localStorage.removeItem("strTinhThanh6");
+            } catch (cacheError) {
+                try { localStorage.removeItem("strTinhThanh6"); } catch (storageError) { }
             }
-            catch (Ex) {
-                getData();
-            }
+            getData();
 
             function getData() {
                 var obj_list = {
@@ -1644,7 +1637,7 @@ systemextend.prototype = {
 
                 edu.system.makeRequest({
                     success: function (data) {
-                        if (data.Success) {
+                        if (data.Success && Array.isArray(data.Data) && data.Data.length > 0) {
                             dt_TinhThanh = data.Data;
                             if (dt_TinhThanh.length > 0) {
                                 var arr = [];
@@ -1655,16 +1648,11 @@ systemextend.prototype = {
                                         'QUANHECHA_ID': dt_TinhThanh[i].QUANHECHA_ID,
                                     });
                                 }
-                                try {
-
-                                    localStorage.removeItem("strTinhThanh6");
-                                    localStorage.setItem("strTinhThanh6", JSON.stringify(arr));
-                                    getData_Tinh(arr);
-                                } catch (ex) {
-                                    localStorage.clear();
-                                    localStorage.setItem("strTinhThanh6", JSON.stringify(arr));
-                                    getData_Tinh(arr);
-                                }
+                                if (arr.every(function (row) { return row && row.ID && row.TEN; }) &&
+                                arr.some(function (row) { return row.QUANHECHA_ID === null; })) {
+                                try { localStorage.setItem("strTinhThanh6", JSON.stringify(arr)); } catch (cacheError) { }
+                            }
+                            getData_Tinh(arr);
                             }
 
                         }
@@ -1901,6 +1889,9 @@ systemextend.prototype = {
                 getList_PhuongXa();
             });
             getList_TinhThanh();
+        }
+
+        function renderTinh() {
             var obj = {
                 data: dt_Tinh,
                 renderInfor: {
@@ -1920,19 +1911,20 @@ systemextend.prototype = {
         }
 
         function getList_TinhThanh() {
+            // Chi dung cache co du lieu tinh/thanh; cache rong/hong thi goi API lai.
             try {
-                var strTinhThanh = localStorage.getItem("strTinhThanh6");
-                if (edu.util.checkValue(strTinhThanh)) {
-                    dt_TinhThanh = $.parseJSON(strTinhThanh);
-                    getData_Tinh(dt_TinhThanh);
+                var cached = JSON.parse(localStorage.getItem("strTinhThanh6") || "null");
+                if (Array.isArray(cached) && cached.length > 0 &&
+                    cached.every(function (row) { return row && row.ID && row.TEN; }) &&
+                    cached.some(function (row) { return row.QUANHECHA_ID === null; })) {
+                    getData_Tinh(cached);
+                    return;
                 }
-                else {
-                    getData();
-                }
+                localStorage.removeItem("strTinhThanh6");
+            } catch (cacheError) {
+                try { localStorage.removeItem("strTinhThanh6"); } catch (storageError) { }
             }
-            catch (Ex) {
-                getData();
-            }
+            getData();
 
             function getData() {
                 var obj_list = {
@@ -1946,7 +1938,7 @@ systemextend.prototype = {
 
                 edu.system.makeRequest({
                     success: function (data) {
-                        if (data.Success) {
+                        if (data.Success && Array.isArray(data.Data) && data.Data.length > 0) {
                             dt_TinhThanh = data.Data;
                             if (dt_TinhThanh.length > 0) {
                                 var arr = [];
@@ -1957,9 +1949,11 @@ systemextend.prototype = {
                                         'QUANHECHA_ID': dt_TinhThanh[i].QUANHECHA_ID,
                                     });
                                 }
-                                localStorage.removeItem("strTinhThanh6");
-                                localStorage.setItem("strTinhThanh6", JSON.stringify(arr));
-                                getData_Tinh(arr);
+                                if (arr.every(function (row) { return row && row.ID && row.TEN; }) &&
+                                arr.some(function (row) { return row.QUANHECHA_ID === null; })) {
+                                try { localStorage.setItem("strTinhThanh6", JSON.stringify(arr)); } catch (cacheError) { }
+                            }
+                            getData_Tinh(arr);
                             }
 
                         }
@@ -1979,6 +1973,7 @@ systemextend.prototype = {
             function getData_Tinh(json) {
                 me.dtTinhThanh = json;
                 dt_Tinh = me.dtTinhThanh.filter(e => e.QUANHECHA_ID === null);
+                renderTinh();
             }
         }
 
