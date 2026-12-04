@@ -1,4 +1,4 @@
-﻿/*----------------------------------------------
+/*----------------------------------------------
 --Author: nxduong
 --Phone: 0983029603
 --Description:
@@ -6842,7 +6842,7 @@ systemroot.prototype = {
         });
         $("#" + strZoneButton + "_Import").delegate(".btnImportWithProce", "click", function (e) {
             e.preventDefault();
-            edu.system.showImportChung($(this).attr("title"), $(this).attr("name"));
+            edu.system.showImportChungV2($(this).attr("title"), $(this).attr("name"));
         });
         //
         $("#" + strZoneButton).click(function (e) {
@@ -6870,7 +6870,7 @@ systemroot.prototype = {
                     return;
                 }
                 if (check.attr("class") == "btnImportWithProce") {
-                    edu.system.showImportChung(check.attr("title"), check.attr("name"));
+                    edu.system.showImportChungV2(check.attr("title"), check.attr("name"));
                     return;
                 }
             }
@@ -7810,10 +7810,14 @@ systemroot.prototype = {
         var _timerImport = null;
         var _bImportRunning = false;
 
-        function _showImportMsg(strNoiDung) {
+        function _showImportMsg(strNoiDung, bLoi) {
+            var strStyle = bLoi === false
+                ? "background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46"
+                : "background:#fef2f2;border:1px solid #fecaca;color:#991b1b";
+            var strIcon = bLoi === false ? "fa-circle-check" : "fa-triangle-exclamation";
             $("#zoneImportMsg")
-                .attr("style", "display:block;margin:10px 0;padding:11px 14px;border-radius:6px;font-size:13.5px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b")
-                .html('<i class="fa-solid fa-triangle-exclamation" style="margin-right:8px"></i>' + strNoiDung);
+                .attr("style", "display:block;margin:10px 0;padding:11px 14px;border-radius:6px;font-size:13.5px;" + strStyle)
+                .html('<i class="fa-solid ' + strIcon + '" style="margin-right:8px"></i>' + strNoiDung);
         }
 
         function _hideImportMsg() {
@@ -7915,7 +7919,7 @@ systemroot.prototype = {
                 success: function (data) {
                     _stopImportProgress();
                     if (data.Success) {
-                        data = data.Data;
+                        data = data.Data || [];
                         $("#myModalImportChung .tableError").remove();
                         if (data.length > 0) {
                             var iThanhCong = 0;
@@ -7938,11 +7942,17 @@ systemroot.prototype = {
                             }
                             row += '</tbody>';
                             row += '</table>';
-                            if ($("#myModalImportChung").length) {
+                            if (iThatBai === 0) {
+                                _showImportMsg("Import thành công " + iThanhCong + " dòng dữ liệu.", false);
+                                $("#zoneImportChung_Result").html("");
+                            } else if ($("#myModalImportChung").length) {
                                 $("#zoneImportChung_Result").html(row);
                             } else {
                                 edu.system.alert(row);
                             }
+                        } else {
+                            _showImportMsg("Import dữ liệu thành công!", false);
+                            $("#zoneImportChung_Result").html("");
                         }
                         if (sCallback != undefined && sCallback != "undefined" && sCallback != "") {
                             eval(sCallback);
@@ -7976,6 +7986,331 @@ systemroot.prototype = {
                 fakedb: [
 
                 ]
+            }, false, false, false, null);
+        }
+
+    },
+    showImportChungV2: function (strTenHienThi, strMaDanhMuc) {
+        var me = this;
+        if (strTenHienThi === undefined) strTenHienThi = "";
+        var sCallback = $("a[name='" + strMaDanhMuc + "']").attr("callback");
+        var url_report = (strMaDanhMuc != undefined && strMaDanhMuc != "")
+            ? edu.system.strhost + "/reportcms/Modules/Common/MauImport.aspx?Ma=" + strMaDanhMuc
+            : "";
+
+        var body = '';
+        body += '<div class="row g-3 align-items-start mb-3">';
+        body += '  <div class="col-md-6">';
+        body += '    <div class="row g-2 align-items-center mb-2">';
+        body += '      <div class="col-sm-4 fw-semibold"><i class="fa-solid fa-circle-check color-blue me-1"></i> Upload ' + strTenHienThi + '</div>';
+        body += '      <div class="col-sm-8"><div id="importToCheck"></div></div>';
+        body += '    </div>';
+        if (url_report) {
+            body += '    <div class="row g-2 align-items-center">';
+            body += '      <div class="col-sm-4 fw-semibold"><i class="fa-solid fa-circle-check color-blue me-1"></i> Mẫu ' + strTenHienThi + '</div>';
+            body += '      <div class="col-sm-8"><a id="btnHSLL_Import" href="' + url_report + '"><i class="fa-solid fa-file-import me-1"></i> Tải file mẫu</a></div>';
+            body += '    </div>';
+        }
+        body += '  </div>';
+        body += '  <div class="col-md-6">';
+        body += '    <label for="dropSearch_BangA" class="form-label fw-semibold"><i class="fa-light fa-file-spreadsheet me-1"></i> Sheet import</label>';
+        body += '    <select id="dropSearch_BangA" class="form-select select-opt"></select>';
+        body += '  </div>';
+        body += '</div>';
+
+        body += '<div id="zoneImportProgress" style="display:none;margin:10px 0;padding:14px 16px;border:1px solid #dbe4f3;border-radius:8px;background:#f8fbff">';
+        body += '  <div style="display:flex;align-items:center;margin-bottom:10px">';
+        body += '    <i class="fa fa-spinner fa-spin" style="color:#2563eb;font-size:16px;margin-right:10px"></i>';
+        body += '    <b id="lblImportProgress" style="color:#1e40af">Đang import...</b>';
+        body += '  </div>';
+        body += '  <div class="progress" style="height:18px;margin:0;background:#e8eefb;border-radius:9px;overflow:hidden">';
+        body += '    <div class="progress-bar progress-bar-striped progress-bar-animated" id="barImportProgress" role="progressbar" style="width:100%;background-color:#2563eb"></div>';
+        body += '  </div>';
+        body += '  <div style="margin-top:8px;font-size:12.5px;color:#64748b">Máy chủ đang xử lý toàn bộ file. Vui lòng không đóng cửa sổ này.</div>';
+        body += '  <div id="lblImportNote" style="margin-top:6px;font-size:12.5px;color:#b45309"></div>';
+        body += '</div>';
+
+        body += '<div id="zoneImportMsg" style="display:none;margin:10px 0;padding:11px 14px;border-radius:6px;font-size:13.5px"></div>';
+        body += '<div id="zoneImportChung_Result" class="mt-2"></div>';
+
+        body += '<div class="zone-content mt-3" id="tblChuaImport">';
+        body += '  <div class="d-flex justify-content-between align-items-center mb-2">';
+        body += '    <h6 class="mb-0 fw-bold"><i class="fa fa-list-alt me-1"></i> Danh sách dữ liệu trong file</h6>';
+        body += '  </div>';
+        body += '  <div class="table-responsive" style="max-height:52vh">';
+        body += '    <table id="tblBangA" class="table table-hover table-bordered table-sm mb-0"><tbody></tbody></table>';
+        body += '  </div>';
+        body += '</div>';
+
+        body += '<div class="zone-content mt-3" id="tblImportLoi" style="display:none">';
+        body += '  <div class="d-flex justify-content-between align-items-center mb-2">';
+        body += '    <h6 class="mb-0 fw-bold text-danger"><i class="fa-solid fa-triangle-exclamation me-1"></i> Danh sách dòng lỗi</h6>';
+        body += '    <a class="btn btn-sm btn-primary" id="btnDownloadAllTableLoi" title="tblBangB" href="#"><i class="fa-solid fa-download me-1"></i> Tải file lỗi</a>';
+        body += '  </div>';
+        body += '  <div class="table-responsive" style="max-height:45vh">';
+        body += '    <table id="tblBangB" class="table table-hover table-bordered table-sm mb-0"><tbody></tbody></table>';
+        body += '  </div>';
+        body += '</div>';
+
+        var modal = '';
+        modal += '<div class="modal fade modal-alert" id="myModalImportChung" tabindex="-1" aria-hidden="true">';
+        modal += '<div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl" style="max-width: 95vw;">';
+        modal += '<div class="modal-content">';
+        modal += '<div class="modal-header">';
+        modal += '<h5 class="modal-title"><i class="fa fa-cloud-upload me-2"></i>Import ' + strTenHienThi + '</h5>';
+        modal += '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>';
+        modal += '</div>';
+        modal += '<div class="modal-body" id="myModalImportChung_Body">' + body + '</div>';
+        modal += '<div class="modal-footer">';
+        modal += '<button type="button" class="btn btn-primary" id="btnThucHienImport"><i class="fa-solid fa-file-import me-1"></i> Thực hiện import</button>';
+        modal += '<button type="button" class="btn btn-default" data-bs-dismiss="modal"><i class="fa fa-times me-1"></i> Đóng</button>';
+        modal += '</div>';
+        modal += '</div></div></div>';
+
+        $("#myModalImportChung").remove();
+        $("body").append(modal);
+        me.dtImport = null;
+        var modalEl = document.getElementById('myModalImportChung');
+        var bsModal = new bootstrap.Modal(modalEl);
+        bsModal.show();
+        modalEl.addEventListener('hidden.bs.modal', function () {
+            if (_timerImport) { clearInterval(_timerImport); _timerImport = null; }
+            $("#myModalImportChung").remove();
+        });
+
+        edu.system.uploadImport(["importToCheck"], function () {
+            $("#zoneImportMsg").hide().html("");
+            $("#zoneImportChung_Result").html("");
+            me.getList_DataImport();
+        });
+
+        $("#myModalImportChung").on("click", ".btnDeleteFileUpimportToCheck", function () {
+            $("#importToCheck").val("");
+            $("#dropSearch_BangA").html("");
+            $("#tblBangA").html("<tbody></tbody>");
+            $("#tblBangB").html("<tbody></tbody>");
+            $("#tblImportLoi").hide();
+            $("#tblChuaImport").show();
+            $("#zoneImportChung_Result").html("");
+            _hideImportMsg();
+            me.dtImport = null;
+        });
+
+        $('#dropSearch_BangA').on('change', function () {
+            $("#tblChuaImport").show();
+            $("#tblImportLoi").hide();
+            $("#zoneImportChung_Result").html("");
+            _hideImportMsg();
+            if (me.dtImport && me.dtImport[$(this).val()]) {
+                me.genTable_Import_View(me.dtImport[$(this).val()], "tblBangA");
+            }
+        });
+
+        var _iImportRetry = 0;
+        var _timerImport = null;
+
+        function _showImportMsg(strNoiDung, bLoi) {
+            var strMau = bLoi === false
+                ? 'background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46'
+                : 'background:#fef2f2;border:1px solid #fecaca;color:#991b1b';
+            var strIcon = bLoi === false ? 'fa-circle-check' : 'fa-triangle-exclamation';
+            $("#zoneImportMsg")
+                .attr("style", "display:block;margin:10px 0;padding:11px 14px;border-radius:6px;font-size:13.5px;" + strMau)
+                .html('<i class="fa-solid ' + strIcon + '" style="margin-right:8px"></i>' + strNoiDung);
+        }
+
+        function _hideImportMsg() {
+            $("#zoneImportMsg").hide().html("");
+        }
+
+        function _startImportProgress() {
+            var iTong = 0;
+            try {
+                var dtSheet = me.dtImport ? me.dtImport[$("#dropSearch_BangA").val()] : null;
+                if (dtSheet && dtSheet.length) iTong = dtSheet.length;
+            } catch (ex) { }
+            var dStart = new Date().getTime();
+            var $btn = $("#btnThucHienImport");
+            if (!$btn.attr("data-html-goc")) $btn.attr("data-html-goc", $btn.html());
+            $btn.prop("disabled", true).addClass("disabled").html('<i class="fa fa-spinner fa-spin me-1"></i> Đang import...');
+            $("#lblImportNote").html("");
+            $("#zoneImportChung_Result").html("");
+            $("#zoneImportProgress").show();
+            var fnTick = function () {
+                var iGiay = Math.floor((new Date().getTime() - dStart) / 1000);
+                var strPhut = ("0" + Math.floor(iGiay / 60)).slice(-2);
+                var strGiay = ("0" + (iGiay % 60)).slice(-2);
+                $("#lblImportProgress").html("Đang import" + (iTong > 0 ? " " + iTong + " dòng" : "") + " — đã chạy " + strPhut + ":" + strGiay);
+            };
+            fnTick();
+            if (_timerImport) clearInterval(_timerImport);
+            _timerImport = setInterval(fnTick, 1000);
+        }
+
+        function _stopImportProgress() {
+            if (_timerImport) { clearInterval(_timerImport); _timerImport = null; }
+            $("#lblImportNote").html("");
+            $("#zoneImportProgress").hide();
+            var $btn = $("#btnThucHienImport");
+            $btn.prop("disabled", false).removeClass("disabled");
+            var strHtmlGoc = $btn.attr("data-html-goc");
+            if (strHtmlGoc) $btn.html(strHtmlGoc);
+        }
+
+        $("#btnThucHienImport").click(function (e) {
+            if (e && e.preventDefault) e.preventDefault();
+            if ($(this).prop("disabled") || $(this).hasClass("disabled")) return;
+            var strPathFile = edu.util.getValById("importToCheck");
+            if (!edu.util.checkValue(strPathFile)) {
+                _showImportMsg("Vui lòng chọn file import trước khi thực hiện.");
+                return;
+            }
+            var strSheetVal = $("#dropSearch_BangA").val();
+            if (!edu.util.checkValue(strSheetVal)) {
+                _showImportMsg("Vui lòng chọn sheet import.");
+                return;
+            }
+            _hideImportMsg();
+            _iImportRetry = 0;
+            _startImportProgress();
+            GetDuLieuDanhMuc();
+        });
+
+        $("#btnDownloadAllTableLoi").click(function (e) {
+            if (e && e.preventDefault) e.preventDefault();
+            me.reportAllTable_User(this.title);
+        });
+
+        function GetDuLieuDanhMuc() {
+            var obj_list = {
+                'action': 'SYS_Import/SImport',
+                'strPath': edu.util.getValById("importToCheck"),
+                'strApp_Id': edu.system.appId,
+                'strMaDanhMuc': strMaDanhMuc,
+                'strChucNang_Id': edu.system.strChucNang_Id,
+                'strNguoiThucHien_Id': edu.system.userId,
+                'strSheet': $("#dropSearch_BangA option:selected").text(),
+                'lKeyVal': []
+            };
+            if (strMaDanhMuc === undefined || strMaDanhMuc === "") {
+                ImportData(obj_list);
+                return;
+            }
+            me.makeRequest({
+                success: function (data) {
+                    var lKeyVal = [];
+                    if (data.Success && data.Data) {
+                        for (var i = 0; i < data.Data.length; i++) {
+                            if (edu.util.checkValue(data.Data[i].THONGTIN5)) {
+                                lKeyVal.push({ strKey: data.Data[i].MA, strVal: eval(data.Data[i].THONGTIN5) });
+                            }
+                            if (data.Data[i].THONGTIN4 == "1") {
+                                me["strMaCotImport"] = data.Data[i].THONGTIN1;
+                            }
+                        }
+                    }
+                    obj_list.lKeyVal = lKeyVal;
+                    ImportData(obj_list);
+                },
+                error: function () {
+                    _stopImportProgress();
+                    _showImportMsg("Không lấy được cấu hình danh mục import. Vui lòng thử lại.");
+                },
+                type: 'GET',
+                action: 'CMS_DanhMucThuocTinh/LayDanhSachDuLieuTheoBangDM',
+                contentType: true,
+                data: {
+                    'strMaBangDanhMuc': strMaDanhMuc,
+                    'strTieuChiSapXep': "",
+                    'dTrangThai': 995
+                },
+                fakedb: []
+            }, false, false, false, null);
+        }
+
+        function ImportData(obj_list) {
+            edu.system.makeRequest({
+                success: function (data) {
+                    _stopImportProgress();
+                    if (data.Success) {
+                        var arrRes = Array.isArray(data.Data) ? data.Data : [];
+                        var arrDataLoi = [];
+                        $("#myModalImportChung .tableError").remove();
+                        var iThanhCong = 0;
+                        var iThatBai = 0;
+                        if (arrRes.length > 0) {
+                            var row = '';
+                            row += '<table class="table table-hover table-bordered tableError w-100">';
+                            row += '<thead><tr><th colspan="2">Thành công <span class="italic color-active" id="lblImportOkCount"></span>; Thất bại: <span class="italic color-warning" id="lblImportErrCount"></span></th></tr>';
+                            row += '<tr><th style="width:40%">Dữ liệu</th><th>Lỗi</th></tr></thead>';
+                            row += '<tbody>';
+                            for (var i = 0; i < arrRes.length; i++) {
+                                if (edu.util.checkValue(arrRes[i].VALUE)) {
+                                    iThatBai++;
+                                    row += '<tr>';
+                                    row += '<td>' + edu.util.returnEmpty(arrRes[i].KEY) + '</td>';
+                                    row += '<td>' + edu.util.returnEmpty(arrRes[i].VALUE) + '</td>';
+                                    row += '</tr>';
+                                    try {
+                                        var iErr = -1;
+                                        if (arrRes[i].KEY && arrRes[i].KEY.indexOf(":") != -1) {
+                                            iErr = parseInt(arrRes[i].KEY.split(':')[0], 10);
+                                        }
+                                        var dtSheet = me.dtImport ? me.dtImport[$("#dropSearch_BangA").val()] : null;
+                                        if (iErr > 0 && dtSheet && dtSheet[iErr - 1]) {
+                                            var tempIP = $.extend({}, dtSheet[iErr - 1]);
+                                            tempIP["Lỗi"] = arrRes[i].VALUE;
+                                            arrDataLoi.push(tempIP);
+                                        }
+                                    } catch (ex) { }
+                                } else {
+                                    iThanhCong++;
+                                }
+                            }
+                            row += '</tbody>';
+                            row += '</table>';
+                            if (iThatBai > 0) {
+                                $("#zoneImportChung_Result").html(row);
+                                $("#lblImportOkCount").text(iThanhCong);
+                                $("#lblImportErrCount").text(iThatBai);
+                                _showImportMsg("Import hoàn tất: " + iThanhCong + " thành công, " + iThatBai + " dòng lỗi.");
+                            } else {
+                                _showImportMsg("Import thành công " + iThanhCong + " dòng dữ liệu.", false);
+                            }
+                        } else {
+                            _showImportMsg("Import dữ liệu thành công!", false);
+                        }
+                        $("#tblChuaImport").hide();
+                        if (arrDataLoi.length > 0) {
+                            $("#tblImportLoi").show();
+                            me.genTable_Import_View(arrDataLoi, "tblBangB");
+                        } else {
+                            $("#tblImportLoi").hide();
+                        }
+                        if (sCallback != undefined && sCallback != "undefined" && sCallback != "") {
+                            eval(sCallback);
+                        }
+                    } else {
+                        _showImportMsg("Import không thực hiện được: " + edu.util.returnEmpty(data.Message));
+                    }
+                },
+                error: function () {
+                    _iImportRetry++;
+                    if (_iImportRetry <= 2) {
+                        $("#lblImportNote").html('<i class="fa-solid fa-rotate-right me-1"></i>Kết nối lỗi, đang thử lại lần ' + _iImportRetry + "/2...");
+                        setTimeout(function () {
+                            ImportData(obj_list);
+                        }, 1000);
+                        return;
+                    }
+                    _stopImportProgress();
+                    _showImportMsg("Import thất bại: không gọi được máy chủ sau 3 lần thử. Vui lòng kiểm tra lại file rồi thực hiện lại.");
+                },
+                type: 'POST',
+                action: obj_list.action,
+                contentType: true,
+                data: obj_list,
+                fakedb: []
             }, false, false, false, null);
         }
 
@@ -9690,13 +10025,15 @@ systemroot.prototype = {
     
     getList_DataImport: function () {
         var me = this;
+        var strPath = edu.util.getValById("importToCheck");
+        if (!edu.util.checkValue(strPath)) return;
 
         //--Edit
         var obj_list = {
             'action': 'SYS_Import/getDataFormFileImport',
             'versionAPI': 'v1.0',
 
-            'strPath': edu.util.getValById("importToCheck")
+            'strPath': strPath
         };
 
         edu.system.beginLoading();
@@ -9745,15 +10082,19 @@ systemroot.prototype = {
     },
     genTable_Import_View: function (data, strTable) {
         var me = this;
+        if (!data || data.length === 0) {
+            $("#" + strTable).html("<tbody></tbody>");
+            return;
+        }
         var row = "";
         row += '<thead>';
         row += '<tr>';
         for (var x in data[0]) {
-            row += '<th>' + edu.util.returnEmpty(x) + '</td>';
+            row += '<th>' + edu.util.returnEmpty(x) + '</th>';
         }
+        row += '</tr>';
         row += '</thead>';
         row += '<tbody>';
-        row += '</tr>';
         for (var i = 0; i < data.length; i++) {
             row += '<tr>';
             for (var x in data[0]) {
