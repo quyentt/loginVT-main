@@ -1,105 +1,95 @@
-﻿
-<section class="content">
-    <div class="row ">
-        <!-- /.left-content -->
+<section class="content aps-nhansu">
+    <div class="row ldnk-wrap" id="ldnkWrap">
+        <!-- Màn hình chính -->
         <div class="zone-bus" id="zonebatdau">
-            <div class="box box-solid">
-                <div class="box-header with-border">
-                    <h3 class="box-title"><i class="fa fa-window-restore"></i> Tìm kiếm</h3>
+            <!-- Khối tìm kiếm -->
+            <div class="box box-solid ldnk-card">
+                <div class="box-header with-border ldnk-head">
+                    <h3 class="box-title ldnk-title"><i class="fa fa-search"></i> Tìm kiếm &amp; lọc dữ liệu</h3>
                 </div>
-                <div class="box-body">
-                    <!-- Bộ tìm kiếm -->
-                    <div class="col-sm-3 item-search">
-                        <select id="dropSearch_DonViThanhVien_DuocNhanKhac" class="select-opt">
-                            <!-- Load from js -->
-                        </select>
-                    </div>
-                    <div class="col-sm-3 item-search">
-                        <select id="dropSearch_TinhTrangLamViec" class="select-opt">
-                            <!-- Load from js -->
-                        </select>
-                    </div>
-                    <div class="col-sm-3 item-search">
-                        <select id="dropSearch_ThanhVien_DuocNhanKhac" class="select-opt"></select>
-                    </div>
-                    <div class="col-sm-3 item-search">
-                        <select id="dropSearch_LaCanBo_DuocNhanKhac" class="select-opt">
-                            <option value="-1">Toàn bộ nhân sự</option>
-                            <option value="0">Là cán bộ trong trường</option>
-                            <option value="1">Là cán bộ ngoài trường</option>
-                        </select>
-                    </div>
+                <div class="box-body ldnk-body">
+                    <!-- Giữ select ẩn để tương thích nếu có script ngoài tham chiếu -->
+                    <div style="display: none;"><select id="dropSearch_TinhTrangLamViec"></select></div>
 
-                    <div class="clear"></div>
-                    <div class="col-sm-3 item-search">
-                        <input id="txtSearch_Nam" class="form-control" placeholder="Năm lấy dữ liệu lương" />
-                    </div>
-                    <div class="col-sm-3 item-search">
-                        <input id="txtSearch_Thang" class="form-control" placeholder="Tháng tìm kiếm" />
-                    </div>
-                    <div class="col-sm-3 item-search">
-                        <input id="txtSearch_DuocNhanKhac_TuNgay" class="form-control input-datepicker" placeholder="Tìm kiếm từ ngày" />
-                    </div>
-                    <div class="col-sm-3 item-search">
-                        <input id="txtSearch_DuocNhanKhac_DenNgay" class="form-control input-datepicker" placeholder="Tìm kiếm đến ngày" />
-                    </div>
-                    <div class="clear"></div>
-                    <div class="col-sm-3 item-search">
-                        <input id="txtSearch_SoChungTu" class="form-control" placeholder="Số chứng từ" />
-                    </div>
-                    <div class="col-sm-3 item-search">
-                        <input id="txtSearch_SoChungTuThuNhap" class="form-control" placeholder="Số chứng từ thu nhập" />
-                    </div>
-                    <div class="col-sm-3 item-search">
-                        <input id="txtSearch_NamXuatChungTu" class="form-control" placeholder="Năm xuất chứng từ" />
-                    </div>
-                    <div class="clear"></div>
-                    <div class="col-sm-3 item-search">
-                        <input id="txtSearch_DuocNhanKhac_TuKhoa" class="form-control" placeholder="Nhập từ khóa tìm kiếm" />
-                    </div>
-                    <div class="col-sm-3 item-search">
-                        <a class="btn btn-default btnSearch"><i class="fa fa-search"></i> <span class="lang" key="">Tìm kiếm</span></a>
-                    </div>
-                    <div class="col-sm-3 item-search">
-                        <div class="dropdown" id="zonebtnBaoCao_LDN">
+                    <div class="ldnk-filter-grid">
+                        <div class="ldnk-field">
+                            <select id="dropSearch_DonViThanhVien_DuocNhanKhac" class="select-opt"></select>
+                        </div>
+                        <div class="ldnk-field">
+                            <select id="dropSearch_ThanhVien_DuocNhanKhac" class="select-opt"></select>
+                        </div>
+                        <div class="ldnk-field">
+                            <select id="dropSearch_LaCanBo_DuocNhanKhac" class="select-opt">
+                                <option value="-1">Toàn bộ nhân sự</option>
+                                <option value="0">Là cán bộ trong trường</option>
+                                <option value="1">Là cán bộ ngoài trường</option>
+                            </select>
+                        </div>
+                        <div class="ldnk-field">
+                            <input id="txtSearch_Nam" class="form-control" placeholder="Năm lấy dữ liệu lương" />
+                        </div>
+
+                        <div class="ldnk-field">
+                            <input id="txtSearch_Thang" class="form-control" placeholder="Tháng tìm kiếm" />
+                        </div>
+                        <div class="ldnk-field">
+                            <input id="txtSearch_DuocNhanKhac_TuNgay" class="form-control input-datepicker" placeholder="Tìm kiếm từ ngày (dd/mm/yyyy)" />
+                        </div>
+                        <div class="ldnk-field">
+                            <input id="txtSearch_DuocNhanKhac_DenNgay" class="form-control input-datepicker" placeholder="Tìm kiếm đến ngày (dd/mm/yyyy)" />
+                        </div>
+                        <div class="ldnk-field">
+                            <input id="txtSearch_NamXuatChungTu" class="form-control" placeholder="Năm xuất chứng từ" />
+                        </div>
+
+                        <div class="ldnk-field">
+                            <input id="txtSearch_SoChungTu" class="form-control" placeholder="Số chứng từ" />
+                        </div>
+                        <div class="ldnk-field">
+                            <input id="txtSearch_SoChungTuThuNhap" class="form-control" placeholder="Số chứng từ thu nhập" />
+                        </div>
+                        <div class="ldnk-field">
+                            <input id="txtSearch_DuocNhanKhac_TuKhoa" class="form-control" placeholder="Nhập từ khóa tìm kiếm..." />
+                        </div>
+                        <div class="ldnk-search-actions">
+                            <a class="btn btn-primary btnSearch ldnk-btn-search" href="javascript:void(0);"><i class="fa fa-search"></i> <span class="lang" key="">Tìm kiếm</span></a>
+                            <div class="dropdown" id="zonebtnBaoCao_LDN"></div>
+                            <div class="dropdown" id="zonebtnBaoCao_LDN_Import">
+                                <button class="btn btn-success dropdown-toggle" type="button" data-toggle="dropdown">
+                                    <i class="fa fa-cloud-upload"></i> Import <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu form-container">
+                                    <li><a class="btnImportWithProce" name="IMPORTWITHPROC_LUONGDUOCNHAN" href="#">1. Import được nhận khác</a></li>
+                                    <li><a class="btnImportWithProce" name="IMPORTWITHPROC_SSCT" href="#">2. Import sinh số chứng từ</a></li>
+                                </ul>
+                            </div>
                         </div>
                     </div>
-                    <div class="col-sm-3 item-search">
-                        <div class="dropdown" id="zonebtnBaoCao_LDN_Import">
-                            <button class="btn btn-success dropdown-toggle" type="button" data-toggle="dropdown">
-                                <i class="fa fa-cloud-upload"></i> Import <span class="caret"></span>
-                            </button>
-                            <ul class="dropdown-menu form-container">
-                                <li><a class="btnImportWithProce" name="IMPORTWITHPROC_LUONGDUOCNHAN" href="#"> 1. Import được nhận khác</a></li>
-                                <li><a class="btnImportWithProce" name="IMPORTWITHPROC_SSCT" href="#"> 2. Import sinh số chứng từ</a></li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="clear"></div>
-                    <div class="col-sm-12 item-search" id="zoneLuong">
 
-                    </div>
+                    <!-- Thẻ tổng hợp lương & thuế -->
+                    <div id="zoneLuong" class="ldnk-stats-wrap"></div>
                 </div>
             </div>
-            <div class="box box-solid">
-                <div class="box-header with-border">
-                    <h3 class="box-title">
-                        <i class="fa fa-building"></i> Danh sách khoản được nhận khác
-                        <span class="pull-right badge bg-light-blue">
-                            <span id="lblHSLL_DuocNhanKhac_Tong"></span>
-                        </span>
+
+            <!-- Bảng 1: Danh sách khoản được nhận khác -->
+            <div class="box box-solid ldnk-card">
+                <div class="box-header with-border ldnk-head ldnk-head-bar">
+                    <h3 class="box-title ldnk-title">
+                        <i class="fa fa-list-alt"></i> Danh sách khoản được nhận khác
+                        <span class="badge ldnk-badge"><span id="lblHSLL_DuocNhanKhac_Tong">0</span></span>
                     </h3>
-                    <div class="box-tools pull-right">
-                        <a class="btn" href="#" id="btnSinhChungTu"><i class="fa fa-paper-plane"></i> Sinh tự động chứng từ</a>
-                        <!--<a id="addDuocNhanKhac" class="btn btn-primary"><i class="fa fa-user-plus"></i> Thêm mới</a>-->
-                        <a class="btn" href="#" id="btnSinhLaiSoChungTu"><i class="fa fa-paper-plane"></i> Sinh lại số chứng từ</a>
-                        <a class="btn btnAdd" href="#"><i class="fa fa-plus"></i> Thêm mới</a>
-                        <a id="btnXoaDuocNhanKhac" class="btn btn-default"><i class="fa fa-trash"></i> Xóa</a>
+                    <div class="ldnk-tools">
+                        <a id="btnXoaDuocNhanKhac" class="btn btn-danger ldnk-btn-danger" href="javascript:void(0);"><i class="fa fa-trash"></i> Xóa</a>
+                        <div class="ldnk-tools-r">
+                            <a class="btn ldnk-btn-line" href="javascript:void(0);" id="btnSinhChungTu"><i class="fa fa-paper-plane"></i> Sinh tự động chứng từ</a>
+                            <a class="btn ldnk-btn-line" href="javascript:void(0);" id="btnSinhLaiSoChungTu"><i class="fa fa-refresh"></i> Sinh lại số chứng từ</a>
+                            <a class="btn btn-primary btnAdd ldnk-btn-primary" href="javascript:void(0);"><i class="fa fa-plus"></i> Thêm mới</a>
+                        </div>
                     </div>
                 </div>
-                <div class="box-body">
-                    <div>
-                        <table id="tblDuocNhanKhac" class="table table-hover table-bordered">
+                <div class="box-body ldnk-body">
+                    <div class="scroll-table-x ldnk-tbl-wrap">
+                        <table id="tblDuocNhanKhac" class="table table-hover table-bordered ldnk-table">
                             <thead>
                                 <tr>
                                     <th class="td-fixed td-center" rowspan="2">Stt</th>
@@ -112,7 +102,7 @@
                                     <th class="td-center" colspan="4">Thuế TNCN</th>
                                     <th class="td-center" rowspan="2">Nội dung</th>
                                     <th class="td-center" rowspan="2">Khoản được nhận</th>
-                                    <th class="td-center" rowspan="2" style="width: 120px">Ngày phát sinh</th>
+                                    <th class="td-center" rowspan="2" style="width: 115px">Ngày phát sinh</th>
                                     <th class="td-fixed td-center" rowspan="2">Sửa</th>
                                     <th class="td-center td-fixed" rowspan="2">
                                         <input type="checkbox" id="chkSelectAll_DuocNhanKhac">
@@ -125,28 +115,24 @@
                                     <th class="td-center">Ngày chứng từ</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                <!-- load from js -->
-                            </tbody>
+                            <tbody></tbody>
                             <tfoot></tfoot>
                         </table>
                     </div>
                 </div>
             </div>
 
-            <div class="box box-solid">
-                <div class="box-header with-border">
-                    <h3 class="box-title">
-                        <i class="fa fa-building"></i> Danh sách
-                        <span class="pull-right badge bg-light-blue">
-                            <span id="lblHSLL_LuongThuNhap_Tong"></span>
-                        </span>
+            <!-- Bảng 2: Danh sách lương thu nhập -->
+            <div class="box box-solid ldnk-card">
+                <div class="box-header with-border ldnk-head">
+                    <h3 class="box-title ldnk-title">
+                        <i class="fa fa-money"></i> Danh sách lương thu nhập
+                        <span class="badge ldnk-badge"><span id="lblHSLL_LuongThuNhap_Tong">0</span></span>
                     </h3>
-
                 </div>
-                <div class="box-body">
-                    <div>
-                        <table id="tblLuongThuNhap" class="table table-hover table-bordered">
+                <div class="box-body ldnk-body">
+                    <div class="scroll-table-x ldnk-tbl-wrap">
+                        <table id="tblLuongThuNhap" class="table table-hover table-bordered ldnk-table">
                             <thead>
                                 <tr>
                                     <th class="td-fixed td-center">Stt</th>
@@ -160,276 +146,380 @@
                                     <th class="td-center">Số tiền</th>
                                     <th class="td-center">Thuế TNCN</th>
                                     <th class="td-center">Nội dung</th>
-                                    <th class="td-center" style="width: 120px">Ngày phát sinh</th>
+                                    <th class="td-center" style="width: 115px">Ngày phát sinh</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                <!-- load from js -->
-                            </tbody>
+                            <tbody></tbody>
                             <tfoot></tfoot>
                         </table>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="zone-bus form-container" id="zoneEdit" style="display: none">
-            <!-- box- Input HoSo -->
-            <!--<div class="col-sm-12">
-                <div class="box box-solid">
-                    <div class="box-header with-border" style="text-align: center">
-                        <a style="font-weight: bold; font-size: 32px"> <span class="color-active" id="lblCanBo"></span> - Mã cán bộ: <span class="color-active" id="lblMaCanBo"></span></a>
-                    </div>
-                </div>
-            </div>-->
-            <div class="box box-solid">
-                <div class="box-header with-border">
-                    <h3 class="box-title"><span id="lblForm_DuocNhanKhac_NO"><i class="fa fa-plus-square"></i> Khởi tạo</span> </h3>
-                    
-                    <div class="pull-right">
-                        <a class="btn btn-default btnClose" href="#" title="Close"><i class="fa fa-times"></i></a>
-                    </div>
-                </div>
-                <div class="box-body">
-                    <div class="col-sm-4 box-view">
-                        <!-- 1) Nhóm thông tin cơ bản -->
-                        <div class="row zone-box">
-                            <div class="row">
-                                <p class="group-title-name">
-                                    <span class="badge bg-blue">1) Nhóm thông tin cơ bản</span>
-                                </p>
-                            </div>
 
-                            <!-- Row Thong tin co ban -->
-                            <div class="row">
-                                <div class="col-sm-3">
-                                    <div class="group-title-name">
-                                        Loại khoản<span class="title-colon">:</span>
-                                    </div>
-                                </div>
-                                <div class="col-sm-9">
+        <!-- Form Thêm mới -->
+        <div class="zone-bus form-container" id="zoneEdit" style="display: none">
+            <div class="box box-solid ldnk-card">
+                <div class="box-header with-border ldnk-head ldnk-head-bar">
+                    <h3 class="box-title ldnk-title"><span id="lblForm_DuocNhanKhac_NO"><i class="fa fa-plus-square"></i> Thêm mới khoản được nhận khác</span></h3>
+                    <a class="btn ldnk-btn-close btnClose" href="javascript:void(0);" title="Đóng"><i class="fa fa-times"></i> Đóng</a>
+                </div>
+                <div class="box-body ldnk-body">
+                    <div class="ldnk-edit-split">
+                        <!-- 1) Thông tin cơ bản -->
+                        <div class="ldnk-panel">
+                            <div class="ldnk-panel-h"><span class="ldnk-step">1</span> Thông tin cơ bản</div>
+                            <div class="ldnk-form-grid">
+                                <label class="ldnk-lbl">Loại khoản</label>
+                                <div class="ldnk-ctl">
                                     <select id="dropLoaiKhoan" class="select-opt">
                                         <option value="">-- Chọn loại khoản --</option>
                                     </select>
                                 </div>
-                            </div>
 
-                            <div class="row">
-                                <div class="col-sm-3">
-                                    <div class="group-title-name">
-                                        Số tiền<span class="title-colon">:</span>
-                                    </div>
-                                </div>
-                                <div class="col-sm-9">
-                                    <input id="txtSoTien" class="form-control form-border-bottom" />
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-sm-3">
-                                    <div class="group-title-name">
-                                        Thuế thu nhập<span class="title-colon">:</span>
-                                    </div>
-                                </div>
-                                <div class="col-sm-9">
-                                    <input id="txtThueThuNhap" class="form-control form-border-bottom" />
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-sm-3">
-                                    <div class="group-title-name">
-                                        Chứng từ<span class="title-colon">:</span>
-                                    </div>
-                                </div>
-                                <div class="col-sm-9">
-                                    <input id="txtChungTu" class="form-control form-border-bottom" />
-                                </div>
-                            </div>
+                                <label class="ldnk-lbl">Số tiền</label>
+                                <div class="ldnk-ctl"><input id="txtSoTien" class="form-control" placeholder="VD: 1,000,000" /></div>
 
-                            <div class="row">
-                                <div class="col-sm-3">
-                                    <div class="group-title-name">
-                                        Ngày phát sinh<span class="title-colon">:</span>
-                                    </div>
-                                </div>
-                                <div class="col-sm-9">
-                                    <input id="txtNgay" class="form-control form-border-bottom input-datepicker" placeholder="dd/mm/yyyy" />
-                                </div>
-                            </div>
+                                <label class="ldnk-lbl">Thuế TNCN</label>
+                                <div class="ldnk-ctl"><input id="txtThueThuNhap" class="form-control" placeholder="VD: 100,000" /></div>
 
-                            <div class="row">
-                                <div class="col-sm-3">
-                                    <div class="group-title-name">
-                                        Nội dung<span class="title-colon">:</span>
-                                    </div>
-                                </div>
-                                <div class="col-sm-9">
-                                    <input id="txtNoiDung" class="form-control" />
-                                </div>
-                            </div>
-                            <div class="row">
-                                <a id="SaveDuocNhanKhac" class="btn btn-primary"><i class="fa fa-save"></i> Lưu</a>
-                            </div>
+                                <label class="ldnk-lbl">Chứng từ</label>
+                                <div class="ldnk-ctl"><input id="txtChungTu" class="form-control" placeholder="Nhập số chứng từ" /></div>
 
-                            <div class="row" id="progess_DuocNhan">
+                                <label class="ldnk-lbl">Ngày phát sinh</label>
+                                <div class="ldnk-ctl"><input id="txtNgay" class="form-control input-datepicker" placeholder="dd/mm/yyyy" /></div>
 
+                                <label class="ldnk-lbl">Nội dung</label>
+                                <div class="ldnk-ctl"><input id="txtNoiDung" class="form-control" placeholder="Nhập nội dung khoản thu" /></div>
                             </div>
-                            <div class="row">
-                                <i>Chú ý: Nhập đầy đủ thông tin bên trên. Sau đó chọn nhân sự</i>
+                            <div class="ldnk-note"><i class="fa fa-info-circle"></i> Nhập thông tin mặc định bên trên, sau đó chọn nhân sự ở bên phải rồi bấm Lưu.</div>
+                            <div id="progess_DuocNhan" class="mt-10"></div>
+                            <div class="ldnk-form-foot">
+                                <a class="btn ldnk-btn-close btnClose" href="javascript:void(0);"><i class="fa fa-times"></i> Đóng</a>
+                                <a id="SaveDuocNhanKhac" class="btn btn-primary ldnk-btn-primary" href="javascript:void(0);"><i class="fa fa-save"></i> Lưu</a>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="col-sm-8 box-view">
-                        <!-- 1) Nhóm thông tin cơ bản -->
-                        <div class="row zone-box">
-                            <div class="row pull-left">
-                                <p class="group-title-name">
-                                    <span class="badge bg-blue">2) Danh sách nhân sự kèm theo</span>
-                                    <span class="badge bg-red">Tổng tiền: <span id="txtTongTien">0</span></span>
-                                </p>
+                        <!-- 2) Danh sách nhân sự kèm theo -->
+                        <div class="ldnk-panel">
+                            <div class="ldnk-panel-h">
+                                <span class="ldnk-step">2</span> Danh sách nhân sự kèm theo
+                                <span class="ldnk-sum-pill">Tổng tiền: <b id="txtTongTien">0</b></span>
+                                <a class="btn ldnk-btn-line btnSearch_GiangVien" href="javascript:void(0);" style="margin-left: auto;"><i class="fa fa-user-plus"></i> Chọn nhân sự</a>
                             </div>
-                            <div class="row pull-right">
-                                <div class="group-title-name">
-                                    Chọn giảng viên
-                                    <a class="btn btn-default btnSearch_GiangVien" id=""><i class="fa fa-search color-active"></i></a>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <table id="tblInput_GiangVien" class="table">
+                            <div class="scroll-table-x ldnk-tbl-wrap">
+                                <table id="tblInput_GiangVien" class="table table-hover table-bordered ldnk-table">
                                     <thead>
                                         <tr>
-                                            <td class="td-fixed td-center">Stt</td>
-                                            <td class="td-center" style="width: 140px">Hình ảnh</td>
-                                            <td class="td-left">Họ tên</td>
-                                            <td class="td-left">Số tiền</td>
-                                            <td class="td-left">Thuế TNCN</td>
-                                            <td class="td-left">Nội dung</td>
-                                            <td class="td-center td-fixed">Xóa</td>
+                                            <th class="td-fixed td-center">Stt</th>
+                                            <th class="td-center" style="width: 70px">Ảnh</th>
+                                            <th class="td-left">Họ tên</th>
+                                            <th class="td-left" style="width: 140px">Số tiền</th>
+                                            <th class="td-left" style="width: 130px">Thuế TNCN</th>
+                                            <th class="td-left">Nội dung</th>
+                                            <th class="td-center td-fixed">Xóa</th>
                                         </tr>
                                     </thead>
-                                    <tbody>
-                                        <!-- load from js -->
-                                    </tbody>
+                                    <tbody></tbody>
                                 </table>
                             </div>
-                            <div>
-
-                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+
+        <!-- Form Sửa 1 bản ghi -->
         <div class="zone-bus form-container" id="zoneEdit_NhanSu_LuongDuocNhanKhac" style="display: none">
-            <!-- box- Input HoSo -->
-            <div class="box box-solid">
-                <div class="box-header with-border">
-                    <!--<h3 class="box-title"><span id="lblForm_DuocNhanKhac_NS"><i class="fa fa-plus-square"></i> Khởi tạo</span> </h3>-->
-                    <div class="box-header with-border" style="text-align: center">
-                        <a style="font-weight: bold; font-size: 32px"> <span class="color-active" id="lblCanBo"></span> - Mã cán bộ: <span class="color-active" id="lblMaCanBo"></span></a> 
-                        <div class="pull-right">
-                            <a class="btn btn-default btnClose" href="#" title="Close"><i class="fa fa-times"></i></a>
-                        </div>
-                    </div>
-                   
+            <div class="box box-solid ldnk-card ldnk-edit-single">
+                <div class="box-header with-border ldnk-head ldnk-head-bar">
+                    <h3 class="box-title ldnk-title">
+                        <i class="fa fa-pencil"></i> Chỉnh sửa khoản được nhận khác —
+                        <span class="ldnk-canbo-name" id="lblCanBo"></span>
+                        <span class="ldnk-canbo-ma">Mã CB: <b id="lblMaCanBo"></b></span>
+                    </h3>
+                    <a class="btn ldnk-btn-close btnClose" href="javascript:void(0);" title="Đóng"><i class="fa fa-times"></i> Đóng</a>
                 </div>
-                <div class="box-body">
-                    <div class="col-sm-12 box-view">
-                        <!-- 1) Nhóm thông tin cơ bản -->
-                        <div class="row zone-box">
-                            <div class="row">
-                                <p class="group-title-name">
-                                    <span class="badge bg-blue">1) Nhóm thông tin cơ bản</span>
-                                </p>
+                <div class="box-body ldnk-body">
+                    <div class="ldnk-panel">
+                        <div class="ldnk-panel-h"><span class="ldnk-step">1</span> Thông tin khoản được nhận</div>
+                        <div class="ldnk-form-grid ldnk-form-grid-wide">
+                            <label class="ldnk-lbl">Loại khoản</label>
+                            <div class="ldnk-ctl">
+                                <select id="dropNS_LoaiKhoan" class="select-opt">
+                                    <option value="">-- Chọn loại khoản --</option>
+                                </select>
                             </div>
 
-                            <!-- Row Thong tin co ban -->
-                            <div class="row">
-                                <div class="col-sm-3">
-                                    <div class="group-title-name">
-                                        Loại khoản<span class="title-colon">:</span>
-                                    </div>
-                                </div>
-                                <div class="col-sm-9">
-                                    <select id="dropNS_LoaiKhoan" class="select-opt">
-                                        <option value="">-- Chọn loại khoản --</option>
-                                    </select>
-                                </div>
-                            </div>
+                            <label class="ldnk-lbl">Số tiền</label>
+                            <div class="ldnk-ctl"><input id="txtNS_SoTien" class="form-control" /></div>
 
-                            <div class="row">
-                                <div class="col-sm-3">
-                                    <div class="group-title-name">
-                                        Số tiền<span class="title-colon">:</span>
-                                    </div>
-                                </div>
-                                <div class="col-sm-9">
-                                    <input id="txtNS_SoTien" class="form-control form-border-bottom" />
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-sm-3">
-                                    <div class="group-title-name">
-                                        Thuế các nhân<span class="title-colon">:</span>
-                                    </div>
-                                </div>
-                                <div class="col-sm-9">
-                                    <input id="txtNS_ThueThuNhap" class="form-control form-border-bottom" />
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-sm-3">
-                                    <div class="group-title-name">
-                                        Chứng từ<span class="title-colon">:</span>
-                                    </div>
-                                </div>
-                                <div class="col-sm-9">
-                                    <input id="txtNS_ChungTu" class="form-control form-border-bottom" />
-                                </div>
-                            </div>
+                            <label class="ldnk-lbl">Thuế TNCN</label>
+                            <div class="ldnk-ctl"><input id="txtNS_ThueThuNhap" class="form-control" /></div>
 
-                            <div class="row">
-                                <div class="col-sm-3">
-                                    <div class="group-title-name">
-                                        Ngày phát sinh<span class="title-colon">:</span>
-                                    </div>
-                                </div>
-                                <div class="col-sm-9">
-                                    <input id="txtNS_Ngay" class="form-control form-border-bottom input-datepicker" placeholder="dd/mm/yyyy" />
-                                </div>
-                            </div>
+                            <label class="ldnk-lbl">Chứng từ</label>
+                            <div class="ldnk-ctl"><input id="txtNS_ChungTu" class="form-control" /></div>
 
-                            <div class="row">
-                                <div class="col-sm-3">
-                                    <div class="group-title-name">
-                                        Nội dung<span class="title-colon">:</span>
-                                    </div>
-                                </div>
-                                <div class="col-sm-9">
-                                    <input id="txtNS_NoiDung" class="form-control" />
-                                </div>
-                            </div>
-                            <div class="row pull-right">
-                                <a id="Save_NS_DuocNhanKhac" class="btn btn-primary"><i class="fa fa-save"></i> Lưu</a>
-                            </div>
+                            <label class="ldnk-lbl">Ngày phát sinh</label>
+                            <div class="ldnk-ctl"><input id="txtNS_Ngay" class="form-control input-datepicker" placeholder="dd/mm/yyyy" /></div>
 
-                            <div class="row" id="progess_DuocNhan">
-
-                            </div>
-                            <div class="row">
-                                <i>Chú ý: Nhập đầy đủ thông tin bên trên. Sau đó chọn nhân sự</i>
-                            </div>
+                            <label class="ldnk-lbl">Nội dung</label>
+                            <div class="ldnk-ctl"><input id="txtNS_NoiDung" class="form-control" /></div>
+                        </div>
+                        <div class="ldnk-form-foot">
+                            <a class="btn ldnk-btn-close btnClose" href="javascript:void(0);"><i class="fa fa-times"></i> Đóng</a>
+                            <a id="Save_NS_DuocNhanKhac" class="btn btn-primary ldnk-btn-primary" href="javascript:void(0);"><i class="fa fa-save"></i> Lưu thay đổi</a>
                         </div>
                     </div>
-
                 </div>
             </div>
         </div>
     </div>
-    <div class="modal fade" id="modal_nhansu" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
-    <!-- load from js -->
-    </div>
+
+    <div class="modal fade" id="modal_nhansu" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true"></div>
 </section>
-<script src="modules/luong/script/luongduocnhankhac.js?v=1.0.0.0"></script>
+
+<style>
+    /* ===== Khoản được nhận khác (scoped #ldnkWrap — thắng CSS vỏ indexi.aspx) ===== */
+    #ldnkWrap { margin: 0; }
+    #ldnkWrap .ldnk-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+        margin-bottom: 16px;
+        overflow: visible;
+    }
+    #ldnkWrap .ldnk-head {
+        background: #ffffff !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+        padding: 12px 18px !important;
+        border-radius: 10px 10px 0 0;
+    }
+    #ldnkWrap .ldnk-head-bar {
+        display: flex !important;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px 16px;
+    }
+    #ldnkWrap .ldnk-head-bar::before,
+    #ldnkWrap .ldnk-head-bar::after { display: none !important; content: none !important; }
+    #ldnkWrap .ldnk-title {
+        display: inline-flex !important;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0 !important;
+        font-size: 15px !important;
+        font-weight: 700 !important;
+        color: #1e3a5f !important;
+        line-height: 1.4;
+    }
+    #ldnkWrap .ldnk-title > i { color: #223771 !important; }
+    #ldnkWrap .ldnk-badge {
+        background: #2563eb !important;
+        color: #ffffff !important;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 3px 9px;
+        border-radius: 999px;
+        margin-left: 4px;
+    }
+    #ldnkWrap .ldnk-body { padding: 16px 18px !important; }
+
+    /* Lưới lọc 4 cột × 3 hàng đều nhau */
+    #ldnkWrap .ldnk-filter-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px 12px;
+        align-items: center;
+    }
+    #ldnkWrap .ldnk-field { min-width: 0; }
+    #ldnkWrap .ldnk-field .select2-container { width: 100% !important; }
+    #ldnkWrap .ldnk-search-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+    }
+    #ldnkWrap .ldnk-search-actions .btn,
+    #ldnkWrap .ldnk-search-actions .dropdown { margin: 0 !important; }
+
+    /* Thẻ tổng hợp lương & thuế */
+    #ldnkWrap .ldnk-stats-wrap:empty { display: none; }
+    #ldnkWrap .ldnk-stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px dashed #e2e8f0;
+    }
+    #ldnkWrap .ldnk-stat {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: 1 1 260px;
+        padding: 10px 16px;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+    }
+    #ldnkWrap .ldnk-stat-blue { background: #eff6ff; border-color: #bfdbfe; }
+    #ldnkWrap .ldnk-stat-amber { background: #fffbeb; border-color: #fde68a; }
+    #ldnkWrap .ldnk-stat-ico {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 38px; height: 38px; border-radius: 8px; font-size: 16px; flex: 0 0 auto;
+    }
+    #ldnkWrap .ldnk-stat-blue .ldnk-stat-ico { background: #2563eb; color: #fff; }
+    #ldnkWrap .ldnk-stat-amber .ldnk-stat-ico { background: #d97706; color: #fff; }
+    #ldnkWrap .ldnk-stat-lbl { font-size: 12px; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: .3px; }
+    #ldnkWrap .ldnk-stat-val { font-size: 20px; font-weight: 700; line-height: 1.25; margin-top: 2px; }
+    #ldnkWrap .ldnk-stat-blue .ldnk-stat-val { color: #1d4ed8; }
+    #ldnkWrap .ldnk-stat-amber .ldnk-stat-val { color: #b45309; }
+    #ldnkWrap .ldnk-stat-unit { font-size: 13px; font-weight: 600; opacity: .8; }
+
+    /* Thanh nút header bảng (thắng rule vỏ indexi.aspx khiến btn-default bị chữ trắng) */
+    #ldnkWrap .ldnk-tools {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 14px;
+    }
+    #ldnkWrap .ldnk-tools-r {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+    #ldnkWrap .btn { margin: 0 !important; display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; font-weight: 500; }
+    html body.skin-blue #main-content-wrapper #ldnkWrap .btn.ldnk-btn-primary,
+    html body.skin-blue #main-content-wrapper #ldnkWrap .btn.ldnk-btn-search,
+    #ldnkWrap .btn.ldnk-btn-primary,
+    #ldnkWrap .btn.ldnk-btn-search {
+        background: #223771 !important; border: 1px solid #223771 !important; color: #ffffff !important; opacity: 1 !important;
+    }
+    html body.skin-blue #main-content-wrapper #ldnkWrap .btn.ldnk-btn-primary:hover,
+    html body.skin-blue #main-content-wrapper #ldnkWrap .btn.ldnk-btn-search:hover,
+    #ldnkWrap .btn.ldnk-btn-primary:hover,
+    #ldnkWrap .btn.ldnk-btn-search:hover { background: #1a2b59 !important; border-color: #1a2b59 !important; }
+    html body.skin-blue #main-content-wrapper #ldnkWrap .btn.ldnk-btn-primary i,
+    html body.skin-blue #main-content-wrapper #ldnkWrap .btn.ldnk-btn-search i { color: #ffffff !important; }
+
+    html body.skin-blue #main-content-wrapper #ldnkWrap .btn.ldnk-btn-danger,
+    #ldnkWrap .btn.ldnk-btn-danger {
+        background: #dc3545 !important; border: 1px solid #dc3545 !important; color: #ffffff !important; opacity: 1 !important;
+    }
+    html body.skin-blue #main-content-wrapper #ldnkWrap .btn.ldnk-btn-danger:hover,
+    #ldnkWrap .btn.ldnk-btn-danger:hover { background: #b91c1c !important; border-color: #b91c1c !important; }
+    html body.skin-blue #main-content-wrapper #ldnkWrap .btn.ldnk-btn-danger i { color: #ffffff !important; }
+
+    html body.skin-blue #main-content-wrapper #ldnkWrap .btn.ldnk-btn-line,
+    #ldnkWrap .btn.ldnk-btn-line {
+        background: #ffffff !important; border: 1px solid #223771 !important; color: #223771 !important; opacity: 1 !important;
+    }
+    html body.skin-blue #main-content-wrapper #ldnkWrap .btn.ldnk-btn-line:hover,
+    #ldnkWrap .btn.ldnk-btn-line:hover { background: #eef2ff !important; }
+    html body.skin-blue #main-content-wrapper #ldnkWrap .btn.ldnk-btn-line i { color: #223771 !important; }
+
+    html body.skin-blue #main-content-wrapper #ldnkWrap .box-header .btn.ldnk-btn-close,
+    html body.skin-blue #main-content-wrapper #ldnkWrap .btn.ldnk-btn-close,
+    #ldnkWrap .btn.ldnk-btn-close {
+        background: #f8fafc !important; border: 1px solid #cbd5e1 !important; color: #334155 !important; opacity: 1 !important;
+        padding: 6px 12px !important; font-size: 13px !important; line-height: 1.4 !important;
+    }
+    html body.skin-blue #main-content-wrapper #ldnkWrap .box-header .btn.ldnk-btn-close:hover,
+    #ldnkWrap .btn.ldnk-btn-close:hover { background: #e2e8f0 !important; color: #0f172a !important; }
+    html body.skin-blue #main-content-wrapper #ldnkWrap .btn.ldnk-btn-close i { color: #475569 !important; }
+
+    /* Bảng dữ liệu */
+    #ldnkWrap .ldnk-tbl-wrap { overflow-x: auto; }
+    #ldnkWrap table.ldnk-table { margin-bottom: 0; border-color: #e2e8f0; }
+    #ldnkWrap table.ldnk-table thead th {
+        background: #f1f5f9;
+        color: #1e293b;
+        font-weight: 700;
+        vertical-align: middle;
+        border-color: #cbd5e1;
+        white-space: nowrap;
+    }
+    #ldnkWrap table.ldnk-table tbody td { vertical-align: middle; border-color: #e2e8f0; }
+    #ldnkWrap table.ldnk-table tfoot td { background: #f8fafc; font-weight: 700; color: #0f172a; border-top: 2px solid #cbd5e1; }
+
+    /* Form thêm mới & sửa */
+    #ldnkWrap .ldnk-edit-split {
+        display: grid;
+        grid-template-columns: minmax(340px, 0.95fr) minmax(0, 1.55fr);
+        gap: 16px;
+        align-items: start;
+    }
+    #ldnkWrap .ldnk-edit-single .ldnk-panel { max-width: 760px; margin: 0 auto; }
+    #ldnkWrap .ldnk-panel {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 16px;
+        min-width: 0;
+    }
+    #ldnkWrap .ldnk-panel-h {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 14px;
+        font-weight: 700;
+        color: #0f172a;
+    }
+    #ldnkWrap .ldnk-step {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 24px; height: 24px; border-radius: 50%;
+        background: #223771; color: #fff; font-size: 12px; font-weight: 700; flex: 0 0 24px;
+    }
+    #ldnkWrap .ldnk-sum-pill {
+        padding: 3px 10px; border-radius: 999px;
+        background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c;
+        font-size: 13px; font-weight: 600;
+    }
+    #ldnkWrap .ldnk-form-grid {
+        display: grid;
+        grid-template-columns: 115px minmax(0, 1fr);
+        gap: 12px 14px;
+        align-items: center;
+    }
+    #ldnkWrap .ldnk-form-grid-wide { grid-template-columns: 140px minmax(0, 1fr); }
+    #ldnkWrap .ldnk-lbl { margin: 0; font-weight: 600; color: #334155; }
+    #ldnkWrap .ldnk-ctl { min-width: 0; }
+    #ldnkWrap .ldnk-ctl .select2-container { width: 100% !important; }
+    #ldnkWrap .ldnk-note {
+        margin-top: 12px; padding: 8px 10px; border-radius: 6px;
+        background: #eff6ff; color: #1e40af; font-size: 12px;
+    }
+    #ldnkWrap .ldnk-form-foot {
+        display: flex; justify-content: flex-end; gap: 10px;
+        margin-top: 16px; padding-top: 12px; border-top: 1px solid #e2e8f0;
+    }
+    #ldnkWrap .ldnk-canbo-name { color: #2563eb; }
+    #ldnkWrap .ldnk-canbo-ma {
+        padding: 2px 10px; border-radius: 999px;
+        background: #f1f5f9; color: #334155; font-size: 12px; font-weight: 600;
+    }
+
+    @media (max-width: 1199px) {
+        #ldnkWrap .ldnk-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        #ldnkWrap .ldnk-edit-split { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 640px) {
+        #ldnkWrap .ldnk-filter-grid,
+        #ldnkWrap .ldnk-form-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+</style>
+
+<script src="modules/luong/script/luongduocnhankhac.js?v=1.0.0.1"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['LuongDuocNhanKhac'] = new LuongDuocNhanKhac();
@@ -437,4 +527,3 @@
         main_doc.LuongDuocNhanKhac.init();
     });
 </script>
-
