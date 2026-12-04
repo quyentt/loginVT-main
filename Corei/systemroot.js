@@ -1315,6 +1315,7 @@ systemroot.prototype = {
                 ({
                     url: me.rootPath + "/Handler/up_fileImport.ashx?outFolderPath=" + strOutFolderPath,
                     method: 'POST',
+                    headers: me.tokenJWT ? { 'Authorization': 'Bearer ' + me.tokenJWT } : {},
                     contentType: false,
                     processData: false,
                     data: formData,
@@ -1349,6 +1350,8 @@ systemroot.prototype = {
                     error: function (err) {
                         console.log(11111);
                         loadFileSuccess = 2;
+                        progressbarDiv.hide();
+                        if (err.status === 401) { me.xuLy401(); return; }
                         me.alert(err.statusText);
                     }
                 });
