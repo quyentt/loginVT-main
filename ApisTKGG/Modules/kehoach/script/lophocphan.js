@@ -1,4 +1,4 @@
-﻿/*----------------------------------------------
+/*----------------------------------------------
 --Author: Văn Hiệp
 --Phone: 
 --Date of created: 
@@ -24,6 +24,7 @@ LopHocPhan.prototype = {
         --Discription: Initial system
         -------------------------------------------*/
         edu.system.pageSize_default = 10;
+        me.initDisplayMode();
         me.getList_HeDaoTao();
         me.getList_KhoaDaoTao();
         me.getList_ChuongTrinhDaoTao();
@@ -1324,7 +1325,10 @@ LopHocPhan.prototype = {
                     }
                 },
                 {
-                    "mDataProp": "TTPHANBOTHEOCTDT"
+                    "mRender": function (nRow, aData) {
+                        var strVal = edu.util.returnEmpty(aData.TTPHANBOTHEOCTDT);
+                        return strVal ? strVal.replace(/;\s*/g, '; ') : '';
+                    }
                 },
                 {
                     "mDataProp": "TONGSOTIETTKBMO"
@@ -1406,9 +1410,169 @@ LopHocPhan.prototype = {
         data.forEach(e => {
             if (e.TONGSOTIETGIANG != e.TONGSOTIETGIANGXACNHAN || e.TONGSOTIETGIANG != e.TONGSOTIETTKBMO) $("#tblLopHocPhan #" + e.ID).css({backgroundColor: 'yellow'})
         });
+        me._applyHiddenCols();
         me.syncScrollBar();
         //edu.system.genHTML_Progress("zoneprocessXXXX1", data.length);
         //data.forEach(e => me.getData_SoTiet(e));
+    },
+
+    /*------------------------------------------
+    --[2026-12-05] Chế độ hiển thị cỡ chữ / mật độ / ẩn hiện cột theo màn hình (lưu localStorage)
+    -------------------------------------------*/
+    _displayStorageKey: "lhp_display_cfg_v1",
+    _displayCfg: null,
+    _toggleableCols: [
+        { idx: 5,  label: "Hình thức học" },
+        { idx: 7,  label: "Phân bổ theo CTDT" },
+        { idx: 11, label: "Năm học" },
+        { idx: 12, label: "Học kỳ" },
+        { idx: 13, label: "Đợt" },
+        { idx: 14, label: "Buổi bắt đầu" },
+        { idx: 15, label: "Buổi kết thúc" },
+        { idx: 16, label: "Khóa" },
+        { idx: 17, label: "Khoa QL chuyên môn" },
+        { idx: 20, label: "Khóa dữ liệu" },
+        { idx: 22, label: "Không tính theo TKB" }
+    ],
+
+    initDisplayMode: function () {
+        var me = this;
+        var defDensity = (window.innerWidth && window.innerWidth <= 1440) ? "compact" : "normal";
+        var cfg = { font: 14, density: defDensity, hiddenCols: [] };
+        try {
+            var raw = localStorage.getItem(me._displayStorageKey);
+            if (raw) {
+                var parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === "object") {
+                    if ([12, 14, 15, 16, 18].indexOf(Number(parsed.font)) !== -1) cfg.font = Number(parsed.font);
+                    if (["compact", "normal", "cozy"].indexOf(parsed.density) !== -1) cfg.density = parsed.density;
+                    if (Array.isArray(parsed.hiddenCols)) {
+                        cfg.hiddenCols = parsed.hiddenCols.map(Number).filter(function (n) { return n >= 2 && n <= 22; });
+                    }
+                }
+            }
+        } catch (e) { }
+        me._displayCfg = cfg;
+        me._buildColPickerMenu();
+        me._applyDisplayMode();
+
+        $("#lhpDisplayBar").off("click.lhpDisplay")
+            .on("click.lhpDisplay", "[data-lhp-font]", function () {
+                var f = Number($(this).attr("data-lhp-font"));
+                if (!f) return;
+                me._displayCfg.font = f;
+                me._saveDisplayCfg();
+                me._applyDisplayMode();
+            })
+            .on("click.lhpDisplay", "[data-lhp-density]", function () {
+                var d = $(this).attr("data-lhp-density");
+                if (!d) return;
+                me._displayCfg.density = d;
+                me._saveDisplayCfg();
+                me._applyDisplayMode();
+            })
+            .on("click.lhpDisplay", "#btnLhpColPicker", function (e) {
+                e.stopPropagation();
+                $("#lhpColMenu").toggleClass("open");
+            });
+
+        $("#lhpColMenu").off("change.lhpCol click.lhpCol")
+            .on("click.lhpCol", function (e) { e.stopPropagation(); })
+            .on("change.lhpCol", "input[type=checkbox][data-col-idx]", function () {
+                var hidden = [];
+                $("#lhpColMenu input[type=checkbox][data-col-idx]").each(function () {
+                    if (!this.checked) hidden.push(Number($(this).attr("data-col-idx")));
+                });
+                me._displayCfg.hiddenCols = hidden;
+                me._saveDisplayCfg();
+                me._applyHiddenCols();
+                me.syncScrollBar();
+            })
+            .on("click.lhpCol", "#btnLhpColShowAll", function () {
+                me._displayCfg.hiddenCols = [];
+                $("#lhpColMenu input[type=checkbox][data-col-idx]").prop("checked", true);
+                me._saveDisplayCfg();
+                me._applyHiddenCols();
+                me.syncScrollBar();
+            })
+            .on("click.lhpCol", "#btnLhpColClose", function () {
+                $("#lhpColMenu").removeClass("open");
+            });
+
+        $(document).off("click.lhpColMenuClose").on("click.lhpColMenuClose", function () {
+            $("#lhpColMenu").removeClass("open");
+        });
+    },
+
+    _saveDisplayCfg: function () {
+        try {
+            localStorage.setItem(this._displayStorageKey, JSON.stringify(this._displayCfg));
+        } catch (e) { }
+    },
+
+    _buildColPickerMenu: function () {
+        var me = this;
+        var $menu = $("#lhpColMenu");
+        if (!$menu.length) return;
+        var hidden = (me._displayCfg && me._displayCfg.hiddenCols) ? me._displayCfg.hiddenCols : [];
+        var html = "";
+        me._toggleableCols.forEach(function (c) {
+            var checked = hidden.indexOf(c.idx) === -1 ? " checked" : "";
+            html += '<label><input type="checkbox" data-col-idx="' + c.idx + '"' + checked + '> ' + c.label + '</label>';
+        });
+        html += '<div class="lhp-col-menu-foot">'
+              + '<button type="button" class="lhp-seg-btn" id="btnLhpColShowAll">Hiện tất cả</button>'
+              + '<button type="button" class="lhp-seg-btn" id="btnLhpColClose">Đóng</button>'
+              + '</div>';
+        $menu.html(html);
+    },
+
+    _applyDisplayMode: function () {
+        var me = this;
+        var cfg = me._displayCfg || { font: 14, density: "normal", hiddenCols: [] };
+        var fontClasses = "lhp-font-12 lhp-font-14 lhp-font-15 lhp-font-16 lhp-font-18";
+        var $root = $(".aps-lophocphan");
+        if ($root.length) {
+            $root.each(function () {
+                this.style.setProperty("--lhp-font-size", cfg.font + "px");
+                this.style.setProperty("--lhp-th-font-size", Math.max(12, cfg.font - 0.5) + "px");
+            });
+            $root.removeClass("lhp-density-compact lhp-density-cozy " + fontClasses)
+                .addClass("lhp-font-" + cfg.font);
+            if (cfg.density === "compact") $root.addClass("lhp-density-compact");
+            else if (cfg.density === "cozy") $root.addClass("lhp-density-cozy");
+        }
+        var $tbl = $("#tblLopHocPhan");
+        if ($tbl.length) {
+            $tbl.removeClass(fontClasses).addClass("lhp-font-" + cfg.font);
+            $tbl[0].style.setProperty("--lhp-font-size", cfg.font + "px");
+            $tbl[0].style.setProperty("--lhp-th-font-size", Math.max(12, cfg.font - 0.5) + "px");
+        }
+        $("#lhpDisplayBar [data-lhp-font]").removeClass("active")
+            .filter('[data-lhp-font="' + cfg.font + '"]').addClass("active");
+        $("#lhpDisplayBar [data-lhp-density]").removeClass("active")
+            .filter('[data-lhp-density="' + cfg.density + '"]').addClass("active");
+        me._applyHiddenCols();
+        me.syncScrollBar();
+    },
+
+    _applyHiddenCols: function () {
+        var me = this;
+        var $tbl = $("#tblLopHocPhan");
+        if (!$tbl.length) return;
+        $tbl.find(".lhp-col-hidden").removeClass("lhp-col-hidden");
+        var hidden = (me._displayCfg && me._displayCfg.hiddenCols) ? me._displayCfg.hiddenCols : [];
+        hidden.forEach(function (idx) {
+            $tbl.find("thead tr:first-child th:nth-child(" + idx + ")").addClass("lhp-col-hidden");
+            $tbl.find("tbody tr td:nth-child(" + idx + ")").addClass("lhp-col-hidden");
+            $tbl.find("tfoot tr td:nth-child(" + idx + "), tfoot tr th:nth-child(" + idx + ")").addClass("lhp-col-hidden");
+        });
+        var $btn = $("#btnLhpColPicker");
+        if ($btn.length) {
+            var lbl = hidden.length ? ('<i class="fa fa-columns"></i> Đã ẩn ' + hidden.length + ' cột <i class="fa fa-caret-down"></i>')
+                                    : '<i class="fa fa-columns"></i> Cột hiển thị <i class="fa fa-caret-down"></i>';
+            $btn.html(lbl).toggleClass("active", hidden.length > 0);
+        }
     },
 
     syncScrollBar: function () {
