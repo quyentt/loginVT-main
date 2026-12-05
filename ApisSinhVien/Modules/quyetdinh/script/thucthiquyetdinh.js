@@ -1,4 +1,4 @@
-﻿/*----------------------------------------------
+/*----------------------------------------------
 --Author: Văn Hiệp
 --Phone: 
 --Date of created: 
@@ -71,7 +71,7 @@ ThucThiQuyetDinh.prototype = {
                 return;
             }
             edu.system.confirm("Bạn có chắc chắn xóa dữ liệu không?");
-            $("#btnYes").click(function (e) {
+            $("#btnYes").off("click").click(function (e) {
                 $('#myModalAlert').modal('hide');
                 for (var i = 0; i < arrChecked_Id.length; i++) {
                     me.delete_QuyetDinh(arrChecked_Id[i]);
@@ -162,8 +162,10 @@ ThucThiQuyetDinh.prototype = {
         });
         $("#tblInput_DTSV_SinhVien").delegate('.btnDeletePoiter', 'click', function () {
             var strSinhVien_QuyetDinh = edu.util.cutPrefixId(/remove_nhansu/g, this.id);
-            edu.system.confirm(edu.constant.getting("NOTIFY", "CF_DELETE"));
-            $("#btnYes").click(function (e) {
+            edu.system.confirm("Bạn có chắc chắn muốn hủy thực thi quyết định cho sinh viên này không?", "w");
+            $("#btnYes").off("click").click(function (e) {
+                edu.system.alert('<div id="zoneprocessXXXX"></div>');
+                edu.system.genHTML_Progress("zoneprocessXXXX", 1);
                 me.delete_SinhVien_QuyetDinh(strSinhVien_QuyetDinh);
             });
         });
@@ -179,7 +181,7 @@ ThucThiQuyetDinh.prototype = {
         */
         $("#btnChuyenLop").click(function () {
             edu.system.confirm("Bạn có chắc chắn muốn chuyển lớp không?", "w");
-            $("#btnYes").click(function (e) {
+            $("#btnYes").off("click").click(function (e) {
                 me.save_ChuyenLop();
             });
         });
@@ -204,11 +206,11 @@ ThucThiQuyetDinh.prototype = {
         $("#btnDelete_ThucThi").click(function () {
             var arrChecked_Id = edu.util.getArrCheckedIds("tblInput_DTSV_SinhVien", "checkX");
             if (arrChecked_Id.length == 0) {
-                edu.system.alert("Vui lòng chọn đối tượng cần xóa?");
+                edu.system.alert("Vui lòng chọn sinh viên đã thực thi cần hủy?");
                 return;
             }
-            edu.system.confirm("Bạn có chắc chắn xóa dữ liệu không?");
-            $("#btnYes").click(function (e) {
+            edu.system.confirm("Bạn có chắc chắn muốn hủy thực thi cho " + arrChecked_Id.length + " sinh viên đã chọn?", "w");
+            $("#btnYes").off("click").click(function (e) {
                 edu.system.alert('<div id="zoneprocessXXXX"></div>');
                 edu.system.genHTML_Progress("zoneprocessXXXX", arrChecked_Id.length);
                 for (var i = 0; i < arrChecked_Id.length; i++) {
@@ -239,7 +241,7 @@ ThucThiQuyetDinh.prototype = {
                 return;
             }
             edu.system.confirm("Bạn có chắc chắn thực thi cho " + arrChecked_Id.length + " sinh viên đã chọn?", "w");
-            $("#btnYes").click(function (e) {
+            $("#btnYes").off("click").click(function (e) {
                 edu.system.alert('<div id="zoneprocessTT"></div>');
                 edu.system.genHTML_Progress("zoneprocessTT", arrChecked_Id.length);
                 for (var i = 0; i < arrChecked_Id.length; i++) {
@@ -900,34 +902,25 @@ ThucThiQuyetDinh.prototype = {
         edu.system.makeRequest({
             success: function (data) {
                 if (data.Success) {
-                    obj = {
-                        content: "Xóa thành công!",
-                        code: ""
-                    };
-                    edu.system.alert("Xóa thành công!");
-                    //me.getList_SinhVien();
+                    edu.system.alert("Hủy thực thi thành công!");
                 }
                 else {
-                    obj = {
-                        content: obj_delete.action + ": " + data.Message,
-                        code: ""
-                    };
-                    edu.system.afterComfirm(obj);
+                    edu.system.alert(obj_delete.action + ": " + data.Message, "w");
                 }                
             },
             error: function (er) {
-                var obj = {
-                    content: obj_delete.action + ": " + JSON.stringify(er),
-                    code: "w"
-                };
-                edu.system.afterComfirm(obj);                
+                edu.system.alert(obj_delete.action + " (er): " + JSON.stringify(er), "w");                
             },
             type: 'POST',
             action: obj_delete.action,   
             complete: function () {
-                edu.system.start_Progress("zoneprocessXXXX", function () {
+                if ($("#zoneprocessXXXX").length > 0) {
+                    edu.system.start_Progress("zoneprocessXXXX", function () {
+                        me.getList_SinhVien();
+                    });
+                } else {
                     me.getList_SinhVien();
-                });
+                }
             },
             contentType: true,            
             data: obj_delete,
