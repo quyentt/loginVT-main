@@ -26,7 +26,15 @@
                         id="tblForm_ChuyenDuLieu">
                         <thead>
                             <tr>
-                                <td class="aps-form-lable" style="border-left: 0 !important; width: 200px;">Hệ đào tạo
+                                <td class="aps-form-lable" style="border-left: 0 !important; width: 200px;">Cơ sở đào tạo</td>
+                                <td class="td-right">
+                                    <select id="dropCoSoDaoTao_CDL" class="select-opt">
+                                        <option value="">-- Tất cả cơ sở đào tạo --</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="aps-form-lable" style="border-left: 0 !important;">Hệ đào tạo
                                 </td>
                                 <td class="td-right">
                                     <select id="dropHeDaoTao_CDL" class="select-opt">
@@ -335,7 +343,7 @@
     </div>
 </section>
 <!-- page script -->
-<script src="modules/dulieuhocphi/scripts/chuyendulieuketoan.js?v=1.0.0.5"></script>
+<script src="modules/dulieuhocphi/scripts/chuyendulieuketoan.js?v=1.0.0.6"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['ChuyenDuLieu'] = new ChuyenDuLieu();
