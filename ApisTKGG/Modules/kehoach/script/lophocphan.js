@@ -259,15 +259,19 @@ LopHocPhan.prototype = {
         });
 
         $("#btnTaoDuLieu").click(function () {
-            //var arrChecked_Id = edu.util.getArrCheckedIds("tblLopHocPhan", "checkX");
-            //if (arrChecked_Id.length == 0) {
-            //    edu.system.alert("Vui lòng chọn đối tượng!");
-            //    return;
-            //}
-            //arrChecked_Id.forEach(e => me.save_TaoDuLieu(e));
-            edu.system.confirm("Bạn có chắc chắn thực hiện?");
+            // [2026-12-06] Chạy đúng theo các bản ghi đã tick chọn trên bảng (trước đây gọi getList_LopHocPhanTaoDuLieu chỉ lọc theo Học phần + KHCT nên khi lọc theo GV vẫn quét chạy toàn bộ KHCT)
+            var arrChecked_Id = edu.util.getArrCheckedIds("tblLopHocPhan", "checkX");
+            if (arrChecked_Id.length == 0) {
+                edu.system.alert("Vui lòng chọn đối tượng!");
+                return;
+            }
+            edu.system.confirm("Bạn có chắc chắn thực hiện tạo dữ liệu chi tiết khối lượng cho <span style='color: red'>" + arrChecked_Id.length + "</span> dữ liệu đã chọn không?");
             $("#btnYes").click(function (e) {
-                me.getList_LopHocPhanTaoDuLieu();
+                edu.system.alert('<div id="zoneprocessXXXX"></div>');
+                edu.system.genHTML_Progress("zoneprocessXXXX", arrChecked_Id.length);
+                for (var i = 0; i < arrChecked_Id.length; i++) {
+                    me.save_TaoDuLieu(arrChecked_Id[i]);
+                }
             });
         });
 
@@ -2155,7 +2159,7 @@ LopHocPhan.prototype = {
             },
             complete: function () {
                 edu.system.start_Progress("zoneprocessXXXX", function () {
-                    //me.getList_LopHocPhan();
+                    me.getList_LopHocPhan();
                 });
             },
             type: 'POST',
