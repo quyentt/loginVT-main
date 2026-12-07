@@ -57,8 +57,16 @@
     const string THU_MUC = "~/App_Data/help-sso";
     const string TEP_CAU_HINH = "help-sso.json";
 
+    /* ĐỔI GIÁ TRỊ TRÊN HOST MÀ KHÔNG SỬA TAY help-sso.json: sửa giá trị mặc định trong CauHinh, thêm tên trường vào
+       TRUONG_EP (nếu chưa có), TĂNG BAN_CAU_HINH lên 1 rồi up tệp này. Lần chạy đầu, tệp json có "ban" nhỏ hơn sẽ
+       được ghi lại: CHỈ các trường trong TRUONG_EP lấy theo mã, trường khác (host đã chỉnh riêng) giữ nguyên.
+       Tệp json chưa có "ban" coi là bản 1. Sau khi ép xong, sửa tay json vẫn có hiệu lực tới lần tăng BAN kế. */
+    const int BAN_CAU_HINH = 2;
+    static readonly string[] TRUONG_EP = { "helpUrl" };
+
     public class CauHinh
     {
+        public int ban = BAN_CAU_HINH;                                  // bản cấu hình — xem BAN_CAU_HINH; đừng sửa tay
         public string iss = "ums-qtdh";                                 // mã trường — cố định, KHÔNG phải địa chỉ web
         public string helpUrl = "https://help.api-apis.com";// gốc Cổng Help (11/11: help.api-apis.com, bỏ /help-master; host đè bằng App_Data/help-sso/help-sso.json)
         public string postPath = "/dang-nhap-truong";                    // đường nhận token của Help
@@ -108,7 +116,20 @@
         {
             File.WriteAllText(p, JsonConvert.SerializeObject(new CauHinh(), Formatting.Indented), new UTF8Encoding(false));
         }
-        return JsonConvert.DeserializeObject<CauHinh>(File.ReadAllText(p, Encoding.UTF8)) ?? new CauHinh();
+        JObject jo = JsonConvert.DeserializeObject<JObject>(File.ReadAllText(p, Encoding.UTF8));
+        if (jo == null) return new CauHinh();
+        /* Tệp sinh từ bản cũ hơn BAN_CAU_HINH: các trường trong TRUONG_EP lấy lại theo mã, trường khác giữ nguyên,
+           rồi ghi lại tệp. Không ghi được (thiếu quyền) thì vẫn chạy bằng giá trị đã ép, lần sau ép lại. */
+        JToken tb = jo["ban"];
+        int banTep = (tb != null && tb.Type == JTokenType.Integer) ? (int)tb : 1;
+        if (banTep < BAN_CAU_HINH)
+        {
+            JObject macDinh = JObject.FromObject(new CauHinh());
+            foreach (string t in TRUONG_EP) jo[t] = macDinh[t];
+            jo["ban"] = BAN_CAU_HINH;
+            try { File.WriteAllText(p, jo.ToString(Formatting.Indented), new UTF8Encoding(false)); } catch { }
+        }
+        return jo.ToObject<CauHinh>() ?? new CauHinh();
     }
 
     /* Khoá RSA 2048 dùng CSP kiểu 24 (PROV_RSA_AES) để ký SHA-256 được trên mọi bản .NET 4.x.
