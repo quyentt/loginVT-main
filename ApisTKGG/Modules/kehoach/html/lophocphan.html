@@ -4,25 +4,6 @@
         margin-left: 0px;
     }
 
-    /* [2026-12-05] Chế độ hiển thị cỡ chữ & mật độ tùy chỉnh theo màn hình (lưu localStorage) */
-    .aps-lophocphan {
-        --lhp-font-size: 14px;
-        --lhp-th-font-size: 13.5px;
-        --lhp-cell-py: 6px;
-        --lhp-cell-px: 6px;
-        --lhp-line-height: 1.35;
-    }
-    .aps-lophocphan.lhp-density-compact {
-        --lhp-cell-py: 3px;
-        --lhp-cell-px: 4px;
-        --lhp-line-height: 1.25;
-    }
-    .aps-lophocphan.lhp-density-cozy {
-        --lhp-cell-py: 9px;
-        --lhp-cell-px: 9px;
-        --lhp-line-height: 1.45;
-    }
-
     /* Thanh tiêu đề + chế độ hiển thị + hàng nút thao tác tách gọn, không bị vỡ ở zoom 100% */
     .aps-lophocphan .lhp-header-bar {
         display: flex;
@@ -39,104 +20,8 @@
         align-items: center;
         gap: 8px;
     }
-    .aps-lophocphan .lhp-display-bar {
-        display: inline-flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 8px;
-        background: #f8fafc;
-        border: 1px solid #dbe3ee;
-        border-radius: 6px;
-        padding: 4px 10px;
-        font-size: 12.5px;
-        color: #334155;
-    }
-    .aps-lophocphan .lhp-display-group {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-    }
-    .aps-lophocphan .lhp-display-label {
-        font-weight: 600;
-        color: #475569;
-        margin-right: 2px;
-        white-space: nowrap;
-    }
-    .aps-lophocphan .lhp-seg-btn {
-        border: 1px solid #cbd5e1;
-        background: #fff;
-        color: #334155;
-        padding: 2px 8px;
-        border-radius: 4px;
-        font-size: 12px;
-        line-height: 1.4;
-        cursor: pointer;
-        transition: all 0.12s ease;
-        user-select: none;
-    }
-    .aps-lophocphan .lhp-seg-btn:hover {
-        background: #eff6ff;
-        border-color: #3b82f6;
-        color: #1d4ed8;
-    }
-    .aps-lophocphan .lhp-seg-btn.active {
-        background: #2563eb;
-        border-color: #2563eb;
-        color: #fff;
-        font-weight: 600;
-    }
-    .aps-lophocphan .lhp-display-sep {
-        width: 1px;
-        height: 18px;
-        background: #cbd5e1;
-        margin: 0 2px;
-    }
-    .aps-lophocphan .lhp-col-picker {
-        position: relative;
-        display: inline-block;
-    }
-    .aps-lophocphan .lhp-col-menu {
-        display: none;
-        position: absolute;
-        right: 0;
-        top: calc(100% + 4px);
-        z-index: 100050;
-        min-width: 240px;
-        max-height: 340px;
-        overflow-y: auto;
-        background: #fff;
-        border: 1px solid #cbd5e1;
-        border-radius: 6px;
-        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
-        padding: 8px 10px;
-        text-align: left;
-    }
-    .aps-lophocphan .lhp-col-menu.open {
-        display: block;
-    }
-    .aps-lophocphan .lhp-col-menu label {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        font-weight: 400;
-        font-size: 13px;
-        margin: 0;
-        padding: 3px 4px;
-        border-radius: 4px;
-        cursor: pointer;
-        color: #1e293b;
-    }
-    .aps-lophocphan .lhp-col-menu label:hover {
-        background: #f1f5f9;
-    }
-    .aps-lophocphan .lhp-col-menu .lhp-col-menu-foot {
-        border-top: 1px solid #e2e8f0;
-        margin-top: 6px;
-        padding-top: 6px;
-        display: flex;
-        justify-content: space-between;
-        gap: 6px;
-    }
+    /* [2026-12-07] Thanh Cỡ chữ / Hiển thị / Cột hiển thị = bộ dùng chung edu.tableView (Corei/tableview.js) */
+    #lhpDisplayHost .tv-bar { margin: 0; }
     .aps-lophocphan .lhp-action-bar {
         display: flex;
         flex-wrap: wrap;
@@ -170,16 +55,12 @@
 
     /* Tối ưu cỡ chữ, khoảng cách dòng & thu hẹp các cột chiếm chỗ trong bảng #tblLopHocPhan */
     #zonebatdau .aps-list-data #tblLopHocPhan {
-        font-size: var(--lhp-font-size) !important;
-        line-height: var(--lhp-line-height) !important;
         width: max-content !important;
         min-width: 100% !important;
         border-collapse: collapse;
     }
     #zonebatdau .aps-list-data #tblLopHocPhan thead th {
-        font-size: var(--lhp-th-font-size) !important;
         font-weight: 600 !important;
-        padding: var(--lhp-cell-py) var(--lhp-cell-px) !important;
         vertical-align: middle !important;
         line-height: 1.25 !important;
         white-space: normal !important;
@@ -189,45 +70,11 @@
     #zonebatdau .aps-list-data #tblLopHocPhan tbody td,
     #zonebatdau .aps-list-data #tblLopHocPhan tfoot td,
     #zonebatdau .aps-list-data #tblLopHocPhan tfoot th {
-        font-size: var(--lhp-font-size) !important;
-        padding: var(--lhp-cell-py) var(--lhp-cell-px) !important;
         vertical-align: middle !important;
-        line-height: var(--lhp-line-height) !important;
         white-space: normal !important;
         word-break: normal !important;
         overflow-wrap: break-word;
     }
-    /* Class cỡ chữ trực tiếp độ ưu tiên cao (2 #id + !important), tránh bị CSS ngoài đè */
-    #zonebatdau .aps-list-data #tblLopHocPhan.lhp-font-12,
-    #zonebatdau .aps-list-data #tblLopHocPhan.lhp-font-12 th,
-    #zonebatdau .aps-list-data #tblLopHocPhan.lhp-font-12 td,
-    #zonebatdau .aps-list-data #tblLopHocPhan.lhp-font-12 td a,
-    #zonebatdau .aps-list-data #tblLopHocPhan.lhp-font-12 td span { font-size: 12px !important; }
-
-    #zonebatdau .aps-list-data #tblLopHocPhan.lhp-font-14,
-    #zonebatdau .aps-list-data #tblLopHocPhan.lhp-font-14 th,
-    #zonebatdau .aps-list-data #tblLopHocPhan.lhp-font-14 td,
-    #zonebatdau .aps-list-data #tblLopHocPhan.lhp-font-14 td a,
-    #zonebatdau .aps-list-data #tblLopHocPhan.lhp-font-14 td span { font-size: 14px !important; }
-
-    #zonebatdau .aps-list-data #tblLopHocPhan.lhp-font-15,
-    #zonebatdau .aps-list-data #tblLopHocPhan.lhp-font-15 th,
-    #zonebatdau .aps-list-data #tblLopHocPhan.lhp-font-15 td,
-    #zonebatdau .aps-list-data #tblLopHocPhan.lhp-font-15 td a,
-    #zonebatdau .aps-list-data #tblLopHocPhan.lhp-font-15 td span { font-size: 15px !important; }
-
-    #zonebatdau .aps-list-data #tblLopHocPhan.lhp-font-16,
-    #zonebatdau .aps-list-data #tblLopHocPhan.lhp-font-16 th,
-    #zonebatdau .aps-list-data #tblLopHocPhan.lhp-font-16 td,
-    #zonebatdau .aps-list-data #tblLopHocPhan.lhp-font-16 td a,
-    #zonebatdau .aps-list-data #tblLopHocPhan.lhp-font-16 td span { font-size: 16px !important; }
-
-    #zonebatdau .aps-list-data #tblLopHocPhan.lhp-font-18,
-    #zonebatdau .aps-list-data #tblLopHocPhan.lhp-font-18 th,
-    #zonebatdau .aps-list-data #tblLopHocPhan.lhp-font-18 td,
-    #zonebatdau .aps-list-data #tblLopHocPhan.lhp-font-18 td a,
-    #zonebatdau .aps-list-data #tblLopHocPhan.lhp-font-18 td span { font-size: 18px !important; }
-
     /* Nút Tên học phần & Giảng viên hiển thị dạng link gọn, xuống dòng tự nhiên, ăn đúng cỡ chữ */
     #zonebatdau .aps-list-data #tblLopHocPhan tbody td .btnApDat,
     #zonebatdau .aps-list-data #tblLopHocPhan tbody td .btnKhoiLuongCaNhan {
@@ -282,20 +129,6 @@
     #tblLopHocPhan thead tr#zonePhanLoai th { min-width: 96px; max-width: 150px; text-align: center; }
     #tblLopHocPhan thead tr:first-child th:last-child,    #tblLopHocPhan tbody td:last-child,    #tblLopHocPhan tfoot td:last-child    { min-width: 38px;  text-align: center; } /* Checkbox */
 
-    /* Khi ở chế độ Siêu gọn, thu hẹp thêm 5 cột rộng để màn laptop 13-14" đỡ cuộn ngang */
-    .aps-lophocphan.lhp-density-compact #tblLopHocPhan thead tr:first-child th:nth-child(3),
-    .aps-lophocphan.lhp-density-compact #tblLopHocPhan tbody td:nth-child(3) { min-width: 115px; max-width: 145px; }
-    .aps-lophocphan.lhp-density-compact #tblLopHocPhan thead tr:first-child th:nth-child(4),
-    .aps-lophocphan.lhp-density-compact #tblLopHocPhan tbody td:nth-child(4) { min-width: 110px; max-width: 145px; }
-    .aps-lophocphan.lhp-density-compact #tblLopHocPhan thead tr:first-child th:nth-child(6),
-    .aps-lophocphan.lhp-density-compact #tblLopHocPhan tbody td:nth-child(6) { min-width: 120px; max-width: 155px; }
-    .aps-lophocphan.lhp-density-compact #tblLopHocPhan thead tr:first-child th:nth-child(7),
-    .aps-lophocphan.lhp-density-compact #tblLopHocPhan tbody td:nth-child(7) { min-width: 115px; max-width: 145px; }
-
-    /* Class ẩn cột tùy chọn */
-    #tblLopHocPhan .lhp-col-hidden {
-        display: none !important;
-    }
 </style>
 <section class="content aps-TKGG">
     <div class="row aps-lophocphan">
@@ -387,31 +220,8 @@
                                 <span id="lblLopHocPhan_Tong"></span>
                             </span>
                         </h3>
-                        <!-- [2026-12-05] Chế độ hiển thị cỡ chữ / mật độ / ẩn hiện cột theo kích thước màn hình -->
-                        <div class="lhp-display-bar" id="lhpDisplayBar">
-                            <div class="lhp-display-group" title="Chọn cỡ chữ hiển thị trong bảng">
-                                <span class="lhp-display-label"><i class="fa fa-text-height"></i> Cỡ chữ:</span>
-                                <button type="button" class="lhp-seg-btn" data-lhp-font="12">12</button>
-                                <button type="button" class="lhp-seg-btn active" data-lhp-font="14">14</button>
-                                <button type="button" class="lhp-seg-btn" data-lhp-font="15">15</button>
-                                <button type="button" class="lhp-seg-btn" data-lhp-font="16">16</button>
-                                <button type="button" class="lhp-seg-btn" data-lhp-font="18">18</button>
-                            </div>
-                            <span class="lhp-display-sep"></span>
-                            <div class="lhp-display-group" title="Chọn độ gọn của bảng theo kích thước màn hình">
-                                <span class="lhp-display-label"><i class="fa fa-compress"></i> Hiển thị:</span>
-                                <button type="button" class="lhp-seg-btn" data-lhp-density="compact">Siêu gọn</button>
-                                <button type="button" class="lhp-seg-btn active" data-lhp-density="normal">Gọn</button>
-                                <button type="button" class="lhp-seg-btn" data-lhp-density="cozy">Thoáng</button>
-                            </div>
-                            <span class="lhp-display-sep"></span>
-                            <div class="lhp-col-picker">
-                                <button type="button" class="lhp-seg-btn" id="btnLhpColPicker" title="Ẩn hoặc hiện bớt các cột ít dùng">
-                                    <i class="fa fa-columns"></i> Cột hiển thị <i class="fa fa-caret-down"></i>
-                                </button>
-                                <div class="lhp-col-menu" id="lhpColMenu"></div>
-                            </div>
-                        </div>
+                        <!-- [2026-12-07] Cỡ chữ / mật độ / ẩn hiện cột / kéo độ rộng cột: edu.tableView (Corei/tableview.js) tự vẽ vào đây -->
+                        <div id="lhpDisplayHost"></div>
                     </div>
                     <div class="lhp-action-bar">
                         <a id="btnLopHocPhan" class="btn btn-default"><i class="fa fa-trash"></i> Xóa</a>
