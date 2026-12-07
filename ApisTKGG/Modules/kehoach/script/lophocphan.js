@@ -1441,7 +1441,7 @@ LopHocPhan.prototype = {
         };
         if (window.edu && edu.tableView) { gan(); return; }
         var s = document.createElement("script");
-        s.src = "Corei/tableview.js?v=1.0";
+        s.src = "Corei/tableview.js?v=1.1";
         s.onload = function () { if (window.edu && edu.tableView) gan(); };
         document.head.appendChild(s);
     },

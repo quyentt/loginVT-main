@@ -25,7 +25,7 @@
     if (!window.edu) window.edu = {};
     if (window.edu.tableView && window.edu.tableView.__ver) return;
 
-    var VER = "1.0";
+    var VER = "1.1";
     var DENS = [
         { v: "compact", t: "Siêu gọn", py: 3, px: 4, lh: 1.25 },
         { v: "normal", t: "Gọn", py: 6, px: 6, lh: 1.35 },
@@ -227,8 +227,8 @@
         var rows = Array.prototype.slice.call(thead.rows);
         var g = gridOf(rows), nRow = rows.length, lockNames = (this.opts.lock || []).map(function (s) { return String(s).toLowerCase(); });
         var seen = {}, me = this;
-        // ô tiêu đề cha (colspan>1, không chạm dòng cuối)
-        var parents = g.filter(function (x) { return x.row + x.rspan < nRow && x.span > 1; });
+        // ô tiêu đề cha = ô không chạm dòng cuối (kể cả nhóm chỉ có 1 cột con)
+        var parents = g.filter(function (x) { return x.row + x.rspan < nRow; });
         g.forEach(function (x) {
             if (x.row + x.rspan !== nRow) return;      // chỉ lấy ô chạm dòng cuối = cột lá
             for (var k = 0; k < x.span; k++) {
