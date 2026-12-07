@@ -17,6 +17,10 @@
 --      onChange: function (cfg) {}  // gọi sau mỗi lần áp (VD đồng bộ thanh cuộn ngang)
 --  });
 --
+--Tự gắn cho MỌI bảng đủ nhiều cột (v1.2, 2026-12-07 — bật ở App_Themes/Cms/Custom_V1/customs.js theo tên miền):
+--  edu.tableView.auto({ minCols: 6 });   // bảng có id + thead, >= minCols cột lá; bảng đã gắn tay thì giữ nguyên
+--  Không muốn gắn 1 bảng: thêm class "no-tv" hoặc data-tv="off" (vào bảng hoặc khối cha).
+--
 --Màn chưa nạp sẵn file này thì tự nạp khi cần:
 --  edu.tableView ? edu.tableView.attach(...) : $.getScript("Corei/tableview.js?v=1", function () { edu.tableView.attach(...); });
 -----------------------------------------------*/
@@ -25,7 +29,7 @@
     if (!window.edu) window.edu = {};
     if (window.edu.tableView && window.edu.tableView.__ver) return;
 
-    var VER = "1.1";
+    var VER = "1.2";
     var DENS = [
         { v: "compact", t: "Siêu gọn", py: 3, px: 4, lh: 1.25 },
         { v: "normal", t: "Gọn", py: 6, px: 6, lh: 1.35 },
@@ -46,6 +50,7 @@
     function injectBaseCss() {
         if (document.getElementById("tv-base-css")) return;
         var css = ""
+            + ".tv-auto-host:empty{display:none}"
             + ".tv-bar{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;background:#f8fafc;border:1px solid #dbe3ee;border-radius:6px;padding:4px 10px;font-size:12.5px;color:#334155;margin:0 0 8px 0}"
             + ".tv-grp{display:inline-flex;align-items:center;gap:4px}"
             + ".tv-lbl{font-weight:600;color:#475569;margin-right:2px;white-space:nowrap}"
@@ -411,6 +416,46 @@
         delete instances[this.id];
     };
 
+    // ---- Tự gắn (v1.2): quét các bảng trên trang, gắn cho bảng đủ nhiều cột ----
+    var autoOpts = null, autoTimer = null;
+    function leafCount(t) {
+        var th = t.tHead;
+        if (!th || !th.rows.length) return 0;
+        var rows = Array.prototype.slice.call(th.rows), n = rows.length;
+        return gridOf(rows).reduce(function (s, x) { return x.row + x.rspan === n ? s + x.span : s; }, 0);
+    }
+    function autoHost(t) {
+        var anchor = t, p = t.parentNode;
+        if (p && p.classList && (p.classList.contains("table-responsive") || p.classList.contains("scroll-table-x"))) anchor = p;
+        var prev = anchor.previousElementSibling;
+        if (prev && prev.classList.contains("scroll-table-top-x")) { anchor = prev; prev = anchor.previousElementSibling; }
+        if (prev && prev.classList.contains("tv-auto-host")) return prev;   // bảng vẽ lại: dùng lại chỗ cũ
+        var host = document.createElement("div");
+        host.className = "tv-auto-host";
+        anchor.parentNode.insertBefore(host, anchor);
+        return host;
+    }
+    function autoScan() {
+        autoTimer = null;
+        if (!autoOpts) return;
+        var list = document.querySelectorAll("table[id]");
+        for (var i = 0; i < list.length; i++) {
+            var t = list[i];
+            try {
+                var cur = instances[t.id];
+                if (cur && cur.table === t) continue;                       // đã gắn (tay hoặc tự động)
+                if (!t.tHead || !t.tBodies.length) continue;
+                if (t.closest(".tv-bar, .no-tv, [data-tv='off'], .dataTables_wrapper")) continue;
+                var sig = t.tHead.rows.length + ":" + t.tHead.innerHTML.length;
+                if (t._tvSig === sig) continue;                              // đã xét, chưa đủ cột
+                if (leafCount(t) < autoOpts.minCols) { t._tvSig = sig; continue; }
+                var o = { host: autoHost(t), lock: ["stt"] };
+                for (var k in autoOpts) if (k !== "minCols") o[k] = autoOpts[k];
+                window.edu.tableView.attach(t, o);
+            } catch (e) { if (window.console) console.log("tableView.auto " + t.id + ": " + e); }
+        }
+    }
+
     window.edu.tableView = {
         __ver: VER,
         attach: function (table, opts) {
@@ -428,6 +473,18 @@
             return inst;
         },
         get: function (table) { var t = getEl(table); return t ? instances[t.id] || null : null; },
-        refresh: function (table) { var i = this.get(table); if (i) i.apply(); }
+        refresh: function (table) { var i = this.get(table); if (i) i.apply(); },
+        auto: function (opts) {
+            if (autoOpts || !window.MutationObserver) return;
+            autoOpts = { minCols: 6 };
+            opts = opts || {};
+            for (var k in opts) autoOpts[k] = opts[k];
+            autoOpts.minCols = Number(autoOpts.minCols) || 6;
+            injectBaseCss();
+            new MutationObserver(function () {
+                if (!autoTimer) autoTimer = setTimeout(autoScan, 300);
+            }).observe(document.body, { childList: true, subtree: true });
+            autoScan();
+        }
     };
 })();
