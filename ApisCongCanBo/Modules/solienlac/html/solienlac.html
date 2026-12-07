@@ -484,8 +484,6 @@
                                 <i class="fal fa-angle-down"></i>
                                 <select id="dropSearch_HeDaoTao" class="form-select">
                                     <option value="">Chọn hệ đào tạo</option>
-                                    <option selected>Cao đẳng</option>
-                                    <option>Trung cấp</option>
                                 </select>
                             </div>
                         </div>
@@ -497,8 +495,6 @@
                                 <i class="fal fa-angle-down"></i>
                                 <select id="dropSearch_KhoaDaoTao" class="form-select">
                                     <option value="">Chọn khóa</option>
-                                    <option selected>64</option>
-                                    <option>65</option>
                                 </select>
                             </div>
                         </div>
@@ -510,7 +506,6 @@
                                 <i class="fal fa-angle-down"></i>
                                 <select id="dropSearch_Nganh" class="form-select">
                                     <option value="">Chọn ngành</option>
-                                    <option selected>Điện tử công nghiệp</option>
                                 </select>
                             </div>
                         </div>
@@ -522,8 +517,6 @@
                                 <i class="fal fa-angle-down"></i>
                                 <select id="dropSearch_Lop" class="form-select">
                                     <option value="">Chọn lớp</option>
-                                    <option selected>64CĐT1</option>
-                                    <option>64CĐT2</option>
                                 </select>
                             </div>
                         </div>
@@ -535,8 +528,6 @@
                                 <i class="fal fa-angle-down"></i>
                                 <select id="dropSearch_HocKy" class="form-select">
                                     <option value="">Chọn học kỳ</option>
-                                    <option selected>2024-2025 - Học kỳ II</option>
-                                    <option>2024-2025 - Học kỳ I</option>
                                 </select>
                             </div>
                         </div>
@@ -548,8 +539,6 @@
                                 <i class="fal fa-angle-down"></i>
                                 <select id="dropSearch_HocPhan" class="form-select">
                                     <option value="">Chọn học phần</option>
-                                    <option selected>Tin học</option>
-                                    <option>Điện tử công suất</option>
                                 </select>
                             </div>
                         </div>
@@ -1083,3 +1072,11 @@
         </div>
     </div>
 </div>
+<script src="modules/solienlac/script/solienlac.js?v=1.0.0.1"></script>
+<script type="text/javascript">
+    var main_doc = {};
+    main_doc['SoLienLac'] = new SoLienLac();
+    $(document).ready(function () {
+        main_doc.SoLienLac.init();
+    });
+</script>
