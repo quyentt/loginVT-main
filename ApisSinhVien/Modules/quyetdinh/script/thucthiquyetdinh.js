@@ -164,7 +164,7 @@ ThucThiQuyetDinh.prototype = {
             var strSinhVien_QuyetDinh = edu.util.cutPrefixId(/remove_nhansu/g, this.id);
             edu.system.confirm("Bạn có chắc chắn muốn hủy thực thi quyết định cho sinh viên này không?", "w");
             $("#btnYes").off("click").click(function (e) {
-                edu.system.alert('<div id="zoneprocessXXXX"></div>');
+                me.moHopTienTrinh("zoneprocessXXXX");
                 edu.system.genHTML_Progress("zoneprocessXXXX", 1);
                 me.delete_SinhVien_QuyetDinh(strSinhVien_QuyetDinh);
             });
@@ -217,7 +217,7 @@ ThucThiQuyetDinh.prototype = {
             }
             edu.system.confirm("Bạn có chắc chắn muốn hủy thực thi cho " + arrChecked_Id.length + " sinh viên đã chọn?", "w");
             $("#btnYes").off("click").click(function (e) {
-                edu.system.alert('<div id="zoneprocessXXXX"></div>');
+                me.moHopTienTrinh("zoneprocessXXXX");
                 edu.system.genHTML_Progress("zoneprocessXXXX", arrChecked_Id.length);
                 for (var i = 0; i < arrChecked_Id.length; i++) {
                     me.delete_SinhVien_QuyetDinh(arrChecked_Id[i]);
@@ -248,7 +248,7 @@ ThucThiQuyetDinh.prototype = {
             }
             edu.system.confirm("Bạn có chắc chắn thực thi cho " + arrChecked_Id.length + " sinh viên đã chọn?", "w");
             $("#btnYes").off("click").click(function (e) {
-                edu.system.alert('<div id="zoneprocessTT"></div>');
+                me.moHopTienTrinh("zoneprocessTT");
                 edu.system.genHTML_Progress("zoneprocessTT", arrChecked_Id.length);
                 for (var i = 0; i < arrChecked_Id.length; i++) {
                     me.save_ThucThi_MH(arrChecked_Id[i]);
@@ -933,6 +933,15 @@ ThucThiQuyetDinh.prototype = {
             fakedb: [
             ]
         }, false, false, false, null);
+    },
+    // Sau khi bấm Đồng ý: xóa nội dung câu hỏi trong hộp xác nhận rồi mới hiện thanh tiến trình,
+    // để start_Progress tự đóng hộp khi xong (hộp chỉ còn nội dung rỗng). Có lỗi thì hộp vẫn giữ để đọc.
+    moHopTienTrinh: function (strZone_Id) {
+        $("#myModalAlert #alert_content").html("");
+        $("#myModalAlert #btnYes").hide();
+        edu.system.arrcheckcontent = [];
+        edu.system.arrStt = [];
+        edu.system.alert('<div id="' + strZone_Id + '"></div>');
     },
     save_ThucThi_MH: function (strId) {
         var me = this;
