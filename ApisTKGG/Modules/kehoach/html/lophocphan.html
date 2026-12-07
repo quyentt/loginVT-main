@@ -381,6 +381,18 @@
                                 </a>
                             </div>
                         </div>
+                        <!--row 4b: [2026-12-07] lọc theo ngày kết thúc lớp HP ngay trên giao diện (không sửa hàm DB) - Đông Á-->
+                        <div class="row aps-form-item">
+                            <div class="col-sm-4 item-search">
+                                <input id="txtSearchAdd_KetThucTu" class="form-control input-datepicker" placeholder="Ngày kết thúc từ (dd/mm/yyyy)" autocomplete="off" />
+                            </div>
+                            <div class="col-sm-4 item-search">
+                                <input id="txtSearchAdd_KetThucDen" class="form-control input-datepicker" placeholder="Ngày kết thúc đến (dd/mm/yyyy)" autocomplete="off" />
+                            </div>
+                            <div class="col-sm-4 item-search" style="padding-right: 0 !important;">
+                                <div id="lblLocNgayAdd" style="font-size:12.5px;color:#64748b;line-height:1.4;padding-top:4px;">Nhập ngày rồi bấm Tìm kiếm để lọc lớp có ngày kết thúc trong khoảng.</div>
+                            </div>
+                        </div>
                         <!--row 5-->
                         <div class="row aps-form-table aps-table-select mt-15">
                             <table id="tblLopHocPhanAdd" class="table table-hover table-bordered mr-0 mb-0">
@@ -389,6 +401,8 @@
                                         <th class="td-center">Stt</th>
                                         <th class="td-center">Mã lớp</th>
                                         <th class="td-center">Tên lớp</th>
+                                        <th class="td-center" style="white-space:nowrap">Ngày bắt đầu</th>
+                                        <th class="td-center" style="white-space:nowrap">Ngày kết thúc</th>
                                         <th class="td-center td-fixed">
                                             <input type="checkbox" id="chkSelectAll_LopHocPhanAdd">
                                         </th>
@@ -815,7 +829,7 @@
 <!-- page script -->
 <!-- [2026-12-02] Xuất Excel dùng bộ xuất chung edu.exporter (Corei/exportexcel.js) - bỏ nạp thư viện XLSX từ CDN -->
 <script src="modules/kehoach/script/xacnhankq.js?v=1.0.0.1"></script>
-<script src="modules/kehoach/script/lophocphan.js?v=1.0.0.11"></script>
+<script src="modules/kehoach/script/lophocphan.js?v=1.0.0.12"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['LopHocPhan'] = new LopHocPhan();

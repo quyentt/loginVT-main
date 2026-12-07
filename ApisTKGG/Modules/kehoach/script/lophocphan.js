@@ -818,8 +818,23 @@ LopHocPhan.prototype = {
     --Discription: [0] GEN HTML ==> Systemroot
     --ULR: Modules
     -------------------------------------------*/
+    // [2026-12-07] Đông Á: dd/mm/yyyy -> số yyyymmdd (null nếu sai định dạng)
+    soNgayLHP: function (str) {
+        var m = /^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(str || '');
+        if (!m) return null;
+        return parseInt(m[3], 10) * 10000 + parseInt(m[2], 10) * 100 + parseInt(m[1], 10);
+    },
     getList_LopHocPhanAdd: function () {
         var me = this;
+        // Lọc theo ngày kết thúc ngay trên giao diện: có nhập ngày thì lấy toàn bộ rồi lọc, bỏ phân trang
+        var strTu = edu.util.getValById('txtSearchAdd_KetThucTu');
+        var strDen = edu.util.getValById('txtSearchAdd_KetThucDen');
+        var dTu = me.soNgayLHP(strTu), dDen = me.soNgayLHP(strDen);
+        if ((strTu && dTu === null) || (strDen && dDen === null)) {
+            edu.system.alert('Ngày kết thúc phải đúng dạng dd/mm/yyyy', 'w');
+            return;
+        }
+        var bLocNgay = (dTu !== null || dDen !== null);
 
         //--Edit
         var obj_list = {
@@ -828,8 +843,8 @@ LopHocPhan.prototype = {
             'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('dropSearch_ThoiGianDaoTao'),
             'strDaoTao_HocPhan_Id': edu.util.getValById('dropSearch_HocPhanAdd'),
             'strNguoiThucHien_Id': edu.system.userId,
-            'pageIndex': edu.system.pageIndex_default,
-            'pageSize': edu.system.pageSize_default,
+            'pageIndex': bLocNgay ? 1 : edu.system.pageIndex_default,
+            'pageSize': bLocNgay ? 1000000 : edu.system.pageSize_default,
 
 
             'strDangKy_KeHoachDangKy_Id': '',
@@ -854,8 +869,20 @@ LopHocPhan.prototype = {
                         dtResult = data.Data;
                         iPager = data.Pager;
                     }
+                    if (bLocNgay) {
+                        var iTong = dtResult.length;
+                        dtResult = dtResult.filter(function (r) {
+                            var d = me.soNgayLHP(r.NGAYKETTHUC);
+                            if (d === null) return false;
+                            return (dTu === null || d >= dTu) && (dDen === null || d <= dDen);
+                        });
+                        $("#lblLocNgayAdd").html('Lọc ngày kết thúc' + (strTu ? ' từ <b>' + strTu + '</b>' : '') + (strDen ? ' đến <b>' + strDen + '</b>' : '')
+                            + ': <b style="color:#1d4ed8">' + dtResult.length + '</b> / ' + iTong + ' lớp.');
+                    } else {
+                        $("#lblLocNgayAdd").html('Nhập ngày rồi bấm Tìm kiếm để lọc lớp có ngày kết thúc trong khoảng.');
+                    }
                     me.dtLopHocPhanAdd = dtResult;
-                    me.genTable_LopHocPhanAdd(dtResult, iPager);
+                    me.genTable_LopHocPhanAdd(dtResult, iPager, bLocNgay);
                 }
                 else {
                     edu.system.alert(obj_list.action + " : " + data.Message, "w");
@@ -877,17 +904,17 @@ LopHocPhan.prototype = {
             ]
         }, false, false, false, null);
     },
-    genTable_LopHocPhanAdd: function (data, iPager) {
+    genTable_LopHocPhanAdd: function (data, iPager, bLocNgay) {
         var me = this;
         var jsonForm = {
             strTable_Id: "tblLopHocPhanAdd",
             aaData: data,
-            bPaginate: {
+            bPaginate: bLocNgay ? undefined : {
                 strFuntionName: "main_doc.LopHocPhan.getList_LopHocPhanAdd()",
                 iDataRow: iPager
             },
             colPos: {
-                center: [0],
+                center: [0, 3, 4],
             },
             aoColumns: [
                 {
@@ -897,6 +924,12 @@ LopHocPhan.prototype = {
                     "mDataProp": "TENLOP"
                 },
                 {
+                    "mDataProp": "NGAYBATDAU"
+                },
+                {
+                    "mDataProp": "NGAYKETTHUC"
+                },
+                {
                     "mRender": function (nRow, aData) {
                         return '<input type="checkbox" id="checkX' + aData.ID + '"/>';
                     }
@@ -904,6 +937,8 @@ LopHocPhan.prototype = {
             ]
         };
         edu.system.loadToTable_data(jsonForm);
+        // Đang lọc ngày: hiện toàn bộ kết quả, ẩn thanh phân trang cũ của bảng
+        $(".zone-pag-header" + jsonForm.strTable_Id + ", .zone-pag-footer" + jsonForm.strTable_Id).toggle(!bLocNgay);
     },
 
     /*------------------------------------------
