@@ -222,6 +222,10 @@ LopHocPhan.prototype = {
             }
         });
 
+        $("#btnXacNhanKQ_TongHop").click(function (ev) {
+            ev.preventDefault();
+            me.moXacNhanKQ_TongHop();
+        });
         $("#btnXacNhan").click(function () {
             var arrChecked_Id = edu.util.getArrCheckedIds("tblLopHocPhan", "checkX");
             if (arrChecked_Id.length == 0) {
@@ -1403,6 +1407,15 @@ LopHocPhan.prototype = {
         });
         jsonForm.aoColumns.push(
             {
+                // Đào tạo xác nhận quá trình tổng hợp (KetQua_DAOTAO_XacNhan_Ten) - Đông Á 07/12/2026
+                "mRender": function (nRow, aData) {
+                    if (!window.XacNhanKQ_KLGD) return edu.util.returnEmpty(aData.KETQUA_DAOTAO_XACNHAN_TEN);
+                    return XacNhanKQ_KLGD.nhanTrangThai(aData.KETQUA_DAOTAO_XACNHAN_TEN, XacNhanKQ_KLGD.laDaXacNhan(aData.KETQUA_DAOTAO_XACNHAN_TEN, ''));
+                }
+            }
+        );
+        jsonForm.aoColumns.push(
+            {
                 "mRender": function (nRow, aData) {
                     return '<input type="checkbox" id="checkX' + aData.ID + '"/>';
                 }
@@ -2390,6 +2403,8 @@ LopHocPhan.prototype = {
             'strKLGD_KeHoachChitiet_Id': strKLGD_KeHoachChitiet_Id,
             'strNguoiThucHien_Id': strNguoiThucHien_Id,
         };
+        me._klcnKeHoach_Id = strKLGD_KeHoachChitiet_Id;
+        me._klcnNguoiDung_Id = strNguoiThucHien_Id;
         //
 
         edu.system.makeRequest({
@@ -2479,14 +2494,68 @@ LopHocPhan.prototype = {
                     "mDataProp": "TINHTRANGXACNHAN_TEN"
                 },
                 {
+                    "mRender": function (nRow, aData) {
+                        return '<span id="lblXNKQ_GV' + aData._XNKQ_I + '">' + edu.util.returnEmpty(aData.KETQUA_GV_XACNHAN_TEN) + '</span>';
+                    }
+                },
+                {
                     "mDataProp": "GHICHU"
                 }
             ]
         };
+        (data || []).forEach(function (e, i) { e._XNKQ_I = i; });
         edu.system.loadToTable_data(jsonForm);
         edu.system.insertSumAfterTable(jsonForm.strTable_Id, [11, 9, 10, 12])
         $("#tblKhoiLuongCaNhan tfoot").css({ 'text-align': 'center' })
+        this.napXacNhanKQ_KLCN(data);
         /*III. Callback*/
+    },
+    /*------------------------------------------
+    --Xác nhận kết quả khối lượng (Đông Á 07/12/2026) - dùng XacNhanKQ_KLGD (xacnhankq.js)
+    --  moXacNhanKQ_TongHop: Đào tạo xác nhận quá trình tổng hợp cho các lớp đã tích (khóa = ID || KLGD_KEHOACHCHITIET_ID)
+    --  napXacNhanKQ_KLCN : cột "Cá nhân xác nhận" trong bảng khối lượng cá nhân của giảng viên
+    -------------------------------------------*/
+    moXacNhanKQ_TongHop: function () {
+        var me = this;
+        var arrChecked_Id = edu.util.getArrCheckedIds("tblLopHocPhan", "checkX");
+        if (!arrChecked_Id.length) {
+            edu.system.alert("Vui lòng tích chọn lớp học phần cần xác nhận!");
+            return;
+        }
+        if (!window.XacNhanKQ_KLGD) { edu.system.alert("Thiếu file xacnhankq.js, vui lòng tải lại trang (Ctrl+F5)", "w"); return; }
+        var dsKhoa = [], khongKH = 0;
+        arrChecked_Id.forEach(function (strId) {
+            var e = (me.dtLopHocPhan || []).find(function (x) { return x.ID === strId; });
+            if (!e || !e.KLGD_KEHOACHCHITIET_ID) { khongKH++; return; }
+            var k = e.ID + e.KLGD_KEHOACHCHITIET_ID;
+            if (dsKhoa.indexOf(k) < 0) dsKhoa.push(k);
+        });
+        if (!dsKhoa.length) { edu.system.alert("Các lớp đã chọn chưa có kế hoạch chi tiết, không xác nhận được.", "w"); return; }
+        var tom = "Xác nhận kết quả tổng hợp khối lượng cho <b>" + dsKhoa.length + "</b> lớp học phần đã chọn. Sau khi Đào tạo xác nhận, giảng viên mới xác nhận được khối lượng cá nhân.";
+        if (khongKH) tom += "<br><span style='color:#b45309'>Bỏ qua " + khongKH + " lớp chưa có kế hoạch chi tiết.</span>";
+        XacNhanKQ_KLGD.moHop({
+            loaiMa: 'DAOTAO',
+            tieuDe: 'Xác nhận quá trình tổng hợp',
+            tomTat: tom,
+            dsKhoa: dsKhoa,
+            khoaLichSu: dsKhoa.length === 1 ? dsKhoa[0] : null,
+            onXong: function () { me.getList_LopHocPhan(); }
+        });
+    },
+    napXacNhanKQ_KLCN: function (data) {
+        var me = this;
+        if (!window.XacNhanKQ_KLGD || !data || !data.length) return;
+        var arrKH = data.map(function (e) { return e.KLGD_KEHOACHCHITIET_ID; });
+        if (!arrKH.filter(function (x) { return x; }).length) arrKH = [me._klcnKeHoach_Id];
+        XacNhanKQ_KLGD.layKhoaKLCN(arrKH, me._klcnNguoiDung_Id, function (map) {
+            data.forEach(function (e) {
+                var o = map[e.LOAI + '|' + e.ID];
+                if (!o) return;
+                var gv = XacNhanKQ_KLGD.tenGV(o);
+                var gvTot = gv && o.gvMa.every(function (m, i) { return XacNhanKQ_KLGD.laDaXacNhan(o.gvTen[i] || '', m); });
+                $("#lblXNKQ_GV" + e._XNKQ_I).html(XacNhanKQ_KLGD.nhanTrangThai(gv, gvTot));
+            });
+        });
     },
 
     getList_DuLieuChiTiet: function (objData) {

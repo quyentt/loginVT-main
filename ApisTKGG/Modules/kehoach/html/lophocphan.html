@@ -244,6 +244,9 @@
                         <a class="btn btn-primary" id="btnXacNhan" href="#">
                             <i class="fa-solid fa-circle-check"></i> Xác nhận
                         </a>
+                        <a class="btn btn-success" id="btnXacNhanKQ_TongHop" href="#" title="Đào tạo xác nhận kết quả tính khối lượng đã xong cho các lớp đã tích chọn (sau đó giảng viên mới xác nhận được)">
+                            <i class="fa-solid fa-clipboard-check"></i> Xác nhận quá trình tổng hợp
+                        </a>
                         <a class="btn btn-primary btnAdd" href="#"><i class="fa fa-plus"></i> Thêm lớp cần tính</a>
                         <a class="btn btn-success" id="btnXuatExcel_LopHocPhan" href="javascript:void(0);" title="Xuất toàn bộ kết quả theo bộ lọc, chọn thêm tiêu chí trước khi xuất (Ctrl+G)" style="background:#1e8e3e;border-color:#1e8e3e;color:#fff;font-weight:500;">
                             <i class="fa-solid fa-file-excel" style="color:#fff;"></i> Xuất Excel
@@ -283,6 +286,7 @@
                                     <th class="td-center" rowspan="2">Duyệt buổi học</th>
                                     <th class="td-center" rowspan="2">Không tính theo TKB</th>
                                     <th class="td-center" id="lblPhanLoai">Phân loại theo nhóm lớp</th>
+                                    <th class="td-center" rowspan="2">Tình trạng xác nhận</th>
                                     <th class="td-center td-fixed" rowspan="2">
                                         <input type="checkbox" id="chkSelectAll_LopHocPhan">
                                     </th>
@@ -524,6 +528,7 @@
                                 <th class="text-center" scope="col">Số lượng <br>(Số tiết|Số ngày)</th>
                                 <th class="text-center " scope="col">Giờ chuẩn <br> quy đổi</th>
                                 <th class="text-center" scope="col">Tình trạng <br> xác nhận</th>
+                                <th class="text-center" scope="col">Cá nhân <br> xác nhận</th>
                                 <th class="text-center" scope="col">Ghi chú</th>
                             </tr>
                         </thead>
@@ -809,7 +814,8 @@
 </div>
 <!-- page script -->
 <!-- [2026-12-02] Xuất Excel dùng bộ xuất chung edu.exporter (Corei/exportexcel.js) - bỏ nạp thư viện XLSX từ CDN -->
-<script src="modules/kehoach/script/lophocphan.js?v=1.0.0.10"></script>
+<script src="modules/kehoach/script/xacnhankq.js?v=1.0.0.0"></script>
+<script src="modules/kehoach/script/lophocphan.js?v=1.0.0.11"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['LopHocPhan'] = new LopHocPhan();
