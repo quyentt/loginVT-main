@@ -538,6 +538,7 @@ KhoiLuongCaNhan.prototype = {
             tieuDe: 'Xác nhận khối lượng',
             tomTat: tom,
             dsKhoa: dsKhoa,
+            soDong: soDong,
             khoaLichSu: soDong === 1 ? khoaDau : null,
             onXong: function () { me.napXacNhanKQ(me.dtKhoiLuongCaNhan); }
         });

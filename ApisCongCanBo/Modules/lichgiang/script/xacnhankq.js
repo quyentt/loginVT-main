@@ -131,7 +131,7 @@ var XacNhanKQ_KLGD = window.XacNhanKQ_KLGD || {
             me.luu(this.id.replace(/^hdkq_/, ''), $(this).attr('data-ten'));
         });
     },
-    /* opts: { loaiMa: 'GV'|'DAOTAO', tieuDe, tomTat (html), dsKhoa: [khóa], khoaLichSu: khóa | null, onXong: fn } */
+    /* opts: { loaiMa: 'GV'|'DAOTAO', tieuDe, tomTat (html), dsKhoa: [khóa], soDong: số dòng đã chọn (tùy chọn), khoaLichSu: khóa | null, onXong: fn } */
     moHop: function (opts) {
         var me = this;
         me.taoModal();
@@ -208,8 +208,11 @@ var XacNhanKQ_KLGD = window.XacNhanKQ_KLGD || {
         var het = function () {
             $('#modal_XacNhanKQ').modal('hide');
             $('#zoneBtnXacNhanKQ .btnxacnhankq').css({ 'pointer-events': '', opacity: '' });
-            if (loi.length) edu.system.alert('Đã ghi ' + (tong - loi.length) + '/' + tong + ' bản ghi. Lỗi: ' + me.esc(loi.slice(0, 5).join('; ')), 'w');
-            else edu.system.alert('Xác nhận "' + me.esc(strTen) + '" thành công (' + tong + ' bản ghi).', 's');
+            // GV: 1 dòng lịch giảng = nhiều buổi học, mỗi buổi 1 bản ghi xác nhận -> báo theo số dòng đã chọn
+            var chiTiet = (o.soDong && o.soDong !== tong) ? ' (' + tong + ' buổi/bản ghi chi tiết)' : '';
+            var soDong = o.soDong || tong;
+            if (loi.length) edu.system.alert('Đã ghi ' + (tong - loi.length) + '/' + tong + ' bản ghi chi tiết của ' + soDong + ' dòng đã chọn. Lỗi: ' + me.esc(loi.slice(0, 5).join('; ')), 'w');
+            else edu.system.alert('Xác nhận "' + me.esc(strTen) + '" thành công cho ' + soDong + ' dòng đã chọn' + chiTiet + '.', 's');
             if (typeof o.onXong === 'function') o.onXong();
         };
         // Ghi lần lượt từng gói 5 bản ghi để không dồn quá nhiều request cùng lúc

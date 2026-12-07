@@ -7,6 +7,17 @@
         padding-top: 10px; padding-bottom: 10px;
     }
     #tblKhoiLuongCaNhan > tfoot > tr > td:first-child { text-align: center; color: #475569; }
+    /* Mô tả bảng tính (MOTA) dạng thẻ thông báo - Đông Á 07/12/2026 */
+    .klcn-info .item.klcn-mota {
+        display: flex; gap: 12px; align-items: flex-start;
+        flex-basis: 100%; width: 100%; margin: 4px 0 14px 0 !important;
+        padding: 12px 16px; background: #eff6ff; border: 1px solid #bfdbfe;
+        border-left: 4px solid #2563eb; border-radius: 8px;
+    }
+    .klcn-mota-icon { color: #2563eb; font-size: 18px; margin-top: 2px; flex: 0 0 auto; }
+    .klcn-mota-noidung { flex: 1 1 auto; min-width: 0; }
+    .klcn-mota-nhan { font-size: 12px; font-weight: 700; color: #1d4ed8; text-transform: uppercase; letter-spacing: .03em; margin-bottom: 4px; }
+    .klcn-mota-chu { font-size: 14px; line-height: 1.65; color: #1e293b; white-space: pre-line; text-align: justify; overflow-wrap: anywhere; }
 </style>
 <div class="one-door">
     <div class="overlay"></div>
@@ -63,9 +74,12 @@
                         <span class="color-66">Thuộc đơn vị: </span>
                         <span class="fw-bold" id="lblDonVi"></span>
                     </div>
-                    <div class="item mb-10" id="zoneMoTaBangTinh" style="display:none;flex-basis:100%;width:100%;margin-right:0">
-                        <span class="color-66">Mô tả: </span>
-                        <span class="fw-bold" id="lblMoTaBangTinh" style="white-space:pre-line"></span>
+                    <div class="item klcn-mota" id="zoneMoTaBangTinh" style="display:none">
+                        <i class="fa-solid fa-circle-info klcn-mota-icon" aria-hidden="true"></i>
+                        <div class="klcn-mota-noidung">
+                            <div class="klcn-mota-nhan">Thông tin bảng tính</div>
+                            <div id="lblMoTaBangTinh" class="klcn-mota-chu"></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -207,7 +221,7 @@
 </div>
 
 
-<script src="modules/lichgiang/script/xacnhankq.js?v=1.0.0.0"></script>
+<script src="modules/lichgiang/script/xacnhankq.js?v=1.0.0.1"></script>
 <script src="modules/lichgiang/script/khoiluongcanhan.js?v=1.0.0.3"></script>
 <script type="text/javascript">
     var main_doc = {};
