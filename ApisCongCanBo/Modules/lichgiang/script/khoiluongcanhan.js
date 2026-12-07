@@ -84,6 +84,9 @@ KhoiLuongCaNhan.prototype = {
 
             me.getList_KhoiLuongCaNhan();
         });
+        $('#dropSearch_BangTinh').on('change', function () {
+            me.hienMoTaBangTinh();
+        });
         $('#dropSearch_DonViThanhVien').on('select2:select', function (e) {
 
             me.getList_HS();
@@ -142,7 +145,9 @@ KhoiLuongCaNhan.prototype = {
                 if (data.Success) {
                     var dtReRult = data.Data;
                     //me.dtKhoiLuongCaNhan = dtReRult;
+                    me.dtBangTinh = dtReRult.rs || [];
                     me.genCombo_BangTinh(dtReRult.rs, data.Pager);
+                    me.hienMoTaBangTinh();
                     if (dtReRult.rsThongTin) {
                         var aData = dtReRult.rsThongTin[0];
                         $("#lblHoTen").html(edu.util.returnEmpty(aData.HODEM) + " " + edu.util.returnEmpty(aData.TEN))
@@ -168,6 +173,14 @@ KhoiLuongCaNhan.prototype = {
 
             ]
         }, false, false, false, null);
+    },
+    // Hiện MOTA của bảng tính đang chọn (Đông Á 07/12/2026)
+    hienMoTaBangTinh: function () {
+        var me = this, strId = $('#dropSearch_BangTinh').val();
+        var x = (me.dtBangTinh || []).filter(function (e) { return e.ID === strId; })[0];
+        var strMoTa = x && x.MOTA ? String(x.MOTA).trim() : '';
+        $('#lblMoTaBangTinh').text(strMoTa);
+        $('#zoneMoTaBangTinh').toggle(strMoTa !== '');
     },
     genCombo_BangTinh: function (data) {
         var obj = {
