@@ -206,6 +206,12 @@ ThucThiQuyetDinh.prototype = {
         $("#btnDelete_ThucThi").click(function () {
             var arrChecked_Id = edu.util.getArrCheckedIds("tblInput_DTSV_SinhVien", "checkX");
             if (arrChecked_Id.length == 0) {
+                // [AICreate 07/12] CMC: tick SV chua thuc thi (checkTT) roi bam Huy -> bao ro thay vi "chua chon"
+                var nChuaThucThi = edu.util.getArrCheckedIds("tblInput_DTSV_SinhVien", "checkTT").length;
+                if (nChuaThucThi > 0) {
+                    edu.system.alert(nChuaThucThi + " sinh viên đã chọn <b>chưa được thực thi</b> nên không có gì để hủy.<br/>Chỉ hủy được sinh viên đã thực thi (có biểu tượng thùng rác ở cột <b>Hủy thực thi</b>).", "w");
+                    return;
+                }
                 edu.system.alert("Vui lòng chọn sinh viên đã thực thi cần hủy?");
                 return;
             }
