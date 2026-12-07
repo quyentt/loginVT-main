@@ -18,7 +18,7 @@
 --  });
 --
 --Tự gắn cho MỌI bảng đủ nhiều cột (v1.2, 2026-12-07 — bật ở App_Themes/Cms/Custom_V1/customs.js theo tên miền):
---  edu.tableView.auto({ minCols: 6 });   // bảng có id + thead, >= minCols cột lá; bảng đã gắn tay thì giữ nguyên
+--  edu.tableView.auto({ minCols: 6 });   // bảng có id + thead, >= minCols cột lá, nằm trong root (mặc định #main-content-wrapper); bảng đã gắn tay thì giữ nguyên
 --  Không muốn gắn 1 bảng: thêm class "no-tv" hoặc data-tv="off" (vào bảng hoặc khối cha).
 --
 --Màn chưa nạp sẵn file này thì tự nạp khi cần:
@@ -29,7 +29,7 @@
     if (!window.edu) window.edu = {};
     if (window.edu.tableView && window.edu.tableView.__ver) return;
 
-    var VER = "1.2";
+    var VER = "1.2.1";
     var DENS = [
         { v: "compact", t: "Siêu gọn", py: 3, px: 4, lh: 1.25 },
         { v: "normal", t: "Gọn", py: 6, px: 6, lh: 1.35 },
@@ -438,7 +438,8 @@
     function autoScan() {
         autoTimer = null;
         if (!autoOpts) return;
-        var list = document.querySelectorAll("table[id]");
+        var root = (autoOpts.root && document.querySelector(autoOpts.root)) || document;   // mặc định: vùng nội dung màn hình (bỏ hộp chat, thanh bên)
+        var list = root.querySelectorAll("table[id]");
         for (var i = 0; i < list.length; i++) {
             var t = list[i];
             try {
@@ -450,7 +451,7 @@
                 if (t._tvSig === sig) continue;                              // đã xét, chưa đủ cột
                 if (leafCount(t) < autoOpts.minCols) { t._tvSig = sig; continue; }
                 var o = { host: autoHost(t), lock: ["stt"] };
-                for (var k in autoOpts) if (k !== "minCols") o[k] = autoOpts[k];
+                for (var k in autoOpts) if (k !== "minCols" && k !== "root") o[k] = autoOpts[k];
                 window.edu.tableView.attach(t, o);
             } catch (e) { if (window.console) console.log("tableView.auto " + t.id + ": " + e); }
         }
@@ -476,7 +477,7 @@
         refresh: function (table) { var i = this.get(table); if (i) i.apply(); },
         auto: function (opts) {
             if (autoOpts || !window.MutationObserver) return;
-            autoOpts = { minCols: 6 };
+            autoOpts = { minCols: 6, root: "#main-content-wrapper" };
             opts = opts || {};
             for (var k in opts) autoOpts[k] = opts[k];
             autoOpts.minCols = Number(autoOpts.minCols) || 6;

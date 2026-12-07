@@ -7958,7 +7958,7 @@ systemextend.prototype = {
     var batDau = function () { if (window.edu && edu.tableView && edu.tableView.auto) edu.tableView.auto({ minCols: 6 }); };
     if (window.edu && edu.tableView && edu.tableView.auto) { batDau(); return; }
     var s = document.createElement("script");
-    s.src = "Corei/tableview.js?v=1.2";
+    s.src = "Corei/tableview.js?v=1.2.1";
     s.onload = batDau;
     document.head.appendChild(s);
 })();
