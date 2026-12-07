@@ -66,7 +66,7 @@
                         </p>
                     </div>
                     <div class="area-search">
-                        <div id="search" class="inputSearch collapse" aria-expanded="false">
+                        <div id="search" class="inputSearch collapse">
                             <!-- Bộ tìm kiếm -->
                             <div class="col-sm-3 item-search">
                                 <select id="dropSearch_HeDaoTao_QD" class="select-opt" style="width:100% !important">
@@ -98,6 +98,35 @@
                             <div class="col-sm-3 item-search">
                                 <select id="dropSearch_KeHoachXet" class="select-opt"
                                         style="width:100% !important"></select>
+                            </div>
+                              <div class="col-sm-3 item-search">
+                                <select id="dropSearch_QuyHocBong" class="select-opt"
+                                        style="width:100% !important"></select>
+                            </div>
+                            <div class="col-sm-3 item-search">
+                                <input id="txtSearch_SoTCTuSo" class="form-control" placeholder="Số TC đăng ký(từ số)" />
+                            </div>
+                            <div class="col-sm-3 item-search">
+                                <input id="txtSearch_SoTCDenSo" class="form-control" placeholder="Số TC đăng ký(đến số)" />
+                            </div>
+                            <div class="col-sm-3 item-search">
+                                <input id="txtSearch_LanHoc" class="form-control" placeholder="Lần học (Để trống là lấy mọi lần học)" />
+                            </div>
+                            <div class="col-sm-3 item-search">
+                                <input id="txtSearch_LanThi" class="form-control" placeholder="Lần thi(Để trống là lấy mọi lần thi)" />
+                            </div>
+                            <div class="col-sm-3 item-search">
+                                <input id="txtSearch_DiemTB_Tu" class="form-control" placeholder="Điểm TB từ" />
+                            </div>
+                            <div class="col-sm-3 item-search">
+                                <input id="txtSearch_DiemTB_Den" class="form-control" placeholder="Điểm TB đến" />
+                            </div>
+                          
+                            <div class="col-sm-3 item-search">
+                                <input id="txtSearch_DiemTBTL_Tu" class="form-control" placeholder="Điểm TBTL từ" />
+                            </div>
+                            <div class="col-sm-3 item-search">
+                                <input id="txtSearch_DiemTBTL_Den" class="form-control" placeholder="Điểm TBTL đến" />
                             </div>
                             <div class="clear"></div>
                             <div class="col-sm-6 item-search">
@@ -629,12 +658,12 @@
         </div>
     </div>
 </div>
-<script src="modules/canhan/script/inbangdiem.js?v=1.0.0.0"></script>
+<script src="modules/canhan/script/thongke.js?v=1.0.0.0"></script>
 <script type="text/javascript">
     var main_doc = {};
-    main_doc['InBangDiem'] = new InBangDiem();
+    main_doc['thongke'] = new thongke();
     $(document).ready(function () {
-        main_doc.InBangDiem.init();
+        main_doc.thongke.init();
     });
 </script>
 <!-- FIX 2026-08-26: Select2 trong modal — re-init voi dropdownParent = modal
