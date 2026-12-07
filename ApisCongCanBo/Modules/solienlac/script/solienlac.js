@@ -465,10 +465,10 @@ SoLienLac.prototype = {
         var arrGV = [];
         var html = data.map(function (e, i) {
             if (e.GIAOVIEN_ID && arrGV.indexOf(e.GIAOVIEN_ID) < 0) arrGV.push(e.GIAOVIEN_ID);
-            return '<tr><td class="c">' + (i + 1) + '</td><td>' + me.esc(e.HOTEN) + '</td><td>' + me.esc(e.TENHOCPHAN) +
+            return '<tr><td class="c">' + (i + 1) + '</td><td>' + (e.GIAOVIEN_ID ? me.esc(e.HOTEN) : '<i style="color:#94a3b8">Chưa phân công giảng viên</i>') + '</td><td>' + me.esc(e.TENHOCPHAN) +
                 '</td><td class="r">' + me.so(e.SOGIO) + '</td></tr>';
         }).join("");
-        if (!data.length) { me.thongBaoBang("tblDanhSachGV", "Lớp chưa có lịch giảng trong học kỳ này."); }
+        if (!data.length) { me.thongBaoBang("tblDanhSachGV", "Lớp chưa có lớp học phần trong học kỳ này."); }
         else $("#tblDanhSachGV tbody").html(html);
         me.datChip("tabDanhSachGV", me.chip(arrGV.length + " nhà giáo") + me.chip(me.so(me.tong(data, "SOGIO")) + " giờ"));
         me.datMeta("tabDanhSachGV", { "Lớp": me.textCombo("dropSearch_Lop") });
