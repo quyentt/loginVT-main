@@ -35,6 +35,10 @@ SoLienLac.prototype = {
 
     init: function () {
         var me = this;
+        // Combo lọc có ô gõ tìm kiếm (select2) như các màn khác; page_load của khung đã gắn thì thôi
+        $("#dropSearch_HeDaoTao, #dropSearch_KhoaDaoTao, #dropSearch_Nganh, #dropSearch_Lop, #dropSearch_HocKy, #dropSearch_HocPhan").each(function () {
+            if ($.fn.select2 && !$(this).hasClass("select2-hidden-accessible")) $(this).select2({ dropdownParent: $(document.body), width: "100%" });
+        });
         me.getList_HeDaoTao();
         me.getList_KhoaDaoTao();
         me.getList_ChuongTrinhDaoTao();
@@ -224,7 +228,7 @@ SoLienLac.prototype = {
             title: strTitle
         });
         var bConLai = strCu && data.some(function (e) { return e.ID === strCu; });
-        $("#" + strZone).val(bConLai ? strCu : "");
+        $("#" + strZone).val(bConLai ? strCu : "").trigger("change.select2");
         this.hienThongTin();
     },
 
@@ -234,7 +238,7 @@ SoLienLac.prototype = {
         var aLop = me.dtLop.find(function (e) { return e.ID === edu.util.getValById('dropSearch_Lop'); });
         if (!aLop) return;
         var dat = function (strZone, strId) {
-            if (strId && !$("#" + strZone).val() && $("#" + strZone + " option[value='" + strId + "']").length) $("#" + strZone).val(strId);
+            if (strId && !$("#" + strZone).val() && $("#" + strZone + " option[value='" + strId + "']").length) $("#" + strZone).val(strId).trigger("change.select2");
         };
         dat("dropSearch_HeDaoTao", aLop.DAOTAO_HEDAOTAO_ID);
         dat("dropSearch_KhoaDaoTao", aLop.DAOTAO_KHOADAOTAO_ID);
