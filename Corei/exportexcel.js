@@ -1533,19 +1533,3 @@ var exportexcelApi = (function (root) {
 // Cùng mẫu với util/systemroot: indexi.aspx khởi tạo bằng edu['exporter'] = new exportexcel();
 function exportexcel() { };
 exportexcel.prototype = exportexcelApi;
-
-/*----------------------------------------------
---[2026-12-07] Thanh hiển thị bảng dùng chung (Corei/tableview.js, edu.tableView): cỡ chữ, mật độ, ẩn/hiện cột, kéo độ rộng cột.
---Tự gắn cho mọi bảng có từ 6 cột trở lên. Chỉ bật ở các tên miền trong danh sách (thêm trường thì thêm tên miền).
---Đặt ở file này vì indexi.aspx nạp file này kèm ?v=Guid (không bị trình duyệt giữ bản cũ).
------------------------------------------------*/
-(function () {
-    var hosts = ["qldt.eaut.edu.vn", "localhost", "127.0.0.1"];
-    if (hosts.indexOf(location.hostname) === -1) return;
-    var batDau = function () { if (window.edu && edu.tableView && edu.tableView.auto) edu.tableView.auto({ minCols: 6 }); };
-    if (window.edu && edu.tableView && edu.tableView.auto) { batDau(); return; }
-    var s = document.createElement("script");
-    s.src = "Corei/tableview.js?v=1.2";
-    s.onload = batDau;
-    document.head.appendChild(s);
-})();
