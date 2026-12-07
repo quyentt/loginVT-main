@@ -20,6 +20,7 @@ SoLienLac.prototype = {
     dtThoiGian: [],
     dtHocPhanLop: [],
     dtNhaGiao: [],
+    dtLopHP: [],
     dtBia: null,
     iLanTai: 0,
 
@@ -28,6 +29,7 @@ SoLienLac.prototype = {
         HOCPHAN: ["SV_AICreate_SoLienLac_MH/DSA4BRIJLiIRKSAvHhUpJC4NLjEP", "AICREATE_TH_THONGTIN.LayDSHocPhan_TheoLop"],
         NHAGIAO: ["SV_AICreate_SoLienLac_MH/DSA4BRIPKSAGKCAu", "AICREATE_TH_THONGTIN.LayDSNhaGiao"],
         THEODOI: ["SV_AICreate_SoLienLac_MH/DSA4FRUVKSQuBS4oCS4iFSAx", "AICREATE_TH_THONGTIN.LayTTTheoDoiHocTap"],
+        LOPHP: ["SV_AICreate_SoLienLac_MH/DSA4BRINLjEJLiIRKSAv", "AICREATE_TH_THONGTIN.LayDSLopHocPhan"],
         NOIDUNG: ["SV_AICreate_SoLienLac_MH/DSA4BRIPLigFNC8mBiggLyYFIDgP", "AICREATE_TH_THONGTIN.LayDSNoiDungGiangDay"],
         BANGDIEM: ["SV_AICreate_SoLienLac_MH/DSA4FRUDIC8mBSgkLAPP", "AICREATE_TH_THONGTIN.LayTTBangDiem"],
         TONGHOP: ["SV_AICreate_SoLienLac_MH/DSA4BRIVLi8mCS4x", "AICREATE_TH_THONGTIN.LayDSTongHop"]
@@ -36,7 +38,7 @@ SoLienLac.prototype = {
     init: function () {
         var me = this;
         // Combo lọc có ô gõ tìm kiếm (select2) như các màn khác; page_load của khung đã gắn thì thôi
-        $("#dropSearch_HeDaoTao, #dropSearch_KhoaDaoTao, #dropSearch_Nganh, #dropSearch_Lop, #dropSearch_HocKy, #dropSearch_HocPhan").each(function () {
+        $("#dropSearch_HeDaoTao, #dropSearch_KhoaDaoTao, #dropSearch_Nganh, #dropSearch_Lop, #dropSearch_HocKy, #dropSearch_HocPhan, #dropSearch_LopHocPhan").each(function () {
             if ($.fn.select2 && !$(this).hasClass("select2-hidden-accessible")) $(this).select2({ dropdownParent: $(document.body), width: "100%" });
         });
         me.getList_HeDaoTao();
@@ -76,6 +78,10 @@ SoLienLac.prototype = {
         $("#dropSearch_HocPhan").on("change", function () {
             me.hienThongTin();
             me.taiTheoHocPhan();
+        });
+        // Tab Theo dõi học tập: chọn lớp học phần (danh sách SV đăng ký của lớp học phần)
+        $("#dropSearch_LopHocPhan").on("change", function () {
+            me.taiTheoDoi(me.iLanTai);
         });
         me.xoaDuLieu("Chọn lớp và học kỳ để xem sổ liên lạc.");
         me.hienThongTin();
@@ -366,9 +372,18 @@ SoLienLac.prototype = {
         me.hienKy("tabBangDiem", strGV);
 
         me.thongBaoBang("tblTheoDoiHocTap", "Đang tải dữ liệu...");
-        me.goi(me.ACT.THEODOI, tham).then(function (d) {
-            if (iLan === me.iLanTai) me.genTable_TheoDoi(d, !!strHP);
-        }).catch(function (e) { me.baoLoi("tblTheoDoiHocTap", e); });
+        me.goi(me.ACT.LOPHP, tham).then(function (d) {
+            if (iLan !== me.iLanTai) return;
+            me.dtLopHP = d || [];
+            me.genCombo(me.dtLopHP, "dropSearch_LopHocPhan", "MALOP", "Tất cả lớp học phần (" + me.dtLopHP.length + ")", function (nRow, e) {
+                return e.MALOP + " - " + (e.TENHOCPHAN || "") + " (" + (e.SOSINHVIEN || 0) + " SV)";
+            });
+            me.taiTheoDoi(iLan);
+        }).catch(function (e) {
+            me.dtLopHP = [];
+            me.genCombo([], "dropSearch_LopHocPhan", "MALOP", "Tất cả lớp học phần");
+            me.taiTheoDoi(iLan);
+        });
 
         me.thongBaoBang("tblNoiDungGiangDay", "Đang tải dữ liệu...");
         me.goi(me.ACT.NOIDUNG, tham).then(function (d) {
@@ -383,6 +398,21 @@ SoLienLac.prototype = {
         me.goi(me.ACT.BANGDIEM, tham).then(function (d) {
             if (iLan === me.iLanTai) me.genTable_BangDiem(d);
         }).catch(function (e) { me.baoLoi("tblBangDiem", e); });
+    },
+
+    // Theo dõi học tập theo lớp học phần đang chọn (trống = mọi lớp học phần của lớp / học phần)
+    taiTheoDoi: function (iLan) {
+        var me = this;
+        if (!me.coLopHocKy()) return;
+        var strHP = edu.util.getValById('dropSearch_HocPhan');
+        var strLHP = edu.util.getValById('dropSearch_LopHocPhan');
+        var aLHP = me.dtLopHP.find(function (e) { return e.ID === strLHP; });
+        var strTenHP = aLHP ? (aLHP.TENHOCPHAN || "") : (strHP ? me.textCombo("dropSearch_HocPhan").replace(/^\S+\s-\s/, "") : "Tất cả học phần");
+        me.datMeta("tabTheoDoiHocTap", { "MÔN HỌC": strTenHP, "Nhà giáo": me.tenNhaGiao(aLHP ? aLHP.DAOTAO_HOCPHAN_ID : strHP) });
+        me.thongBaoBang("tblTheoDoiHocTap", "Đang tải dữ liệu...");
+        me.goi(me.ACT.THEODOI, { strDaoTao_HocPhan_Id: strHP, strTKB_LopMonHoc_Id: strLHP }).then(function (d) {
+            if (iLan === me.iLanTai && strLHP === edu.util.getValById('dropSearch_LopHocPhan')) me.genTable_TheoDoi(d, !!(strHP || strLHP), aLHP);
+        }).catch(function (e) { me.baoLoi("tblTheoDoiHocTap", e); });
     },
 
     /*------------------------------------------
@@ -477,7 +507,7 @@ SoLienLac.prototype = {
     /*------------------------------------------
     --d.4 Theo dõi học tập: cột ngày (đã chọn học phần = mọi ngày học theo TKB, chưa chọn = ngày có HSSV nghỉ)
     -------------------------------------------*/
-    genTable_TheoDoi: function (d, bTheoHP) {
+    genTable_TheoDoi: function (d, bTheoHP, aLHP) {
         var me = this;
         d = d || {};
         var dtSV = d.rsSinhVien || [], dtCT = d.rsChiTiet || [], dtNgay = d.rsNgay || [];
@@ -494,15 +524,15 @@ SoLienLac.prototype = {
             var k = e.QLSV_NGUOIHOC_ID + "|" + e.NGAY;
             (map[k] = map[k] || []).push(e);
         });
-        var thead = '<tr><th rowspan="2" class="w-tt">TT</th><th rowspan="2" class="w-ten">Họ và tên HSSV</th><th colspan="' + nNgay +
+        var thead = '<tr><th rowspan="2" class="w-tt">TT</th><th rowspan="2" class="w-ma">Mã HSSV</th><th rowspan="2" class="w-ten">Họ và tên HSSV</th><th rowspan="2" class="w-lop">Lớp</th><th colspan="' + nNgay +
             '">' + (bTheoHP ? 'Ngày học' : 'Ngày có HSSV nghỉ') + '</th><th colspan="3">Số giờ nghỉ</th></tr><tr>' +
             (arrNgay.length ? arrNgay.map(function (n) { return '<th class="sll-doc"><span>' + me.esc(n) + '</span></th>'; }).join("") : '<th class="sll-doc"><span></span></th>') +
             '<th class="w-so3">P</th><th class="w-so3">K</th><th class="w-so3">Tổng</th></tr>';
         $("#tblTheoDoiHocTap thead").html(thead);
-        if (!dtSV.length) { me.thongBaoBang("tblTheoDoiHocTap", "Lớp chưa có HSSV."); }
+        if (!dtSV.length) { me.thongBaoBang("tblTheoDoiHocTap", "Lớp học phần chưa có HSSV đăng ký."); }
         else {
             $("#tblTheoDoiHocTap tbody").html(dtSV.map(function (sv, i) {
-                var o = '<tr><td class="c">' + (i + 1) + '</td><td>' + me.esc(sv.HOTEN) + '</td>';
+                var o = '<tr><td class="c">' + (i + 1) + '</td><td class="c">' + me.esc(sv.MASO) + '</td><td>' + me.esc(sv.HOTEN) + '</td><td>' + me.esc(sv.LOPQUANLY) + '</td>';
                 if (!arrNgay.length) o += '<td></td>';
                 arrNgay.forEach(function (n) {
                     var a = map[sv.QLSV_NGUOIHOC_ID + "|" + n];
@@ -519,7 +549,7 @@ SoLienLac.prototype = {
         me.datChip("tabTheoDoiHocTap", me.chip(dtSV.length + " HSSV") + me.chip((bTheoHP ? dtNgay.length + " buổi" : arrNgay.length + " ngày có nghỉ")) +
             me.chip("P · nghỉ có phép: " + me.so(me.tong(dtSV, "SOGIONGHI_P")) + " giờ", "p") +
             me.chip("K · nghỉ không phép: " + me.so(me.tong(dtSV, "SOGIONGHI_K")) + " giờ", "k"));
-        me.datMeta("tabTheoDoiHocTap", { "Lớp": me.textCombo("dropSearch_Lop") });
+        me.datMeta("tabTheoDoiHocTap", { "Lớp": aLHP ? aLHP.MALOP : me.textCombo("dropSearch_Lop") });
     },
 
     /*------------------------------------------

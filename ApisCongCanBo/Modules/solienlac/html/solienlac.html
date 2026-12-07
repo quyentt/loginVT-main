@@ -400,6 +400,11 @@
     .aps-solenlop .sll-bang .w-hoten { width: 160px; }
     .aps-solenlop .sll-bang .w-ghichu { width: 150px; }
     .aps-solenlop .sll-bang .w-ten { width: 200px; text-align: left; }
+    .aps-solenlop .sll-bang .w-ma { width: 90px; }
+    .aps-solenlop .sll-bang .w-lop { width: 120px; }
+    .aps-solenlop .sll-loclhp { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .aps-solenlop .sll-loclhp label { margin: 0; font-weight: 600; color: #334155; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .aps-solenlop .sll-loclhp__o { flex: 1 1 360px; max-width: 560px; min-width: 260px; }
     .aps-solenlop .sll-bang th.w-ten { text-align: center; }
     .aps-solenlop .sll-bang .w-tx { width: 96px; }
 
@@ -815,6 +820,9 @@
                         <!-- ---------- d.4 Tab Theo dõi học tập ---------- -->
                         <div class="tab-pane fade" id="tabTheoDoiHocTap" role="tabpanel"
                             aria-labelledby="tabTheoDoiHocTap-tab">
+                            <div class="sll-loclhp sll-an-khi-in"><label for="dropSearch_LopHocPhan"><i class="fa-light fa-chalkboard-user"></i>Lớp học phần</label>
+                            <div class="sll-loclhp__o"><select id="dropSearch_LopHocPhan" class="form-select select-opt"><option value="">Tất cả lớp học phần</option></select></div>
+                            </div>
                             <div class="sll-thanh sll-an-khi-in"><div class="sll-thanh__trai"><span class="sll-chip"><i class="fa-light fa-users"></i>23 HSSV</span><span class="sll-chip"><i class="fa-light fa-calendar-days"></i>15 buổi</span><span class="sll-chip sll-chip--p"><i class="fa-solid fa-square"></i>P · nghỉ có phép: 40 giờ</span><span class="sll-chip sll-chip--k"><i class="fa-solid fa-square"></i>K · nghỉ không phép: 250 giờ</span></div>
                             <div class="btn-group sll-thanh__nut"><a class="btn btn-outline-success" href="#" id="btnExcel_TheoDoiHocTap"><i class="fa-solid fa-file-excel"></i><span>Xuất Excel</span></a><a class="btn btn-primary" href="#" id="btnIn_TheoDoiHocTap"><i class="fa-solid fa-print"></i><span>In</span></a></div>
                             </div>
@@ -1072,7 +1080,7 @@
         </div>
     </div>
 </div>
-<script src="modules/solienlac/script/solienlac.js?v=1.0.0.4"></script>
+<script src="modules/solienlac/script/solienlac.js?v=1.0.0.5"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['SoLienLac'] = new SoLienLac();
