@@ -19,6 +19,7 @@ ChotTinhPhi.prototype = {
         --Discription: Initial system
         -------------------------------------------*/
         
+        me.getList_CoSoDaoTao(); // [2026-12-07] CMC
         me.getList_HeDaoTao();
         me.getList_KhoaDaoTao();
         me.getList_ThoiGianDaoTao();
@@ -150,7 +151,11 @@ ChotTinhPhi.prototype = {
     req_ChotTinhPhi: function () {
         var me = this;
         var obj_save = {
-            'action': 'TC_HangDoi/TaoHangDoi_ChuyenKeToan_TuDong',
+            'action': 'TC_HangDoi_MH/FSAuCSAvJgUuKB4CKTQ4JC8KJBUuIC8eFTQFLi8m',
+            'func': 'TAICHINH_NHIEMVU_HANGDOI.TaoHangDoi_ChuyenKeToan_TuDong',
+            'iM': edu.system.iM,
+            // [2026-12-07] CMC: loc theo co so dao tao
+            'strDaoTao_CoSoDaTao_Id': edu.util.getValById('dropCoSoDaoTao_CTP'),
             'versionAPI': 'v1.0',
 
             'strTaiChinh_CacKhoanThu_Id': edu.util.getValById('dropKhoanThu_CTP'),
@@ -161,7 +166,7 @@ ChotTinhPhi.prototype = {
             'strTrangThaiNguoiHoc_Id': edu.extend.getCheckedCheckBoxByClassName('ckbDSTrangThaiSV_CTP').toString(),
             'strNguoiThucHien_Id': edu.system.userId,
         };
-        return { action: obj_save.action, versionAPI: obj_save.versionAPI, type: "GET", data: obj_save };
+        return { action: obj_save.action, versionAPI: obj_save.versionAPI, type: "POST", data: obj_save };
     },
     /*------------------------------------------
     --Discription: Chạy qua form tiến trình chung (Corei/processrun.js, edu.process): trang chỉ khai báo danh sách bản ghi
@@ -178,7 +183,7 @@ ChotTinhPhi.prototype = {
     // Điều kiện đang chọn trên màn hình -> dòng "Điều kiện áp dụng" của form và file Excel xuất ra
     _filters: function () {
         return [[
-            { label: "Hệ đào tạo", id: "dropHeDaoTao_CTP" }, { label: "Khóa đào tạo", id: "dropKhoaDaoTao_CTP" },
+            { label: "Cơ sở đào tạo", id: "dropCoSoDaoTao_CTP" }, { label: "Hệ đào tạo", id: "dropHeDaoTao_CTP" }, { label: "Khóa đào tạo", id: "dropKhoaDaoTao_CTP" },
             { label: "Thời gian đào tạo", id: "dropThoiGianDaoTao_CTP" }, { label: "Khoản thu", id: "dropKhoanThu_CTP" },
             { label: "Nghiệp vụ áp dụng", id: "dropNghiepVu_CTP" }
         ]];
@@ -384,6 +389,35 @@ ChotTinhPhi.prototype = {
 	--Discription: [2] ACCESS DB ==> Systemroot HeDaoTao/KhoaDaoTao/ChuongTrinhDaoTao
     --Author:
 	-------------------------------------------*/
+    /*------------------------------------------
+    --Discription: [2026-12-07] CMC - danh sach co so dao tao (Ha Noi / Ho Chi Minh) loc khi chot tinh phi
+    -------------------------------------------*/
+    getList_CoSoDaoTao: function () {
+        var me = this;
+        var obj_list = { 'action': 'KHCT_CoSoDaoTao/LayDanhSach', 'type': 'GET', 'pageIndex': 1, 'pageSize': 10000 };
+        edu.system.makeRequest({
+            success: function (data) {
+                if (data.Success) me.cbGenCombo_CoSoDaoTao(data.Data);
+                else console.log("KHCT_CoSoDaoTao/LayDanhSach: " + data.Message);
+            },
+            error: function (er) { console.log("KHCT_CoSoDaoTao/LayDanhSach (er): " + JSON.stringify(er)); },
+            type: 'GET',
+            action: obj_list.action,
+            contentType: true,
+            data: obj_list,
+            fakedb: []
+        }, false, false, false, null);
+    },
+    cbGenCombo_CoSoDaoTao: function (data) {
+        var obj = {
+            data: data,
+            renderInfor: { id: "ID", parentId: "", name: "TEN", code: "", avatar: "" },
+            renderPlace: ["dropCoSoDaoTao_CTP"],
+            type: "",
+            title: "Tất cả cơ sở đào tạo",
+        };
+        edu.system.loadToCombo_data(obj);
+    },
     getList_HeDaoTao: function () {
         var me = this;
         var obj_HeDT = {
@@ -590,7 +624,11 @@ ChotTinhPhi.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'TC_KetQuaDaTinhPhi_ChuaKiemTra/LayDanhSach',
+            'action': 'TC_TinhPhi_MH/DSA4BRIKJDUQNCAFIBUoLykRKSgeBQoeAik0IAoV',
+            'func': 'PKG_TAICHINH_TINHPHI.LayDSKetQuaDaTinhPhi_DK_ChuaKT',
+            'iM': edu.system.iM,
+            // [2026-12-07] CMC: loc theo co so dao tao
+            'strDaoTao_CoSoDaTao_Id': edu.util.getValById('dropCoSoDaoTao_CTP'),
             'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('dropThoiGianDaoTao_CTP'),
             'strHeDaoTao_Id': edu.util.getValById('dropHeDaoTao_CTP'),
             'strKhoaDaoTao_Id': edu.util.getValById('dropKhoaDaoTao_CTP'),
@@ -603,7 +641,7 @@ ChotTinhPhi.prototype = {
         edu.system.makeRequest({
             success: function (data) {
                 if (data.Success) {
-                    me.genTable_TinChi(data.Data, data.Pager);
+                    me.genTable_TinChi(data.Data, (data.Pager != undefined ? data.Pager : (data.Data ? data.Data.length : 0)));
                 }
                 else {
                     console.log(data.Message);
@@ -775,7 +813,11 @@ ChotTinhPhi.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'TC_KetQuaDaTinhPhi_NC_ChuaKiemTra/LayDanhSach',
+            'action': 'TC_TinhPhi_MH/DSA4BRIKJDUQNCAFIBUoLykRKSgeDwIeAik0IAoV',
+            'func': 'PKG_TAICHINH_TINHPHI.LayDSKetQuaDaTinhPhi_NC_ChuaKT',
+            'iM': edu.system.iM,
+            // [2026-12-07] CMC: loc theo co so dao tao
+            'strDaoTao_CoSoDaTao_Id': edu.util.getValById('dropCoSoDaoTao_CTP'),
             'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('dropThoiGianDaoTao_CTP'),
             'strHeDaoTao_Id': edu.util.getValById('dropHeDaoTao_CTP'),
             'strKhoaDaoTao_Id': edu.util.getValById('dropKhoaDaoTao_CTP'),
@@ -788,7 +830,7 @@ ChotTinhPhi.prototype = {
         edu.system.makeRequest({
             success: function (data) {
                 if (data.Success) {
-                    me.genTable_NienChe(data.Data, data.Pager);
+                    me.genTable_NienChe(data.Data, (data.Pager != undefined ? data.Pager : (data.Data ? data.Data.length : 0)));
                 }
                 else {
                     console.log(data.Message);
