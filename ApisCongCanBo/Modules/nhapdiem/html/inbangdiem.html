@@ -238,6 +238,10 @@
                 </div>
             </div>
 
+            <!-- ===== View 1: Danh sách sinh viên =====
+                 2 view thay chỗ nhau (ẩn/hiện bằng thuộc tính hidden ở khối bao ngoài): KHÔNG .hide() trên .scroll-table-x
+                 vì index.aspx ép `#main-content-wrapper .scroll-table-x { display:flex !important }` -> ẩn không được, bảng nợ môn rơi xuống dưới. -->
+            <div id="zoneView_DSSV">
             <div class="title-is-paging mt-20">
                 <p class="color-dask-blue fw-bold mt-5"><i class="fa-solid fa-users"></i> Danh sách sinh viên</p>
                 <span class="bg-dask-blue text-white px-2 rounded-20px ms-2 fs-13 fw-bold aps-tong"
@@ -251,6 +255,11 @@
                     </label>
                 </div>
                 <div class="ms-auto aps-gap-10 aps-btn-list">
+                    <!-- Nhãn đổi theo "Phạm vi tổng hợp" đang chọn (inbangdiem.js: _capNhatNhan_KQHT); mở View 3 -->
+                    <div id="btnKetQuaHocTap_IBD" class="btn"
+                        title="Xem kết quả học tập của sinh viên theo phạm vi tổng hợp đang chọn (Học kỳ / Năm học / Toàn khóa)">
+                        <i class="fa-solid fa-graduation-cap"></i><span id="lblBtnKetQuaHocTap_IBD">Kết quả học tập theo Học kỳ - Năm học - Toàn khóa</span>
+                    </div>
                     <div class="btn btn-soft-success" id="btnTongHopDuLieu">
                         <i class="fa-solid fa-book-open-reader"></i>Tổng hợp dữ liệu học tập
                     </div>
@@ -262,7 +271,7 @@
                     <i class="fa-solid fa-envelope mr-5"></i>Gửi Email
                 </div>
                     <div id="btnXuatExcel_DSSV" class="btn btn-success"
-                        title="Xuất danh sách theo dữ liệu đang hiển thị (Ctrl+G). Đổi 'Hiển thị' sang số lớn hơn để xuất nhiều dòng hơn."
+                        title="Xuất TOÀN BỘ danh sách theo điều kiện tìm kiếm (không chỉ trang đang xem), chọn lọc thêm trước khi xuất (Ctrl+G)."
                         style="background:#1e8e3e;border-color:#1e8e3e;color:#fff;font-weight:500;">
                         <i class="fa-solid fa-file-excel mr-5" style="color:#fff;"></i>Xuất Excel
                         <kbd style="background:rgba(255,255,255,.22);color:#fff;border:0;padding:3px 6px;border-radius:3px;font-size:11px;margin-left:6px;">Ctrl+G</kbd>
@@ -309,8 +318,34 @@
                     <tfoot></tfoot>
                 </table>
             </div>
+            </div>
+            <!-- ===== end View 1 ===== -->
 
-            <div style="display:none" class="aps-table-select scroll-table-x">
+            <!-- ===== View 2: Danh sách sinh viên còn nợ môn — nút "Danh sách còn nợ môn" mở, thay chỗ View 1 ===== -->
+            <div id="zoneView_NoMon" hidden>
+                <div class="title-is-paging mt-20">
+                    <p class="color-dask-blue fw-bold mt-5"><i class="fa-solid fa-chalkboard-user"></i> Danh sách sinh viên còn nợ môn</p>
+                    <span class="bg-dask-blue text-white px-2 rounded-20px ms-2 fs-13 fw-bold aps-tong" id="lblNoMon_Tong"
+                        title="Số dòng = sinh viên × học phần còn nợ" style="margin-top: 10px !important;"></span>
+                    <span class="ibd-nomon-sub" id="lblNoMon_SoSV"></span>
+                    <div class="ms-auto aps-gap-10 aps-btn-list ibd-nomon-acts">
+                        <div class="ibd-nomon-search">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="txtTimNhanh_NoMon" class="form-control" autocomplete="off"
+                                placeholder="Tìm nhanh: mã số, họ tên, lớp, học phần...">
+                        </div>
+                        <div id="btnQuayLai_DSSV" class="btn btn-outline-secondary" title="Quay lại danh sách sinh viên">
+                            <i class="fa-solid fa-arrow-left mr-5"></i>Danh sách sinh viên
+                        </div>
+                        <div id="btnXuatExcel_NoMon" class="btn btn-success"
+                            title="Xuất Excel danh sách còn nợ môn (Ctrl+G): hộp thoại cho lọc thêm theo lớp, học phần, khối kiến thức, đánh giá, thời gian... trước khi xuất."
+                            style="background:#1e8e3e;border-color:#1e8e3e;color:#fff;font-weight:500;">
+                            <i class="fa-solid fa-file-excel mr-5" style="color:#fff;"></i>Xuất Excel
+                            <kbd style="background:rgba(255,255,255,.22);color:#fff;border:0;padding:3px 6px;border-radius:3px;font-size:11px;margin-left:6px;">Ctrl+G</kbd>
+                        </div>
+                    </div>
+                </div>
+            <div class="aps-table-select scroll-table-x" id="scrollWrap_NoMon">
                 <table class="table table-hover table-bordered table-border" id="tblSinhVienNoMon">
                     <thead>
                         <tr>
@@ -344,6 +379,38 @@
                     <tfoot></tfoot>
                 </table>
             </div>
+            </div>
+            <!-- ===== end View 2 ===== -->
+
+            <!-- ===== View 3: Kết quả học tập theo phạm vi (Học kỳ / Năm học / Toàn khóa) — nút "Kết quả học tập theo ..." mở, thay chỗ View 1.
+                 Hàm pkg_diem_baocao.LayDanhSachHoSoNhieuNganh (cùng hàm danh sách SV) + tham số phạm vi; cột theo mẫu của sếp (giống trang Tra cứu điểm). ===== -->
+            <div id="zoneView_KQHT" hidden>
+                <div class="title-is-paging mt-20">
+                    <p class="color-dask-blue fw-bold mt-5"><i class="fa-solid fa-graduation-cap"></i> <span id="lblKQHT_TieuDe_IBD">Kết quả học tập</span></p>
+                    <span class="bg-dask-blue text-white px-2 rounded-20px ms-2 fs-13 fw-bold aps-tong" id="lblKQHT_Tong_IBD"
+                        style="margin-top: 10px !important;"></span>
+                    <div class="ms-auto aps-gap-10 aps-btn-list ibd-kqht-acts">
+                        <div id="btnQuayLai_DSSV_KQHT" class="btn btn-outline-secondary" title="Quay lại danh sách sinh viên">
+                            <i class="fa-solid fa-arrow-left mr-5"></i>Danh sách sinh viên
+                        </div>
+                        <div id="btnXuatExcel_KQHT" class="btn btn-success"
+                            title="Xuất TOÀN BỘ kết quả học tập theo điều kiện đang xem (không chỉ trang hiện tại), chọn lọc thêm trước khi xuất (Ctrl+G)."
+                            style="background:#1e8e3e;border-color:#1e8e3e;color:#fff;font-weight:500;">
+                            <i class="fa-solid fa-file-excel mr-5" style="color:#fff;"></i>Xuất Excel
+                            <kbd style="background:rgba(255,255,255,.22);color:#fff;border:0;padding:3px 6px;border-radius:3px;font-size:11px;margin-left:6px;">Ctrl+G</kbd>
+                        </div>
+                    </div>
+                </div>
+                <div class="ibd-kqht-dieukien" id="lblKQHT_DieuKien_IBD"></div>
+                <!-- thanh phân trang (Core chèn trước/sau bảng, tức bên trong khung cuộn) được JS đưa ra ngoài khung -->
+                <div class="aps-table-select" id="scrollWrap_KQHT">
+                    <table class="table table-hover table-bordered table-border" id="tblKQHT_IBD">
+                        <thead></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- ===== end View 3 ===== -->
         </div>
     </div>
     <!-- end đăng ký nguyện vọng -->
@@ -553,7 +620,56 @@
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body" id="zone_bangdiem"></div>
+            <div class="modal-body">
+                <div class="row">
+                    <!-- Hộp Tổng điểm: chọn phạm vi Toàn khóa / Năm học / Học kỳ (nạp bằng inbangdiem.js: genHtml_TongDiem) -->
+                    <div class="col-12 col-md-3 mb-3">
+                        <div class="box-tongdiem box-scores box-total-scores p-0 border" style="border-radius: 12px !important; overflow: hidden;">
+                            <div class="block-label light-gray-bg text-dark">
+                                <i class="fas fa-file-spreadsheet"></i>
+                                <span>Tổng điểm</span>
+                            </div>
+                            <div class="tongdiem-phamvi" style="padding: 8px 12px 6px;">
+                                <select id="selTongDiem_PhamVi" class="form-select form-select-sm" aria-label="Phạm vi tổng điểm" title="Phạm vi tổng hợp điểm">
+                                    <option value="TOANKHOA">Toàn khóa</option>
+                                </select>
+                                <select id="selTongDiem_Ky" class="form-select form-select-sm" style="display: none; margin-top: 6px;" aria-label="Chọn năm học hoặc học kỳ"></select>
+                            </div>
+                            <ul class="list-unstyled mb-0">
+                                <li>
+                                    <span class="subject">Tổng số tín chỉ chương trình</span>
+                                    <span id="lblTongTinChiCTDT"></span>
+                                </li>
+                                <li>
+                                    <span class="subject">Tổng số tín chỉ đã học</span>
+                                    <span id="lblTongTinChi"></span>
+                                </li>
+                                <li>
+                                    <span class="subject">Tổng số tín chỉ đã tích lũy</span>
+                                    <span id="lblTichLuy"></span>
+                                </li>
+                                <li>
+                                    <span class="subject">Điểm trung bình hệ 10</span>
+                                    <span id="lblTrungBinh10"></span>
+                                </li>
+                                <li>
+                                    <span class="subject">Điểm trung bình hệ 4</span>
+                                    <span id="lblTrungBinh4"></span>
+                                </li>
+                                <li>
+                                    <span class="subject">Điểm trung bình tích lũy hệ 10</span>
+                                    <span id="lblTichLuy10"></span>
+                                </li>
+                                <li>
+                                    <span class="subject">Điểm trung bình tích lũy hệ 4</span>
+                                    <span id="lblTichLuy4"></span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-9" id="zone_bangdiem"></div>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -1489,7 +1605,8 @@
 </div>
 
 <!-- ---------Script------- -->
-<!-- XLSX (SheetJS) - phục vụ Xuất Excel DSSV. Load 1 lần, idempotent. -->
+<!-- ẨN: XLSX (SheetJS) nạp CDN — chỉ phục vụ bản Xuất Excel DSSV cũ (trang đang xem). Nút Xuất Excel nay dùng chung
+     edu.exporter (Corei/exportexcel.js, inbangdiem.js tự nạp) nên không cần nữa. Giữ code để mở lại khi cần.
 <script>
     (function loadXLSX_InBangDiem() {
         if (typeof XLSX !== 'undefined') return;
@@ -1510,7 +1627,8 @@
         tryNext();
     })();
 </script>
-<script src="modules/nhapdiem/script/inbangdiem.js?v=1.0.0.4"></script>
+-->
+<script src="modules/nhapdiem/script/inbangdiem.js?v=1.0.0.10"></script>
 <script src="modules/nhapdiem/script/chuongtrinhhoc.js?v=1.0.0.2"></script>
 <script type="text/javascript">
     var main_doc = {};
@@ -1710,7 +1828,138 @@
         font-size: 15px;
     }
 
+    /* ===== View "Danh sách còn nợ môn" (scoped #zoneView_*) — 2 view thay chỗ nhau ===== */
+    #zoneView_DSSV[hidden],
+    #zoneView_NoMon[hidden],
+    #zoneView_KQHT[hidden] {
+        display: none !important;
+    }
+    #zoneView_DSSV,
+    #zoneView_NoMon,
+    #zoneView_KQHT {
+        scroll-margin-top: 80px; /* scrollIntoView chừa thanh menu trên */
+    }
+
+    /* ===== View 3 "Kết quả học tập theo phạm vi" ===== */
+    #btnKetQuaHocTap_IBD {
+        background: rgba(102, 16, 242, 0.08) !important;
+        color: #5b21b6 !important;
+        border: 1px solid rgba(102, 16, 242, 0.3) !important;
+        font-weight: bold !important;
+    }
+    #btnKetQuaHocTap_IBD:hover {
+        background: #6d28d9 !important;
+        color: #fff !important;
+    }
+    #btnKetQuaHocTap_IBD i {
+        margin-right: 6px;
+    }
+    #zoneView_KQHT .ibd-kqht-acts {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    #zoneView_KQHT .ibd-kqht-dieukien {
+        margin: 2px 0 8px;
+        font-size: 13px;
+        font-style: italic;
+        color: #475569;
+    }
+    /* Khung tự cuộn 2 chiều: tiêu đề 2 tầng dính trên, thanh cuộn ngang luôn trong tầm nhìn.
+       clear:both phòng thanh phân trang (đặt ngay trên) có khối float -> khối overflow bị co về rộng 0 */
+    #zoneView_KQHT #scrollWrap_KQHT {
+        clear: both;
+        max-height: calc(100vh - 220px);
+        min-height: 200px;
+        overflow: auto !important;
+    }
+    #tblKQHT_IBD {
+        margin-bottom: 0 !important;
+    }
+    #tblKQHT_IBD > thead {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+    }
+    #tblKQHT_IBD > thead > tr > th {
+        background-color: #f8fafc;
+        white-space: nowrap;
+        vertical-align: middle;
+        text-align: center;
+        box-shadow: inset 0 -1px 0 #d6dce8;
+    }
+    #tblKQHT_IBD > tbody > tr > td {
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+    #zoneView_NoMon .ibd-nomon-sub {
+        margin: 10px 0 0 10px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #475569;
+    }
+    #zoneView_NoMon .ibd-nomon-acts {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    #zoneView_NoMon .ibd-nomon-search {
+        position: relative;
+        width: 300px;
+        max-width: 100%;
+    }
+    #zoneView_NoMon .ibd-nomon-search i {
+        position: absolute;
+        top: 50%;
+        left: 11px;
+        transform: translateY(-50%);
+        font-size: 13px;
+        color: #94a3b8;
+        pointer-events: none;
+    }
+    #zoneView_NoMon .ibd-nomon-search input {
+        height: 36px;
+        padding-left: 32px !important;
+        font-size: 14px;
+        font-weight: 600;
+        color: #0f172a;
+    }
+    #zoneView_NoMon .ibd-nomon-search input::placeholder {
+        font-weight: 500;
+        color: #64748b;
+    }
+    /* Bảng cuộn trong khung: tiêu đề 2 dòng dính trên, thanh cuộn ngang luôn trong tầm nhìn (không phải kéo hết ~nghìn dòng mới tới) */
+    #zoneView_NoMon #scrollWrap_NoMon {
+        max-height: calc(100vh - 200px);
+        min-height: 260px;
+        overflow: auto !important;
+    }
+    #tblSinhVienNoMon > thead > tr > th {
+        position: sticky;
+        z-index: 3;
+        white-space: nowrap;
+        vertical-align: middle;
+        box-shadow: inset 0 -1px 0 #d6dce8;
+    }
+    #tblSinhVienNoMon > thead > tr > th:not(.bg-f8) {
+        background-color: #fff;
+    }
+    #tblSinhVienNoMon > thead > tr:first-child > th {
+        top: 0;
+    }
+    #tblSinhVienNoMon > thead > tr:nth-child(2) > th {
+        top: var(--ibd-nomon-h1, 37px);
+    }
+    /* 1 dòng / bản ghi (không xuống dòng) để xem được nhiều dòng; bảng rộng thì cuộn ngang trong khung */
+    #tblSinhVienNoMon > tbody > tr > td {
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
     @media (max-width: 767px) {
+        #zoneView_NoMon .ibd-nomon-search { width: 100%; }
         #myModal_KetQuaDangKy .modal-header .modal-title { flex: 1 1 0 !important; order: 1; }
         #myModal_KetQuaDangKy .modal-header .btn-close { order: 2; }
         #myModal_KetQuaDangKy .ibd-kqdk-time { flex: 1 1 100%; order: 3; }

@@ -1,4 +1,4 @@
-﻿/*----------------------------------------------
+/*----------------------------------------------
 --Author: 
 --Phone: 
 --Date of created: 
@@ -109,55 +109,65 @@ LuongDuocNhanKhac.prototype = {
         $("[id$=chkSelectAll_DuocNhanKhac]").on("click", function () {
             edu.util.checkedAll_BgRow(this, { table_id: "tblDuocNhanKhac" });
         });
-        $("#btnXoaDuocNhanKhac").click(function () {
+        $("#btnXoaDuocNhanKhac").click(function (e) {
+            e.preventDefault();
             var arrChecked_Id = edu.util.getArrCheckedIds("tblDuocNhanKhac", "checkHS");
             if (arrChecked_Id.length == 0) {
                 edu.system.alert("Vui lòng chọn đối tượng cần xóa?");
                 return;
             }
-            edu.system.confirm("Bạn có chắc chắn xóa dữ liệu không?");
-            $("#btnYes").click(function (e) {
+            edu.system.confirm("Bạn có chắc chắn xóa " + arrChecked_Id.length + " bản ghi đã chọn không?");
+            $("#btnYes").off("click").on("click", function (ev) {
                 $('#myModalAlert').modal('hide');
                 edu.system.alert('<div id="zoneprocessXXXX"></div>');
                 edu.system.genHTML_Progress("zoneprocessXXXX", arrChecked_Id.length);
                 for (var i = 0; i < arrChecked_Id.length; i++) {
                     me.delete_DuocNhanKhac(arrChecked_Id[i]);
                 }
-                //setTimeout(function () {
-                //    me.getList_DuocNhanKhac();
-                //}, 1000);
             });
         });
 
-        $("#btnSinhLaiSoChungTu").click(function () {
+        $("#btnSinhLaiSoChungTu").click(function (e) {
+            e.preventDefault();
             var arrChecked_Id = edu.util.getArrCheckedIds("tblDuocNhanKhac", "checkHS");
             if (arrChecked_Id.length == 0) {
                 edu.system.alert("Vui lòng chọn đối tượng?");
                 return;
             }
             var bcheck = false;
-            arrChecked_Id.forEach(e => {if (me.dtNhanSu.find(ele => ele.ID === e).SOCHUNGTU) { bcheck = true; return; } });
+            arrChecked_Id.forEach(e => { var r = me.dtNhanSu.find(ele => ele.ID === e); if (r && r.SOCHUNGTU) { bcheck = true; } });
             edu.system.confirm(bcheck ? "Bạn có chắc chắn muốn tạo lại số không?" : "Bạn có chắc chắn muốn tạo số mới không?");
-            $("#btnYes").click(function (e) {
+            $("#btnYes").off("click").on("click", function (ev) {
+                $('#myModalAlert').modal('hide');
                 edu.system.alert('<div id="zoneprocessXXXX"></div>');
                 edu.system.genHTML_Progress("zoneprocessXXXX", arrChecked_Id.length);
                 arrChecked_Id.forEach(e => me.save_SinhLaiSoChungTu(me.dtNhanSu.find(ele => ele.ID === e)));
             });
         });
-        $("#btnSinhChungTu").click(function () {
+        $("#btnSinhChungTu").click(function (e) {
+            e.preventDefault();
             edu.system.confirm("Bạn có muốn sinh số chứng từ không?");
-            $("#btnYes").click(function (e) {
-                me.save_SinhChungTu()
+            $("#btnYes").off("click").on("click", function (ev) {
+                $('#myModalAlert').modal('hide');
+                me.save_SinhChungTu();
             });
         });
-        $("#zoneEdit").delegate("#txtSoTien", "keyup", function (e) {
-            var x = $("#txtSoTien").val().replace(/,/g, "");
-            $("#txtSoTien").val(edu.util.formatCurrency(x));
+        $("#zoneEdit").delegate("#txtSoTien, #txtThueThuNhap", "keyup", function (e) {
+            var $el = $(this);
+            $el.val(edu.util.formatCurrency($el.val().replace(/,/g, "")));
+        });
+        $("#zoneEdit_NhanSu_LuongDuocNhanKhac").delegate("#txtNS_SoTien, #txtNS_ThueThuNhap", "keyup", function (e) {
+            var $el = $(this);
+            $el.val(edu.util.formatCurrency($el.val().replace(/,/g, "")));
         });
         $("#tblInput_GiangVien").delegate(".inputsotien", "keyup", function (e) {
             var point = $(this);
             point.val(edu.util.formatCurrency(point.val().replace(/,/g, "")));
             me.show_TongTien("tblInput_GiangVien");
+        });
+        $("#tblInput_GiangVien").delegate(".inputthue", "keyup", function (e) {
+            var point = $(this);
+            point.val(edu.util.formatCurrency(point.val().replace(/,/g, "")));
         });
         $("#tblDuocNhanKhac").delegate(".btnEdit", "click", function () {
             var strId = this.id;
@@ -381,18 +391,14 @@ LuongDuocNhanKhac.prototype = {
             success: function (data) {
                 if (data.Success) {
                     edu.system.alert("Cập nhật thành công!");
-                    me.getList_DuocNhanKhac();
+                    me.toggle_batdau();
                 }
                 else {
                     edu.system.alert(obj_save.action + " (er): " + data.Message);
                 }
-                
-                edu.system.start_Progress("progess_DuocNhan", me.toggle_batdau);
             },
             error: function (er) {
-                
                 edu.system.alert(obj_save.action + " (er): " + er);
-                edu.system.start_Progress("progess_DuocNhan", me.toggle_batdau);
             },
             type: "POST",
             action: obj_save.action,
@@ -683,13 +689,28 @@ LuongDuocNhanKhac.prototype = {
             me.dLuong = edu.util.returnZero(data[0].TONGLUONG_THUNHAPKHAC);
             me.dThue = edu.util.returnZero(data[0].TONGTHUE_TNCN);
         }
-        console.log(1111);
+        me.renderTongLuong();
+        /*III. Callback*/
+    },
+    renderTongLuong: function () {
+        var me = this;
         if (me.dLuong > 0 || me.dThue > 0) {
-            $("#zoneLuong").html('<h2>Tổng lương và thu nhập khác: <span class="color-active">' + edu.util.formatCurrency(me.dLuong) + '</span> - Tổng thuế TNCN:<span class="color-warning">' + edu.util.formatCurrency(me.dThue) + '</span> </h2>');
+            var html = '<div class="ldnk-stats">'
+                + '<div class="ldnk-stat ldnk-stat-blue">'
+                + '  <div class="ldnk-stat-ico"><i class="fa fa-money"></i></div>'
+                + '  <div><div class="ldnk-stat-lbl">Tổng lương và thu nhập khác</div>'
+                + '  <div class="ldnk-stat-val">' + edu.util.formatCurrency(me.dLuong) + ' <span class="ldnk-stat-unit">đ</span></div></div>'
+                + '</div>'
+                + '<div class="ldnk-stat ldnk-stat-amber">'
+                + '  <div class="ldnk-stat-ico"><i class="fa fa-percent"></i></div>'
+                + '  <div><div class="ldnk-stat-lbl">Tổng thuế TNCN</div>'
+                + '  <div class="ldnk-stat-val">' + edu.util.formatCurrency(me.dThue) + ' <span class="ldnk-stat-unit">đ</span></div></div>'
+                + '</div>'
+                + '</div>';
+            $("#zoneLuong").html(html);
         } else {
             $("#zoneLuong").html('');
         }
-        /*III. Callback*/
     },
     editForm_NhanSu_DuocNhanKhac: function (data) {
         var me = this;
@@ -839,8 +860,8 @@ LuongDuocNhanKhac.prototype = {
         html += "<td class='td-center'><img class='table-img' src='" + valHinhAnh + "'></td>";
         html += "<td class='td-left'><span>" + valHoTen + "</span> - <span>" + valMa + "</span></td>";
         html += "<td><input class='form-control inputsotien' id='txtSoTien_" + strNhanSu_Id + "' value='" + edu.util.getValById("txtSoTien") + "'/></td>";
-        html += "<td><input class='form-control inputsotien' id='txtThueThuNhap_" + strNhanSu_Id + "' value='" + edu.util.getValById("txtThueThuNhap") + "'/></td>";
-        html += "<td><input class='form-control inputsotien' id='txtNoiDung_" + strNhanSu_Id + "' value='" + edu.util.getValById("txtNoiDung") + "'/></td>";
+        html += "<td><input class='form-control inputthue' id='txtThueThuNhap_" + strNhanSu_Id + "' value='" + edu.util.getValById("txtThueThuNhap") + "'/></td>";
+        html += "<td><input class='form-control' id='txtNoiDung_" + strNhanSu_Id + "' value='" + edu.util.getValById("txtNoiDung") + "'/></td>";
         html += "<td class='td-center'><a id='remove_nhansu" + strNhanSu_Id + "' class='btnDeletePoiter poiter'><i class='fa fa-trash'></i></a></td>";
         html += "</tr>";
         //4. fill into tblNhanSu
@@ -860,7 +881,8 @@ LuongDuocNhanKhac.prototype = {
         var dTong = 0;
         var x = $("#" + strTableId + " td .inputsotien");
         for (var i = 0; i < x.length; i++) {
-            dTong += parseInt($(x[i]).val().replace(/,/g, ""));
+            var n = parseInt(($(x[i]).val() || "0").replace(/,/g, ""), 10);
+            if (!isNaN(n)) dTong += n;
         }
         $("#txtTongTien").html(edu.util.formatCurrency(dTong));
     },
@@ -1191,12 +1213,7 @@ LuongDuocNhanKhac.prototype = {
             me.dLuong += edu.util.returnZero(data[0].TONGLUONG_THUNHAPKHAC);
             me.dThue += edu.util.returnZero(data[0].TONGTHUE_TNCN);
         }
-        console.log(2222);
-        if (me.dLuong > 0 || me.dThue > 0) {
-            $("#zoneLuong").html('<h2>Tổng lương và thu nhập khác: <span class="color-active">' + edu.util.formatCurrency(me.dLuong) + '</span> - Tổng thuế TNCN:<span class="color-warning">' + edu.util.formatCurrency(me.dThue) + '</span> </h2>');
-        } else {
-            $("#zoneLuong").html('');
-        }
+        me.renderTongLuong();
         /*III. Callback*/
     },
 }

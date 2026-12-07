@@ -146,6 +146,11 @@
                         <div class="col-sm-12 item-search dropdown-100 mb-5">
                             <div class="dropdown w-100 mr-0" id="zonebtnTHS_Import"></div>
                         </div>
+                        <div class="col-sm-12 item-search mb-5">
+                            <button type="button" id="btnDMHS_Mo" class="btn btn-primary w-100" title="Xem và xuất Excel danh mục hồ sơ đầu vào của toàn bộ sinh viên trong kế hoạch: lọc theo khóa, ngành, lớp">
+                                <i class="fa-solid fa-table-list me-1"></i> Danh mục hồ sơ đầu vào
+                            </button>
+                        </div>
                     </div>
                     <div class="clear"></div>
                     <div class="input-group">
@@ -198,6 +203,12 @@
                                         <td class="td-right aps-form-lable col-lg-2  pr10"> Ngày sinh</td>
                                         <td class="td-left">: <span class="ml-5" id="lblNgaySinh_ThuHoSo">_/_/_</span>
                                         </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="td-left  aps-form-lable col-lg-3">Mã sinh viên</td>
+                                        <td class="td-left">: <span class="ml-5 bold" id="lblMaSinhVien_ThuHoSo"></span></td>
+                                        <td class="td-right  aps-form-lable  col-lg-2  pr10"> Lớp</td>
+                                        <td class="td-left">: <span class="ml-5 bold" id="lblLop_ThuHoSo"></span></td>
                                     </tr>
                                     <tr>
                                         <td class="td-left  aps-form-lable col-lg-3">SBD</td>
@@ -527,7 +538,8 @@
     </div>
 </div>
 <!-- page script -->
-<script src="/modules/thuhoso/scripts/thuhosonew.js?v=1.0.2.7"></script>
+<script src="/modules/thuhoso/scripts/thuhosonew.js?v=1.0.2.8"></script>
+<script src="/modules/thuhoso/scripts/danhmuchoso.js?v=1.0.0.1"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['ThuHoSo'] = new ThuHoSo();

@@ -311,27 +311,39 @@ LichGiang.prototype = {
             //$("#lblHocPhan").html('<b>Học phần: ' + objLich.TENHOCPHAN + '</b> <span class="color-66">&ensp; - &ensp; ' + me.returnTwo(objLich.GIOBATDAU) + ':' + me.returnTwo(objLich.PHUTBATDAU) + ' - ' + me.returnTwo(objLich.GIOKETTHUC) + ':' + me.returnTwo(objLich.PHUTKETTHUC) + ' (Tiết ' + edu.util.returnEmpty(objLich.TIETBATDAU) + '-' + edu.util.returnEmpty(objLich.TIETKETTHUC) + ')</span>');
             me.getList_KhoiTaoDoiLich(objLich);
         });
+        // [2026-11-19] Thẻ thấp (1-2 tiết) không đủ chỗ => rê chuột vào thì thẻ GIÃN TẠI CHỖ cho hiện đủ lớp/phòng/cảm xúc
+        // (CSS .task-expanded trong lichgiang.html), rời chuột thì thu về. Thay cho popover cũ: popover lấy tiêu đề từ
+        // thuộc tính title của thẻ (đang chứa JSON hỏng) nên chỉ hiện đúng ký tự "{", phần nội dung không hiện.
         $("#datebody").delegate('.task-1', 'mouseenter', function (e) {
             e.stopImmediatePropagation();
             var point = this;
-            //console.log(point.clientHeight)
-            //console.log(point.scrollHeight)
-            let element = $(point).find(".task-description")[0];
-            //console.log($(point).find(".task-description")[0].clientHeight)
-            //console.log($(point).find(".task-description")[0].scrollHeight)
-            if (element.scrollHeight <= element.clientHeight) return;
-            var row = $(point).parent().html().replace('class="task-header"', '');
-            row = row.substring(0, row.indexOf('<div class="eval"'))
-            $(point).popover({
-                container: 'body',
-                content: row,
-                trigger: 'hover',
-                html: true,
-                placement: 'right',
-            });
-            $(point).popover('show');
-            //me.popover_HSDoiTuong(id, point);
+            var element = $(point).find(".task-description")[0];
+            var bThieuCho = $(point).hasClass("task-compact") || $(point).hasClass("task-tran")
+                || (element && element.scrollHeight > element.clientHeight + 1);
+            if (!bThieuCho) return;
+            point.style.minHeight = point.offsetHeight + "px"; // giãn ra chứ không bao giờ co nhỏ hơn khung giờ thật
+            $(point).addClass("task-expanded");
         });
+        $("#datebody").delegate('.task-1', 'mouseleave', function () {
+            $(this).removeClass("task-expanded");
+            this.style.minHeight = "";
+        });
+        //$("#datebody").delegate('.task-1', 'mouseenter', function (e) {
+        //    e.stopImmediatePropagation();
+        //    var point = this;
+        //    let element = $(point).find(".task-description")[0];
+        //    if (element.scrollHeight <= element.clientHeight) return;
+        //    var row = $(point).parent().html().replace('class="task-header"', '');
+        //    row = row.substring(0, row.indexOf('<div class="eval"'))
+        //    $(point).popover({
+        //        container: 'body',
+        //        content: row,
+        //        trigger: 'hover',
+        //        html: true,
+        //        placement: 'right',
+        //    });
+        //    $(point).popover('show');
+        //});
 
         $("#btnGuiYeuCau").click(function () {
             me.save_DoiLich();
@@ -380,7 +392,8 @@ LichGiang.prototype = {
             var strSV_Id = strid.substring(6);
             var ele = $("#chkSelect" + strSV_Id);
             var checked_status = false;
-            if (point.val() != "") {
+            // [2026-11-12] point là phần tử DOM => point.val() ném "point.val is not a function" (khách chụp F12); phải bọc $()
+            if ($(point).val() != "") {
                 checked_status = true;
             }
             $(ele).attr('checked', checked_status);
@@ -562,8 +575,32 @@ LichGiang.prototype = {
         var objLich = me.dtLichHoc.find(function (e) { return e.ID === strId; });
         if (!objLich) return;
         me.strLichHoc_Id = strId;
+        // [2026-11-04] Dùng modal "Yêu cầu đổi lịch" MỚI (lưới tuần chọn thời gian, lọc phòng, kiểm tra từng ô) — dùng chung với trang Lịch giảng đường.
+        // Chưa nạp đủ file dùng chung (doilich_modal.js + lichgiangnhieuphonghoc.js) thì quay về modal cũ để chức năng không chết.
+        if (typeof LichGiangNhieuPhong !== 'undefined' && typeof DoiLichModal !== 'undefined') {
+            me.moDoiLichMoi(objLich);
+            return;
+        }
+        // Modal cũ (#modalDoiLich) — giữ lại làm đường lui:
         $("#modalDoiLich").modal("show");
         me.getList_KhoiTaoDoiLich(objLich);
+    },
+    // Modal đổi lịch mới: lần đầu bấm thì nạp giao diện + sự kiện + danh mục tòa/phòng (initDoiLichRieng) rồi mới mở; các lần sau mở ngay.
+    // Gửi yêu cầu xong → làm mới bảng "yêu cầu đổi lịch" của trang này (getList_DoiLich) như modal cũ.
+    moDoiLichMoi: function (objLich) {
+        var me = this;
+        var fnMo = function (obj) {
+            me.doiLichMoi.fnSauKhiGuiDoiLich = function () { me.getList_DoiLich(); };
+            me.doiLichMoi.moDoiLich(obj, null);
+        };
+        if (me.doiLichMoi && me.doiLichMoiSan) { fnMo(objLich); return; }
+        me.doiLichCho = objLich;              // bấm liên tiếp lúc đang nạp: chỉ mở buổi bấm sau cùng
+        if (me.doiLichMoi) return;
+        me.doiLichMoi = new LichGiangNhieuPhong();
+        me.doiLichMoi.initDoiLichRieng(function () {
+            me.doiLichMoiSan = true;
+            fnMo(me.doiLichCho);
+        });
     },
 
     /*------------------------------------------
@@ -823,8 +860,10 @@ LichGiang.prototype = {
         var objLich = me.dtLichHoc.find(e => e.ID === me.strLichHoc_Id);
 
         var obj_list = {
-            'action': 'NS_ThongTinCanBo/LayDSDangKyHoc_2',
-            'type': 'GET',
+            'action': 'NS_ThongTinCanBo_MH/DSA4BRIFIC8mCjgJLiIecwPP',
+            'func': 'PKG_CONGTHONGTINCANBO.LayDSDangKyHoc_2',
+            'iM': edu.system.iM,
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strNgayGhiNhan': objLich.NGAYHOC,
             'dGio': objLich.GIOBATDAU,
@@ -853,7 +892,7 @@ LichGiang.prototype = {
 
                 edu.system.alert(JSON.stringify(er), "w");
             },
-            type: 'GET',
+            type: 'POST',
             action: obj_list.action,
 
             contentType: true,
@@ -1032,11 +1071,14 @@ LichGiang.prototype = {
             var iTop = e.GIOKETTHUC * 60 + e.PHUTKETTHUC - e.GIOBATDAU*60 - e.PHUTBATDAU;
 
             // iTop = chiều cao thẻ (px, 1 phút = 1px). Thẻ < 70px (1 tiết) không đủ chỗ cho hàng giờ riêng => .task-compact (xem CSS)
-            html += '<div class="task task-1 btnLichHoc' + (iTop < 70 ? ' task-compact' : '') + '" id="' + e.ID + '" style="top:' + e.PHUTBATDAU + 'px; height: ' + iTop + 'px; background-color: ' + strMauNen + '; cursor: pointer" title="' + JSON.stringify(arrLopHocPhanMau.find(ele => ele.ID == e.IDLOPHOCPHAN)) +'">';
+            // [2026-11-19] Bỏ title="JSON màu" (code debug sót): dấu " trong JSON làm vỡ thuộc tính => tooltip/popover chỉ hiện "{"
+            html += '<div class="task task-1 btnLichHoc' + (iTop < 70 ? ' task-compact' : '') + '" id="' + e.ID + '" style="top:' + e.PHUTBATDAU + 'px; height: ' + iTop + 'px; background-color: ' + strMauNen + '; cursor: pointer">';
             html += '<div class="task-header">';
             html += '<div class="text">';
             html += '<div class="title" title="' + String(e.TENHOCPHAN).replace(/"/g, '&quot;') + '">' + e.TENHOCPHAN + '</div>';
-            html += '<div class="task-date">' + me.returnTwo(e.GIOBATDAU) + ':' + me.returnTwo(e.PHUTBATDAU) + ' - ' + me.returnTwo(e.GIOKETTHUC) + ':' + me.returnTwo(e.PHUTKETTHUC) + ' (Tiết ' + edu.util.returnEmpty(e.TIETBATDAU) + '-' + edu.util.returnEmpty(e.TIETKETTHUC) + ')</div>';
+            // Buổi không có tiết (vd lịch thi) thì không in "(Tiết -)"
+            var strTiet = (e.TIETBATDAU || e.TIETKETTHUC) ? ' (Tiết ' + edu.util.returnEmpty(e.TIETBATDAU) + '-' + edu.util.returnEmpty(e.TIETKETTHUC) + ')' : '';
+            html += '<div class="task-date">' + me.returnTwo(e.GIOBATDAU) + ':' + me.returnTwo(e.PHUTBATDAU) + ' - ' + me.returnTwo(e.GIOKETTHUC) + ':' + me.returnTwo(e.PHUTKETTHUC) + strTiet + '</div>';
             html += '</div>';
             // [2026-10-09] 1 nút "⋮" mở menu (Xem các buổi điểm danh / Yêu cầu đổi lịch) thay cho 2 icon sát nhau — tránh bấm nhầm.
             // Bản cũ (2 icon) comment lại bên dưới để mở lại khi cần (kèm khối CSS đã comment trong lichgiang.html).
@@ -1063,6 +1105,12 @@ LichGiang.prototype = {
             html += '</div>';
             html += '</div>';
             $("#datebody #h" + e.NGAYHOC.replace(/\//g, '') + e.GIOBATDAU).append(html);
+        });
+        // [2026-11-19] Thẻ có thân không chứa hết chữ (thường là 2 tiết): đánh dấu .task-tran => lúc nghỉ tạm ẩn cụm cảm xúc
+        // (nó nằm đè lên đuôi tên lớp) và thu dòng chữ; rê chuột vào thì giãn ra hiện đủ (xem CSS trong lichgiang.html)
+        $("#datebody .task-1").each(function () {
+            var d = $(this).find(".task-description")[0];
+            if (d && d.scrollHeight > d.clientHeight + 1) $(this).addClass("task-tran");
         });
 
         if (data.length > 0) {
@@ -1232,6 +1280,71 @@ LichGiang.prototype = {
         else return iDay;
     },
 
+    /*------------------------------------------
+    --2026-11-04: Chống "bấm nút mà không báo gì" (khách báo ở nút "Lưu điểm danh tự động").
+    --Nguyên nhân gốc (xem systemroot.js): edu.system.alert(null/undefined) bỏ qua âm thầm; nhánh error cũ gọi
+    --alertOnModal({}) nhưng không có #notify nên cũng không hiện gì; response rỗng thì makeRequest không gọi
+    --success lẫn error; không tìm thấy buổi học thì objLich.* ném TypeError trước cả khi gửi request.
+    --Các hàm dưới bảo đảm MỌI nhánh đều có thông báo cho người dùng.
+    -------------------------------------------*/
+    layBuoiDangChon: function () {
+        var me = this;
+        var objLich = me.dtLichHoc.find(function (e) { return e.ID === me.strLichHoc_Id; });
+        if (!objLich) {
+            edu.system.alert("Không xác định được buổi học đang chọn. Vui lòng đóng cửa sổ rồi chọn lại buổi học.", "w");
+        }
+        return objLich;
+    },
+    thongBaoLoi: function (er) {
+        var strMa = (er && er.status) ? " (mã " + er.status + ")" : "";
+        edu.system.alert("Không thực hiện được do lỗi kết nối máy chủ" + strMa + ". Vui lòng thử lại.", "w");
+    },
+    // Gọi API thao tác (lưu / gửi yêu cầu): thành công, thất bại (kể cả Message rỗng), lỗi mạng, response rỗng đều có thông báo.
+    // [2026-11-12] strNut/strDangChay (tùy chọn): trong lúc chờ máy chủ, nút bấm hiện spinner + chữ "Đang..." và bị khóa.
+    //   Lý do: spinner chung #overlay (index.aspx, z-index 2051) nằm DƯỚI modal (.modal.show 10055) nên mở modal là không thấy
+    //   => khách bấm "Lưu điểm danh tự động" thấy im lặng, tưởng không chạy, refresh trước khi máy chủ trả kết quả.
+    goiThaoTac: function (obj_save, strThanhCong, fnThanhCong, strNut, strDangChay) {
+        var me = this;
+        var bDaPhanHoi = false;
+        var $nut = strNut ? $(strNut) : $();
+        if ($nut.length) {
+            if ($nut.data("dangChay")) return; // đang chờ máy chủ => bỏ qua lần bấm thêm (tránh gửi trùng)
+            $nut.data("dangChay", true).data("htmlGoc", $nut.html())
+                .prop("disabled", true).addClass("dang-xu-ly").attr("aria-busy", "true")
+                .html('<i class="fas fa-spinner fa-spin"></i><span>' + (strDangChay || "Đang xử lý...") + '</span>');
+        }
+        var fnTraNut = function () {
+            if (!$nut.length) return;
+            $nut.html($nut.data("htmlGoc")).prop("disabled", false).removeClass("dang-xu-ly").removeAttr("aria-busy")
+                .removeData("dangChay").removeData("htmlGoc");
+        };
+        edu.system.makeRequest({
+            success: function (data) {
+                bDaPhanHoi = true;
+                if (data.Success) {
+                    edu.system.alert(strThanhCong);
+                    if (typeof fnThanhCong === "function") fnThanhCong();
+                }
+                else {
+                    edu.system.alert(edu.util.returnEmpty(data.Message) || "Thực hiện không thành công (máy chủ không nêu lý do).", "w");
+                }
+            },
+            error: function (er) {
+                bDaPhanHoi = true;
+                me.thongBaoLoi(er);
+            },
+            complete: function () {
+                fnTraNut();
+                if (!bDaPhanHoi) edu.system.alert("Máy chủ không trả về dữ liệu. Vui lòng thử lại.", "w");
+            },
+            type: "POST",
+            action: obj_save.action,
+            contentType: true,
+            data: obj_save,
+            fakedb: []
+        }, false, false, false, null);
+    },
+
     save_NhapChuyenCan: function (point) {
         var me = this;
         var strid = point.id;
@@ -1359,9 +1472,8 @@ LichGiang.prototype = {
 
     save_TuGhiNhan: function (strId) {
         var me = this;
-        var obj_notify = {};
-        var today = new Date();
-        var objLich = me.dtLichHoc.find(e => e.ID === me.strLichHoc_Id);
+        var objLich = me.layBuoiDangChon();
+        if (!objLich) return;
         var obj_save = {
             'action': 'CC_GiangVien_TuGhiNhan/ThemMoi',
             'type': 'POST',
@@ -1375,36 +1487,12 @@ LichGiang.prototype = {
             'strNoiDungTuGhiNhan': edu.util.getValById('txtTuKhoaDiemDanh'),
             'strNguoiThucHien_Id': edu.system.userId,
         };
-        //default
-        edu.system.makeRequest({
-            success: function (data) {
-                if (data.Success) {
-                    edu.system.alert("Thực hiện thành công!");
-                }
-                else {
-                    obj_notify = {
-                        type: "w",
-                        content: obj_save.action + " (er): " + data.Message,
-                    }
-                    edu.system.alert(data.Message);
-                }
-            },
-            error: function (er) {
-                edu.system.alertOnModal(obj_notify);
-            },
-            type: "POST",
-            action: obj_save.action,
-            contentType: true,
-            data: obj_save,
-            fakedb: [
-            ]
-        }, false, false, false, null);
+        me.goiThaoTac(obj_save, "Thực hiện thành công!", null, "#btnSaveTuKhoa", "Đang lưu...");
     },
     save_DiemDanhTuDong: function (strId) {
         var me = this;
-        var obj_notify = {};
-        var today = new Date();
-        var objLich = me.dtLichHoc.find(e => e.ID === me.strLichHoc_Id);
+        var objLich = me.layBuoiDangChon();
+        if (!objLich) return;
         var obj_save = {
             'action': 'CC_GiangVien_TuGhiNhan/ThucHienDiemDanhTuDong',
             'type': 'POST',
@@ -1417,32 +1505,10 @@ LichGiang.prototype = {
             'strDaoTao_LopHocPhan_Id': objLich.IDLOPHOCPHAN,
             'strNguoiThucHien_Id': edu.system.userId,
         };
-        //default
-        edu.system.makeRequest({
-            success: function (data) {
-                if (data.Success) {
-                    edu.system.alert("Thực hiện thành công!");
-                    me.getDetail_SiSo();
-                    me.getList_SinhVien();
-                }
-                else {
-                    obj_notify = {
-                        type: "w",
-                        content: obj_save.action + " (er): " + data.Message,
-                    }
-                    edu.system.alert(data.Message);
-                }
-            },
-            error: function (er) {
-                edu.system.alertOnModal(obj_notify);
-            },
-            type: "POST",
-            action: obj_save.action,
-            contentType: true,
-            data: obj_save,
-            fakedb: [
-            ]
-        }, false, false, false, null);
+        me.goiThaoTac(obj_save, "Thực hiện thành công!", function () {
+            me.getDetail_SiSo();
+            me.getList_SinhVien();
+        }, "#btnDiemDanhTuDong", "Đang điểm danh tự động...");
     },
 
     /*------------------------------------------
@@ -1451,7 +1517,8 @@ LichGiang.prototype = {
     -------------------------------------------*/
     save_DoiLich: function () {
         var me = this;
-        var objLich = me.dtLichHoc.find(e => e.ID === me.strLichHoc_Id);
+        var objLich = me.layBuoiDangChon();
+        if (!objLich) return;
         var arrGiangVien_Id = [];
         var arrGiangVienThayDoi_Id = [];
         me.dtGiangVienThayDoi.forEach((e, nRow) => {
@@ -1490,32 +1557,9 @@ LichGiang.prototype = {
             'strGiangVien_Ids': arrGiangVien_Id.toString(),
             'strGiangVien_ThayDoi_Ids': arrGiangVienThayDoi_Id.toString(),
         };
-        //default
-
-        edu.system.makeRequest({
-            success: function (data) {
-                if (data.Success) {
-                    edu.system.alert("Gửi yêu cầu thành công");
-                    me.getList_DoiLich();
-                }
-                else {
-                    edu.system.alert(data.Message);
-                }
-
-            },
-            error: function (er) {
-                edu.system.alert(obj_save.action + " (er): " + JSON.stringify(er), "w");
-
-            },
-            type: "POST",
-            action: obj_save.action,
-
-            contentType: true,
-
-            data: obj_save,
-            fakedb: [
-            ]
-        }, false, false, false, null);
+        me.goiThaoTac(obj_save, "Gửi yêu cầu thành công", function () {
+            me.getList_DoiLich();
+        }, "#btnGuiYeuCau", "Đang gửi...");
     },
     getList_DoiLich: function (strDanhSach_Id) {
         var me = this;
@@ -1988,7 +2032,8 @@ LichGiang.prototype = {
     save_KiemTraTrungLich: function () {
         var me = this;
         //--Edit
-        var objLich = me.dtLichHoc.find(e => e.ID === me.strLichHoc_Id);
+        var objLich = me.layBuoiDangChon();
+        if (!objLich) return;
         var arrGiangVien_Id = [];
         var arrGiangVienThayDoi_Id = [];
         me.dtGiangVienThayDoi.forEach((e, nRow) => {
@@ -2037,7 +2082,8 @@ LichGiang.prototype = {
                     var dtResult = data.Data;
                     if (dtResult.length > 0) {
                         if (dtResult[0].HOPLE) edu.system.alert("Dữ liệu kiểm tra hợp lệ");
-                        else edu.system.alert(edu.system.returnEmpty(dtResult[0].THONGTINLOI));
+                        // edu.system.returnEmpty không tồn tại (chỉ có edu.util.returnEmpty) => trước đây ném TypeError, người dùng không thấy lý do trùng lịch
+                        else edu.system.alert(edu.util.returnEmpty(dtResult[0].THONGTINLOI) || "Lịch không hợp lệ (máy chủ không nêu lý do).", "w");
                     } else {
                         edu.system.alert("Không trả về dữ liệu");
                     }
@@ -2442,8 +2488,10 @@ LichGiang.prototype = {
         var objLich = me.xemCacBuoi_dtLichHoc.find(function (e) { return e.ID === me.xemCacBuoi_strLichHoc_Id; });
         if (!objLich) { if (typeof callback === "function") callback(); return; }
         var obj_list = {
-            'action': 'NS_ThongTinCanBo/LayDSDangKyHoc',
-            'type': 'GET',
+            'action': 'NS_ThongTinCanBo_MH/DSA4BRIFIC8mCjgJLiIP',
+            'func': 'PKG_CONGTHONGTINCANBO.LayDSDangKyHoc',
+            'iM': edu.system.iM,
+            'type': 'POST',
             'strTuKhoa': '',
             'strNgayGhiNhan': objLich.NGAYHOC,
             'dGio': objLich.GIOBATDAU,
@@ -2469,7 +2517,7 @@ LichGiang.prototype = {
                 edu.system.alert(JSON.stringify(er), "w");
                 if (typeof callback === "function") callback();
             },
-            type: 'GET',
+            type: 'POST',
             action: obj_list.action,
             contentType: true,
             data: obj_list,

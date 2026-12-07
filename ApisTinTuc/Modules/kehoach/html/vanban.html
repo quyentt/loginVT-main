@@ -3,7 +3,18 @@
         margin-left: 0px;
     }
 </style>
-<section class="content aps-tintuc">
+<script>
+    // Nạp CSS chung của module Tin tức (link tĩnh không được trình nạp màn hình thêm tiền tố ApisTinTuc/ như <script>)
+    (function () {
+        if (document.getElementById('tintuc-ui-css')) return;
+        var l = document.createElement('link');
+        l.id = 'tintuc-ui-css';
+        l.rel = 'stylesheet';
+        l.href = ((window.edu && edu.system && edu.system.appCode) ? edu.system.appCode + '/' : '') + 'modules/kehoach/css/tintuc-ui.css?v=1.0.1.0';
+        document.head.appendChild(l);
+    })();
+</script>
+<section class="content aps-tintuc aps-tt-ui">
     <div class="row aps-vanban">
         <div class="zone-bus" id="zonebatdau">
             <!--Box search-->
@@ -18,12 +29,14 @@
                     <div class="area-search">
                         <div id="search" class="inputSearch">
                             <div class="col-sm-3 item-search">
+                                <label class="tt-lbl" for="dropSearch_Loai">Loại văn bản</label>
                                 <select id="dropSearch_Loai" class="select-opt"></select>
                             </div>
                             <div class="col-sm-3 item-search">
-                                <input type="text" id="txtSearch" class="form-control" placeholder="Nhập từ khóa tìm kiếm">
+                                <label class="tt-lbl" for="txtSearch">Từ khóa</label>
+                                <input type="text" id="txtSearch" class="form-control" placeholder="Tên văn bản, số kí hiệu...">
                             </div>
-                            <div class="col-sm-3 item-search">
+                            <div class="col-sm-3 item-search tt-search-btn">
                                 <a id="btnSearch" class="btn btn-default btn-search"><i class="fa fa-search"></i> <span class="lang" key="">Tìm kiếm</span></a>
                             </div>
                         </div>
@@ -75,7 +88,7 @@
         <!--Thêm mới Tin tức-->
         <div class="box box-solid zone-bus form-container add-absolue" id="zoneEdit" style="display: none">
             <div class="box-header with-border">
-                <h3 class="box-title"><span class="myModalLabel"><i class="fa fa-plus"></i> Thêm mới - </span> Tin tức</h3>
+                <h3 class="box-title"><span class="myModalLabel"><i class="fa fa-plus"></i> Thêm mới - </span> Văn bản</h3>
                 <div class="pull-right">
                     <a class="btn btn-default btnClose" href="#" title="Close"><i class="fa fa-times"></i></a>
                 </div>
@@ -153,7 +166,7 @@
 </section>
 
 <!-- page script -->
-<script src="modules/kehoach/script/vanban.js?v=1.0.0.0"></script>
+<script src="modules/kehoach/script/vanban.js?v=1.0.0.1"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['BanTin'] = new BanTin();

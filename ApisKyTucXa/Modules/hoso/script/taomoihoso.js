@@ -991,26 +991,23 @@ KhoiTao.prototype = {
         var row = "";
         for (var i = 0; i < json.length; i++) {
             var data = json[i];
-            row += '<div class="col-sm-6">';
-            row += '<div class="box-mini" style="height: 160px;">';
-            row += '<div style="width: 160px; float: left">';
-            row += '<img style="margin: 0 auto; display: block; height: 150px" src="' + edu.system.getRootPathImg(data.ANH) + '">';
+            // Thẻ sinh viên dạng lưới (ktx-ui.css F1). Giữ nguyên nút .btnAddHoSoDaoTao (id, title) mà sự kiện dùng
+            var hoTen = edu.util.checkEmpty(data.HODEM) + " " + edu.util.checkEmpty(data.TEN);
+            row += '<div class="ktx-sv-card">';
+            row += '<div class="ktx-sv-top">';
+            row += '<img class="ktx-sv-anh" src="' + edu.system.getRootPathImg(data.ANH) + '" />';
+            row += '<div class="ktx-sv-ten"><b>' + hoTen + '</b><span>' + edu.util.checkEmpty(data.MASV) + '</span></div>';
             row += '</div>';
-            row += '<div style="width: 280px; float: left; padding-left: 3px; margin-top: -7px">';
-            row += '<p class="pcard"><i class="fa fa-credit-card-alt colorcard"></i> <span class="lang" key="">Mã</span>: ' + edu.util.checkEmpty(data.MASV) + '</p>';
-            row += '<p class="pcard"><i class="fa fa-users colorcard"></i> <span class="lang" key="">Tên</span>: ' + edu.util.checkEmpty(data.HODEM) + " " + edu.util.checkEmpty(data.TEN) + '</p>';
-            row += '<p class="pcard"><i class="fa fa-birthday-cake colorcard"></i> <span class="lang" key="">Ngày sinh</span>: ' + edu.util.checkEmpty(data.NGAYSINH) + '</p>';
-            row += '<p class="pcard"><i class="fa fa-folder-open colorcard"></i> <span class="lang" key="">Khóa</span>: ' + edu.util.checkEmpty(data.KHOAHOC_TEN) + '</p>';
-            row += '<p class="pcard"><i class="fa fa-server colorcard"></i> <span class="lang" key="">Lớp</span>: ' + edu.util.checkEmpty(data.LOPQUANLY_TEN) + '</p>';
-            row += '<p class="pcard"><i class="fa fa-graduation-cap colorcard"></i> <span class="lang" key="">Tình trạng</span>: ' + edu.util.checkEmpty(data.TINHTRANG) + '</p>';
-            row += '</div>';
-            row += '</div>';
-
-            row += '<div class="small-box-footer">';
-            row += '<a id="' + data.ID + '" title="' + edu.util.checkEmpty(data.HODEM) + " " + edu.util.checkEmpty(data.TEN) + '" class="btn btn-primary btnAddHoSoDaoTao poiter"><i class="fa fa-plus"></i> Thêm hồ sơ</a>';
-            row += '</div>';
+            row += '<dl class="ktx-sv-tt">';
+            row += '<div><dt><i class="fa fa-birthday-cake"></i> Ngày sinh</dt><dd>' + edu.util.checkEmpty(data.NGAYSINH) + '</dd></div>';
+            row += '<div><dt><i class="fa fa-folder-open"></i> Khóa</dt><dd>' + edu.util.checkEmpty(data.KHOAHOC_TEN) + '</dd></div>';
+            row += '<div><dt><i class="fa fa-server"></i> Lớp</dt><dd>' + edu.util.checkEmpty(data.LOPQUANLY_TEN) + '</dd></div>';
+            row += '<div><dt><i class="fa fa-graduation-cap"></i> Tình trạng</dt><dd>' + edu.util.checkEmpty(data.TINHTRANG) + '</dd></div>';
+            row += '</dl>';
+            row += '<a id="' + data.ID + '" title="' + hoTen + '" class="btn btn-primary btnAddHoSoDaoTao poiter"><i class="fa fa-plus"></i> Thêm hồ sơ</a>';
             row += '</div>';
         }
+        if (!json.length) row = '<div class="ktx-sv-rong">Không tìm thấy sinh viên phù hợp</div>';
         $("#zoneHoSo").html(row);
     },
     /*------------------------------------------

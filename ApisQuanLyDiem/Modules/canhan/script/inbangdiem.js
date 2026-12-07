@@ -1,4 +1,4 @@
-﻿/*----------------------------------------------
+/*----------------------------------------------
 --Author: Văn Hiệp
 --Phone: 
 --Date of created: 
@@ -180,12 +180,13 @@ InBangDiem.prototype = {
         $('#dropSearch_LoaiXet').on('select2:select', function (e) {
             me.getList_KeHoach();
         });
-        $("#MainContent").delegate(".ckbDSTrangThaiSV_QD_ALL", "click", function (e) {
-            
+        $("#DSTrangThaiSV_QD").off("change.ttsv").on("change.ttsv", ".ckbDSTrangThaiSV_QD_ALL", function () {
             var checked_status = this.checked;
-            $(".ckbDSTrangThaiSV_QD").each(function () {
-                this.checked = checked_status;
-            });
+            $("#DSTrangThaiSV_QD .ckbDSTrangThaiSV_QD").prop("checked", checked_status);
+        }).on("change.ttsv", ".ckbDSTrangThaiSV_QD", function () {
+            var $items = $("#DSTrangThaiSV_QD .ckbDSTrangThaiSV_QD");
+            var bAll = $items.length > 0 && $items.filter(":not(:checked)").length === 0;
+            $("#DSTrangThaiSV_QD .ckbDSTrangThaiSV_QD_ALL").prop("checked", bAll);
         });
         
         $("#dropPhanViTongHop").on("select2:select", function () {
@@ -208,6 +209,9 @@ InBangDiem.prototype = {
             };
             addKeyValue("strPhamViTongHopDiem_Id", edu.util.getValById('dropPhanViTongHop'));
             addKeyValue("strDaoTao_ThoiGianDaoTao_Id", edu.util.getValCombo('dropPhanViTongHop_' + main_doc.InBangDiem.strPhamViMa));
+            // CMC 02/12/2026: ngay ky + nguoi ky Phu luc van bang (bao cao CMC_PLVB_*; bao cao khac bo qua)
+            addKeyValue("strNgayKy_PLVB", edu.util.getValById('txtPLVB_NgayKy'));
+            addKeyValue("strNguoiKy_PLVB_Id", edu.util.getValById('dropPLVB_NguoiKy'));
             for (var x in obj_list) {
                 addKeyValue(x, obj_list[x]);
             }
@@ -215,6 +219,7 @@ InBangDiem.prototype = {
                 addKeyValue('strQlsv_NguoiHoc_Id', e);
             })
         });
+        me.khoiTaoKyPLVB();
         $("#tblHocKy_KetQua").delegate('.btnEdit', 'click', function (e) {
             var strId = this.id;
             me.toggle_edit()
@@ -499,14 +504,18 @@ InBangDiem.prototype = {
         main_doc.InBangDiem.dtTrangThai = data;
         var row = '';
         row += '<div class="col-lg-3 checkbox-inline user-check-print">';
-        row += '<input type="checkbox" class="ckbDSTrangThaiSV_QD_ALL" style="float: left;"  checked="checked"/>';
-        row += '<span><b>Tất cả</b></p></span>';
+        row += '<label style="cursor:pointer; font-weight:normal; margin:0; display:inline-flex; align-items:center; gap:6px;">';
+        row += '<input type="checkbox" class="ckbDSTrangThaiSV_QD_ALL" checked="checked" style="margin:0;"/>';
+        row += '<span><b>Tất cả</b></span>';
+        row += '</label>';
         row += '</div>';
         for (var i = 0; i < data.length; i++) {
             var strcheck = "";
             row += '<div class="col-lg-3 checkbox-inline user-check-print">';
-            row += '<input checked="checked" type="checkbox" style="float: left;"  id="' + data[i].ID + '" class="ckbDSTrangThaiSV_QD" title="' + data[i].TEN + '"' + strcheck + '/>';
-            row += '<span><p>' + data[i].TEN + '</p></span>';
+            row += '<label style="cursor:pointer; font-weight:normal; margin:0; display:inline-flex; align-items:center; gap:6px;">';
+            row += '<input checked="checked" type="checkbox" style="margin:0;" id="' + data[i].ID + '" class="ckbDSTrangThaiSV_QD" title="' + data[i].TEN + '"' + strcheck + '/>';
+            row += '<span>' + data[i].TEN + '</span>';
+            row += '</label>';
             row += '</div>';
         }
         $("#DSTrangThaiSV_QD").html(row);
@@ -547,10 +556,54 @@ InBangDiem.prototype = {
         edu.system.loadToCombo_data(obj);
         if (data.length != 1) $("#dropSearch_NguoiThu_QD").val("").trigger("change");
     },
+    /*------------------------------------------
+    --Discription: CMC 02/12/2026 - o Ngay ky + Nguoi ky cho Phu luc van bang (mau CMC_PLVB_*).
+    --  Chi hien khi nguoi dung co mau bao cao ma chua "PLVB". Nguoi ky = danh muc PLVB.NGUOIKY
+    --  (Quan ly diem -> Khai bao danh muc), chon san dong Mac dinh (HESO1 = 1). Ngay ky mac dinh = hom nay.
+    -------------------------------------------*/
+    khoiTaoKyPLVB: function () {
+        var iLan = 0;
+        var coMauPLVB = function () {
+            var dt = edu.system.dtMauBaoCao || [];
+            for (var i = 0; i < dt.length; i++) {
+                if (/PLVB/i.test(dt[i].MAUIMPORT_MA || "")) return true;
+            }
+            return false;
+        };
+        var kiemTra = function () {
+            if (!coMauPLVB()) {
+                if (++iLan < 30) setTimeout(kiemTra, 500);
+                return;
+            }
+            $("#zonePLVB_Ky").show();
+            if (!edu.util.getValById("txtPLVB_NgayKy")) {
+                var d = new Date();
+                $("#txtPLVB_NgayKy").val(("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + "/" + d.getFullYear());
+            }
+            try { new Cleave("#txtPLVB_NgayKy", { date: true, datePattern: ['d', 'm', 'Y'] }); } catch (e) { }
+            edu.system.loadToCombo_DanhMucDuLieu("PLVB.NGUOIKY", "", "", function (data) {
+                data = data || [];
+                edu.system.loadToCombo_data({
+                    data: data,
+                    renderInfor: { id: "ID", parentId: "", name: "TEN", code: "MA", avatar: "" },
+                    renderPlace: ["dropPLVB_NguoiKy"],
+                    type: "",
+                    title: "-- Người ký mặc định --",
+                });
+                var macDinh = null;
+                for (var i = 0; i < data.length; i++) {
+                    if (data[i].HESO1 == 1) { macDinh = data[i]; break; }
+                }
+                if (!macDinh && data.length == 1) macDinh = data[0];
+                $("#dropPLVB_NguoiKy").val(macDinh ? macDinh.ID : "").trigger("change");
+            });
+        };
+        kiemTra();
+    },
     getList_MauImport: function () {
         var me = this;
         var obj_list = {
-            'action': 'CM_Import_PhanQuyen/LayDanhSach',            
+            'action': 'CM_Import_PhanQuyen/LayDanhSach',
 
             'strTuKhoa': '',
             'strNguoiTao_Id': '',

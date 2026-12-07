@@ -1,7 +1,39 @@
-﻿<style>
+<style>
     .checkbox-inline + .checkbox-inline,
     .radio-inline + .radio-inline {
         margin-left: 0px;
+    }
+
+    /* Thanh tiêu đề + chế độ hiển thị + hàng nút thao tác tách gọn, không bị vỡ ở zoom 100% */
+    .aps-lophocphan .lhp-header-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+    .aps-lophocphan .lhp-header-bar .box-title {
+        margin: 0 !important;
+        padding: 0 !important;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    /* [2026-12-07] Thanh Cỡ chữ / Hiển thị / Cột hiển thị = bộ dùng chung edu.tableView (Corei/tableview.js) */
+    #lhpDisplayHost .tv-bar { margin: 0; }
+    .aps-lophocphan .lhp-action-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 8px;
+    }
+    .aps-lophocphan .lhp-action-bar .btn {
+        margin: 0 !important;
+        padding: 5px 10px;
+        font-size: 13px;
+        line-height: 1.35;
     }
 
     /* Chỉ scroll ngang trong bảng; scroll dọc để thanh cuộn của trang xử lý */
@@ -20,6 +52,83 @@
     .aps-lophocphan .aps-list-data .scroll-table-top-x > div {
         height: 1px;
     }
+
+    /* Tối ưu cỡ chữ, khoảng cách dòng & thu hẹp các cột chiếm chỗ trong bảng #tblLopHocPhan */
+    #zonebatdau .aps-list-data #tblLopHocPhan {
+        width: max-content !important;
+        min-width: 100% !important;
+        border-collapse: collapse;
+    }
+    #zonebatdau .aps-list-data #tblLopHocPhan thead th {
+        font-weight: 600 !important;
+        vertical-align: middle !important;
+        line-height: 1.25 !important;
+        white-space: normal !important;
+        word-break: normal !important;
+        overflow-wrap: break-word;
+    }
+    #zonebatdau .aps-list-data #tblLopHocPhan tbody td,
+    #zonebatdau .aps-list-data #tblLopHocPhan tfoot td,
+    #zonebatdau .aps-list-data #tblLopHocPhan tfoot th {
+        vertical-align: middle !important;
+        white-space: normal !important;
+        word-break: normal !important;
+        overflow-wrap: break-word;
+    }
+    /* Nút Tên học phần & Giảng viên hiển thị dạng link gọn, xuống dòng tự nhiên, ăn đúng cỡ chữ */
+    #zonebatdau .aps-list-data #tblLopHocPhan tbody td .btnApDat,
+    #zonebatdau .aps-list-data #tblLopHocPhan tbody td .btnKhoiLuongCaNhan {
+        line-height: inherit !important;
+        white-space: normal !important;
+        text-align: left !important;
+        padding: 2px 4px !important;
+        margin: 1px 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        color: #1d4ed8 !important;
+        font-weight: 500;
+        display: inline-block;
+        width: 100%;
+    }
+    #zonebatdau .aps-list-data #tblLopHocPhan tbody td .btnApDat:hover,
+    #zonebatdau .aps-list-data #tblLopHocPhan tbody td .btnKhoiLuongCaNhan:hover {
+        background: #eff6ff !important;
+        text-decoration: underline;
+    }
+    #zonebatdau .aps-list-data #tblLopHocPhan tbody td .btnDuyet {
+        padding: 3px 7px !important;
+        white-space: nowrap !important;
+        line-height: 1.25 !important;
+    }
+
+    /* Thu hẹp độ rộng hợp lý cho từng nhóm cột (đặc biệt 5 cột: Tên HP, Lớp HP, HTH, GV, Phân bổ CTĐT)
+       Lưu ý: chỉ áp lên thead tr:first-child th (tránh đè vào hàng phụ #zonePhanLoai) */
+    #tblLopHocPhan thead tr:first-child th:nth-child(1),  #tblLopHocPhan tbody td:nth-child(1),  #tblLopHocPhan tfoot td:nth-child(1)  { min-width: 44px;  text-align: center; white-space: nowrap !important; } /* Stt */
+    #tblLopHocPhan thead tr:first-child th:nth-child(2),  #tblLopHocPhan tbody td:nth-child(2),  #tblLopHocPhan tfoot td:nth-child(2)  { min-width: 82px;  white-space: nowrap !important; } /* Mã HP */
+    #tblLopHocPhan thead tr:first-child th:nth-child(3),  #tblLopHocPhan tbody td:nth-child(3),  #tblLopHocPhan tfoot td:nth-child(3)  { min-width: 135px; max-width: 190px; } /* Tên học phần */
+    #tblLopHocPhan thead tr:first-child th:nth-child(4),  #tblLopHocPhan tbody td:nth-child(4),  #tblLopHocPhan tfoot td:nth-child(4)  { min-width: 135px; max-width: 190px; } /* Lớp học phần */
+    #tblLopHocPhan thead tr:first-child th:nth-child(5),  #tblLopHocPhan tbody td:nth-child(5),  #tblLopHocPhan tfoot td:nth-child(5)  { min-width: 72px;  max-width: 110px; text-align: center; } /* Hình thức học */
+    #tblLopHocPhan thead tr:first-child th:nth-child(6),  #tblLopHocPhan tbody td:nth-child(6),  #tblLopHocPhan tfoot td:nth-child(6)  { min-width: 145px; max-width: 210px; } /* Giảng viên */
+    #tblLopHocPhan thead tr:first-child th:nth-child(7),  #tblLopHocPhan tbody td:nth-child(7),  #tblLopHocPhan tfoot td:nth-child(7)  { min-width: 155px; max-width: 210px; } /* Phân bổ theo CTDT */
+    #tblLopHocPhan thead tr:first-child th:nth-child(8),  #tblLopHocPhan tbody td:nth-child(8),  #tblLopHocPhan tfoot td:nth-child(8),
+    #tblLopHocPhan thead tr:first-child th:nth-child(9),  #tblLopHocPhan tbody td:nth-child(9),  #tblLopHocPhan tfoot td:nth-child(9),
+    #tblLopHocPhan thead tr:first-child th:nth-child(10), #tblLopHocPhan tbody td:nth-child(10), #tblLopHocPhan tfoot td:nth-child(10) { min-width: 62px;  text-align: center; } /* 3 cột số tiết */
+    #tblLopHocPhan thead tr:first-child th:nth-child(11), #tblLopHocPhan tbody td:nth-child(11), #tblLopHocPhan tfoot td:nth-child(11) { min-width: 66px;  text-align: center; white-space: nowrap !important; } /* Năm học */
+    #tblLopHocPhan thead tr:first-child th:nth-child(12), #tblLopHocPhan tbody td:nth-child(12), #tblLopHocPhan tfoot td:nth-child(12) { min-width: 56px;  text-align: center; } /* Học kỳ */
+    #tblLopHocPhan thead tr:first-child th:nth-child(13), #tblLopHocPhan tbody td:nth-child(13), #tblLopHocPhan tfoot td:nth-child(13) { min-width: 48px;  text-align: center; } /* Đợt */
+    #tblLopHocPhan thead tr:first-child th:nth-child(14), #tblLopHocPhan tbody td:nth-child(14), #tblLopHocPhan tfoot td:nth-child(14),
+    #tblLopHocPhan thead tr:first-child th:nth-child(15), #tblLopHocPhan tbody td:nth-child(15), #tblLopHocPhan tfoot td:nth-child(15) { min-width: 92px;  text-align: center; white-space: nowrap !important; } /* Buổi BĐ / KT */
+    #tblLopHocPhan thead tr:first-child th:nth-child(16), #tblLopHocPhan tbody td:nth-child(16), #tblLopHocPhan tfoot td:nth-child(16) { min-width: 90px;  max-width: 130px; } /* Khóa */
+    #tblLopHocPhan thead tr:first-child th:nth-child(17), #tblLopHocPhan tbody td:nth-child(17), #tblLopHocPhan tfoot td:nth-child(17) { min-width: 115px; max-width: 165px; } /* Khoa QLCM */
+    #tblLopHocPhan thead tr:first-child th:nth-child(18), #tblLopHocPhan tbody td:nth-child(18), #tblLopHocPhan tfoot td:nth-child(18) { min-width: 66px;  text-align: center; } /* Số lượng */
+    #tblLopHocPhan thead tr:first-child th:nth-child(19), #tblLopHocPhan tbody td:nth-child(19), #tblLopHocPhan tfoot td:nth-child(19) { min-width: 74px;  text-align: center; } /* Số giờ chuẩn */
+    #tblLopHocPhan thead tr:first-child th:nth-child(20), #tblLopHocPhan tbody td:nth-child(20), #tblLopHocPhan tfoot td:nth-child(20) { min-width: 64px;  text-align: center; } /* Khóa DL */
+    #tblLopHocPhan thead tr:first-child th:nth-child(21), #tblLopHocPhan tbody td:nth-child(21), #tblLopHocPhan tfoot td:nth-child(21) { min-width: 96px;  text-align: center; } /* Duyệt buổi */
+    #tblLopHocPhan thead tr:first-child th:nth-child(22), #tblLopHocPhan tbody td:nth-child(22), #tblLopHocPhan tfoot td:nth-child(22) { min-width: 86px;  max-width: 115px; text-align: center; } /* Không tính TKB */
+    #tblLopHocPhan thead tr#zonePhanLoai th { min-width: 96px; max-width: 150px; text-align: center; }
+    #tblLopHocPhan thead tr:first-child th:last-child,    #tblLopHocPhan tbody td:last-child,    #tblLopHocPhan tfoot td:last-child    { min-width: 38px;  text-align: center; } /* Checkbox */
+
 </style>
 <section class="content aps-TKGG">
     <div class="row aps-lophocphan">
@@ -104,34 +213,42 @@
             <!-- Danh sách kế hoạch -->
             <div class="box box-solid aps-list-data pd20">
                 <div class="box-header pd0">
-                    <h3 class="box-title pt15">
-                        <i class="fa-solid fa-album-collection-circle-user"></i> Danh sách
-                        <span class="pull-right badge bg-light-blue ml-10">
-                            <span id="lblLopHocPhan_Tong"></span>
-                        </span>
-                    </h3>
-                    <div class="pull-right">
+                    <div class="lhp-header-bar">
+                        <h3 class="box-title">
+                            <i class="fa-solid fa-album-collection-circle-user"></i> Danh sách
+                            <span class="badge bg-light-blue">
+                                <span id="lblLopHocPhan_Tong"></span>
+                            </span>
+                        </h3>
+                        <!-- [2026-12-07] Cỡ chữ / mật độ / ẩn hiện cột / kéo độ rộng cột: edu.tableView (Corei/tableview.js) tự vẽ vào đây -->
+                        <div id="lhpDisplayHost"></div>
+                    </div>
+                    <div class="lhp-action-bar">
                         <a id="btnLopHocPhan" class="btn btn-default"><i class="fa fa-trash"></i> Xóa</a>
+                        <!-- [2026-12-01] Khôi phục nút như giao diện cũ (Đông Á): xử lý sẵn ở lophocphan.js -> PKG_KLGV_V2_TINHTOAN.ThucHienXacNhanTuDong cho các dòng đã tích -->
+                        <a class="btn btn-primary" id="btnXacNhanTuDong" href="#" title="Xác nhận tự động khối lượng cho các lớp học phần đã tích chọn">
+                            <i class="fa-solid fa-paper-plane"></i> Xác nhận tự động
+                        </a>
                         <a class="btn btn-danger" id="btnKhoaDuLieu" href="#">
-                            <i class="fa-solid fa-nfc-lock"></i> Khóa
-                            dữ liệu
+                            <i class="fa-solid fa-nfc-lock"></i> Khóa dữ liệu
                         </a>
                         <a class="btn btn-info" id="btnTaoDuLieu" href="#">
-                            <i class="fa-solid fa-nfc-pen"></i> Thực hiện
-                            tạo dữ liệu chi tiết tính khối lượng
+                            <i class="fa-solid fa-nfc-pen"></i> Tạo dữ liệu chi tiết KL
                         </a>
                         <a class="btn btn-success" id="btnTinhKhoiLuong" href="#">
                             <i class="fa-solid fa-calculator"></i> Tính khối lượng
                         </a>
                         <a class="btn btn-warning" id="btnXacDinhKhongTKB" href="#">
-                            <i class="fa-solid fa-calendar-xmark"></i> Xác định không tính theo TKB
+                            <i class="fa-solid fa-calendar-xmark"></i> Không tính theo TKB
                         </a>
                         <a class="btn btn-primary" id="btnXacNhan" href="#">
-                            <i class="fa-solid fa-circle-check"></i> Xác
-                            nhận
+                            <i class="fa-solid fa-circle-check"></i> Xác nhận
+                        </a>
+                        <a class="btn btn-success" id="btnXacNhanKQ_TongHop" href="#" title="Đào tạo xác nhận kết quả tính khối lượng đã xong cho các lớp đã tích chọn (sau đó giảng viên mới xác nhận được)">
+                            <i class="fa-solid fa-clipboard-check"></i> Xác nhận quá trình tổng hợp
                         </a>
                         <a class="btn btn-primary btnAdd" href="#"><i class="fa fa-plus"></i> Thêm lớp cần tính</a>
-                        <a class="btn btn-success" id="btnXuatExcel_LopHocPhan" href="javascript:void(0);" title="Xuất danh sách theo dữ liệu đang hiển thị (Ctrl+G). Chọn 'Hiển thị Tất cả' trước để xuất toàn bộ kết quả lọc." style="background:#1e8e3e;border-color:#1e8e3e;color:#fff;font-weight:500;">
+                        <a class="btn btn-success" id="btnXuatExcel_LopHocPhan" href="javascript:void(0);" title="Xuất toàn bộ kết quả theo bộ lọc, chọn thêm tiêu chí trước khi xuất (Ctrl+G)" style="background:#1e8e3e;border-color:#1e8e3e;color:#fff;font-weight:500;">
                             <i class="fa-solid fa-file-excel" style="color:#fff;"></i> Xuất Excel
                             <kbd style="background:rgba(255,255,255,.22);color:#fff;border:0;padding:1px 6px;border-radius:3px;font-size:11px;margin-left:6px;">Ctrl+G</kbd>
                         </a>
@@ -169,6 +286,7 @@
                                     <th class="td-center" rowspan="2">Duyệt buổi học</th>
                                     <th class="td-center" rowspan="2">Không tính theo TKB</th>
                                     <th class="td-center" id="lblPhanLoai">Phân loại theo nhóm lớp</th>
+                                    <th class="td-center" rowspan="2">Tình trạng xác nhận</th>
                                     <th class="td-center td-fixed" rowspan="2">
                                         <input type="checkbox" id="chkSelectAll_LopHocPhan">
                                     </th>
@@ -200,6 +318,17 @@
             <div class="box-body pd20">
                 <div class="row box-view aps-add-new">
                     <div class="col-lg-8 pr20 aps-form">
+                        <!--row 0: nút thao tác đặt TRÊN — danh sách dài thì nút Lưu ở cuối bị đẩy khuất, phải cuộn mới thấy-->
+                        <div class="row">
+                            <div class="pull-right mb-15">
+                                <a class="btn btn-default btnClose" href="#" title="Close">
+                                    <i class="fa fa-times-circle"></i> Đóng
+                                </a>
+                                <a id="btnSave_LopHocPhan" class="btn btn-primary btnSave_LopHocPhan ml-10">
+                                    <i class="fa fa-save"></i> Lưu
+                                </a>
+                            </div>
+                        </div>
                         <!--row 1-->
                         <div class="row aps-lable-name">
                             <p class="group-group-title-name mb-0 border-0">
@@ -270,17 +399,7 @@
                                 </tbody>
                             </table>
                         </div>
-                        <!--row 6-->
-                        <div class="row">
-                            <div class="pull-right mt-15">
-                                <a class="btn btn-default btnClose" href="#" title="Close">
-                                    <i class="fa fa-times-circle"></i> Đóng
-                                </a>
-                                <a id="btnSave_LopHocPhan" class="btn btn-primary btnSave_LopHocPhan">
-                                    <i class="fa fa-save"></i> Lưu
-                                </a>
-                            </div>
-                        </div>
+                        <!--row 6: nút Đóng/Lưu đã chuyển lên row 0 (đầu form)-->
 
 
                     </div>
@@ -321,6 +440,17 @@
                 </div>
             </div>
             <div class="box-body pd20">
+                <!-- Nút thao tác đặt TRÊN — bảng buổi học × giảng viên rất dài, nút Lưu ở cuối bị khuất -->
+                <div class="clearfix">
+                    <div class="pull-right mb-15">
+                        <a class="btn btn-default btnClose" href="#" title="Close">
+                            <i class="fa fa-times-circle"></i> Đóng
+                        </a>
+                        <div class="btn btn-primary min-w-auto px-4 ms-auto ms-lg-0 btnSave_DuyetBuoiHoc ml-10" id="">
+                            <i class="fal fa-save me-2"></i> Lưu
+                        </div>
+                    </div>
+                </div>
                 <div id="zoneprocessDuyetBuoiHoc"></div>
                 <div class="aps-table-select">
                     <table class="table transcrip-table tabs-scores tblDuyetBuoiHoc" id="tblDuyetBuoiHoc">
@@ -344,21 +474,7 @@
                     </table>
                 </div>
             </div>
-            <div class="box-footer">
-                <!--<div class="pull-left">
-                    <a class="submit btn btn-danger btnOpenDelete" id="btnDelete_KeHoachChiTiet" style="display: none"><i class="fa fa-trash"></i> <span class="lang" key="">Xóa</span></a>
-                </div>-->
-                <div class="pull-right">
-                    <a class="btn btn-default btnClose" href="#" title="Close">
-                        <i class="fa fa-times-circle"></i>
-                        Đóng
-                    </a>
-                    <div class="btn btn-primary min-w-auto px-4 ms-auto ms-lg-0 btnSave_DuyetBuoiHoc" id="">
-                        <i class="fal fa-save me-2"></i> Lưu
-                    </div>
-                    <!--<a id="btnSave_LopHocPhan" class="btn btn-primary btnSave_LopHocPhan"><i class="fa fa-check"></i> Lưu</a>-->
-                </div>
-            </div>
+            <!-- box-footer (Đóng/Lưu) đã chuyển lên đầu box-body -->
         </div>
 
         <!-- Khối lượng cá nhân -->
@@ -412,6 +528,7 @@
                                 <th class="text-center" scope="col">Số lượng <br>(Số tiết|Số ngày)</th>
                                 <th class="text-center " scope="col">Giờ chuẩn <br> quy đổi</th>
                                 <th class="text-center" scope="col">Tình trạng <br> xác nhận</th>
+                                <th class="text-center" scope="col">Cá nhân <br> xác nhận</th>
                                 <th class="text-center" scope="col">Ghi chú</th>
                             </tr>
                         </thead>
@@ -696,28 +813,9 @@
     </div>
 </div>
 <!-- page script -->
-<!-- XLSX-JS-STYLE (fork SheetJS có hỗ trợ style cell) — phục vụ Xuất Excel cho Lớp học phần. Load 1 lần, idempotent. -->
-<script>
-    (function loadXLSX() {
-        if (typeof XLSX !== 'undefined' && XLSX.version && XLSX._styleEnabled) return;
-        var cdnList = [
-            'https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js',
-            'https://unpkg.com/xlsx-js-style@1.2.0/dist/xlsx.bundle.js',
-            'https://cdnjs.cloudflare.com/ajax/libs/xlsx-js-style/1.2.0/xlsx.bundle.js'
-        ];
-        var i = 0;
-        function tryNext() {
-            if (i >= cdnList.length) { console.error('[XLSX] không load được từ tất cả CDN'); return; }
-            var s = document.createElement('script');
-            s.src = cdnList[i]; s.crossOrigin = 'anonymous';
-            s.onload = function () { try { XLSX._styleEnabled = true; } catch (er) { } console.log('[XLSX] loaded từ', cdnList[i]); };
-            s.onerror = function () { console.warn('[XLSX] fail', cdnList[i]); i++; tryNext(); };
-            document.head.appendChild(s);
-        }
-        tryNext();
-    })();
-</script>
-<script src="modules/kehoach/script/lophocphan.js?v=1.0.0.5"></script>
+<!-- [2026-12-02] Xuất Excel dùng bộ xuất chung edu.exporter (Corei/exportexcel.js) - bỏ nạp thư viện XLSX từ CDN -->
+<script src="modules/kehoach/script/xacnhankq.js?v=1.0.0.0"></script>
+<script src="modules/kehoach/script/lophocphan.js?v=1.0.0.11"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['LopHocPhan'] = new LopHocPhan();

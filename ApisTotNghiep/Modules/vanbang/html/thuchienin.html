@@ -103,6 +103,8 @@
 <section class="content aps-TotNghiep">
     <div class="row aps-thuchienin">
         <div class="zone-bus" id="zonebatdau">
+            <!-- Banner khi mở từ trang Quy trình phôi in (ApisCMS) -->
+            <div id="zoneQuyTrinhPhoi" style="display:none"></div>
             <!--Tìm kiếm-->
             <div class="box box-solid box-search pd20 pb10">
                 <div class="box-body pd0">
@@ -155,6 +157,16 @@
                             <div class="col-sm-3 item-search">
                                 <select id="dropMauPhoi_BanSao" class="select-opt"></select>
                             </div>
+                            <!-- Tiêu chí sắp xếp: dùng chung danh mục TN.THONGTINVANBANG.SAPXEP với trang Thông tin văn bằng (VD: Lớp quản lý) -->
+                            <div class="col-sm-3 item-search">
+                                <select id="dropSearch_TieuChiSapXep" class="select-opt"></select>
+                            </div>
+                            <div class="col-sm-3 item-search">
+                                <input id="txtSoHieuBatDau" class="form-control" placeholder="Số hiệu bắt đầu" />
+                            </div>
+                            <div class="col-sm-3 item-search">
+                                <input id="txtSoHieuKetThuc" class="form-control" placeholder="Số hiệu kết thúc" />
+                            </div>
                             <div class="col-sm-6 item-search">
                                 <input id="txtSearch" class="form-control" placeholder="Nhập từ khóa tìm kiếm" />
                             </div>
@@ -178,7 +190,7 @@
                     </h3>
                     <div class="box-tools pull-right right-0">
                         <a class="btn btn-default" id="btnThucHienIn" href="#"><i class="fa fa-print"></i> In lần lượt</a>
-                        <a class="btn btn-default" id="btnLuuAnh" href="#"><i class="fa fa-print"></i> Tải file ảnh</a>
+                        <a class="btn btn-default" id="btnLuuAnh" href="#"><i class="fa fa-print"></i> Tải danh sách in</a>
                         <a class="btn btn-warning" id="btnCheDoTest" href="#"><i class="fa fa-flask"></i> Chế độ test</a>
 
                     </div>
@@ -216,6 +228,14 @@
                     </div>
                 </div>
                 <div class="clear"></div>
+                <!-- Vì sao chưa có phôi: chưa chọn kế hoạch / chưa chọn mẫu / người học chưa gán mẫu / mẫu chưa có ô (_thongBaoKhongCoNguoiHoc) -->
+                <div id="zoneThongBaoIn" style="display:none"></div>
+                <!-- ẨN (01/12/2026, user yêu cầu bỏ): banner "Mẫu phôi «...»: N ô sẽ in sai" (_veCanhBaoMau).
+                     Mở lại: bỏ comment thẻ div dưới + lời gọi me._veCanhBaoMau cuối renderPanelTest (thuchienin.js)
+                <div id="zoneCanhBaoMau" style="display:none"></div>
+                -->
+                <!-- Cảnh báo: máy này có tọa độ test đè tọa độ mẫu khi in (capNhatCanhBaoToaDoTest) -->
+                <div id="zoneCanhBaoToaDoTest" style="display:none"></div>
                 <div id="zoneTestPhoi" class="box box-solid mb-10 zoneTestPhoi" style="display:none">
                     <div class="box-header with-border">
                         <h4 class="box-title"><i class="fa fa-flask"></i> Chế độ test — Nhập giá trị & Căn tọa độ các ô trên phôi</h4>
@@ -257,7 +277,7 @@
 </section>
 
 <!-- page script -->
-<script src="modules/vanbang/script/thuchienin.js?v=1.0.0.0"></script>
+<script src="modules/vanbang/script/thuchienin.js?v=1.0.0.5"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script type="text/javascript">
     var main_doc = {};

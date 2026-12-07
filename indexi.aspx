@@ -1,4 +1,4 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="indexi.aspx.cs" Inherits="Apis.LoginVT.indexi" %>
+<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="indexi.aspx.cs" Inherits="Apis.LoginVT.indexi" %>
   <!DOCTYPE html>
   <html>
 
@@ -1887,8 +1887,8 @@
     <!-- <script type="text/javascript" src="Scripts/MathJax/MathJax.js"></script> -->
     <!--  src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=MML_HTMLorMML" -->
 
-    <script src="<%= Apis.CommonV1.Base.AppSetting.GetString("RootPathUpload")%>/Core/uploadfile.js?v=1.0.0.12"></script><!--CORE JS-->
-    <script src="<%= Apis.CommonV1.Base.AppSetting.GetString("RootPathUpload")%>/Core/uploadavatar.js?v=1.0.0.12"></script><!--CORE JS-->
+    <script src="<%= Apis.CommonV1.Base.AppSetting.GetString("RootPathUpload")%>/Core/uploadfile.js?v=1.0.0.13"></script><!--CORE JS-->
+    <script src="<%= Apis.CommonV1.Base.AppSetting.GetString("RootPathUpload")%>/Core/uploadavatar.js?v=1.0.0.13"></script><!--CORE JS-->
 
     <%-- Chatbot hỗ trợ — chỉ bật cho CMC: AppSetting DONVI == CMC hoặc tên miền *.cmcu.edu.vn --%>
     <% if (Apis.CommonV1.Base.AppSetting.GetString("DONVI") == "CMC" || Request.Url.Host.EndsWith("cmcu.edu.vn", StringComparison.OrdinalIgnoreCase)) { %>
@@ -1906,8 +1906,8 @@
     <script type="text/javascript" src="Corei/systemroot.js?v=<%= Guid.NewGuid().ToString() %>"></script> <!--CORE JS-->
     <script type="text/javascript" src="Corei/util.js?v=1.3.1.17"></script> <!--CORE JS-->
     <script type="text/javascript" src="Corei/systemextend.js?v=<%= Guid.NewGuid().ToString() %>"></script>
-    <script type="text/javascript" src="Corei/exportexcel.js?v=1.6.0.1"></script> <!--CORE JS: chuẩn xuất Excel dùng chung (edu.exporter)-->
-    <script type="text/javascript" src="Corei/processrun.js?v=1.6.0.0"></script> <!--CORE JS: form tiến trình dùng chung (edu.process)-->
+    <script type="text/javascript" src="Corei/exportexcel.js?v=<%= Guid.NewGuid().ToString() %>"></script> <!--CORE JS: chuẩn xuất Excel dùng chung (edu.exporter)-->
+    <script type="text/javascript" src="Corei/processrun.js?v=<%= Guid.NewGuid().ToString() %>"></script> <!--CORE JS: form tiến trình dùng chung (edu.process)-->
     <!--CORE JS-->
     <script type="text/javascript" src="Config.js?v=<%= Guid.NewGuid().ToString() %>"></script><!--CORE JS-->
     <script type="text/javascript" src="App_Themes/Cms/Custom_V1/customs.js"></script><!-- custom -->
@@ -1980,8 +1980,11 @@
 
     <script type="text/javascript">
 
-      if (typeof Init_API != "function") {
-        function Init_API() {
+      if (typeof window.Init_API != "function") {
+        // [2026-11-27] Gan bang bieu thuc ham thay vi khai bao "function Init_API()" trong khoi if:
+        // Safari iOS cu xu ly khai bao ham trong khoi khac Chrome -> ban du phong (gia tri rong) de len
+        // Init_API cua Config.js -> goi API thanh https://host/CMS_... (thieu /cmsapi/api) -> IIS 404.
+        window.Init_API = function () {
           var oApi = {
             CM: '<%= Apis.CommonV1.Base.AppSetting.GetString("CM") %>',
             SYS: '<%= Apis.CommonV1.Base.AppSetting.GetString("CM") %>',
@@ -2015,7 +2018,7 @@
           };
 
           return oApi;
-        }
+        };
       } else {
         console.log("Load config form config.js");
       }
@@ -2025,8 +2028,8 @@
       edu['extend'] = new systemextend();
       edu['constant'] = new constant();
       edu['util'] = new util();
-      edu['exporter'] = new exportexcel();
-      edu['process'] = new processrun();
+      edu['exporter'] = (typeof exportexcel === "function") ? new exportexcel() : null;
+      edu['process'] = (typeof processrun === "function") ? new processrun() : null;
       $(document).ready(function () {
         edu.system.startApp();
         edu.extend.init();

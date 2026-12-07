@@ -17,6 +17,7 @@ InBangDiem.prototype = {
     strPhamViMa: '',
     strSinhVien_Id: '',
     strDaoTao_LopQuanLy_Id: [],
+    strView: 'DSSV', // view đang hiện: 'DSSV' (danh sách sinh viên) | 'NOMON' (danh sách còn nợ môn) | 'KQHT' (kết quả học tập theo phạm vi)
 
     init: function () {
         var me = this;
@@ -56,12 +57,13 @@ InBangDiem.prototype = {
         //me.getList_HinhThuc();
         //me.getList_LoaiQuyetDinh();
 
+        // Tìm kiếm / đổi bộ lọc: nạp lại đúng view đang xem (đang ở "Danh sách còn nợ môn" thì nạp lại nợ môn, không nhảy về DSSV)
         $("#btnSearch").click(function (e) {
-            me.getList_SinhVien();
+            me.reload_DanhSach();
         });
         $("#txtSearch_QD").keypress(function (e) {
             if (e.which === 13) {
-                me.getList_SinhVien();
+                me.reload_DanhSach();
             }
         });
         $(".btnClose").click(function () {
@@ -225,7 +227,7 @@ InBangDiem.prototype = {
             me.getList_KhoaDaoTao();
             me.getList_ChuongTrinhDaoTao();
             me.getList_LopQuanLy();
-            me.getList_SinhVien();
+            me.reload_DanhSach();
         });
         $('#dropSearch_HeDaoTao_QD').on('select2:select', function (e) {
 
@@ -233,30 +235,39 @@ InBangDiem.prototype = {
             me.getList_ChuongTrinhDaoTao();
             me.getList_LopQuanLy();
             me.resetCombobox(this);
-            me.getList_SinhVien();
+            me.reload_DanhSach();
         });
         $('#dropSearch_KhoaDaoTao_QD').on('select2:select', function (e) {
 
             me.getList_ChuongTrinhDaoTao();
             me.getList_LopQuanLy();
-            me.getList_SinhVien();
+            me.reload_DanhSach();
             me.resetCombobox(this);
         });
         $('#dropSearch_ChuongTrinh_QD').on('select2:select', function (e) {
 
             me.getList_LopQuanLy();
-            me.getList_SinhVien();
+            me.reload_DanhSach();
             me.resetCombobox(this);
         });
         $('#dropSearch_Lop_QD').on('select2:select', function (e) {
 
-            me.getList_SinhVien();
+            me.reload_DanhSach();
             var x = $(this).val();
             me.resetCombobox(this);
         });
 
         $('#dropSearch_LoaiXet').on('select2:select', function (e) {
             me.getList_KeHoach();
+        });
+
+        // Hộp "Tổng điểm" (modal Chi tiết điểm trung bình): đổi phạm vi (Toàn khóa / Năm học / Học kỳ) và đổi năm học / học kỳ cụ thể
+        $('#selTongDiem_PhamVi').on('change', function () {
+            me.genCombo_TongDiemKy();
+            me.render_TongDiem();
+        });
+        $('#selTongDiem_Ky').on('change', function () {
+            me.render_TongDiem();
         });
 
         $('#dropSearch_ThoiGianDangKy').on('select2:select', function (e) {
@@ -274,6 +285,7 @@ InBangDiem.prototype = {
             var strMa = $("#dropPhanViTongHop option:selected").attr("id");
             me.strPhamViMa = strMa;
             edu.util.toggle_overide("zonePhamVi", "zone_" + strMa);
+            me._capNhatNhan_KQHT();
         });
         edu.system.getList_MauImport("zonebtnSVQD", function (addKeyValue) {
             var arrChecked_Id = edu.util.getArrCheckedIds("tblSinhVien", "checkX");
@@ -352,9 +364,34 @@ InBangDiem.prototype = {
         $("#btnTongHopDuLieu").click(function (e) {
             me.getList_TongHopDuLieu();
         });
+        // "Danh sách còn nợ môn": chuyển sang view nợ môn (thay chỗ danh sách SV) + nạp dữ liệu
         $("#btnSearchSinhVienNoMon").click(function (e) {
             me.getList_SinhVienNoMon();
         });
+        $("#btnQuayLai_DSSV").click(function (e) {
+            me.showView('DSSV');
+        });
+        $("#btnXuatExcel_NoMon").click(function (e) {
+            me.exportExcel_NoMon();
+        });
+        // "Kết quả học tập theo Học kỳ / Năm học / Toàn khóa": View 3 thay chỗ danh sách SV
+        $("#btnKetQuaHocTap_IBD").click(function (e) {
+            me.open_KQHT();
+        });
+        $("#btnQuayLai_DSSV_KQHT").click(function (e) {
+            me.showView('DSSV');
+        });
+        $("#btnXuatExcel_KQHT").click(function (e) {
+            me.exportExcel_KQHT();
+        });
+        me._capNhatNhan_KQHT();
+        var tTimNhanh = null;
+        $("#txtTimNhanh_NoMon").on("input", function () {
+            clearTimeout(tTimNhanh);
+            tTimNhanh = setTimeout(function () { me.applyTimNhanh_NoMon(); }, 200);
+        });
+        // Nạp sẵn bộ xuất Excel chung (index.aspx chưa nạp Corei/exportexcel.js) để lần bấm đầu không phải chờ
+        me._ensureExporter();
 
         // Filter client-side: chỉ SV có Tài chính (TONGNOPHI) > 0
         $("#chkFilterCongNo").on("change", function () {
@@ -370,7 +407,9 @@ InBangDiem.prototype = {
             if ((e.ctrlKey || e.metaKey) && (e.key === 'g' || e.key === 'G' || e.which === 71)) {
                 e.preventDefault();
                 e.stopPropagation();
-                me.exportExcel_DSSinhVien();
+                if (me.strView === 'NOMON') me.exportExcel_NoMon();
+                else if (me.strView === 'KQHT') me.exportExcel_KQHT();
+                else me.exportExcel_DSSinhVien();
             }
         });
 
@@ -820,25 +859,33 @@ InBangDiem.prototype = {
         ////$("#dropSearch_KhoaQuanLy_QD").select2();
         //if (data.length != 1) $("#dropSearch_NguoiThu_QD").val("").trigger("change");
         var html = "";
+        // [2026-12-01] Được phân quyền > 1 khoa thì thêm "Tất cả khoa quản lý" (value rỗng) để xem / xuất toàn trường 1 lần.
+        // Khi lọc danh sách SV, KQHT, nợ môn: gửi danh sách Id các khoa được phân quyền (_khoaQuanLy_Loc), KHÔNG gửi rỗng -> không vượt phân quyền khoa.
+        me.strDSKhoaPhanQuyen = (data || []).map(function (e) { return e.ID; }).join(",");
+        if (data.length > 1) html += '<option value="">Tất cả khoa quản lý</option>';
         data.forEach(e => {
             html += '<option value="'+ e.ID +'" name="undefined"> '+ e.TEN +'</option>'
         })
         $("#dropSearch_KhoaQuanLy_QD").html(html);
+        // Mặc định vẫn là khoa đầu như cũ: chọn khoa TRƯỚC rồi mới phát select2:select (nạp danh sách), nếu không lần nạp đầu lấy nhầm "Tất cả"
+        if (data.length > 1) $("#dropSearch_KhoaQuanLy_QD").val(data[0].ID).trigger("change");
         $("#dropSearch_KhoaQuanLy_QD").trigger({ type: 'select2:select' });
-        if (data.length != 1) $("#dropSearch_KhoaQuanLy_QD").val(data[0].ID).trigger("change");
+    },
+    // Giá trị khoa để lọc: chọn 1 khoa -> Id khoa đó; chọn "Tất cả khoa quản lý" -> các Id khoa được phân quyền, cách nhau dấu phẩy
+    // (pkg_diem_baocao.LayDanhSachHoSoNhieuNganh / LayDanhSachNoMon nhận nhiều Id).
+    _khoaQuanLy_Loc: function () {
+        return edu.util.getValById('dropSearch_KhoaQuanLy_QD') || this.strDSKhoaPhanQuyen || "";
     },
 
-    getList_SinhVien: function (strDanhSach_Id) {
-        var me = this;
-        $("#tblSinhVienNoMon").parent().hide();
-        $("#tblSinhVien").parent().show();
-        var obj_save = {
+    // Tham số API danh sách SV (chưa có trang) — dùng chung cho nạp từng trang và Xuất Excel toàn bộ
+    _req_DSSV: function () {
+        return {
             'action': 'D_BaoCao_MH/DSA4BSAvKRIgIikJLhIuDykoJDQPJiAvKQPP',
             'func': 'pkg_diem_baocao.LayDanhSachHoSoNhieuNganh',
             'iM': edu.system.iM,
             'strTuKhoa': edu.util.getValById('txtSearch_QD'),
             'strNamNhapHoc': edu.util.getValById('txtAAAA'),
-            'strKhoaQuanLy_Id': edu.util.getValById('dropSearch_KhoaQuanLy_QD'),
+            'strKhoaQuanLy_Id': this._khoaQuanLy_Loc(),
             'strHeDaoTao_Id': edu.util.getValById('dropSearch_HeDaoTao_QD'),
             'strKhoaDaoTao_Id': edu.util.getValById('dropSearch_KhoaDaoTao_QD'),
             'strChuongTrinh_Id': edu.util.getValById('dropSearch_ChuongTrinh_QD'),
@@ -847,9 +894,18 @@ InBangDiem.prototype = {
             'strChucNang_Id': edu.system.strChucNang_Id,
             'strTN_KeHoach_Id': edu.util.getValById('dropSearch_KeHoachXet'),
             'strNguoiThucHien_Id': edu.system.userId,
-            'pageIndex': edu.system.pageIndex_default,
-            'pageSize': edu.system.pageSize_default,
         };
+    },
+
+    getList_SinhVien: function (strDanhSach_Id) {
+        var me = this;
+        me.showView('DSSV');
+        var obj_save = me._req_DSSV();
+        // Giữ điều kiện của lần nạp gần nhất: Xuất Excel nạp lại TOÀN BỘ đúng điều kiện đang hiển thị (không đọc lại ô lọc lúc bấm)
+        me.objLoc_DSSV = $.extend({}, obj_save);
+        me.snapLoc_DSSV = me._snapLoc();
+        obj_save.pageIndex = edu.system.pageIndex_default;
+        obj_save.pageSize = edu.system.pageSize_default;
         edu.system.makeRequest({
             success: function (data) {
                 if (data.Success) {
@@ -906,11 +962,103 @@ InBangDiem.prototype = {
     },
 
     /*------------------------------------------
-    --Discription: Xuất Excel theo dữ liệu DSSV đang hiển thị (đã apply filter tài chính)
-    --Nguồn: me.dtQuyetDinh
-    --Lib: XLSX (SheetJS) - load lazy từ CDN trong inbangdiem.html
+    --Discription: Xuất Excel danh sách sinh viên qua chuẩn chung edu.exporter (cùng hộp thoại với "Danh sách còn nợ môn"):
+    --  nạp lại TOÀN BỘ danh sách theo điều kiện của lần tìm kiếm gần nhất (không chỉ trang đang xem) rồi hỏi trước khi xuất,
+    --  LỌC THÊM KHI XUẤT: Tài chính (còn nợ / không nợ), Trạng thái, Hệ, Khóa, Chương trình, Lớp + ô từ khóa chung;
+    --  mặc định tích sẵn theo bộ lọc ngoài màn hình ("Chỉ SV còn nợ tài chính" -> tích sẵn "Còn nợ tài chính").
     -------------------------------------------*/
     exportExcel_DSSinhVien: function () {
+        var me = this;
+        if (!me.objLoc_DSSV) {
+            edu.system.alert('Không có dữ liệu để xuất. Vui lòng tìm kiếm trước.', 'w');
+            return;
+        }
+        if (me._bNapXuat_DSSV) return;  // đang nạp toàn bộ: bỏ qua các lần bấm thêm (mỗi lần = 1 lần nạp lại + 1 hộp thoại)
+        me._ensureExporter(function (exp) {
+            me._napToanBo_DSSV(function (rows, iTong) {
+                if (!rows.length) {
+                    edu.system.alert('Không có sinh viên nào theo điều kiện tìm kiếm hiện tại.', 'w');
+                    return;
+                }
+                exp.exportWithConfirm(me._optsExport_DSSV(rows, iTong));
+            });
+        });
+    },
+    // Nạp toàn bộ danh sách (cùng API, cùng điều kiện, pageSize lớn). Giữ kết quả 5 phút: mở lại hộp thoại không nạp lại;
+    // bấm Tìm kiếm / đổi bộ lọc (reload_DanhSach) thì bỏ.
+    _napToanBo_DSSV: function (cb) {
+        var me = this;
+        var strKhoa = JSON.stringify(me.objLoc_DSSV);
+        var c = me._cacheXuat_DSSV;
+        if (c && c.key === strKhoa && Date.now() - c.at < 5 * 60 * 1000) { cb(c.rows, c.iTong); return; }
+        var obj_save = $.extend({}, me.objLoc_DSSV, { 'pageIndex': 1, 'pageSize': 1000000 });
+        me._bNapXuat_DSSV = true;
+        edu.system.makeRequest({
+            success: function (data) {
+                me._bNapXuat_DSSV = false;
+                if (data.Success) {
+                    var rows = data.Data || [];
+                    var iTong = parseInt(data.Pager, 10) || rows.length;
+                    me._cacheXuat_DSSV = { key: strKhoa, rows: rows, iTong: iTong, at: Date.now() };
+                    cb(rows, iTong);
+                }
+                else {
+                    edu.system.alert("Xuất Excel danh sách sinh viên: " + data.Message, "w");
+                }
+            },
+            error: function (er) {
+                me._bNapXuat_DSSV = false;
+                edu.system.alert("Xuất Excel danh sách sinh viên (er): " + JSON.stringify(er), "w");
+            },
+            type: "POST",
+            action: obj_save.action,
+            contentType: true,
+            data: obj_save,
+            fakedb: [
+            ]
+        }, false, false, false, null);
+    },
+    _optsExport_DSSV: function (rows, iTong) {
+        var me = this;
+        var snap = me.snapLoc_DSSV || { sel: {}, parts: [], trangThai: [] };
+        var CON_NO = "Còn nợ tài chính", KHONG_NO = "Không nợ";
+        return {
+            fileName: "DSSV_InBangDiem",
+            title: "DANH SÁCH SINH VIÊN",
+            subTitles: snap.parts.length ? [snap.parts.join("; ")] : [],
+            // Máy chủ trả thiếu so với tổng số (giới hạn số dòng phía BE) thì báo rõ, không giả vờ xuất đủ
+            notice: rows.length < iTong ? ("Máy chủ chỉ trả " + rows.length.toLocaleString("vi-VN") + " / " + iTong.toLocaleString("vi-VN")
+                + " sinh viên — file sẽ thiếu. Hãy thu hẹp điều kiện tìm kiếm rồi xuất lại.") : "",
+            columns: [
+                { header: "Mã số", field: "QLSV_NGUOIHOC_MASO" },
+                { header: "Họ đệm", field: "QLSV_NGUOIHOC_HODEM" },
+                { header: "Tên", field: "QLSV_NGUOIHOC_TEN" },
+                { header: "Ngày sinh", field: "QLSV_NGUOIHOC_NGAYSINH", align: "center" },
+                { header: "Trạng thái", field: "QLSV_TRANGTHAINGUOIHOC_TEN" },
+                { header: "Tài chính (còn nợ)", field: "TONGNOPHI", type: "number", format: "int", sum: true },
+                { header: "Lớp", field: "DAOTAO_LOPQUANLY_TEN" },
+                { header: "Chương trình", field: "DAOTAO_CHUONGTRINH_TEN" },
+                { header: "Khóa", field: "DAOTAO_KHOADAOTAO_TEN" },
+                { header: "Hệ", field: "DAOTAO_HEDAOTAO_TEN" },
+                { header: "ĐTBTL Hệ 4", field: "DTBTICHLUYHE4TOANKHOA", type: "number", align: "center" },
+                { header: "ĐTBTL Hệ 10", field: "DTBTICHLUYHE10TOANKHOA", type: "number", align: "center" },
+                { header: "Số TCTL", field: "SOTCTICHLUYTOANKHOA", align: "center" }
+            ],
+            data: rows,
+            filters: [
+                { label: "Tài chính", get: function (r) { return (Number(r.TONGNOPHI) || 0) > 0 ? CON_NO : KHONG_NO; }, selected: $("#chkFilterCongNo").is(":checked") ? [CON_NO] : [] },
+                { label: "Trạng thái", field: "QLSV_TRANGTHAINGUOIHOC_TEN", selected: snap.trangThai || [] },
+                { label: "Hệ đào tạo", field: "DAOTAO_HEDAOTAO_TEN", selected: snap.sel.dropSearch_HeDaoTao_QD || [] },
+                { label: "Khóa", field: "DAOTAO_KHOADAOTAO_TEN", selected: snap.sel.dropSearch_KhoaDaoTao_QD || [] },
+                { label: "Chương trình", field: "DAOTAO_CHUONGTRINH_TEN", selected: snap.sel.dropSearch_ChuongTrinh_QD || [] },
+                { label: "Lớp", field: "DAOTAO_LOPQUANLY_TEN", selected: snap.sel.dropSearch_Lop_QD || [] }
+            ]
+        };
+    },
+
+    /* CŨ (SheetJS nạp CDN, chỉ xuất TRANG ĐANG XEM) — thay bằng exportExcel_DSSinhVien ở trên (edu.exporter, xuất toàn bộ).
+       Giữ lại để mở lại khi cần.
+    exportExcel_DSSinhVien_SheetJS: function () {
         var me = this;
         if (typeof XLSX === 'undefined') {
             edu.system.alert('Thư viện Excel chưa load xong. Vui lòng thử lại sau vài giây.', 'w');
@@ -968,6 +1116,7 @@ InBangDiem.prototype = {
         var fileName = 'DSSV_InBangDiem' + tag + '_' + stamp + '.xlsx';
         XLSX.writeFile(wb, fileName);
     },
+    */
 
     /*------------------------------------------
     --Discription: Gửi Email KQHT / công nợ (theo pattern sinhviennotien.js)
@@ -1658,6 +1807,7 @@ InBangDiem.prototype = {
                     me.dtKetQua.rsDiemThanhPhan.forEach(element => {
                         if (arrThanhPhan.indexOf(element.DIEM_THANHPHANDIEM_TEN) === -1) arrThanhPhan.push(element.DIEM_THANHPHANDIEM_TEN);
                     });
+                    me.genHtml_TongDiem();
                     me.genHtml_BangDiem();
 
                 }
@@ -1680,6 +1830,81 @@ InBangDiem.prototype = {
 
             ]
         }, false, false, false, null);
+    },
+    /*------------------------------------------
+    --Discription: Hộp "Tổng điểm" — chọn phạm vi Toàn khóa / Năm học / Học kỳ
+    --Nguồn: rsDiemTrungBinhChung, trường PHAMVITONGHOPDIEM_TEN = TOANKHOA | NAMHOC | HOCKY (NHIEUKY: không dùng)
+    --  Toàn khóa: DAOTAO_THOIGIANDAOTAO_ID === null (điều kiện cũ, giữ nguyên)
+    --  Năm học  : khóa theo NAMHOC
+    --  Học kỳ   : khóa theo NAMHOC + DAOTAO_THOIGIANDAOTAO_KY, DOTHOC === null (giống khối tổng kết từng kỳ)
+    -------------------------------------------*/
+    genHtml_TongDiem: function () {
+        var me = this;
+        var arr = me.dtKetQua.rsDiemTrungBinhChung || [];
+        var $pv = $("#selTongDiem_PhamVi");
+        $pv.empty().append($('<option>').val("TOANKHOA").text("Toàn khóa"));
+        if (arr.some(function (e) { return e.PHAMVITONGHOPDIEM_TEN == 'NAMHOC'; })) $pv.append($('<option>').val("NAMHOC").text("Năm học"));
+        if (arr.some(function (e) { return e.PHAMVITONGHOPDIEM_TEN == 'HOCKY' && e.DOTHOC === null; })) $pv.append($('<option>').val("HOCKY").text("Học kỳ"));
+        $pv.val("TOANKHOA"); // nạp lại dữ liệu (đổi chương trình/sinh viên) thì về Toàn khóa
+        me.genCombo_TongDiemKy();
+        me.render_TongDiem();
+    },
+    key_TongDiem: function (e, strPhamVi) {
+        return strPhamVi == 'HOCKY' ? String(e.NAMHOC) + '|' + e.DAOTAO_THOIGIANDAOTAO_KY : String(e.NAMHOC);
+    },
+    genCombo_TongDiemKy: function () {
+        var me = this;
+        var strPhamVi = $("#selTongDiem_PhamVi").val();
+        var $ky = $("#selTongDiem_Ky");
+        $ky.empty();
+        if (strPhamVi != 'NAMHOC' && strPhamVi != 'HOCKY') { $ky.hide(); return; }
+        var arrDaCo = {}, ds = [];
+        (me.dtKetQua.rsDiemTrungBinhChung || []).forEach(function (e) {
+            if (e.PHAMVITONGHOPDIEM_TEN != strPhamVi) return;
+            if (strPhamVi == 'HOCKY' && e.DOTHOC !== null) return;
+            var strKey = me.key_TongDiem(e, strPhamVi);
+            if (arrDaCo[strKey]) return;
+            arrDaCo[strKey] = true;
+            ds.push({
+                key: strKey,
+                nam: String(e.NAMHOC),
+                ky: Number(e.DAOTAO_THOIGIANDAOTAO_KY) || 0,
+                label: strPhamVi == 'NAMHOC' ? 'Năm học ' + e.NAMHOC : 'Năm học ' + e.NAMHOC + ' - Học kỳ ' + e.DAOTAO_THOIGIANDAOTAO_KY
+            });
+        });
+        ds.sort(function (a, b) { return b.nam.localeCompare(a.nam) || (b.ky - a.ky); }); // mới nhất lên đầu, giống thứ tự các bảng điểm
+        ds.forEach(function (d) { $ky.append($('<option>').val(d.key).text(d.label)); });
+        $ky.val(ds.length ? ds[0].key : '').show();
+    },
+    find_TongDiem: function (strLoai, strThang, strPhamVi) {
+        var me = this;
+        if (!strPhamVi) strPhamVi = $("#selTongDiem_PhamVi").val() || 'TOANKHOA';
+        var strKey = $("#selTongDiem_Ky").val();
+        return (me.dtKetQua.rsDiemTrungBinhChung || []).find(function (e) {
+            if (e.LOAIDIEMTRUNGBINH_MA !== strLoai || e.THUOCTINHLANTINH !== 0 || e.THANGDIEM_MA !== strThang) return false;
+            if (strPhamVi == 'NAMHOC' || strPhamVi == 'HOCKY') {
+                if (e.PHAMVITONGHOPDIEM_TEN != strPhamVi) return false;
+                if (strPhamVi == 'HOCKY' && e.DOTHOC !== null) return false;
+                return me.key_TongDiem(e, strPhamVi) === strKey;
+            }
+            return e.DAOTAO_THOIGIANDAOTAO_ID === null; // Toàn khóa: điều kiện cũ
+        });
+    },
+    render_TongDiem: function () {
+        var me = this;
+        var set = function (strId, objRow, strField) {
+            $("#" + strId).html(objRow !== undefined ? edu.util.returnEmpty(objRow[strField]) : "...");
+        };
+        var chung10 = me.find_TongDiem('TRUNGBINHCHUNG', '10');
+        var tichLuy10 = me.find_TongDiem('TRUNGBINHTICHLUY', '10');
+        // Tổng số tín chỉ chương trình là hằng số của chương trình, không đổi theo phạm vi → luôn lấy từ bản ghi toàn khóa
+        set("lblTongTinChiCTDT", me.find_TongDiem('TRUNGBINHCHUNG', '10', 'TOANKHOA'), 'TONGSOTINCHICTDT');
+        set("lblTongTinChi", chung10, 'TONGSOTINCHI');
+        set("lblTrungBinh10", chung10, 'DIEMTRUNGBINH');
+        set("lblTrungBinh4", me.find_TongDiem('TRUNGBINHCHUNG', '4'), 'DIEMTRUNGBINH');
+        set("lblTichLuy", tichLuy10, 'TONGSOTINCHI');
+        set("lblTichLuy10", tichLuy10, 'DIEMTRUNGBINH');
+        set("lblTichLuy4", me.find_TongDiem('TRUNGBINHTICHLUY', '4'), 'DIEMTRUNGBINH');
     },
     genHtml_BangDiem: function () {
         var me = this;
@@ -1744,11 +1969,13 @@ InBangDiem.prototype = {
             htmlBangDiem += '</table>';
             htmlBangDiem += '<div class="row py-4">';
             htmlBangDiem += '<div class="synthetic-line"></div>';
+            htmlBangDiem += '<div class="col-12"><div style="padding: 0 20px; font-weight: 600; color: #223771; margin-bottom: 6px;">Tổng kết học kỳ</div></div>';
             htmlBangDiem += '<div class="col-12 col-md-6">';
             htmlBangDiem += '<div class="summary-row">';
             htmlBangDiem += '<span class="color-66">Tổng tín chỉ</span>';
             var temp = me.dtKetQua.rsDiemTrungBinhChung.find(element => element.DAOTAO_THOIGIANDAOTAO_ID !== null && element.LOAIDIEMTRUNGBINH_MA === 'TRUNGBINHCHUNG' && element.THUOCTINHLANTINH === 0 && element.THANGDIEM_MA === '10' && element.NAMHOC === strNamHoc && element.DAOTAO_THOIGIANDAOTAO_KY == strHocKy && element.DOTHOC === null && element.PHAMVITONGHOPDIEM_TEN == 'HOCKY');
             var diem = temp !== undefined ? edu.util.returnEmpty(temp.TONGSOTINCHI) : "...";
+            var tempChung10 = temp; // giữ bản ghi TRUNGBINHCHUNG/10: temp bị ghi đè bởi TRUNGBINHTICHLUY ở dưới, "Điểm trung bình hệ 10" cần dùng lại bản này
             console.log("TONGSOTINCHI");
             console.log(temp);
             htmlBangDiem += '<span>' + diem + '</span>';
@@ -1765,7 +1992,7 @@ InBangDiem.prototype = {
             htmlBangDiem += '<div class="col-12 col-md-6">';
             htmlBangDiem += '<div class="summary-row">';
             htmlBangDiem += '<span class="color-66">Điểm trung bình hệ 10</span>';
-            diem = temp !== undefined ? edu.util.returnEmpty(temp.DIEMTRUNGBINH) : "...";
+            diem = tempChung10 !== undefined ? edu.util.returnEmpty(tempChung10.DIEMTRUNGBINH) : "...";
             htmlBangDiem += '<span>' + diem + '</span>';
             htmlBangDiem += '</div>';
             htmlBangDiem += '</div>';
@@ -3554,7 +3781,7 @@ InBangDiem.prototype = {
             'iM': edu.system.iM,
             'strTuKhoa': edu.util.getValById('txtSearch_QD'),
             'strNamNhapHoc': edu.util.getValById('txtAAAA'),
-            'strKhoaQuanLy_Id': edu.util.getValById('dropSearch_KhoaQuanLy_QD'),
+            'strKhoaQuanLy_Id': me._khoaQuanLy_Loc(),
             'strHeDaoTao_Id': edu.util.getValById('dropSearch_HeDaoTao_QD'),
             'strKhoaDaoTao_Id': edu.util.getValById('dropSearch_KhoaDaoTao_QD'),
             'strChuongTrinh_Id': edu.util.getValById('dropSearch_ChuongTrinh_QD'),
@@ -3634,10 +3861,93 @@ InBangDiem.prototype = {
         }, false, false, false, null);
     },
     
-    getList_SinhVienNoMon: function (strQLSV_NguoiHoc_Id, strDaoTao_ChuongTrinh_Id) {
+    /*------------------------------------------
+    --Discription: 2 view thay chỗ nhau: 'DSSV' (danh sách sinh viên) | 'NOMON' (danh sách còn nợ môn).
+    --  Ẩn/hiện bằng thuộc tính hidden ở khối bao ngoài (#zoneView_*): .hide() trên .scroll-table-x KHÔNG ăn vì
+    --  index.aspx ép `.scroll-table-x { display:flex !important }` -> trước đây bảng nợ môn luôn nằm dưới bảng SV.
+    -------------------------------------------*/
+    showView: function (strView) {
         var me = this;
-        $("#tblSinhVienNoMon").parent().show();
-        $("#tblSinhVien").parent().hide();
+        var v = (strView === 'NOMON' || strView === 'KQHT') ? strView : 'DSSV';
+        var bDoi = me.strView !== v;
+        me.strView = v;
+        $("#zoneView_DSSV").prop("hidden", v !== 'DSSV');
+        $("#zoneView_NoMon").prop("hidden", v !== 'NOMON');
+        $("#zoneView_KQHT").prop("hidden", v !== 'KQHT');
+        if (v === 'NOMON') me._syncSticky_NoMon();
+        // Vừa chuyển view: sang nợ môn / kết quả học tập thì đưa đầu view lên trên (lặp lại sau khi vẽ xong dữ liệu — lúc bảng còn rỗng
+        // trang chưa đủ dài để cuộn); quay về DSSV thì chỉ cuộn khi đầu khối nằm ngoài tầm nhìn.
+        if (bDoi) me._cuonDenView(v === 'NOMON' ? "zoneView_NoMon" : (v === 'KQHT' ? "zoneView_KQHT" : "zoneView_DSSV"), v !== 'DSSV');
+    },
+    // Đưa đầu khối lên đầu màn hình (scroll-margin-top trong CSS chừa thanh menu trên); bLuon=false: chỉ khi khối nằm ngoài tầm nhìn
+    _cuonDenView: function (strId, bLuon) {
+        var el = document.getElementById(strId);
+        if (!el || !el.getBoundingClientRect || el.hidden) return;
+        var r = el.getBoundingClientRect();
+        if (bLuon || r.top < 60 || r.top > (window.innerHeight || 800) - 120) {
+            try { el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (ex) { el.scrollIntoView(true); }
+        }
+    },
+    reload_DanhSach: function () {
+        var me = this;
+        me._cacheXuat_DSSV = null;  // tìm kiếm lại = muốn số liệu mới: Xuất Excel lần sau nạp lại từ máy chủ
+        if (me.strView === 'NOMON') me.getList_SinhVienNoMon();
+        else if (me.strView === 'KQHT') me.open_KQHT();   // nạp lại theo bộ lọc mới (cũng bỏ cache xuất)
+        else me.getList_SinhVien();
+    },
+
+    // Tên các mục đang chọn của 1 ô chọn (bỏ mục rỗng "Tất cả ..."/"Chọn ...")
+    _tenDaChon: function (strId) {
+        var arr = [];
+        $("#" + strId + " option:selected").each(function () {
+            var t = $(this).text().replace(/\s+/g, " ").trim();
+            if ($(this).val() && t) arr.push(t);
+        });
+        return arr;
+    },
+    // Tên các trạng thái SV đang tích; tích hết (hoặc không tích gì) = không lọc -> []
+    _trangThaiDaChon: function () {
+        var $all = $(".ckbDSTrangThaiSV_QD"), arr = [];
+        $all.filter(":checked").each(function () {
+            var t = $("label[for='" + this.id + "']").text().replace(/\s+/g, " ").trim();
+            if (t) arr.push(t);
+        });
+        return (arr.length === 0 || arr.length === $all.length) ? [] : arr;
+    },
+    // Chụp điều kiện tìm kiếm LÚC BẤM: file xuất mô tả đúng dữ liệu đã nạp + hộp thoại xuất tích sẵn theo đó (quy tắc chung của edu.exporter)
+    _snapLoc: function () {
+        var me = this;
+        var snap = { sel: {}, parts: [], trangThai: [] };
+        [
+            { label: "Khoa quản lý", id: "dropSearch_KhoaQuanLy_QD" },
+            { label: "Hệ đào tạo", id: "dropSearch_HeDaoTao_QD" },
+            { label: "Khóa đào tạo", id: "dropSearch_KhoaDaoTao_QD" },
+            { label: "Chương trình", id: "dropSearch_ChuongTrinh_QD" },
+            { label: "Lớp", id: "dropSearch_Lop_QD" },
+            { label: "Kế hoạch xét", id: "dropSearch_KeHoachXet" }
+        ].forEach(function (o) {
+            var arr = me._tenDaChon(o.id);
+            snap.sel[o.id] = arr;
+            if (arr.length) snap.parts.push(o.label + ": " + arr.join(", "));
+        });
+        snap.trangThai = me._trangThaiDaChon();
+        if (snap.trangThai.length) snap.parts.push("Trạng thái: " + snap.trangThai.join(", "));
+        var strTuKhoa = (edu.util.getValById('txtSearch_QD') || '').trim();
+        if (strTuKhoa) snap.parts.push("Từ khóa: " + strTuKhoa);
+        return snap;
+    },
+
+    getList_SinhVienNoMon: function () {
+        var me = this;
+        me.showView('NOMON');
+        me.snapLoc_NoMon = me._snapLoc();
+        // Xóa dữ liệu cũ trước khi nạp: lỗi giữa chừng thì không còn bảng/xuất Excel của lần lọc trước
+        me.dtSinhVienNoMon = [];
+        me._hayNoMon = null;
+        $("#txtTimNhanh_NoMon").val('');
+        $("#tblSinhVienNoMon tbody").html('');
+        $("#lblNoMon_Tong").html('...');
+        $("#lblNoMon_SoSV").html('Đang tải danh sách...');
         var obj_save = {
             'action': 'D_BaoCao_MH/DSA4BSAvKRIgIikPLgwuLwPP',
             'func': 'pkg_diem_baocao.LayDanhSachNoMon',
@@ -3645,7 +3955,7 @@ InBangDiem.prototype = {
 
             'strTuKhoa': edu.util.getValById('txtSearch_QD'),
             'strNamNhapHoc': edu.util.getValById('txtAAAA'),
-            'strKhoaQuanLy_Id': edu.util.getValById('dropSearch_KhoaQuanLy_QD'),
+            'strKhoaQuanLy_Id': me._khoaQuanLy_Loc(),
             'strHeDaoTao_Id': edu.util.getValById('dropSearch_HeDaoTao_QD'),
             'strKhoaDaoTao_Id': edu.util.getValById('dropSearch_KhoaDaoTao_QD'),
             'strChuongTrinh_Id': edu.util.getValById('dropSearch_ChuongTrinh_QD'),
@@ -3657,16 +3967,20 @@ InBangDiem.prototype = {
         edu.system.makeRequest({
             success: function (data) {
                 if (data.Success) {
-                    var dtReRult = data.Data;
+                    var dtReRult = data.Data || [];
                     me["dtSinhVienNoMon"] = dtReRult;
                     me.genTable_SinhVienNoMon(dtReRult);
                 }
                 else {
-                    edu.system.alert(" : " + data.Message, "s");
+                    $("#lblNoMon_Tong").html('0');
+                    $("#lblNoMon_SoSV").html('');
+                    edu.system.alert("Danh sách còn nợ môn: " + data.Message, "s");
                 }
             },
             error: function (er) {
-                edu.system.alert(" (er): " + JSON.stringify(er), "w");
+                $("#lblNoMon_Tong").html('0');
+                $("#lblNoMon_SoSV").html('');
+                edu.system.alert("Danh sách còn nợ môn (er): " + JSON.stringify(er), "w");
             },
             type: 'POST',
             action: obj_save.action,
@@ -3676,19 +3990,21 @@ InBangDiem.prototype = {
             ]
         }, false, false, false, null);
     },
-    genTable_SinhVienNoMon: function (data, iPager) {
+    genTable_SinhVienNoMon: function (data) {
         var me = this;
-        $("#lblSinhVien_Tong").html(data.length)
+        data = data || [];
+        var objSV = {};
+        data.forEach(function (e) { objSV[e.QLSV_NGUOIHOC_MASO || e.QLSV_NGUOIHOC_ID || ''] = 1; });
+        me.iSoSV_NoMon = Object.keys(objSV).length;
+        me._hayNoMon = null;
+        // KHÔNG phân trang: API trả toàn bộ, bảng vẽ toàn bộ trong khung cuộn có tiêu đề dính.
+        // (bPaginate cũ chỉ hiện "Hiển thị 10" giả — vẫn vẽ hết — và đổi số dòng thì gọi getList_SinhVien, nhảy về danh sách SV.)
+        // Không đụng badge #lblSinhVien_Tong của danh sách SV (trước đây bị ghi đè bằng số dòng nợ môn).
         var jsonForm = {
             strTable_Id: "tblSinhVienNoMon",
             aaData: data,
-            bPaginate: {
-                strFuntionName: "main_doc.InBangDiem.getList_SinhVien()",
-                iDataRow: 1,
-                bFilter: true
-            },
             colPos: {
-                center: [0, 2],
+                center: [0, 10, 12, 13, 14, 18],
             },
             aoColumns: [
                 {
@@ -3705,7 +4021,7 @@ InBangDiem.prototype = {
                 },
                 {
                     mRender: function (nRow, aData) {
-                        return edu.util.returnEmpty(aData.DAOTAO_CHUONGTRINH_TEN) + "(" + edu.util.returnEmpty(aData.DAOTAO_CHUONGTRINH_MA) + ")";
+                        return edu.util.returnEmpty(aData.DAOTAO_CHUONGTRINH_TEN) + (edu.util.returnEmpty(aData.DAOTAO_CHUONGTRINH_MA) ? " (" + aData.DAOTAO_CHUONGTRINH_MA + ")" : "");
                     }
                 },
                 {
@@ -3757,8 +4073,475 @@ InBangDiem.prototype = {
             ]
         };
         edu.system.loadToTable_data(jsonForm);
+        $("#scrollWrap_NoMon").scrollTop(0).scrollLeft(0);
+        me._syncSticky_NoMon();
+        me.applyTimNhanh_NoMon();
+        // Có dữ liệu rồi mới cuộn được: đưa cả khung bảng (kèm thanh cuộn ngang ở đáy khung) lên trong màn hình
+        if (me.strView === 'NOMON') me._cuonDenView("zoneView_NoMon", true);
+    },
+    // Tiêu đề 2 dòng dính trên: dòng 2 dính ngay dưới dòng 1 (đo khi view đang hiện; ẩn thì giữ mặc định CSS)
+    _syncSticky_NoMon: function () {
+        var tbl = document.getElementById("tblSinhVienNoMon");
+        var h = $("#tblSinhVienNoMon thead tr:eq(0)").outerHeight();
+        if (tbl && h > 0) tbl.style.setProperty("--ibd-nomon-h1", Math.round(h) + "px");
+    },
 
-        //edu.system.actionRowSpan("tblLichHoc", [1,2,3]);
-        /*III. Callback*/
+    /*------------------------------------------
+    --Discription: Cột của danh sách còn nợ môn — dùng chung cho Tìm nhanh trên màn hình và file Excel
+    -------------------------------------------*/
+    _cols_NoMon: function () {
+        var v = edu.util.returnEmpty;
+        var G1 = "Thông tin sinh viên", G2 = "Thông tin học tập";
+        return [
+            { header: "Mã số", field: "QLSV_NGUOIHOC_MASO", group: G1 },
+            { header: "Họ tên", group: G1, render: function (r) { return (v(r.QLSV_NGUOIHOC_HODEM) + " " + v(r.QLSV_NGUOIHOC_TEN)).trim(); } },
+            { header: "Lớp", field: "DAOTAO_LOPQUANLY_TEN", group: G1 },
+            { header: "Chương trình", group: G1, render: function (r) { return v(r.DAOTAO_CHUONGTRINH_TEN) + (v(r.DAOTAO_CHUONGTRINH_MA) ? " (" + v(r.DAOTAO_CHUONGTRINH_MA) + ")" : ""); } },
+            { header: "Khoa quản lý", field: "DAOTAO_KHOAQUANLY_TEN", group: G1 },
+            { header: "Khóa học", field: "DAOTAO_KHOADAOTAO_TEN", group: G1 },
+            { header: "Trạng thái", field: "QLSV_TRANGTHAINGUOIHOC_TEN", group: G1 },
+            { header: "Mã học phần", field: "DAOTAO_HOCPHAN_MA", group: G2 },
+            { header: "Tên học phần", field: "DAOTAO_HOCPHAN_TEN", group: G2 },
+            { header: "Số tín", field: "DAOTAO_HOCPHAN_HOCTRINH", type: "number", align: "center", group: G2 },
+            { header: "Khối kiến thức", group: G2, render: function (r) { return v(r.TENKHOI) + (v(r.MAKHOI) ? " - " + v(r.MAKHOI) : ""); } },
+            { header: "Điểm", field: "DIEM", type: "number", align: "center", group: G2 },
+            { header: "Điểm quy đổi", field: "DIEMQUYDOI", type: "number", align: "center", group: G2 },
+            { header: "Điểm chữ", field: "DIEMQUYDOI_TEN", align: "center", group: G2 },
+            { header: "Đánh giá", field: "DANHGIA_TEN", group: G2 },
+            { header: "Thời gian", field: "THOIGIAN", group: G2 },
+            { header: "Lớp tín chỉ", field: "DIEM_DANHSACHHOC_TEN", group: G2 }
+        ];
+    },
+    // Chuỗi tìm kiếm (bỏ dấu) của từng dòng nợ môn — dựng 1 lần cho mỗi lần nạp
+    _hay_NoMon: function () {
+        var me = this;
+        if (me._hayNoMon) return me._hayNoMon;
+        var cols = me._cols_NoMon(), dt = me.dtSinhVienNoMon || [];
+        me._hayNoMon = dt.map(function (r) {
+            var parts = cols.map(function (c) { return c.render ? c.render(r) : edu.util.returnEmpty(r[c.field]); });
+            return edu.system.change_alias(parts.join(" "));
+        });
+        return me._hayNoMon;
+    },
+    _tuKhoa_NoMon: function () {
+        return edu.system.change_alias(String($("#txtTimNhanh_NoMon").val() || ""));
+    },
+    // Tìm nhanh trên màn hình (không gọi lại máy chủ); badge = số dòng đang hiện / tổng
+    applyTimNhanh_NoMon: function () {
+        var me = this;
+        var dt = me.dtSinhVienNoMon || [];
+        var q = me._tuKhoa_NoMon();
+        var rows = document.querySelectorAll("#tblSinhVienNoMon > tbody > tr");
+        var iHien = dt.length;
+        if (q && rows.length === dt.length) {
+            var hay = me._hay_NoMon();
+            iHien = 0;
+            for (var i = 0; i < rows.length; i++) {
+                var bOk = hay[i].indexOf(q) > -1;
+                rows[i].style.display = bOk ? "" : "none";
+                if (bOk) iHien++;
+            }
+        } else {
+            for (var j = 0; j < rows.length; j++) rows[j].style.display = "";
+        }
+        var fmt = function (n) { return Number(n).toLocaleString("vi-VN"); };
+        $("#lblNoMon_Tong").html(q ? fmt(iHien) + " / " + fmt(dt.length) : fmt(dt.length));
+        $("#lblNoMon_SoSV").html(dt.length
+            ? "dòng (học phần nợ) · " + fmt(me.iSoSV_NoMon || 0) + " sinh viên"
+            : "Không có sinh viên còn nợ môn theo điều kiện lọc");
+    },
+
+    /*------------------------------------------
+    --Discription: Xuất Excel danh sách còn nợ môn qua chuẩn chung edu.exporter (Corei/exportexcel.js):
+    --  hộp thoại hỏi trước khi xuất + LỌC THÊM KHI XUẤT (tích chọn nhiều: lớp, học phần, khối kiến thức, đánh giá, thời gian...),
+    --  ô từ khóa chung; mặc định tích sẵn theo bộ lọc đã chọn ngoài màn hình lúc bấm "Danh sách còn nợ môn".
+    --  Đang gõ "Tìm nhanh" thì chỉ xuất các dòng đang hiện (ghi từ khóa vào phụ đề file).
+    -------------------------------------------*/
+    exportExcel_NoMon: function () {
+        var me = this;
+        if (!(me.dtSinhVienNoMon || []).length) {
+            edu.system.alert('Chưa có dữ liệu. Vui lòng bấm "Danh sách còn nợ môn" để nạp danh sách trước.', 'w');
+            return;
+        }
+        me._ensureExporter(function (exp) {
+            exp.exportWithConfirm(me._optsExport_NoMon());
+        });
+    },
+    _optsExport_NoMon: function () {
+        var me = this;
+        var v = edu.util.returnEmpty;
+        var snap = me.snapLoc_NoMon || { sel: {}, parts: [], trangThai: [] };
+        var dt = me.dtSinhVienNoMon || [];
+        var q = me._tuKhoa_NoMon(), rows = dt;
+        if (q) {
+            var hay = me._hay_NoMon();
+            rows = dt.filter(function (e, i) { return hay[i].indexOf(q) > -1; });
+        }
+        var subs = [];
+        if (snap.parts.length) subs.push(snap.parts.join("; "));
+        if (q) subs.push("Tìm nhanh trên màn hình: \"" + String($("#txtTimNhanh_NoMon").val()).trim() + "\"");
+        return {
+            fileName: "DSSV_ConNoMon",
+            title: "DANH SÁCH SINH VIÊN CÒN NỢ MÔN",
+            subTitles: subs,
+            columns: me._cols_NoMon(),
+            data: rows,
+            filters: [
+                { label: "Khoa quản lý", field: "DAOTAO_KHOAQUANLY_TEN", selected: snap.sel.dropSearch_KhoaQuanLy_QD || [] },
+                { label: "Khóa học", field: "DAOTAO_KHOADAOTAO_TEN", selected: snap.sel.dropSearch_KhoaDaoTao_QD || [] },
+                { label: "Chương trình", field: "DAOTAO_CHUONGTRINH_TEN", selected: snap.sel.dropSearch_ChuongTrinh_QD || [] },
+                { label: "Lớp", field: "DAOTAO_LOPQUANLY_TEN", selected: snap.sel.dropSearch_Lop_QD || [] },
+                { label: "Trạng thái", field: "QLSV_TRANGTHAINGUOIHOC_TEN", selected: snap.trangThai || [] },
+                { label: "Khối kiến thức", get: function (r) { return v(r.TENKHOI) + (v(r.MAKHOI) ? " - " + v(r.MAKHOI) : ""); } },
+                { label: "Học phần", get: function (r) { return v(r.DAOTAO_HOCPHAN_TEN) + (v(r.DAOTAO_HOCPHAN_MA) ? " (" + v(r.DAOTAO_HOCPHAN_MA) + ")" : ""); } },
+                { label: "Đánh giá", field: "DANHGIA_TEN" },
+                { label: "Thời gian", field: "THOIGIAN" }
+            ]
+        };
+    },
+
+    /*------------------------------------------
+    --Discription: [KQHT] View 3 — Kết quả học tập theo phạm vi tổng hợp (Học kỳ / Năm học / Toàn khóa ...)
+    --  Hàm: pkg_diem_baocao.LayDanhSachHoSoNhieuNganh, CÙNG tham số với danh sách SV (_req_DSSV: từ khóa, khoa, hệ, khóa, CTĐT, lớp,
+    --  trạng thái, kế hoạch xét) + 2 tham số phạm vi: strPhamViTongHopDiem_Id = Id ô "Phạm vi tổng hợp";
+    --  strDaoTao_ThoiGianDaoTao_Id = giá trị ô theo phạm vi (Năm học: năm, vd 2025; Học kỳ: Id kỳ; Toàn khóa: rỗng).
+    --  GIẢ ĐỊNH: tên 2 tham số str* theo quy ước Param* -> str*, chờ BE xác nhận controller D_BaoCao_MH đã nhận 2 tham số này.
+    --  Cột + tiêu đề theo mẫu của sếp — GIỮ ĐỒNG BỘ với ApisQuanLyDiem/Modules/tracuudiem/script/tracuudiem.js (_cot_KQHT).
+    --  Hiển thị có phân trang; "Xuất Excel" (edu.exporter) nạp lại TOÀN BỘ đúng điều kiện của lần xem gần nhất.
+    -------------------------------------------*/
+    PHAMVI_TEN_KQHT: { TOANKHOA: "Toàn khóa", NHIEUKY: "Nhiều kỳ", NAMHOC: "Năm học", HOCKY: "Học kỳ", DOTHOC: "Đợt học" },
+    _esc_KQHT: function (s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    },
+    // Phạm vi đang chọn: Id, mã (TOANKHOA/NAMHOC/HOCKY... = thuộc tính id của option), tên hiển thị, giá trị theo phạm vi
+    _phamVi_KQHT: function () {
+        var me = this;
+        var strId = edu.util.getValById("dropPhanViTongHop") || "";
+        var $op = $("#dropPhanViTongHop option:selected");
+        var strMa = strId ? ($op.attr("id") || "") : "";
+        var strTen = strId ? (me.PHAMVI_TEN_KQHT[strMa] || $.trim($op.text())) : "";
+        var strDrop = "dropPhanViTongHop_" + strMa;
+        // Toàn khóa không có ô giá trị -> gửi rỗng
+        var bCoO = !!strMa && strMa !== "TOANKHOA" && $("#" + strDrop).length > 0;
+        var giaTri = bCoO ? edu.util.getValById(strDrop) : "";   // ô chọn nhiều trống: Core trả null
+        if (giaTri === null || giaTri === undefined) giaTri = "";
+        return {
+            id: strId,
+            ma: strMa,
+            ten: strTen,
+            canGiaTri: bCoO,
+            giaTri: String(giaTri),
+            giaTriTen: bCoO ? me._tenDaChon(strDrop).join(", ") : ""
+        };
+    },
+    // Tiêu đề nhóm cột kết quả: "KẾT QUẢ HỌC TẬP HỌC KỲ 2026_2027_2" / "KẾT QUẢ HỌC TẬP NĂM HỌC 2025" / "KẾT QUẢ HỌC TẬP TOÀN KHÓA"
+    _tieuDeNhom_KQHT: function (pv) {
+        var s = "KẾT QUẢ HỌC TẬP";
+        if (pv && pv.ten) s += " " + pv.ten.toUpperCase();
+        if (pv && pv.giaTriTen) s += " " + pv.giaTriTen;
+        return s;
+    },
+    // Nhãn nút đổi theo phạm vi: "Kết quả học tập theo Học kỳ" ...; chưa chọn phạm vi thì để nhãn đầy đủ
+    _capNhatNhan_KQHT: function () {
+        var pv = this._phamVi_KQHT();
+        $("#lblBtnKetQuaHocTap_IBD").text("Kết quả học tập theo " + (pv.ten || "Học kỳ - Năm học - Toàn khóa"));
+    },
+    // Cột theo mẫu của sếp (tên trường viết HOA vì API trả HOA; kiểu khác đã chuẩn hóa ở _chuanHoaKhoa_KQHT). Dùng chung bảng + file Excel.
+    _cot_KQHT: function (strNhomKQ) {
+        var TT = "THÔNG TIN NGƯỜI HỌC", TK = "TỔNG HỢP TOÀN KHÓA", KQ = strNhomKQ || "KẾT QUẢ HỌC TẬP";
+        function e(v) { return (v === null || v === undefined) ? "" : String(v); }
+        return [
+            { header: "Mã số", field: "QLSV_NGUOIHOC_MASO", group: TT },
+            { header: "Họ và tên", group: TT, render: function (r) { return $.trim(e(r.QLSV_NGUOIHOC_HODEM) + " " + e(r.QLSV_NGUOIHOC_TEN)); } },
+            { header: "Ngày sinh", field: "QLSV_NGUOIHOC_NGAYSINH", align: "center", group: TT },
+            { header: "Trạng thái", field: "QLSV_TRANGTHAINGUOIHOC_TEN", group: TT },
+            { header: "Tên lớp", field: "DAOTAO_LOPQUANLY_MA", group: TT },      // mẫu ghi "Tên lớp" = daotao_lopquanly_ma
+            { header: "Tên chương trình", field: "DAOTAO_CHUONGTRINH_TEN", group: TT },
+            { header: "Mã chương trình", field: "DAOTAO_CHUONGTRINH_MA", group: TT },
+            { header: "Tên khóa", field: "DAOTAO_KHOADAOTAO_TEN", group: TT },
+            { header: "Mã khóa", field: "DAOTAO_KHOADAOTAO_MA", group: TT },
+            { header: "Khoa quản lý", field: "DAOTAO_KHOAQUANLY_TEN", group: TT },
+            { header: "Hệ đào tạo", field: "DAOTAO_HEDAOTAO_TEN", group: TT },
+            { header: "ĐTBTL Hệ 4", field: "DTBTICHLUYHE4TOANKHOA", type: "number", align: "center", group: TK },
+            { header: "ĐTBTL Hệ 10", field: "DTBTICHLUYHE10TOANKHOA", type: "number", align: "center", group: TK },
+            { header: "Số TCTL", field: "SOTCTICHLUYTOANKHOA", type: "number", align: "center", group: TK },
+            { header: "Tổng số ĐVHT/TC", field: "TONGSOTC", type: "number", align: "center", group: KQ },          // tổng TC trong phạm vi (DIEM_TONGHOPKETQUA.TONGSOTINCHI)
+            { header: "Tổng số ĐVHT/TC tích lũy", field: "SOTCDAT", type: "number", align: "center", group: KQ }, // TC đạt trong phạm vi (SOTCDAT)
+            { header: "Số học phần học lại", field: "SOHPHOCLAI", type: "number", align: "center", group: KQ },
+            { header: "Số học phần thi lại", field: "SOHPTHILAI", type: "number", align: "center", group: KQ },
+            { header: "Điểm trung bình học tập hệ 10", field: "DTBCHE10", type: "number", align: "center", group: KQ },
+            { header: "Điểm trung bình học tập hệ 4", field: "DTBCHE4", type: "number", align: "center", group: KQ },
+            { header: "Điểm trung bình học tập hệ 10 - tích lũy", field: "DTBTLHE10", type: "number", align: "center", group: KQ },
+            { header: "Điểm trung bình học tập hệ 4 - tích lũy", field: "DTBTLHE4", type: "number", align: "center", group: KQ },
+            { header: "Xếp loại học tập", field: "XLHT_XEPLOAI_TEN", group: KQ },
+            { header: "Xếp loại rèn luyện", field: "DRL_XEPLOAI_TEN", group: KQ },
+            { header: "Điểm rèn luyện", field: "DRL_DIEM", type: "number", align: "center", group: KQ },
+            { header: "Tình hình nộp học phí", field: "TONGNOPHI", type: "number", format: "int", align: "right", sum: true }
+        ];
+    },
+    // Tiêu đề bảng 2 tầng dựng từ _cot_KQHT: tầng 1 = nhóm (gộp ngang), cột không nhóm gộp dọc; STT thuộc nhóm đầu như mẫu
+    _dungTieuDe_KQHT: function (strNhomKQ) {
+        var me = this;
+        var cols = me._cot_KQHT(strNhomKQ);
+        var all = [{ header: "STT", group: cols[0].group }].concat(cols);
+        var r1 = "", r2 = "";
+        for (var j = 0; j < all.length;) {
+            var c = all[j];
+            if (!c.group) {
+                r1 += '<th rowspan="2">' + me._esc_KQHT(c.header) + '</th>';
+                j++;
+                continue;
+            }
+            var k = j;
+            while (k + 1 < all.length && all[k + 1].group === c.group) k++;
+            r1 += '<th colspan="' + (k - j + 1) + '">' + me._esc_KQHT(c.group) + '</th>';
+            for (var m = j; m <= k; m++) r2 += '<th>' + me._esc_KQHT(all[m].header) + '</th>';
+            j = k + 1;
+        }
+        $("#tblKQHT_IBD thead").html('<tr>' + r1 + '</tr><tr>' + r2 + '</tr>');
+        $("#tblKQHT_IBD tbody").html("");
+    },
+    // BE có thể trả tên cột kiểu PascalCase (mẫu ghi DTBTichLuyHe4ToanKhoa...) -> thêm khóa viết HOA, giá trị giữ nguyên
+    _chuanHoaKhoa_KQHT: function (rows) {
+        for (var i = 0; i < rows.length; i++) {
+            var r = rows[i];
+            for (var k in r) {
+                if (!Object.prototype.hasOwnProperty.call(r, k)) continue;
+                var K = k.toUpperCase();
+                if (K !== k && !(K in r)) r[K] = r[k];
+            }
+        }
+        return rows;
+    },
+    // Cột nào trong mẫu mà API không trả thì báo ở Console (1 lần) để gửi BE; các ô đó để trống
+    _canhBaoThieuCot_KQHT: function (rows) {
+        var me = this;
+        if (me._bDaCanhBao_KQHT || !rows.length) return;
+        me._bDaCanhBao_KQHT = true;
+        var arrCan = ["QLSV_NGUOIHOC_HODEM", "QLSV_NGUOIHOC_TEN"];
+        me._cot_KQHT().forEach(function (c) { if (c.field) arrCan.push(c.field); });
+        var arrThieu = arrCan.filter(function (f) {
+            for (var i = 0; i < rows.length; i++) if (f in rows[i]) return false;
+            return true;
+        });
+        if (arrThieu.length && window.console) {
+            console.warn("[inbangdiem] pkg_diem_baocao.LayDanhSachHoSoNhieuNganh chưa trả các cột: " + arrThieu.join(", ") + " (các ô này để trống, cần báo BE). Dòng mẫu:", rows[0]);
+        }
+    },
+    _oHienThi_KQHT: function (c, r) {
+        var v = c.render ? c.render(r) : r[c.field];
+        if (v === null || v === undefined) return "";
+        if (c.field === "TONGNOPHI" && String(v) !== "") v = edu.util.formatCurrency(v);
+        return this._esc_KQHT(v);
+    },
+    // Tham số = tham số danh sách SV + 2 tham số phạm vi; dùng chung cho xem từng trang và Xuất Excel toàn bộ
+    _req_KQHT: function (pv) {
+        return $.extend(this._req_DSSV(), {
+            'strPhamViTongHopDiem_Id': pv.id,
+            'strDaoTao_ThoiGianDaoTao_Id': pv.giaTri        // Năm học: năm (vd 2025); Học kỳ: Id kỳ; Toàn khóa: rỗng
+        });
+    },
+    open_KQHT: function () {
+        var me = this;
+        var pv = me._phamVi_KQHT();
+        if (!pv.id) {
+            edu.system.alert('Vui lòng chọn "Phạm vi tổng hợp" (Học kỳ / Năm học / Toàn khóa...) trước khi xem kết quả học tập.', 'w');
+            return;
+        }
+        if (pv.canGiaTri && !pv.giaTri) {
+            edu.system.alert('Vui lòng chọn giá trị cho phạm vi "' + pv.ten + '".', 'w');
+            return;
+        }
+        // Chụp điều kiện lúc bấm: phân trang + Xuất Excel dùng đúng điều kiện này (không đọc lại ô lọc)
+        me.objLoc_KQHT = me._req_KQHT(pv);
+        var snap = me._snapLoc();
+        snap.parts.unshift("Phạm vi: " + pv.ten + (pv.giaTriTen ? " " + pv.giaTriTen : ""));
+        snap.pv = pv;
+        snap.nhom = me._tieuDeNhom_KQHT(pv);
+        me.snapLoc_KQHT = snap;
+        me._cacheXuat_KQHT = null;
+        edu.system.pageIndex_default = 1;
+        $("#lblKQHT_TieuDe_IBD").text("Kết quả học tập theo " + pv.ten + (pv.giaTriTen ? ": " + pv.giaTriTen : ""));
+        $("#lblKQHT_Tong_IBD").html("...");
+        $("#lblKQHT_DieuKien_IBD").text(snap.parts.join("; "));
+        me._dungTieuDe_KQHT(snap.nhom);
+        me.showView('KQHT');
+        me.getList_KQHT();
+    },
+    // Nạp 1 trang (thanh phân trang gọi lại hàm này với edu.system.pageIndex_default/pageSize_default mới)
+    getList_KQHT: function () {
+        var me = this;
+        if (!me.objLoc_KQHT) return;
+        var obj_save = $.extend({}, me.objLoc_KQHT, {
+            'pageIndex': edu.system.pageIndex_default,
+            'pageSize': edu.system.pageSize_default
+        });
+        edu.system.makeRequest({
+            success: function (data) {
+                if (data.Success) {
+                    var rows = me._chuanHoaKhoa_KQHT(data.Data || []);
+                    me.dtKQHT = rows;
+                    me._canhBaoThieuCot_KQHT(rows);
+                    me.genTable_KQHT(rows, parseInt(data.Pager, 10) || rows.length);
+                }
+                else {
+                    $("#lblKQHT_Tong_IBD").html("0");
+                    edu.system.alert("Kết quả học tập: " + data.Message, "w");
+                }
+            },
+            error: function (er) {
+                $("#lblKQHT_Tong_IBD").html("0");
+                edu.system.alert("Kết quả học tập (er): " + JSON.stringify(er), "w");
+            },
+            type: "POST",
+            action: obj_save.action,
+            contentType: true,
+            data: obj_save,
+            fakedb: [
+            ]
+        }, false, false, false, null);
+    },
+    genTable_KQHT: function (data, iPager) {
+        var me = this;
+        $("#lblKQHT_Tong_IBD").html(iPager);
+        var cols = me._cot_KQHT(me.snapLoc_KQHT ? me.snapLoc_KQHT.nhom : "");
+        var aoColumns = [], center = [0], right = [];
+        cols.forEach(function (c, i) {
+            aoColumns.push({ "mRender": function (nRow, aData) { return me._oHienThi_KQHT(c, aData); } });
+            if (c.align === "center") center.push(i + 1);   // +1 vì cột STT do loadToTable_data tự thêm
+            if (c.align === "right") right.push(i + 1);
+        });
+        edu.system.loadToTable_data({
+            strTable_Id: "tblKQHT_IBD",
+            bPaginate: {
+                strFuntionName: "main_doc.InBangDiem.getList_KQHT()",
+                iDataRow: iPager
+            },
+            aaData: data,
+            colPos: { center: center, right: right },
+            aoColumns: aoColumns
+        });
+        if (!data.length) {
+            // Core không vẽ dòng "không có dữ liệu"; bỏ luôn thanh phân trang của lần trước
+            $("#tblKQHT_IBD tbody").html('<tr><td colspan="' + (cols.length + 1) + '" class="text-center">Không tìm thấy dữ liệu!</td></tr>');
+            $(".zone-pag-headertblKQHT_IBD, .zone-pag-footertblKQHT_IBD").remove();
+        }
+        // Core chèn thanh phân trang ngay trước + sau bảng (tức bên trong khung cuộn) -> đưa ra ngoài khung để luôn nhìn thấy
+        $(".zone-pag-headertblKQHT_IBD").insertBefore("#scrollWrap_KQHT");
+        $(".zone-pag-footertblKQHT_IBD").insertAfter("#scrollWrap_KQHT");
+        $("#scrollWrap_KQHT").scrollTop(0).scrollLeft(0);
+        if (me.strView === 'KQHT') me._cuonDenView("zoneView_KQHT", true);
+    },
+    /*------------------------------------------
+    --Discription: [KQHT] Xuất Excel qua edu.exporter: nạp lại TOÀN BỘ (pageSize lớn) theo điều kiện lần xem gần nhất,
+    --  tiêu đề 2 tầng giống bảng, hỏi trước khi xuất + lọc thêm (tích sẵn theo bộ lọc ngoài màn hình).
+    -------------------------------------------*/
+    exportExcel_KQHT: function () {
+        var me = this;
+        if (!me.objLoc_KQHT) {
+            edu.system.alert('Chưa có dữ liệu để xuất. Vui lòng bấm "Kết quả học tập theo ..." trước.', 'w');
+            return;
+        }
+        if (me._bNapXuat_KQHT) return;   // đang nạp toàn bộ: bỏ qua các lần bấm thêm
+        me._ensureExporter(function (exp) {
+            me._napToanBo_KQHT(function (rows, iTong) {
+                if (!rows.length) {
+                    edu.system.alert("Không có sinh viên nào theo điều kiện đang xem.", "w");
+                    return;
+                }
+                exp.exportWithConfirm(me._optsExport_KQHT(rows, iTong));
+            });
+        });
+    },
+    // Cùng API, cùng điều kiện, pageSize lớn. Giữ kết quả 5 phút; bấm xem lại / Tìm kiếm (open_KQHT) thì bỏ.
+    _napToanBo_KQHT: function (cb) {
+        var me = this;
+        var strKhoa = JSON.stringify(me.objLoc_KQHT);
+        var c = me._cacheXuat_KQHT;
+        if (c && c.key === strKhoa && Date.now() - c.at < 5 * 60 * 1000) { cb(c.rows, c.iTong); return; }
+        var obj_save = $.extend({}, me.objLoc_KQHT, { 'pageIndex': 1, 'pageSize': 1000000 });
+        me._bNapXuat_KQHT = true;
+        edu.system.makeRequest({
+            success: function (data) {
+                me._bNapXuat_KQHT = false;
+                if (data.Success) {
+                    var rows = me._chuanHoaKhoa_KQHT(data.Data || []);
+                    var iTong = parseInt(data.Pager, 10) || rows.length;
+                    me._cacheXuat_KQHT = { key: strKhoa, rows: rows, iTong: iTong, at: Date.now() };
+                    cb(rows, iTong);
+                }
+                else {
+                    edu.system.alert("Xuất Excel kết quả học tập: " + data.Message, "w");
+                }
+            },
+            error: function (er) {
+                me._bNapXuat_KQHT = false;
+                edu.system.alert("Xuất Excel kết quả học tập (er): " + JSON.stringify(er), "w");
+            },
+            type: "POST",
+            action: obj_save.action,
+            contentType: true,
+            data: obj_save,
+            fakedb: [
+            ]
+        }, false, false, false, null);
+    },
+    _optsExport_KQHT: function (rows, iTong) {
+        var me = this;
+        var snap = me.snapLoc_KQHT || { pv: {}, nhom: "", parts: [], sel: {}, trangThai: [] };
+        var CON_NO = "Còn nợ tài chính", KHONG_NO = "Không nợ";
+        return {
+            fileName: "KetQuaHocTap_" + (snap.pv.ma || "SinhVien"),
+            title: "KẾT QUẢ HỌC TẬP CỦA SINH VIÊN",
+            subTitles: snap.parts.length ? [snap.parts.join("; ")] : [],
+            // Máy chủ trả thiếu so với tổng số thì báo rõ, không giả vờ xuất đủ
+            notice: rows.length < iTong ? ("Máy chủ chỉ trả " + rows.length.toLocaleString("vi-VN") + " / " + iTong.toLocaleString("vi-VN")
+                + " sinh viên — file sẽ thiếu. Hãy thu hẹp điều kiện rồi xuất lại.") : "",
+            columns: me._cot_KQHT(snap.nhom),
+            data: rows,
+            filters: [
+                { label: "Tài chính", get: function (r) { return (Number(r.TONGNOPHI) || 0) > 0 ? CON_NO : KHONG_NO; } },
+                { label: "Trạng thái", field: "QLSV_TRANGTHAINGUOIHOC_TEN", selected: snap.trangThai || [] },
+                { label: "Khoa quản lý", field: "DAOTAO_KHOAQUANLY_TEN", selected: snap.sel.dropSearch_KhoaQuanLy_QD || [] },
+                { label: "Hệ đào tạo", field: "DAOTAO_HEDAOTAO_TEN", selected: snap.sel.dropSearch_HeDaoTao_QD || [] },
+                { label: "Khóa", field: "DAOTAO_KHOADAOTAO_TEN", selected: snap.sel.dropSearch_KhoaDaoTao_QD || [] },
+                { label: "Chương trình", field: "DAOTAO_CHUONGTRINH_TEN", selected: snap.sel.dropSearch_ChuongTrinh_QD || [] },
+                { label: "Lớp", field: "DAOTAO_LOPQUANLY_TEN", selected: snap.sel.dropSearch_Lop_QD || [] },
+                { label: "Xếp loại học tập", field: "XLHT_XEPLOAI_TEN" },
+                { label: "Xếp loại rèn luyện", field: "DRL_XEPLOAI_TEN" }
+            ]
+        };
+    },
+
+    /*------------------------------------------
+    --Discription: Bộ xuất Excel chung edu.exporter (Corei/exportexcel.js). indexi.aspx nạp sẵn; index.aspx (shell chạy trang này)
+    --  CHƯA nạp -> tự nạp 1 lần rồi đăng ký giống indexi.aspx: edu['exporter'] = new exportexcel().
+    --  Cần exportexcel.js >= 1.9.4: hộp thoại tự nhận Bootstrap 5 (nút Đóng/× dùng data-bs-dismiss).
+    -------------------------------------------*/
+    _ensureExporter: function (cb) {
+        var ready = function () { return !!(window.edu && edu.exporter && typeof edu.exporter.exportWithConfirm === "function"); };
+        var dangKy = function () { if (!ready() && typeof window.exportexcel === "function" && window.exportexcelApi) edu.exporter = new window.exportexcel(); };
+        dangKy();
+        if (ready()) { if (cb) cb(edu.exporter); return; }
+        if (!window.__ibdNapExporter) {
+            window.__ibdNapExporter = new Promise(function (resolve, reject) {
+                var s = document.createElement("script");
+                s.src = "Corei/exportexcel.js?v=1.9.4.0";
+                s.onload = function () { resolve(); };
+                s.onerror = function () { window.__ibdNapExporter = null; reject(new Error("không tải được Corei/exportexcel.js")); };
+                document.head.appendChild(s);
+            });
+        }
+        window.__ibdNapExporter.then(function () {
+            dangKy();
+            if (!ready()) throw new Error("Corei/exportexcel.js không đăng ký được edu.exporter");
+            return true;
+        }).then(null, function (ex) {
+            if (cb) edu.system.alert("Chưa dùng được chức năng Xuất Excel chung: " + ex.message + ". Kiểm tra file Corei/exportexcel.js trên máy chủ.", "w");
+            else if (window.console) console.warn("[inbangdiem] " + ex.message);
+            return false;
+        }).then(function (bOk) {
+            if (bOk && cb) cb(edu.exporter);
+        });
     },
 }

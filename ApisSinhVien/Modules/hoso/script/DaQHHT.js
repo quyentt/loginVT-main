@@ -83,16 +83,20 @@ DaQHHT.prototype = {
         });
 
         $("#btnSearch").click(function () {
+            me._locNS = null;
             me.dispatchTab();
         });
 
         $("#btnRefresh").click(function () {
+            me._locNS = null;
             me.dispatchTab();
         });
 
         $("#btnResetFilter").click(function () {
             $("#dropHeDaoTao_CB,#dropKhoaDaoTao_CB,#dropKhoaQuanLy_CB,#dropChuongTrinh_CB,#dropSearch_Lop,#dropSearch_TrangThai").val(null).trigger("change");
             $("#txtSearch_TuKhoa").val("");
+            $("#txtSearch_NgaySinh").val("").removeClass("is-invalid");
+            me._locNS = null;
             me.strTrangThai = "";
             $(".btnFilterTab").removeClass("active");
             $(".btnFilterTab[data-status='']").addClass("active");
@@ -120,8 +124,22 @@ DaQHHT.prototype = {
         $("#txtSearch_TuKhoa").keypress(function (e) {
             if (e.which === 13) {
                 e.preventDefault();
+                me._locNS = null;
                 me.dispatchTab();
             }
+        });
+
+        // Ô Ngày sinh: Enter = tìm; rời ô thì chuẩn hóa về dd/mm/yyyy (gõ 5/9/2004 hoặc 05092004 đều được)
+        $("#txtSearch_NgaySinh").keypress(function (e) {
+            if (e.which === 13) {
+                e.preventDefault();
+                me._locNS = null;
+                me.dispatchTab();
+            }
+        }).on("blur", function () {
+            var ns = me._docNgaySinh($(this).val());
+            $(this).toggleClass("is-invalid", ns === false);
+            if (ns) $(this).val(ns.chuoi);
         });
 
         // Tab phân loại sinh viên
@@ -1656,6 +1674,12 @@ DaQHHT.prototype = {
     -------------------------------------------*/
     getList_SinhVien: function () {
         var me = this;
+        var dk = me._dkNgaySinh();
+        if (dk.loi) {
+            $("#txtSearch_NgaySinh").addClass("is-invalid").focus();
+            edu.system.alert("Ngày sinh chưa đúng. Nhập theo dạng ngày/tháng/năm, ví dụ 05/09/2004.", "w");
+            return;
+        }
         // Trạng thái: ưu tiên tab phân loại nếu có, kèm với dropdown multi-select
         var strStudyStatus = me.getMultiVal('dropSearch_TrangThai');
         if (me.strTrangThai) {
@@ -1665,7 +1689,7 @@ DaQHHT.prototype = {
             'action': 'SV_NGUOIHOC_01_MH/DSA4BRIPJjQuKAkuIgPP',
             'func': 'PKG_CORE_NGUOIHOC_01.LayDSNguoiHoc',
             'iM': edu.system.iM,
-            'strTuKhoa': edu.util.getValById('txtSearch_TuKhoa'),
+            'strTuKhoa': dk.tuKhoaServer,
             'strNguoiThucHien_Id': edu.system.userId,
             'strVaiTroDangNhap_Id': edu.system.vaiTroDangNhap_Id || '',
             'strChucNangHeThong_Id': edu.system.chucNangHeThong_Id || '',
@@ -1682,9 +1706,32 @@ DaQHHT.prototype = {
             'pageSize': edu.system.pageSize_default,
         };
 
+        // Có cả Thông tin + Ngày sinh: lấy hết SV khớp Thông tin (tối đa iToiDa_LocNS) rồi lọc ngày sinh ở trình duyệt;
+        // chuyển trang chỉ cắt lại kết quả đã lọc, không gọi lại máy chủ
+        var strKey = "";
+        if (dk.ketHop) {
+            strKey = JSON.stringify($.extend({}, obj_save, { pageIndex: 0, pageSize: 0 })) + "|" + dk.ns.chuoi;
+            if (me._locNS && me._locNS.key === strKey) { me._hienThi_LocNS(); return; }
+            obj_save.pageIndex = 1;
+            obj_save.pageSize = me.iToiDa_LocNS;
+        } else {
+            me._locNS = null;
+        }
+
         edu.system.makeRequest({
             success: function (data) {
                 if (data.Success) {
+                    if (dk.ketHop) {
+                        var arrTatCa = data.Data || [];
+                        me._locNS = {
+                            key: strKey,
+                            rows: arrTatCa.filter(function (e) { return me._khopNgaySinh(e, dk.ns); }),
+                            iKhopThongTin: parseInt(data.Pager, 10) || arrTatCa.length,
+                            iDaLay: arrTatCa.length
+                        };
+                        me._hienThi_LocNS();
+                        return;
+                    }
                     var dtReRult = data.Data;
                     me.dtSinhVien = dtReRult;
                     me.genTable_SinhVien(dtReRult, data.Pager);
@@ -1704,6 +1751,83 @@ DaQHHT.prototype = {
             data: obj_save,
             fakedb: []
         }, false, false, false, null);
+    },
+
+    /*------------------------------------------
+    --Discription: Ô "Ngày sinh" (bổ sung 2026-12-01 theo đề nghị của Đông Á) — tìm kết hợp Họ tên / Mã / CCCD + Ngày sinh
+    --  CORE_PERSON.DATE_OF_BIRTH lưu lẫn "1/2/2002" và "01/02/2002" -> so theo ngày, tháng, năm dạng số.
+    --  Có cả 2 ô: máy chủ lọc theo ô Thông tin (lấy tối đa iToiDa_LocNS dòng), trình duyệt lọc tiếp theo ngày sinh.
+    --  Chỉ có Ngày sinh: gửi dd/mm/yyyy làm từ khóa (hàm DB tự nhận dạng ngày sinh, nhưng chỉ khớp bản ghi lưu đủ 2 chữ số).
+    -------------------------------------------*/
+    iToiDa_LocNS: 5000,
+    _locNS: null,
+    // Chuỗi -> { d, m, y, chuoi: "dd/mm/yyyy" }; rỗng -> null; sai -> false. Nhận d/m/yyyy, dd-mm-yyyy, dd.mm.yyyy, ddmmyyyy, yyyy-mm-dd
+    _docNgaySinh: function (s) {
+        s = $.trim(String(s == null ? "" : s)).split(" ")[0];
+        if (!s) return null;
+        var d, t, y, m;
+        if ((m = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})$/)) || (m = s.match(/^(\d{2})(\d{2})(\d{4})$/))) {
+            d = +m[1]; t = +m[2]; y = +m[3];
+        } else if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) {
+            y = +m[1]; t = +m[2]; d = +m[3];
+        } else {
+            return false;
+        }
+        var dt = new Date(y, t - 1, d);
+        if (dt.getFullYear() !== y || dt.getMonth() !== t - 1 || dt.getDate() !== d) return false;
+        var p = function (n) { return n < 10 ? "0" + n : "" + n; };
+        return { d: d, m: t, y: y, chuoi: p(d) + "/" + p(t) + "/" + y };
+    },
+    _dkNgaySinh: function () {
+        var ns = this._docNgaySinh(edu.util.getValById('txtSearch_NgaySinh'));
+        var tk = $.trim(edu.util.getValById('txtSearch_TuKhoa') || "");
+        return { loi: ns === false, ns: ns || null, tk: tk, ketHop: !!ns && !!tk, tuKhoaServer: tk || (ns ? ns.chuoi : "") };
+    },
+    _khopNgaySinh: function (e, ns) {
+        var x = this._docNgaySinh(edu.util.returnEmpty(e.DATE_OF_BIRTH) || edu.util.returnEmpty(e.NGAYSINH_DD_MM_YYYY) || edu.util.returnEmpty(e.NGAY_SINH));
+        return !!x && x.d === ns.d && x.m === ns.m && x.y === ns.y;
+    },
+    // Hiện kết quả đã lọc theo ngày sinh: cắt theo trang đang chọn ("Hiển thị Tất cả" = 1.000.000 dòng -> hiện hết)
+    _hienThi_LocNS: function () {
+        var me = this, c = me._locNS;
+        var iSize = parseInt(edu.system.pageSize_default, 10) || 10;
+        var iPage = parseInt(edu.system.pageIndex_default, 10) || 1;
+        if ((iPage - 1) * iSize >= c.rows.length) iPage = 1;
+        var arrTrang = c.rows.slice((iPage - 1) * iSize, iPage * iSize);
+        me.dtSinhVien = arrTrang;
+        me.genTable_SinhVien(arrTrang, c.rows.length);
+        me.getList_ThongKe();
+        if (c.iKhopThongTin > c.iDaLay) {
+            edu.system.alert("Có " + c.iKhopThongTin.toLocaleString("vi-VN") + " sinh viên khớp ô Thông tin, hệ thống chỉ lọc ngày sinh trong "
+                + c.iDaLay.toLocaleString("vi-VN") + " sinh viên đầu. Hãy nhập họ tên đầy đủ hơn (hoặc mã SV / CCCD) để kết quả chính xác.", "w");
+        }
+    },
+    // Thẻ thống kê khi lọc kết hợp: đếm theo trạng thái từ chính danh sách đã lọc (theo nút Tất cả / Ngành chính / Ngành phụ),
+    // giữ thứ tự + các trạng thái của lần thống kê gần nhất (số 0 nếu không có)
+    _thongKe_LocNS: function (rows) {
+        var me = this;
+        var strIsPrimary = $('input[name="filterIsPrimary"]:checked').val() || '';
+        if (strIsPrimary !== '') rows = rows.filter(function (e) { return String(e.IS_PRIMARY) === String(strIsPrimary); });
+        var arr = [], map = {};
+        var khoa = function (ma, ten) { return (ma || '') + '|' + (ten || ''); };
+        (me.dtThongKe || []).forEach(function (t) {
+            var o = $.extend({}, t, { SoNguoi: 0, SONGUOI: 0 });
+            map[khoa(t.MA || t.STATUS_CODE, t.TEN || t.NAME)] = o;
+            arr.push(o);
+        });
+        rows.forEach(function (e) {
+            var ma = edu.util.returnEmpty(e.STUDY_STATUS_MA) || edu.util.returnEmpty(e.TRANGTHAI);
+            var ten = edu.util.returnEmpty(e.STUDY_STATUS_TEN) || edu.util.returnEmpty(e.TRANGTHAI_TEN) || 'Khác';
+            var o = map[khoa(ma, ten)];
+            if (!o) {
+                // thống kê cũ có thể chỉ khớp theo mã hoặc theo tên
+                o = arr.find(function (x) { return (ma && (x.MA || x.STATUS_CODE) === ma) || (!ma && (x.TEN || x.NAME) === ten); });
+            }
+            if (!o) { o = { MA: ma, TEN: ten, SoNguoi: 0 }; map[khoa(ma, ten)] = o; arr.push(o); }
+            o.SoNguoi = (Number(o.SoNguoi) || 0) + 1;
+            o.SONGUOI = o.SoNguoi;
+        });
+        return arr;
     },
 
     /*------------------------------------------
@@ -1993,12 +2117,18 @@ DaQHHT.prototype = {
     getList_ThongKe: function () {
         var me = this;
         var strIsPrimary = $('input[name="filterIsPrimary"]:checked').val() || '';
+        var dk = me._dkNgaySinh();
+        // Lọc kết hợp Thông tin + Ngày sinh: thẻ thống kê đếm từ chính danh sách đã lọc (API thống kê không có điều kiện ngày sinh)
+        if (dk.ketHop && me._locNS) {
+            me.genStatic_SinhVien(me._thongKe_LocNS(me._locNS.rows));
+            return;
+        }
 
         var obj_save = {
             'action': 'SV_NGUOIHOC_01_MH/DSA4FSkuLyYKJB4VMyAvJhUpICgPJjQuKAkuIgPP',
             'func': 'PKG_CORE_NGUOIHOC_01.LayThongKe_TrangThaiNguoiHoc',
             'iM': edu.system.iM,
-            'strTuKhoa': edu.util.getValById('txtSearch_TuKhoa'),
+            'strTuKhoa': dk.loi ? edu.util.getValById('txtSearch_TuKhoa') : dk.tuKhoaServer,
             'strNguoiThucHien_Id': edu.system.userId,
             'strVaiTroDangNhap_Id': edu.system.vaiTroDangNhap_Id || '',
             'strChucNangHeThong_Id': edu.system.chucNangHeThong_Id || '',

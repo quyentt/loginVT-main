@@ -15,11 +15,13 @@ TinhHocPhi.prototype = {
 
     init: function () {
         var me = this;
+        me._attachExport();
         /*------------------------------------------
         --Discription: Initial system
         -------------------------------------------*/
         
         me.getList_HeDaoTao();
+        me.getList_CoSoDaoTao(); // [2026-12-07] CMC
         me.getList_KhoaDaoTao();
         me.getList_ThoiGianDaoTao();
         //me.getList_LopQuanLy();
@@ -61,25 +63,28 @@ TinhHocPhi.prototype = {
         me.objHangDoi = {
             strLoaiNhiemVu: "TINHPHITUDONG",
             strName: "TinhHocPhi",
-            callback: me.endHangDoi
+            callback: me.endHangDoi,
+            // Nút "Bắt đầu" ở thanh tiến trình mới là chỗ tính phí thật: chạy từng nhiệm vụ của hàng đợi trong form tiến trình chung (edu.process)
+            process: { title: "Tính học phí", fileName: "KetQuaTinhHocPhi" }
         };
         edu.system.createHangDoi(me.objHangDoi);
         /*------------------------------------------
         --Author: nnthuong
-        --Discription: main action  
+        --Discription: main action
         -------------------------------------------*/
-        // Tính học phí: đưa 1 yêu cầu vào hàng đợi qua form tiến trình chung (Bước 1 hiện phạm vi áp dụng thay cho hộp xác nhận)
+        // "Tính phí" chỉ KHỞI TẠO hàng đợi = gọi đúng 1 hàm; việc tính thật nằm ở nút "Bắt đầu" của thanh tiến trình (xem objHangDoi.process)
         $("#btnTinhHocPhi").click(function (e) {
             e.stopImmediatePropagation();
-            var nChon = edu.util.getArrCheckedIds("tblSinhVien", "checkX").length, notes = [];
-            if (!edu.util.checkValue(edu.util.getValCombo("dropThoiGianDaoTao_TP"))) notes.push("Chưa chọn thời gian đào tạo.");
-            if (!edu.util.checkValue(edu.util.getValById("dropKhoanThu_TP"))) notes.push("Chưa chọn khoản thu.");
-            me._runJob({
-                title: "Tính học phí", what: "Tính học phí" + (nChon > 0 ? " cho " + nChon + " sinh viên đã chọn" : " theo phạm vi đang chọn"),
-                fileName: "KetQuaTinhHocPhi", notes: notes, subTitles: me._trangThaiLines(),
-                okMessage: "Khởi tạo dữ liệu thành công, vui lòng chạy tiến trình để thực hiện!",
-                request: function () { return me.req_TinhHocPhi(); },
-                onSuccess: function () { edu.system.createHangDoi(me.objHangDoi); }
+            edu.system.confirm("Bạn có chắc chắn <span class='italic color-warning'>Tính học phí</span> không?");
+            $("#btnYes").click(function (e) {
+                // systemroot btnYes chỉ xóa #alert_content chứ không .modal('hide') → đóng hộp xác nhận ngay, hiện overlay ngay
+                // và tự tắt overlay khi hộp kết quả (afterComfirm) hiện ra
+                $('#myModalAlert').modal('hide');
+                edu.system.beginLoadings();
+                $(document).one('shown.bs.modal', function () {
+                    edu.system.endLoadings();
+                });
+                me.TaoHangDoi_TinhHocPhi_TuDong();
             });
         });
         //$("#tblTaskBar_TinhHocPhi").delegate('.btnStart', 'click', function () {
@@ -267,7 +272,11 @@ TinhHocPhi.prototype = {
         var me = this;
         var arrChecked_Id = edu.util.getArrCheckedIds("tblSinhVien", "checkX");
         var obj_save = {
-            'action': 'TC_HangDoi/PTaoHangDoi_TinhPhi_TuDong',
+            'action': 'TC_HangDoi_MH/FSAuCSAvJgUuKB4VKC8pESkoHhU0BS4vJgPP',
+            'func': 'TAICHINH_NHIEMVU_HANGDOI.TaoHangDoi_TinhPhi_TuDong',
+            'iM': edu.system.iM,
+            // [2026-12-07] CMC: loc theo co so dao tao
+            'strDaoTao_CoSoDaTao_Id': edu.util.getValById('dropCoSoDaoTao_TP'),
             'versionAPI': 'v1.0',
 
             'strTaiChinh_CacKhoanThu_Id': edu.util.getValById('dropKhoanThu_TP'),
@@ -282,6 +291,31 @@ TinhHocPhi.prototype = {
             'strNguoiThucHien_Id': edu.system.userId,
         };
         return { action: obj_save.action, versionAPI: obj_save.versionAPI, type: "POST", data: obj_save };
+    },
+    // Khởi tạo: gọi đúng 1 hàm đưa yêu cầu tính phí vào hàng đợi (payload dựng bởi req_TinhHocPhi), xong vẽ lại thanh tiến trình để bấm "Bắt đầu"
+    TaoHangDoi_TinhHocPhi_TuDong: function () {
+        var me = this, r = me.req_TinhHocPhi();
+        edu.system.makeRequest({
+            success: function (data) {
+                if (data.Success) {
+                    edu.system.afterComfirm({ content: "Khởi tạo dữ liệu thành công, vui lòng chạy tiến trình để thực hiện!", code: "" });
+                    edu.system.createHangDoi(me.objHangDoi);
+                }
+                else {
+                    edu.system.afterComfirm({ content: "QLTC_HangDoi.TaoHangDoi_TinhHocPhi_TuDong: " + data.Message, code: "w" });
+                }
+            },
+            error: function (er) {
+                edu.system.afterComfirm({ content: "QLTC_HangDoi.TaoHangDoi_TinhHocPhi_TuDong (er): " + JSON.stringify(er), code: "w" });
+            },
+            type: r.type,
+            action: r.action,
+            versionAPI: r.versionAPI,
+            contentType: true,
+            data: r.data,
+            fakedb: [
+            ]
+        }, false, false, false, null);
     },
     /*------------------------------------------
     --Discription: Chạy qua form tiến trình chung (Corei/processrun.js, edu.process): trang chỉ khai báo danh sách bản ghi
@@ -305,7 +339,7 @@ TinhHocPhi.prototype = {
     // Điều kiện đang chọn trên màn hình -> dòng "Điều kiện áp dụng" của form và file Excel xuất ra
     _filters: function () {
         return [[
-            { label: "Hệ đào tạo", id: "dropHeDaoTao_TP" }, { label: "Khóa đào tạo", id: "dropKhoaDaoTao_TP" }, { label: "Lớp quản lý", id: "dropLopQuanLy_TP" },
+            { label: "Cơ sở đào tạo", id: "dropCoSoDaoTao_TP" }, { label: "Hệ đào tạo", id: "dropHeDaoTao_TP" }, { label: "Khóa đào tạo", id: "dropKhoaDaoTao_TP" }, { label: "Lớp quản lý", id: "dropLopQuanLy_TP" },
             { label: "Thời gian đào tạo", id: "dropThoiGianDaoTao_TP" }, { label: "Nghiệp vụ áp dụng", id: "dropNghiepVu_TP" },
             { label: "Khoản thu", id: "dropKhoanThu_TP" }, { label: "Kế hoạch đăng ký", id: "dropKeHoachDangKy_TP" }
         ]];
@@ -320,6 +354,18 @@ TinhHocPhi.prototype = {
         if (on.length == all.length) return ["Trạng thái sinh viên: tất cả"];
         on.each(function () { a.push($(this).attr("title")); });
         return ["Trạng thái sinh viên: " + a.join(", ")];
+    },
+    /*------------------------------------------
+    --Discription: Nút "Xuất Excel" chuẩn chung (Corei/exportexcel.js, edu.exporter.attachTable) gắn cạnh các danh sách kết quả:
+    -- xuất đúng danh sách đang xem, có tiêu đề, điều kiện lọc, dòng tổng và ngày xuất như mọi chức năng.
+    -------------------------------------------*/
+    _attachExport: function () {
+        var me = this;
+        if (!window.edu || !edu.exporter || typeof edu.exporter.attachTable !== "function") return;
+        var f = me._filters(), sub = function () { return me._trangThaiLines(); };
+        edu.exporter.attachTable({ table: "tblTinChi", after: "#btnRefresh", fileName: "KetQuaTinhHocPhiTinChi", title: "KẾT QUẢ TÍNH HỌC PHÍ - HỌC CHẾ TÍN CHỈ", subTitles: sub, filters: f });
+        edu.exporter.attachTable({ table: "tblNienChe", after: "#btnRefreshNienChe", fileName: "KetQuaTinhHocPhiNienChe", title: "KẾT QUẢ TÍNH HỌC PHÍ - HỌC CHẾ NIÊN CHẾ", subTitles: sub, filters: f });
+        edu.exporter.attachTable({ table: "tblKhongTinhPhi", before: "#btnDelete_KhongTinhPhi", fileName: "DanhSachKhongTinhPhi", title: "DANH SÁCH SINH VIÊN KHÔNG TÍNH PHÍ", filters: me._filtersKhongTinhPhi() });
     },
     endHangDoi: function () {
         var me = main_doc.TinhHocPhi;
@@ -689,6 +735,35 @@ TinhHocPhi.prototype = {
 	--Discription: [2] GEN HTML ==> HeDaoTao/KhoaDaoTao/ChuongTrinhDaoTao
 	--ULR:  
 	-------------------------------------------*/
+    /*------------------------------------------
+    --Discription: [2026-12-07] CMC - danh sach co so dao tao (Ha Noi / Ho Chi Minh) loc khi tinh phi / chuyen ke toan
+    -------------------------------------------*/
+    getList_CoSoDaoTao: function () {
+        var me = this;
+        var obj_list = { 'action': 'KHCT_CoSoDaoTao/LayDanhSach', 'type': 'GET', 'pageIndex': 1, 'pageSize': 10000 };
+        edu.system.makeRequest({
+            success: function (data) {
+                if (data.Success) me.cbGenCombo_CoSoDaoTao(data.Data);
+                else console.log("KHCT_CoSoDaoTao/LayDanhSach: " + data.Message);
+            },
+            error: function (er) { console.log("KHCT_CoSoDaoTao/LayDanhSach (er): " + JSON.stringify(er)); },
+            type: 'GET',
+            action: obj_list.action,
+            contentType: true,
+            data: obj_list,
+            fakedb: []
+        }, false, false, false, null);
+    },
+    cbGenCombo_CoSoDaoTao: function (data) {
+        var obj = {
+            data: data,
+            renderInfor: { id: "ID", parentId: "", name: "TEN", code: "", avatar: "" },
+            renderPlace: ["dropCoSoDaoTao_TP"],
+            type: "",
+            title: "Tất cả cơ sở đào tạo",
+        };
+        edu.system.loadToCombo_data(obj);
+    },
     cbGenCombo_HeDaoTao: function (data) {
         var me = this;
         var obj = {
@@ -802,7 +877,12 @@ TinhHocPhi.prototype = {
         var arrChecked_Id = edu.util.getArrCheckedIds("tblSinhVien", "checkX");
         //--Edit
         var obj_list = {
-            'action': 'TC_KetQuaDaTinhPhi/LayDanhSach',
+            'action': 'TC_TinhPhi_MH/DSA4BRIKJDUQNCAFIBUoLykRKSgeBQoP',
+            'func': 'PKG_TAICHINH_TINHPHI.LayDSKetQuaDaTinhPhi_DK',
+            'iM': edu.system.iM,
+            // [2026-12-07] CMC: loc theo co so dao tao
+            'strDaoTao_CoSoDaTao_Id': edu.util.getValById('dropCoSoDaoTao_TP'),
+            'strLopQuanLy_Id': edu.util.getValCombo('dropLopQuanLy_TP'),
             'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValCombo('dropThoiGianDaoTao_TP'),
             'strDangKy_KeHoachDangKy_Id': edu.util.getValById('dropKeHoachDangKy_TP'),
             'strHeDaoTao_Id': edu.util.getValById('dropHeDaoTao_TP'),
@@ -818,7 +898,7 @@ TinhHocPhi.prototype = {
         edu.system.makeRequest({
             success: function (data) {
                 if (data.Success) {
-                    me.genTable_TinChi(data.Data, data.Pager);
+                    me.genTable_TinChi(data.Data, (data.Pager != undefined ? data.Pager : (data.Data ? data.Data.length : 0)));
                 }
                 else {
                     console.log(data.Message);
@@ -991,7 +1071,11 @@ TinhHocPhi.prototype = {
         var arrChecked_Id = edu.util.getArrCheckedIds("tblSinhVien", "checkX");
         //--Edit
         var obj_list = {
-            'action': 'TC_KetQuaDaTinhPhi_NC/LayDanhSach',
+            'action': 'TC_TinhPhi_MH/DSA4BRIKJDUQNCAFIBUoLykRKSgeDwIP',
+            'func': 'PKG_TAICHINH_TINHPHI.LayDSKetQuaDaTinhPhi_NC',
+            'iM': edu.system.iM,
+            // [2026-12-07] CMC: loc theo co so dao tao
+            'strDaoTao_CoSoDaTao_Id': edu.util.getValById('dropCoSoDaoTao_TP'),
             'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValCombo('dropThoiGianDaoTao_TP'),
             'strHeDaoTao_Id': edu.util.getValById('dropHeDaoTao_TP'),
             'strKhoaDaoTao_Id': edu.util.getValById('dropKhoaDaoTao_TP'),
@@ -1006,7 +1090,7 @@ TinhHocPhi.prototype = {
         edu.system.makeRequest({
             success: function (data) {
                 if (data.Success) {
-                    me.genTable_NienChe(data.Data, data.Pager);
+                    me.genTable_NienChe(data.Data, (data.Pager != undefined ? data.Pager : (data.Data ? data.Data.length : 0)));
                 }
                 else {
                     console.log(data.Message);
@@ -1139,7 +1223,11 @@ TinhHocPhi.prototype = {
         //format arId ===> [HocKy, HocPhan, LoaiKhoan, KieuHoc]
         var arrChecked_Id = edu.util.getArrCheckedIds("tblSinhVien", "checkX");
         var obj_save = {
-            'action': 'TC_KetQuaDaTinhPhi/Xoa',
+            'action': 'TC_TinhPhi_MH/GS4gCiQ1EDQgBSAVKC8pESko',
+            'func': 'PKG_TAICHINH_TINHPHI.XoaKetQuaDaTinhPhi',
+            'iM': edu.system.iM,
+            // [2026-12-07] CMC: loc theo co so dao tao
+            'strDaoTao_CoSoDaTao_Id': edu.util.getValById('dropCoSoDaoTao_TP'),
             'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValCombo('dropThoiGianDaoTao_TP'),
             'strDangKy_KeHoachDangKy_Id': edu.util.getValById('dropKeHoachDangKy_TP'),
             'strHeDaoTao_Id': edu.util.getValById('dropHeDaoTao_TP'),

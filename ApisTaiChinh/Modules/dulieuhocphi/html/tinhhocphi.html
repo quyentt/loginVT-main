@@ -26,7 +26,15 @@
                         id="tblForm_TinhHocPhi">
                         <thead>
                             <tr>
-                                <td class="aps-form-lable" style="border-left: 0 !important; width: 200px;">Hệ đào tạo
+                                <td class="aps-form-lable" style="border-left: 0 !important; width: 200px;">Cơ sở đào tạo</td>
+                                <td class="td-right">
+                                    <select id="dropCoSoDaoTao_TP" class="select-opt">
+                                        <option value="">-- Tất cả cơ sở đào tạo --</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="aps-form-lable" style="border-left: 0 !important;">Hệ đào tạo
                                 </td>
                                 <td class="td-right">
                                     <select id="dropHeDaoTao_TP" class="select-opt">
@@ -413,7 +421,7 @@
     <!-- load from js -->
 </div>
 <!-- page script -->
-<script src="modules/dulieuhocphi/scripts/tinhhocphi.js?v=1.0.1.0"></script>
+<script src="modules/dulieuhocphi/scripts/tinhhocphi.js?v=1.0.3.1"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['TinhHocPhi'] = new TinhHocPhi();

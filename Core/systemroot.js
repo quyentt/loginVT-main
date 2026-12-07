@@ -1,4 +1,4 @@
-﻿/*----------------------------------------------
+/*----------------------------------------------
 --Author: nxduong
 --Phone: 0983029603
 --Description:
@@ -47,7 +47,7 @@ systemroot.prototype = {
     dtChucNang: [],
     pathChucNang: '',
     // Cổng Help: {functionId} = ID chức năng; v=1 = giao diện cũ (bản _v2 gửi v=2). Để rỗng = không hiện nút "?"
-    strHelpUrl: 'https://con98.api-apis.com/help-master/mo?ma={functionId}&v=1',
+    strHelpUrl: 'https://help.api-apis.com/mo?ma={functionId}&v=1',
     tokenJWT: '',
     flag_alert: false,
     iSoLuong: 0,
@@ -501,25 +501,34 @@ systemroot.prototype = {
             return res;
         }
         
+        // [2026-11-27] Tu lam moi khi co ban moi:
+        //  - Config.js doi (deploy ban moi) -> tai lai ca trang; man html dang mo doi -> nap lai noi dung man.
+        //  - Kiem tra moi 5 phut va moi khi quay lai tab. So sanh NOI DUNG (truoc day chi so do dai, va
+        //    vong lap 5 phut bi comment nen chi chay 1 lan).
+        //  - Khong tai lai khi nguoi dung dang thao tac tren tab: danh dau, cho ho chuyen tab roi quay lai.
         setTimeout(function () {
-            if (me.strhost.indexOf("https") == 0) {
-                me["isActive"] = true;
-                window.onblur = function () {
-                    me["isActive"] = false;
-                };
-                window.onfocus = function () {
-                    me["isActive"] = true;
-                    me.versionMainJS();
-                    // me.versionPageJS();
-                };
-                checkChangeversionJS();
-                function checkChangeversionJS() {
-                    setTimeout(function () {
-                        me.versionMainJS();
-                        // checkChangeversionJS();
-                    }, 300000)
+            if (me.strhost.indexOf("https") != 0) return;
+            me["isActive"] = !document.hidden;
+            me.versionMainJS();
+            document.addEventListener("visibilitychange", function () {
+                me["isActive"] = !document.hidden;
+                if (document.hidden) return;
+                me.kiemTraTaiLaiHangNgay(); // [2026-11-27] mo qua 24 gio -> tai lai lay token moi
+                if (me["canTaiLaiTrang"]) { location.reload(); return; }
+                if (me["canTaiLaiHtml"] && me.urlPage) {
+                    me["canTaiLaiHtml"] = false;
+                    me.loadPage($(me.ctPlacehoder), me.urlPage, null, null, me.appCode);
                 }
-            }
+                me.versionMainJS();
+            });
+            me["iMoTrangLuc"] = Date.now();
+            (function kiemTraDinhKy() {
+                setTimeout(function () {
+                    me.kiemTraTaiLaiHangNgay();
+                    me.versionMainJS();
+                    kiemTraDinhKy();
+                }, 300000);
+            })();
         }, 1000);
         
         
@@ -591,8 +600,20 @@ systemroot.prototype = {
         });
         me.pickerdate();
 
-        
-        
+        /* Mục "Soạn bài hướng dẫn" (SSO sang Cổng Help) chèn vào menu người dùng ngay trên "Đăng xuất" —
+           chèn bằng JS để KHÔNG phải sửa index.aspx trên host (26/10). Xử lý: soanBaiHuongDan() bên dưới. */
+        try {
+            var ulUser = document.querySelector('.dropdown-menu.user-action');
+            if (ulUser && !document.getElementById('liSoanBaiHelp')) {
+                var li = document.createElement('li');
+                li.id = 'liSoanBaiHelp';
+                li.innerHTML = '<a class="dropdown-item" href="help-sso.aspx"><i class="fa-light fa-pen-to-square"></i><span>Soạn bài hướng dẫn</span></a>';
+                li.firstChild.addEventListener('click', function (ev) { ev.preventDefault(); me.soanBaiHuongDan(); });
+                var aOut = ulUser.querySelector('a[href="Logout.aspx"]');
+                if (aOut && aOut.parentNode && aOut.parentNode.parentNode === ulUser) ulUser.insertBefore(li, aOut.parentNode);
+                else ulUser.appendChild(li);
+            }
+        } catch (ex) { console.warn('[soan-bai-help] không chèn được mục menu', ex); }
     },
     /*
      *************************************************************************
@@ -601,6 +622,55 @@ systemroot.prototype = {
      ********* disc: *********************************************************
      *************************************************************************
     */
+    /* Soạn bài hướng dẫn trên Cổng Help — SSO qua help-sso.aspx (26/10). API chỉ nhận token từ đúng IP đã đăng
+       nhập nên trang ASPX không tự gọi API được: vỏ v1 lấy danh sách vai trò (dtUngDung đã nạp ở checkChucNang,
+       chưa có thì gọi LayDSVaiTroNguoiDung) rồi POST `roles` (JSON mảng mã vai trò) sang help-sso.aspx ở tab mới;
+       trang đó ký JWT RS256 và tự POST tiếp sang Help. xem=true → help-sso.aspx?xem=1: chỉ xem payload, không gửi. */
+    soanBaiHuongDan: function (xem) {
+        var me = this;
+        function gui(rows) {
+            var ma = [];
+            (rows || []).forEach(function (r) {
+                var m = r.MAVAITRO || r.MAUNGDUNG;
+                if (m && ma.indexOf(m) < 0) ma.push(m);
+            });
+            var f = document.createElement('form');
+            f.method = 'POST';
+            f.action = 'help-sso.aspx' + (xem ? '?xem=1' : '');
+            f.target = '_blank';
+            f.style.display = 'none';
+            var i = document.createElement('input');
+            i.type = 'hidden'; i.name = 'roles'; i.value = JSON.stringify(ma);
+            f.appendChild(i);
+            // uid = chứng minh cùng nguồn cho help-sso.aspx (trang no-referrer gửi Origin: null nên không dựa vào header)
+            var i2 = document.createElement('input');
+            i2.type = 'hidden'; i2.name = 'uid'; i2.value = me.userId || '';
+            f.appendChild(i2);
+            document.body.appendChild(f);
+            f.submit();
+            setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 2000);
+        }
+        if (me.dtUngDung && me.dtUngDung.length) { gui(me.dtUngDung); return; }
+        var obj_save = {
+            'action': 'CMS_QuanTri01_MH/DSA4BRIXICgVMy4PJjQuKAU0LyYP',
+            'func': 'PKG_CORE_QUANTRI_01.LayDSVaiTroNguoiDung',
+            'iM': me.iM,
+            'strChucNang_Id': '',
+            'strNguoiThucHien_Id': me.userId,
+        };
+        me.makeRequest({
+            success: function (data) {
+                if (data && data.Success) { me.dtUngDung = data.Data; gui(data.Data); }
+                else gui([]);
+            },
+            error: function () { gui([]); },
+            type: "POST",
+            action: obj_save.action,
+            contentType: true,
+            data: obj_save,
+            fakedb: []
+        }, false, false, false, null);
+    },
     makeRequest: function (params, inc_user, inc_code, inc_lang, container, urlService, block) {
         var op = params;
         var me = this;
@@ -689,17 +759,17 @@ systemroot.prototype = {
             },
             error: function (x, t, m) {
                 me.iSoLuong--;
+                try {
+                    var logLoi = Object.assign({ ham: (dtShow && dtShow.func) || op.func || op.action }, JSON.parse(JSON.stringify(x)));
+                    me.makeLog("ERRORAPI", JSON.stringify(logLoi));
+                } catch (e) { } // [2026-12-02] goi API loi -> ghi log ERRORAPI (bang logError tren SystemCall)
                 if (x.status === 401) {
                     me["CheckDangNhap"] = true;
+                    me.xuLy401(); // [2026-11-27] tai lai trang lay token moi
                 }
                 if (me.iSoLuong == 0) {
                     //document.getElementById('overlay').style.display = "none";
                     $("#overlay").hide();
-                    if (me["CheckDangNhap"]) { 
-                        alert("Tài khoản đã đăng nhập ở nơi khác hoặc phiên đăng nhập đã hết hạn. Hãy đăng nhập lại!");
-                        
-                        location.href = me.strlogouturl
-                    }
                 }
 
                 onError(x);
@@ -851,7 +921,11 @@ systemroot.prototype = {
             var isWhitelisted = arrSpaWhitelist.some(function (p) {
                 return strRootPath && strRootPath.toLowerCase().indexOf(p.toLowerCase()) >= 0;
             });
-            if (isWhitelisted) {
+            // Cổng sinh viên viết toàn bộ bằng Bootstrap 5 (cần assets/css/styles.css của index.aspx)
+            // → luôn chạy ở index.aspx, KHÔNG xét icon. DB để icon mặc định "fa fa-angle-double-right"
+            // nên trước đây bị đẩy sang indexi.aspx (BS3) → vỡ giao diện + mất vai khi đang thủ vai (16/11).
+            var isCongSinhVien = objChucNang.MAUNGDUNG === 'ApisCongSinhVien';
+            if (isWhitelisted || isCongSinhVien) {
                 console.log('[SPA-MIGRATE] load in SPA shell:', strRootPath);
             } else if ((objChucNang.DUONGDANFILE && strTenAnh && strTenAnh.indexOf('fa ') == 0)) {
                 location.href = "./indexi.aspx"
@@ -1008,6 +1082,8 @@ systemroot.prototype = {
                 data: params
             }).done(function (responseText) {
                 me["urlPageLength"] = responseText.length;
+                me["urlPageText"] = responseText;
+                me["canTaiLaiHtml"] = false;
                 responseText = EditUrlJS(responseText);
                 // Save response for use in complete callback
                 response = arguments;
@@ -1287,6 +1363,7 @@ systemroot.prototype = {
                 ({
                     url: me.rootPath + "/Handler/up_fileImport.ashx?outFolderPath=" + strOutFolderPath,
                     method: 'POST',
+                    headers: me.tokenJWT ? { 'Authorization': 'Bearer ' + me.tokenJWT } : {},
                     contentType: false,
                     processData: false,
                     data: formData,
@@ -1320,6 +1397,8 @@ systemroot.prototype = {
                     },
                     error: function (err) {
                         loadFileSuccess = 2;
+                        progressbarDiv.hide();
+                        if (err.status === 401) { me.xuLy401(); return; }
                         me.alert(err.statusText);
                     }
                 });
@@ -1643,6 +1722,7 @@ systemroot.prototype = {
         var result = "";
         var x = $.ajax({
             url: me.rootPathUpload + '/Handler/copyfile.ashx?sourceFile=' + sourceFile + '&strId=' + strId + "&userId=" + edu.system.userId,
+            headers: { 'Authorization': 'Bearer ' + edu.system.tokenJWT }, // ATTT 2026-11: handler upload xac thuc bang JWT
             method: 'post',
             async: false,
             success: function (data) {
@@ -2263,6 +2343,38 @@ systemroot.prototype = {
     -- discription: Render data into <Select2_combo>
     -- date: 02/06/2018
    */
+    /* [2026-12-01] O chon co nhieu dong TRUNG TEN (vd "Hoc thuc hanh/thuc tap ngoai truong" x6, CTDT cung ten giua cac khoa) -> tu ghep ma
+       vao sau ten cac dong trung: "Ten (Ma)". Ma lay theo renderInfor.code, khong co thi cot MA / MA... / ..._MA dau tien co gia tri.
+       Ten khong trung giu nguyen; ten da chua ma thi thoi. Goi trong loadToCombo_data (bindData) nen ap cho moi o chon dung ham nay. */
+    ghepMaKhiTrungTen: function (strDrop, data, strId, strCode) {
+        try {
+            if (!data || data.length < 2 || !strId) return;
+            var $o = $(strDrop).find("option").filter(function () { return this.value !== "" && this.value !== "SELECTALL"; });
+            if ($o.length < 2) return;
+            var dem = {}, coTrung = false, k;
+            $o.each(function () { var t = $.trim($(this).text()).toLowerCase(); dem[t] = (dem[t] || 0) + 1; });
+            for (k in dem) if (dem[k] > 1) { coTrung = true; break; }
+            if (!coTrung) return;
+            var theoId = {};
+            for (var i = 0; i < data.length; i++) if (data[i] && data[i][strId] != null) theoId[String(data[i][strId])] = data[i];
+            var giaTri = function (v) { return v == null ? "" : String(v).trim(); };
+            var layMa = function (r) {
+                if (strCode && giaTri(r[strCode])) return giaTri(r[strCode]);
+                if (giaTri(r.MA)) return giaTri(r.MA);
+                for (var key in r) if ((/^MA[A-Z_]+$/.test(key) || /_MA$/.test(key)) && key !== "MAU" && giaTri(r[key])) return giaTri(r[key]);
+                return "";
+            };
+            $o.each(function () {
+                var t = $.trim($(this).text());
+                if (dem[t.toLowerCase()] < 2) return;
+                var r = theoId[String(this.value)];
+                if (!r) return;
+                var ma = layMa(r);
+                if (!ma || t.indexOf(ma) >= 0) return;
+                $(this).text(t + " (" + ma + ")");
+            });
+        } catch (ex) { }
+    },
     loadToCombo_data: function (obj) {
         var me = this;
         var render_places = obj.renderPlace;
@@ -2424,6 +2536,7 @@ systemroot.prototype = {
         function bindData() {
 
             $(dropToGen).html(getList);//fill data
+            me.ghepMaKhiTrungTen(dropToGen, data, id, code); // [2026-12-01] ten trung -> ghep ma
 
             if ($(dropToGen).attr("multiple") !== undefined) {
                 $(dropToGen).val("").trigger("change");
@@ -3588,11 +3701,11 @@ systemroot.prototype = {
                         }
                     }
                     else {
-                        me.alert('CMS_HangDoiTuTao/LayDanhSachXuLyNhiemVu: ' + data.Message, "w");
+                        me.alert('CMS_HangDoiTuTao/LayDSXuLyNhiemVu_HangDoi: ' + data.Message, "w");
                     }
                 },
                 error: function (er) {
-                    me.alert('CMS_HangDoiTuTao/LayDanhSachXuLyNhiemVu: ' + JSON.stringify(er), "w");
+                    me.alert('CMS_HangDoiTuTao/LayDSXuLyNhiemVu_HangDoi: ' + JSON.stringify(er), "w");
                 },
                 type: 'GET',
                 action: 'CMS_HangDoiTuTao/LayDSXuLyNhiemVu_HangDoi',
@@ -4925,6 +5038,21 @@ systemroot.prototype = {
                 }
             }
         } catch (ex) { console.error('[AUTO-THU-VAI][checkChucNang] clear err', ex); }
+        // [2026-11-29] Link thang toi chuc nang: indexi.aspx#<ChucNang_Id 32 ky tu><VaiTro_Id 32 ky tu> (vd nut "Di den chuc nang").
+        // Khac voi chuc nang dang mo trong tab (sessionStorage) -> bo session cu, cho nap danh sach vai tro roi tu vao (moLinkThang).
+        if (!me.appId) {
+            var objLinkThang = me.docLinkThang();
+            if (objLinkThang) {
+                var strAppCu = "";
+                try { strAppCu = String((JSON.parse(sessionStorage.getItem("strChucNang") || "{}").appId) || "").toLowerCase(); } catch (exLT) { }
+                var strCnCu = String(sessionStorage.getItem("strChucNang_Id") || "").toLowerCase();
+                if (!(strAppCu === objLinkThang.vaiTro && strCnCu === objLinkThang.chucNang)) {
+                    sessionStorage.removeItem("strChucNang");
+                    sessionStorage.removeItem("strChucNang_Id");
+                    me._linkThang = objLinkThang;
+                }
+            }
+        }
         if (!me.appId) {
             var strChucNang = sessionStorage.getItem("strChucNang");
             if (strChucNang) {
@@ -4963,6 +5091,10 @@ systemroot.prototype = {
                                 }
                             }
                         } catch (ex) { console.error('[AUTO-THU-VAI][dtUngDung] parse err', ex); }
+                        // [2026-11-29] Link thang: co vai tro trong duong dan thi vao vai tro do va mo chuc nang
+                        // [2026-12-03] Tai khoan sinh vien (XacMinhTaiKhoanDangNhap = THISINH) -> chuyen sang cong sinh vien
+                        if (me.chuyenCongSinhVienNeuLaSV()) return;
+                        if (me._linkThang && me.moLinkThang(data)) return;
                         var html = '';
                         var arrMau = ["#26465e", "#7aacf3", "#d36f51", "#0232b9", "#a12529", "#71b636", "#f94341", "#f6c531"];
                         data.forEach((e, index) => {
@@ -4990,6 +5122,8 @@ systemroot.prototype = {
                     else {
                         edu.system.alert(obj_save.action + " (er): " + data.Message);
                     }
+                    
+                    if (me.objApi["checkUser"]) me.getList_checkUser();
                 },
                 error: function (er) {
                     //edu.system.alertOnModal(obj_notify);
@@ -5006,6 +5140,49 @@ systemroot.prototype = {
             return true;
         }
         
+    },
+    // [2026-12-03] Sinh viên đăng nhập nhầm vào cổng quản trị (/qtdh) → chuyển sang cổng sinh viên.
+    // Kiểm tra bằng TS_TaiKhoanDangNhap/XacMinhTaiKhoanDangNhap (pkg_tuyensinh_chung.XacMinhTaiKhoanDangNhap):
+    // trả "THISINH" khi người dùng có PERSON_CONTEXT = STUDENT, ngược lại "CANBO".
+    // Config.js (Init_API) có thể đặt: urlCongSinhVien: "/sinhvien" (mặc định "/congthongtin"),
+    //   chuyenCongSinhVien: false (tắt).
+    chuyenCongSinhVienNeuLaSV: function () {
+        var me = this;
+        try {
+            var api = me.objApi || {};
+            if (api.chuyenCongSinhVien === false) return false;
+            if (me.currentThuVai || !edu.system.userId) return false;
+            var laSV = false;
+            var obj_save = {
+                'action': 'TS_TaiKhoanDangNhap/XacMinhTaiKhoanDangNhap',
+                'type': 'POST',
+                'strNguoiDung_Id': edu.system.userId,
+            };
+            edu.system.makeRequest({
+                success: function (data) {
+                    if (data.Success && data.Data == "THISINH") laSV = true;
+                },
+                error: function (er) { },
+                type: 'POST',
+                async: false,
+                contentType: true,
+                complete: function () { },
+                action: obj_save.action,
+                data: obj_save,
+                fakedb: []
+            }, false, false, false, null, null, true); // block=true: không xếp hàng, cần kết quả ngay
+            if (!laSV) return false;
+            var strUrl = api.urlCongSinhVien || "/congthongtin";
+            console.log("[CONG-SV] tài khoản sinh viên → chuyển sang", strUrl);
+            $("#zonedashbroad").html('<div style="padding:24px;color:#475569">Tài khoản sinh viên — đang chuyển sang Cổng sinh viên...</div>');
+            sessionStorage.removeItem("strChucNang");
+            sessionStorage.removeItem("strChucNang_Id");
+            window.location.replace(strUrl);
+            return true;
+        } catch (ex) {
+            console.error("[CONG-SV] lỗi kiểm tra tài khoản sinh viên", ex);
+            return false;
+        }
     },
     // [AUTO-THU-VAI] Tự động thủ vai 1 SV theo MSSV rồi mở chức năng chỉ định.
     // Được gọi khi user click 1 SV từ cổng cán bộ (module xét TN, học bổng, học vụ, ...).
@@ -5076,6 +5253,31 @@ systemroot.prototype = {
             fakedb: []
         }, false, false, false, null);
     },
+    /*----------------------------------------------
+    -- [2026-11-29] Link thang toi chuc nang: "#<ChucNang_Id><VaiTro_Id>" (2 Id 32 ky tu hex, viet thuong nhu initMain tao ra).
+    ----------------------------------------------*/
+    docLinkThang: function () {
+        var m = /^#([0-9a-fA-F]{32})([0-9a-fA-F]{32})$/.exec(window.location.hash || "");
+        return m ? { chucNang: m[1].toLowerCase(), vaiTro: m[2].toLowerCase() } : null;
+    },
+    // dtVaiTro = danh sach vai tro cua nguoi dang nhap (LayDSVaiTroNguoiDung). Co vai tro -> chon vai tro, menu ve xong tu mo chuc nang.
+    moLinkThang: function (dtVaiTro) {
+        var me = this;
+        var obj = me._linkThang;
+        me._linkThang = null;
+        if (!obj) return false;
+        var objVaiTro = (dtVaiTro || []).find(function (e) { return String(e.ID || "").toLowerCase() === obj.vaiTro; });
+        if (!objVaiTro) {
+            me.alert("Bạn không có vai trò chứa chức năng trong đường dẫn. Hãy liên hệ quản trị để được gán vai trò.", "w");
+            return false;
+        }
+        me._pendingChucNang_IdLower = obj.chucNang;
+        me._linkThangKiemTra = true;
+        $("#lbLogo_mini").html(objVaiTro.TENVAITRO);
+        $("#lbLogo_large").html(objVaiTro.TENVAITRO);
+        me.setUngDung(objVaiTro);
+        return true;
+    },
     setUngDung: function (objUngDung) {
         var me = this;
         var objChucNang = {
@@ -5141,11 +5343,11 @@ systemroot.prototype = {
                     }
                 }
                 else {
-                    me.alert("CM_ChucNang/LayDanhSach: " + data.Message, "w");
+                    me.alert(me.tenHam(obj_save.action) + ": " + data.Message, "w");
                 }
             },
             error: function (er) {
-                me.alert("CM_ChucNang/LayDanhSach: " + JSON.stringify(er), "w");
+                me.alert(me.tenHam(obj_save.action) + ": " + JSON.stringify(er), "w");
             },
             type: 'POST',
             action: obj_save.action,
@@ -5248,12 +5450,12 @@ systemroot.prototype = {
                     }
                 }
                 else {
-                    me.alert("CM_DanhMucDuLieu/LayDanhSach (er)-" + strCode + ": " + data.Message, "w");
+                    me.alert("CMS_DanhMucThuocTinh/LayDanhSachDuLieuTheoBangDM - " + strCode + ": " + data.Message, "w");
                     me.endLoading();
                 }
             },
             error: function (er) {
-                me.alert("CM_DanhMucDuLieu/LayDanhSach (er)-" + strCode + ": " + JSON.stringify(er), "w");
+                me.alert("CMS_DanhMucThuocTinh/LayDanhSachDuLieuTheoBangDM - " + strCode + ": " + JSON.stringify(er), "w");
                 me.endLoading();
             },
             type: 'GET',
@@ -5309,12 +5511,12 @@ systemroot.prototype = {
                     me.endLoading();
                 }
                 else {
-                    me.alert("CM_DanhMucDuLieu/LayDanhSach (er)-" + strCode + ": " + data.Message, "w");
+                    me.alert("CMS_DanhMucThuocTinh/LayDanhSachDuLieuTheoBangDM - " + strCode + ": " + data.Message, "w");
                     me.endLoading();
                 }
             },
             error: function (er) {
-                me.alert("CM_DanhMucDuLieu/LayDanhSach (er)-" + strCode + ": " + JSON.stringify(er), "w");
+                me.alert("CMS_DanhMucThuocTinh/LayDanhSachDuLieuTheoBangDM - " + strCode + ": " + JSON.stringify(er), "w");
                 me.endLoading();
             },
             type: 'GET',
@@ -5370,12 +5572,12 @@ systemroot.prototype = {
                     me.endLoading();
                 }
                 else {
-                    me.alert("CM_DanhMucDuLieu/LayDanhSach (er)-" + strCode + ": " + data.Message, "w");
+                    me.alert("CMS_DanhMucThuocTinh/LayDanhSachDuLieuTheoBangDM - " + strCode + ": " + data.Message, "w");
                     me.endLoading();
                 }
             },
             error: function (er) {
-                me.alert("CM_DanhMucDuLieu/LayDanhSach (er)-" + strCode + ": " + JSON.stringify(er), "w");
+                me.alert("CMS_DanhMucThuocTinh/LayDanhSachDuLieuTheoBangDM - " + strCode + ": " + JSON.stringify(er), "w");
                 me.endLoading();
             },
             type: 'GET',
@@ -5431,12 +5633,12 @@ systemroot.prototype = {
                     me.endLoading();
                 }
                 else {
-                    me.alert("CM_DanhMucDuLieu/LayDanhSach (er)-" + strCode + ": " + data.Message, "w");
+                    me.alert("CMS_DanhMucThuocTinh/LayDanhSachDuLieuTheoBangDM - " + strCode + ": " + data.Message, "w");
                     me.endLoading();
                 }
             },
             error: function (er) {
-                me.alert("CM_DanhMucDuLieu/LayDanhSach (er)-" + strCode + ": " + JSON.stringify(er), "w");
+                me.alert("CMS_DanhMucThuocTinh/LayDanhSachDuLieuTheoBangDM - " + strCode + ": " + JSON.stringify(er), "w");
                 me.endLoading();
             },
             type: 'GET',
@@ -5478,12 +5680,12 @@ systemroot.prototype = {
                     }
                 }
                 else {
-                    me.alert("CM_DanhMucDuLieu/LayDanhSach (er)-" + strCode + ": " + data.Message, "w");
+                    me.alert("CMS_DanhMucThuocTinh/LayDanhSachDuLieuTheoBangDM - " + strCode + ": " + data.Message, "w");
                     me.endLoading();
                 }
             },
             error: function (er) {
-                me.alert("CM_DanhMucDuLieu/LayDanhSach (er)-" + strCode + ": " + JSON.stringify(er), "w");
+                me.alert("CMS_DanhMucThuocTinh/LayDanhSachDuLieuTheoBangDM - " + strCode + ": " + JSON.stringify(er), "w");
                 me.endLoading();
             },
             type: 'GET',
@@ -5524,12 +5726,12 @@ systemroot.prototype = {
                     }
                 }
                 else {
-                    me.alert("CM_DanhMucDuLieu/LayDanhSach (er)-" + strCode + ": " + data.Message, "w");
+                    me.alert("CMS_DanhMucThuocTinh/LayDanhSachDuLieuTheoBangDM - " + strCode + ": " + data.Message, "w");
                     me.endLoading();
                 }
             },
             error: function (er) {
-                me.alert("CM_DanhMucDuLieu/LayDanhSach (er)-" + strCode + ": " + JSON.stringify(er), "w");
+                me.alert("CMS_DanhMucThuocTinh/LayDanhSachDuLieuTheoBangDM - " + strCode + ": " + JSON.stringify(er), "w");
                 me.endLoading();
             },
             type: 'GET',
@@ -5623,12 +5825,12 @@ systemroot.prototype = {
                     }
                 }
                 else {
-                    me.alert("CM_DanhMucDuLieu/LayDanhSach (er)-" + obj.code + ": " + data.Message, "w");
+                    me.alert("CMS_DanhMucThuocTinh/LayDanhSachDuLieuTheoBangDM - " + obj.code + ": " + data.Message, "w");
                     me.endLoading();
                 }
             },
             error: function (er) {
-                me.alert("CM_DanhMucDuLieu/LayDanhSach (er)-" + obj.code + ": " + JSON.stringify(er), "w");
+                me.alert("CMS_DanhMucThuocTinh/LayDanhSachDuLieuTheoBangDM - " + obj.code + ": " + JSON.stringify(er), "w");
                 me.endLoading();
             },
             type: 'GET',
@@ -6480,6 +6682,8 @@ systemroot.prototype = {
             var arrChucNang = me.dtChucNang || [];
             console.log('[AUTO-THU-VAI][menu-render] target chucNang_Id (lower) =', strTargetLower, '| dtChucNang.length =', arrChucNang.length);
             var cnMatch = arrChucNang.find(function (cn) { return cn.ID && String(cn.ID).toLowerCase() === strTargetLower; });
+            if (!cnMatch && me._linkThangKiemTra) me.alert("Vai trò trong đường dẫn không có chức năng này (hoặc bạn chưa được phân quyền chức năng này).", "w");
+            me._linkThangKiemTra = false;
             console.log('[AUTO-THU-VAI][menu-render] cnMatch =', cnMatch);
             if (cnMatch) {
                 // Nếu hash trỏ tới parent group (DUONGDANFILE = null) → tự tìm child đầu tiên có DUONGDANFILE để mount
@@ -6723,7 +6927,7 @@ systemroot.prototype = {
         });
         $("#" + strZoneButton + "_Import").delegate(".btnImportWithProce", "click", function (e) {
             e.preventDefault();
-            edu.system.showImportChung($(this).attr("title"), $(this).attr("name"));
+            edu.system.showImportChungV2($(this).attr("title"), $(this).attr("name"));
         });
         //
         $("#" + strZoneButton).click(function (e) {
@@ -6751,7 +6955,7 @@ systemroot.prototype = {
                     return;
                 }
                 if (check.attr("class") == "btnImportWithProce") {
-                    edu.system.showImportChung(check.attr("title"), check.attr("name"));
+                    edu.system.showImportChungV2(check.attr("title"), check.attr("name"));
                     return;
                 }
             }
@@ -7691,10 +7895,14 @@ systemroot.prototype = {
         var _timerImport = null;
         var _bImportRunning = false;
 
-        function _showImportMsg(strNoiDung) {
+        function _showImportMsg(strNoiDung, bLoi) {
+            var strStyle = bLoi === false
+                ? "background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46"
+                : "background:#fef2f2;border:1px solid #fecaca;color:#991b1b";
+            var strIcon = bLoi === false ? "fa-circle-check" : "fa-triangle-exclamation";
             $("#zoneImportMsg")
-                .attr("style", "display:block;margin:10px 0;padding:11px 14px;border-radius:6px;font-size:13.5px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b")
-                .html('<i class="fa-solid fa-triangle-exclamation" style="margin-right:8px"></i>' + strNoiDung);
+                .attr("style", "display:block;margin:10px 0;padding:11px 14px;border-radius:6px;font-size:13.5px;" + strStyle)
+                .html('<i class="fa-solid ' + strIcon + '" style="margin-right:8px"></i>' + strNoiDung);
         }
 
         function _hideImportMsg() {
@@ -7796,7 +8004,7 @@ systemroot.prototype = {
                 success: function (data) {
                     _stopImportProgress();
                     if (data.Success) {
-                        data = data.Data;
+                        data = data.Data || [];
                         $("#myModalImportChung .tableError").remove();
                         if (data.length > 0) {
                             var iThanhCong = 0;
@@ -7819,11 +8027,17 @@ systemroot.prototype = {
                             }
                             row += '</tbody>';
                             row += '</table>';
-                            if ($("#myModalImportChung").length) {
+                            if (iThatBai === 0) {
+                                _showImportMsg("Import thành công " + iThanhCong + " dòng dữ liệu.", false);
+                                $("#zoneImportChung_Result").html("");
+                            } else if ($("#myModalImportChung").length) {
                                 $("#zoneImportChung_Result").html(row);
                             } else {
                                 edu.system.alert(row);
                             }
+                        } else {
+                            _showImportMsg("Import dữ liệu thành công!", false);
+                            $("#zoneImportChung_Result").html("");
                         }
                         if (sCallback != undefined && sCallback != "undefined" && sCallback != "") {
                             eval(sCallback);
@@ -7857,6 +8071,331 @@ systemroot.prototype = {
                 fakedb: [
 
                 ]
+            }, false, false, false, null);
+        }
+
+    },
+    showImportChungV2: function (strTenHienThi, strMaDanhMuc) {
+        var me = this;
+        if (strTenHienThi === undefined) strTenHienThi = "";
+        var sCallback = $("a[name='" + strMaDanhMuc + "']").attr("callback");
+        var url_report = (strMaDanhMuc != undefined && strMaDanhMuc != "")
+            ? edu.system.strhost + "/reportcms/Modules/Common/MauImport.aspx?Ma=" + strMaDanhMuc
+            : "";
+
+        var body = '';
+        body += '<div class="row g-3 align-items-start mb-3">';
+        body += '  <div class="col-md-6">';
+        body += '    <div class="row g-2 align-items-center mb-2">';
+        body += '      <div class="col-sm-4 fw-semibold"><i class="fa-solid fa-circle-check color-blue me-1"></i> Upload ' + strTenHienThi + '</div>';
+        body += '      <div class="col-sm-8"><div id="importToCheck"></div></div>';
+        body += '    </div>';
+        if (url_report) {
+            body += '    <div class="row g-2 align-items-center">';
+            body += '      <div class="col-sm-4 fw-semibold"><i class="fa-solid fa-circle-check color-blue me-1"></i> Mẫu ' + strTenHienThi + '</div>';
+            body += '      <div class="col-sm-8"><a id="btnHSLL_Import" href="' + url_report + '"><i class="fa-solid fa-file-import me-1"></i> Tải file mẫu</a></div>';
+            body += '    </div>';
+        }
+        body += '  </div>';
+        body += '  <div class="col-md-6">';
+        body += '    <label for="dropSearch_BangA" class="form-label fw-semibold"><i class="fa-light fa-file-spreadsheet me-1"></i> Sheet import</label>';
+        body += '    <select id="dropSearch_BangA" class="form-select select-opt"></select>';
+        body += '  </div>';
+        body += '</div>';
+
+        body += '<div id="zoneImportProgress" style="display:none;margin:10px 0;padding:14px 16px;border:1px solid #dbe4f3;border-radius:8px;background:#f8fbff">';
+        body += '  <div style="display:flex;align-items:center;margin-bottom:10px">';
+        body += '    <i class="fa fa-spinner fa-spin" style="color:#2563eb;font-size:16px;margin-right:10px"></i>';
+        body += '    <b id="lblImportProgress" style="color:#1e40af">Đang import...</b>';
+        body += '  </div>';
+        body += '  <div class="progress" style="height:18px;margin:0;background:#e8eefb;border-radius:9px;overflow:hidden">';
+        body += '    <div class="progress-bar progress-bar-striped progress-bar-animated" id="barImportProgress" role="progressbar" style="width:100%;background-color:#2563eb"></div>';
+        body += '  </div>';
+        body += '  <div style="margin-top:8px;font-size:12.5px;color:#64748b">Máy chủ đang xử lý toàn bộ file. Vui lòng không đóng cửa sổ này.</div>';
+        body += '  <div id="lblImportNote" style="margin-top:6px;font-size:12.5px;color:#b45309"></div>';
+        body += '</div>';
+
+        body += '<div id="zoneImportMsg" style="display:none;margin:10px 0;padding:11px 14px;border-radius:6px;font-size:13.5px"></div>';
+        body += '<div id="zoneImportChung_Result" class="mt-2"></div>';
+
+        body += '<div class="zone-content mt-3" id="tblChuaImport">';
+        body += '  <div class="d-flex justify-content-between align-items-center mb-2">';
+        body += '    <h6 class="mb-0 fw-bold"><i class="fa fa-list-alt me-1"></i> Danh sách dữ liệu trong file</h6>';
+        body += '  </div>';
+        body += '  <div class="table-responsive" style="max-height:52vh">';
+        body += '    <table id="tblBangA" class="table table-hover table-bordered table-sm mb-0"><tbody></tbody></table>';
+        body += '  </div>';
+        body += '</div>';
+
+        body += '<div class="zone-content mt-3" id="tblImportLoi" style="display:none">';
+        body += '  <div class="d-flex justify-content-between align-items-center mb-2">';
+        body += '    <h6 class="mb-0 fw-bold text-danger"><i class="fa-solid fa-triangle-exclamation me-1"></i> Danh sách dòng lỗi</h6>';
+        body += '    <a class="btn btn-sm btn-primary" id="btnDownloadAllTableLoi" title="tblBangB" href="#"><i class="fa-solid fa-download me-1"></i> Tải file lỗi</a>';
+        body += '  </div>';
+        body += '  <div class="table-responsive" style="max-height:45vh">';
+        body += '    <table id="tblBangB" class="table table-hover table-bordered table-sm mb-0"><tbody></tbody></table>';
+        body += '  </div>';
+        body += '</div>';
+
+        var modal = '';
+        modal += '<div class="modal fade modal-alert" id="myModalImportChung" tabindex="-1" aria-hidden="true">';
+        modal += '<div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl" style="max-width: 95vw;">';
+        modal += '<div class="modal-content">';
+        modal += '<div class="modal-header">';
+        modal += '<h5 class="modal-title"><i class="fa fa-cloud-upload me-2"></i>Import ' + strTenHienThi + '</h5>';
+        modal += '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>';
+        modal += '</div>';
+        modal += '<div class="modal-body" id="myModalImportChung_Body">' + body + '</div>';
+        modal += '<div class="modal-footer">';
+        modal += '<button type="button" class="btn btn-primary" id="btnThucHienImport"><i class="fa-solid fa-file-import me-1"></i> Thực hiện import</button>';
+        modal += '<button type="button" class="btn btn-default" data-bs-dismiss="modal"><i class="fa fa-times me-1"></i> Đóng</button>';
+        modal += '</div>';
+        modal += '</div></div></div>';
+
+        $("#myModalImportChung").remove();
+        $("body").append(modal);
+        me.dtImport = null;
+        var modalEl = document.getElementById('myModalImportChung');
+        var bsModal = new bootstrap.Modal(modalEl);
+        bsModal.show();
+        modalEl.addEventListener('hidden.bs.modal', function () {
+            if (_timerImport) { clearInterval(_timerImport); _timerImport = null; }
+            $("#myModalImportChung").remove();
+        });
+
+        edu.system.uploadImport(["importToCheck"], function () {
+            $("#zoneImportMsg").hide().html("");
+            $("#zoneImportChung_Result").html("");
+            me.getList_DataImport();
+        });
+
+        $("#myModalImportChung").on("click", ".btnDeleteFileUpimportToCheck", function () {
+            $("#importToCheck").val("");
+            $("#dropSearch_BangA").html("");
+            $("#tblBangA").html("<tbody></tbody>");
+            $("#tblBangB").html("<tbody></tbody>");
+            $("#tblImportLoi").hide();
+            $("#tblChuaImport").show();
+            $("#zoneImportChung_Result").html("");
+            _hideImportMsg();
+            me.dtImport = null;
+        });
+
+        $('#dropSearch_BangA').on('change', function () {
+            $("#tblChuaImport").show();
+            $("#tblImportLoi").hide();
+            $("#zoneImportChung_Result").html("");
+            _hideImportMsg();
+            if (me.dtImport && me.dtImport[$(this).val()]) {
+                me.genTable_Import_View(me.dtImport[$(this).val()], "tblBangA");
+            }
+        });
+
+        var _iImportRetry = 0;
+        var _timerImport = null;
+
+        function _showImportMsg(strNoiDung, bLoi) {
+            var strMau = bLoi === false
+                ? 'background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46'
+                : 'background:#fef2f2;border:1px solid #fecaca;color:#991b1b';
+            var strIcon = bLoi === false ? 'fa-circle-check' : 'fa-triangle-exclamation';
+            $("#zoneImportMsg")
+                .attr("style", "display:block;margin:10px 0;padding:11px 14px;border-radius:6px;font-size:13.5px;" + strMau)
+                .html('<i class="fa-solid ' + strIcon + '" style="margin-right:8px"></i>' + strNoiDung);
+        }
+
+        function _hideImportMsg() {
+            $("#zoneImportMsg").hide().html("");
+        }
+
+        function _startImportProgress() {
+            var iTong = 0;
+            try {
+                var dtSheet = me.dtImport ? me.dtImport[$("#dropSearch_BangA").val()] : null;
+                if (dtSheet && dtSheet.length) iTong = dtSheet.length;
+            } catch (ex) { }
+            var dStart = new Date().getTime();
+            var $btn = $("#btnThucHienImport");
+            if (!$btn.attr("data-html-goc")) $btn.attr("data-html-goc", $btn.html());
+            $btn.prop("disabled", true).addClass("disabled").html('<i class="fa fa-spinner fa-spin me-1"></i> Đang import...');
+            $("#lblImportNote").html("");
+            $("#zoneImportChung_Result").html("");
+            $("#zoneImportProgress").show();
+            var fnTick = function () {
+                var iGiay = Math.floor((new Date().getTime() - dStart) / 1000);
+                var strPhut = ("0" + Math.floor(iGiay / 60)).slice(-2);
+                var strGiay = ("0" + (iGiay % 60)).slice(-2);
+                $("#lblImportProgress").html("Đang import" + (iTong > 0 ? " " + iTong + " dòng" : "") + " — đã chạy " + strPhut + ":" + strGiay);
+            };
+            fnTick();
+            if (_timerImport) clearInterval(_timerImport);
+            _timerImport = setInterval(fnTick, 1000);
+        }
+
+        function _stopImportProgress() {
+            if (_timerImport) { clearInterval(_timerImport); _timerImport = null; }
+            $("#lblImportNote").html("");
+            $("#zoneImportProgress").hide();
+            var $btn = $("#btnThucHienImport");
+            $btn.prop("disabled", false).removeClass("disabled");
+            var strHtmlGoc = $btn.attr("data-html-goc");
+            if (strHtmlGoc) $btn.html(strHtmlGoc);
+        }
+
+        $("#btnThucHienImport").click(function (e) {
+            if (e && e.preventDefault) e.preventDefault();
+            if ($(this).prop("disabled") || $(this).hasClass("disabled")) return;
+            var strPathFile = edu.util.getValById("importToCheck");
+            if (!edu.util.checkValue(strPathFile)) {
+                _showImportMsg("Vui lòng chọn file import trước khi thực hiện.");
+                return;
+            }
+            var strSheetVal = $("#dropSearch_BangA").val();
+            if (!edu.util.checkValue(strSheetVal)) {
+                _showImportMsg("Vui lòng chọn sheet import.");
+                return;
+            }
+            _hideImportMsg();
+            _iImportRetry = 0;
+            _startImportProgress();
+            GetDuLieuDanhMuc();
+        });
+
+        $("#btnDownloadAllTableLoi").click(function (e) {
+            if (e && e.preventDefault) e.preventDefault();
+            me.reportAllTable_User(this.title);
+        });
+
+        function GetDuLieuDanhMuc() {
+            var obj_list = {
+                'action': 'SYS_Import/SImport',
+                'strPath': edu.util.getValById("importToCheck"),
+                'strApp_Id': edu.system.appId,
+                'strMaDanhMuc': strMaDanhMuc,
+                'strChucNang_Id': edu.system.strChucNang_Id,
+                'strNguoiThucHien_Id': edu.system.userId,
+                'strSheet': $("#dropSearch_BangA option:selected").text(),
+                'lKeyVal': []
+            };
+            if (strMaDanhMuc === undefined || strMaDanhMuc === "") {
+                ImportData(obj_list);
+                return;
+            }
+            me.makeRequest({
+                success: function (data) {
+                    var lKeyVal = [];
+                    if (data.Success && data.Data) {
+                        for (var i = 0; i < data.Data.length; i++) {
+                            if (edu.util.checkValue(data.Data[i].THONGTIN5)) {
+                                lKeyVal.push({ strKey: data.Data[i].MA, strVal: eval(data.Data[i].THONGTIN5) });
+                            }
+                            if (data.Data[i].THONGTIN4 == "1") {
+                                me["strMaCotImport"] = data.Data[i].THONGTIN1;
+                            }
+                        }
+                    }
+                    obj_list.lKeyVal = lKeyVal;
+                    ImportData(obj_list);
+                },
+                error: function () {
+                    _stopImportProgress();
+                    _showImportMsg("Không lấy được cấu hình danh mục import. Vui lòng thử lại.");
+                },
+                type: 'GET',
+                action: 'CMS_DanhMucThuocTinh/LayDanhSachDuLieuTheoBangDM',
+                contentType: true,
+                data: {
+                    'strMaBangDanhMuc': strMaDanhMuc,
+                    'strTieuChiSapXep': "",
+                    'dTrangThai': 995
+                },
+                fakedb: []
+            }, false, false, false, null);
+        }
+
+        function ImportData(obj_list) {
+            edu.system.makeRequest({
+                success: function (data) {
+                    _stopImportProgress();
+                    if (data.Success) {
+                        var arrRes = Array.isArray(data.Data) ? data.Data : [];
+                        var arrDataLoi = [];
+                        $("#myModalImportChung .tableError").remove();
+                        var iThanhCong = 0;
+                        var iThatBai = 0;
+                        if (arrRes.length > 0) {
+                            var row = '';
+                            row += '<table class="table table-hover table-bordered tableError w-100">';
+                            row += '<thead><tr><th colspan="2">Thành công <span class="italic color-active" id="lblImportOkCount"></span>; Thất bại: <span class="italic color-warning" id="lblImportErrCount"></span></th></tr>';
+                            row += '<tr><th style="width:40%">Dữ liệu</th><th>Lỗi</th></tr></thead>';
+                            row += '<tbody>';
+                            for (var i = 0; i < arrRes.length; i++) {
+                                if (edu.util.checkValue(arrRes[i].VALUE)) {
+                                    iThatBai++;
+                                    row += '<tr>';
+                                    row += '<td>' + edu.util.returnEmpty(arrRes[i].KEY) + '</td>';
+                                    row += '<td>' + edu.util.returnEmpty(arrRes[i].VALUE) + '</td>';
+                                    row += '</tr>';
+                                    try {
+                                        var iErr = -1;
+                                        if (arrRes[i].KEY && arrRes[i].KEY.indexOf(":") != -1) {
+                                            iErr = parseInt(arrRes[i].KEY.split(':')[0], 10);
+                                        }
+                                        var dtSheet = me.dtImport ? me.dtImport[$("#dropSearch_BangA").val()] : null;
+                                        if (iErr > 0 && dtSheet && dtSheet[iErr - 1]) {
+                                            var tempIP = $.extend({}, dtSheet[iErr - 1]);
+                                            tempIP["Lỗi"] = arrRes[i].VALUE;
+                                            arrDataLoi.push(tempIP);
+                                        }
+                                    } catch (ex) { }
+                                } else {
+                                    iThanhCong++;
+                                }
+                            }
+                            row += '</tbody>';
+                            row += '</table>';
+                            if (iThatBai > 0) {
+                                $("#zoneImportChung_Result").html(row);
+                                $("#lblImportOkCount").text(iThanhCong);
+                                $("#lblImportErrCount").text(iThatBai);
+                                _showImportMsg("Import hoàn tất: " + iThanhCong + " thành công, " + iThatBai + " dòng lỗi.");
+                            } else {
+                                _showImportMsg("Import thành công " + iThanhCong + " dòng dữ liệu.", false);
+                            }
+                        } else {
+                            _showImportMsg("Import dữ liệu thành công!", false);
+                        }
+                        $("#tblChuaImport").hide();
+                        if (arrDataLoi.length > 0) {
+                            $("#tblImportLoi").show();
+                            me.genTable_Import_View(arrDataLoi, "tblBangB");
+                        } else {
+                            $("#tblImportLoi").hide();
+                        }
+                        if (sCallback != undefined && sCallback != "undefined" && sCallback != "") {
+                            eval(sCallback);
+                        }
+                    } else {
+                        _showImportMsg("Import không thực hiện được: " + edu.util.returnEmpty(data.Message));
+                    }
+                },
+                error: function () {
+                    _iImportRetry++;
+                    if (_iImportRetry <= 2) {
+                        $("#lblImportNote").html('<i class="fa-solid fa-rotate-right me-1"></i>Kết nối lỗi, đang thử lại lần ' + _iImportRetry + "/2...");
+                        setTimeout(function () {
+                            ImportData(obj_list);
+                        }, 1000);
+                        return;
+                    }
+                    _stopImportProgress();
+                    _showImportMsg("Import thất bại: không gọi được máy chủ sau 3 lần thử. Vui lòng kiểm tra lại file rồi thực hiện lại.");
+                },
+                type: 'POST',
+                action: obj_list.action,
+                contentType: true,
+                data: obj_list,
+                fakedb: []
             }, false, false, false, null);
         }
 
@@ -9206,6 +9745,43 @@ systemroot.prototype = {
         }, false, false, false, null);
     },
 
+    getList_checkUser: function () {
+        var me = this;
+        //--Edit
+        var obj_save = {
+            'action': 'CMS_QuanLyNguoiDung_MH/DSA4FSkuLyYVKC8PJjQuKAU0LyYP',
+            'func': 'pkg_chung_quanlynguoidung.LayThongTinNguoiDung',
+            'iM': edu.system.iM,
+            'strId': edu.system.userId,
+        };
+        edu.system.makeRequest({
+            success: function (data) {
+                if (data.Success) {
+                    var obUser = {
+                        EMAIL: data.Data[0].EMAIL,
+                        TAIKHOAN: data.Data[0].TAIKHOAN,
+                        TAIKHOANNGUOIDUNG: data.Data[0].TAIKHOANNGUOIDUNG,
+                        TENDAYDU: data.Data[0].TENDAYDU,
+                        TENDONVI: data.Data[0].TENDONVI
+                    };
+                    localStorage.setItem("ckUser", JSON.stringify(obUser));
+                    //sessionStorage.setItem("ckUser", JSON.stringify(obUser));
+                }
+
+            },
+            error: function (er) {
+            },
+            type: 'POST',
+
+            contentType: true,
+            complete: function () {
+            },
+            action: obj_save.action,
+            data: obj_save,
+            fakedb: [
+            ]
+        }, false, false, false, null);
+    },
     save_KiemTraThongBao: function () {
         var me = this;
         $("body").append('<div class="noti-fix-screen" id="zoneThongBao"></div>');
@@ -9441,36 +10017,86 @@ systemroot.prototype = {
 
     versionPageJS: function () {
         var me = this;
-        if (!me.isActive || !me.urlPage) return;
+        if (!me.urlPage) return;
+        var strUrlDangKiem = me.urlPage;
         jQuery.ajax({
-            url: me.rootPath + "/" + me.appCode + me.urlPage + "?v=" + me.randomInt(32),
-
-            // If "type" variable is undefined, then "GET" method will be used.
-            // Make value of this field explicit since
-            // user can override it through ajaxSetup method
+            url: me.rootPath + "/" + me.appCode + me.urlPage + "?v=" + edu.util.uuid(),
             type: "GET",
             dataType: "html",
-            //data: params
+            cache: false
         }).done(function (responseText) {
-            if (responseText.length != me.urlPageLength) {
+            if (strUrlDangKiem !== me.urlPage) return; // nguoi dung da chuyen man khac
+            var bKhac = (me["urlPageText"] !== undefined) ? (responseText !== me["urlPageText"]) : (responseText.length != me.urlPageLength);
+            if (!bKhac) return;
+            if (document.hidden) {
                 me.loadPage($(me.ctPlacehoder), me.urlPage, null, null, me.appCode);
+            } else {
+                me["canTaiLaiHtml"] = true; // nap lai khi nguoi dung quay lai tab, tranh mat du lieu dang nhap
             }
-        })
+        });
     },
     versionMainJS: function () {
         var me = this;
-        if (!me.isActive) return;
         jQuery.ajax({
-            url: "Config.js?v=" + me.randomInt(32),
+            url: "Config.js?v=" + edu.util.uuid(),
             type: "GET",
             dataType: "html",
+            cache: false
         }).done(function (responseText) {
-            if (me["versionJS"] && responseText.length != me.versionJS) {
-                location.reload();
-            } else {
-                me["versionJS"] = responseText.length;
-            }
-        })
+            if (me["versionJSText"] === undefined) { me["versionJSText"] = responseText; return; }
+            if (responseText === me["versionJSText"]) return;
+            if (document.hidden) location.reload();
+            else me["canTaiLaiTrang"] = true; // tai lai khi nguoi dung quay lai tab
+        });
+    },
+    /*----------------------------------------------
+    -- [2026-11-27] Moi ngay tu tai lai trang 1 lan de lay token moi (token han 2 ngay, index.aspx sinh token moi moi lan tai).
+    -- Trang mo qua 24 gio: tab dang an thi tai lai ngay; dang xem thi chi danh dau, tai lai khi nguoi dung quay lai tab
+    -- (khong mat du lieu dang nhap).
+    ----------------------------------------------*/
+    kiemTraTaiLaiHangNgay: function () {
+        var me = this;
+        if (!me["iMoTrangLuc"]) me["iMoTrangLuc"] = Date.now();
+        if (Date.now() - me["iMoTrangLuc"] < 86400000) return;
+        if (document.hidden) location.reload();
+        else me["canTaiLaiTrang"] = true;
+    },
+    /*----------------------------------------------
+    -- [2026-11-27] Ten ham de hien trong thong bao loi.
+    -- Action _MH dang "Controller_MH/<ma>", ma = AE(tenHam, "A") roi doi "=" cuoi thanh "P" (RoseTool sinh)
+    -- -> giai nguoc ra "Controller_MH/TenHam" de nguoi doc biet loi o ham nao. Action thuong tra nguyen.
+    ----------------------------------------------*/
+    tenHam: function (strAction) {
+        var a = String(strAction || ""), i = a.indexOf("/");
+        if (i < 0 || !/_MH$/i.test(a.substring(0, i)) || typeof AD !== "function") return a;
+        var ma = a.substring(i + 1);
+        var arrThu = [ma.replace(/PP$/, "==").replace(/([^P=])P$/, "$1="), ma];
+        for (var k = 0; k < arrThu.length; k++) {
+            try {
+                var t = AD(arrThu[k], "A");
+                if (/^[A-Za-z_]\w*$/.test(t)) return a.substring(0, i) + "/" + t;
+            } catch (e) { }
+        }
+        return a;
+    },
+    /*----------------------------------------------
+    -- [2026-11-27] API tra 401 (token het han / bi thu hoi): tai lai trang de lay token moi tu phien dang nhap.
+    -- Chong lap: neu vua tai lai trong 2 phut ma van 401 thi phien that su het han -> bao va dang xuat.
+    ----------------------------------------------*/
+    xuLy401: function () {
+        var me = this;
+        if (me["dangXuLy401"]) return;
+        me["dangXuLy401"] = true;
+        var strKey = "edu401TaiLaiLuc", iNow = Date.now(), iLast = 0;
+        try { iLast = parseInt(sessionStorage.getItem(strKey) || "0", 10) || 0; } catch (e) { }
+        if (iNow - iLast > 120000) {
+            try { sessionStorage.setItem(strKey, String(iNow)); } catch (e) { }
+            location.reload();
+            return;
+        }
+        try { sessionStorage.removeItem(strKey); } catch (e) { }
+        alert("Tài khoản đã đăng nhập ở nơi khác hoặc phiên đăng nhập đã hết hạn. Hãy đăng nhập lại!");
+        location.href = (me.strlogouturl || "Logout.aspx");
     },
     randomInt: function (len, charSet) {
         charSet = charSet || '0123456789';
@@ -9484,13 +10110,15 @@ systemroot.prototype = {
     
     getList_DataImport: function () {
         var me = this;
+        var strPath = edu.util.getValById("importToCheck");
+        if (!edu.util.checkValue(strPath)) return;
 
         //--Edit
         var obj_list = {
             'action': 'SYS_Import/getDataFormFileImport',
             'versionAPI': 'v1.0',
 
-            'strPath': edu.util.getValById("importToCheck")
+            'strPath': strPath
         };
 
         edu.system.beginLoading();
@@ -9539,15 +10167,19 @@ systemroot.prototype = {
     },
     genTable_Import_View: function (data, strTable) {
         var me = this;
+        if (!data || data.length === 0) {
+            $("#" + strTable).html("<tbody></tbody>");
+            return;
+        }
         var row = "";
         row += '<thead>';
         row += '<tr>';
         for (var x in data[0]) {
-            row += '<th>' + edu.util.returnEmpty(x) + '</td>';
+            row += '<th>' + edu.util.returnEmpty(x) + '</th>';
         }
+        row += '</tr>';
         row += '</thead>';
         row += '<tbody>';
-        row += '</tr>';
         for (var i = 0; i < data.length; i++) {
             row += '<tr>';
             for (var x in data[0]) {
@@ -9655,3 +10287,17 @@ systemroot.prototype = {
     },
     
 }
+;
+/* Plugin "Yêu cầu hỗ trợ" (assets/plugin/btn-yeucau-hotro — bản dùng chung với _v2, dong-goi.py chép ra gốc). Đặt CUỐI TỆP để chạy ngay
+   khi systemroot được nạp (thẻ script nằm sau </body>) → có cả ở trang chủ / danh sách vai trò, không chờ page_load (2/11: page_load chỉ chạy
+   sau khi mở một màn, đứng ở trang chủ gõ console báo "not defined"). KHÔNG sửa index.aspx / indexi.aspx trên host.
+   TẠM ẨN (an: true): nút nổi chưa dựng, mở bằng console `btnYeuCauHoTro.hien()`. Bỏ ẩn: đổi an: false. Chế độ nhúng (nhung) như _v2.
+   Đường dẫn tương đối gốc ứng dụng, ?v= ngẫu nhiên như loadPage() để không dính cache. */
+try {
+    if (!window.UMS_HOTRO_CONFIG) window.UMS_HOTRO_CONFIG = { nhung: true, an: false };
+    if (!document.querySelector('script[src*="btn-yeucau-hotro.js"]')) {
+        var sHoTro = document.createElement('script');
+        sHoTro.src = 'assets/plugin/btn-yeucau-hotro/btn-yeucau-hotro.js?v=' + Date.now();
+        (document.body || document.head).appendChild(sHoTro);
+    }
+} catch (ex) { console.warn('[yeu-cau-ho-tro] không nạp được plugin', ex); }

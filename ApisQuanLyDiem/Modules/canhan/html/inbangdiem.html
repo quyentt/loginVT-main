@@ -1,4 +1,4 @@
-﻿<style>
+<style>
     .checkbox-inline+.checkbox-inline,
     .radio-inline+.radio-inline {
         margin-left: 0px;
@@ -39,6 +39,31 @@
                                     <i class="fa fa-search"></i><span class="lang" key="">Tìm kiếm</span></a>
                                 <div class="dropdown mr-10" id="zonebtnSVQD"></div>
                                 <div class="dropdown" id="zonebtnSVQD"></div>
+                            </div>
+
+                            <div class="clear"></div>
+
+                            <!-- CMC 02/12/2026: ngay ky + nguoi ky Phu luc van bang (chi hien khi co mau PLVB) -->
+                            <div class="col-sm-12 item-search mt-15" id="zonePLVB_Ky" style="display: none">
+                                <div class="group-title">
+                                    <p class="titleSearchContent">
+                                        <i class="fa-light fa-signature"></i>
+                                        <span class="lang" key="">Ký phụ lục văn bằng</span>
+                                    </p>
+                                </div>
+                                <div class="area-search pd0" style="padding-left: 30px">
+                                    <div class="col-sm-2 item-search">
+                                        <label style="font-weight: 600; margin-bottom: 4px">Ngày ký</label>
+                                        <input type="text" id="txtPLVB_NgayKy" class="form-control" placeholder="dd/mm/yyyy" autocomplete="off" />
+                                    </div>
+                                    <div class="col-sm-4 item-search">
+                                        <label style="font-weight: 600; margin-bottom: 4px">Người ký</label>
+                                        <select id="dropPLVB_NguoiKy" class="select-opt" style="width: 100% !important"></select>
+                                    </div>
+                                    <div class="col-sm-6 item-search" style="padding-top: 30px; color: #64748b; font-size: 12px">
+                                        Thêm / sửa người ký: Quản lý điểm → Khai báo danh mục → "Người ký phụ lục văn bằng" (Mặc định = 1 để chọn sẵn).
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="clear"></div>
@@ -629,7 +654,7 @@
         </div>
     </div>
 </div>
-<script src="modules/canhan/script/inbangdiem.js?v=1.0.0.0"></script>
+<script src="modules/canhan/script/inbangdiem.js?v=1.0.0.2"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['InBangDiem'] = new InBangDiem();

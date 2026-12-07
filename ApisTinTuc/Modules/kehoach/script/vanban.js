@@ -276,7 +276,7 @@ BanTin.prototype = {
                 {
                     //"mDataProp": "HIEULUC",
                     "mRender": function (nRow, aData) {
-                        return aData.HIEULUC == 0 ? "Hết hiệu lực": "";
+                        return aData.HIEULUC == 0 ? '<span class="tt-badge het">Hết hiệu lực</span>' : '<span class="tt-badge ok">Còn hiệu lực</span>';
                     }
                 },
                 {

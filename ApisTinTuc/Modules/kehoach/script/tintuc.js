@@ -28,7 +28,7 @@ TinTuc.prototype = {
         -------------------------------------------*/
 
         var edCk = CKEDITOR.replace('editor_NoiDung', {
-            filebrowserImageUploadUrl: (edu.system.rootPathUpload || '') + '/Handler/up_files_v2.ashx?outFolderPath=TinTuc/Editor/&userId=' + edu.system.userId
+            filebrowserImageUploadUrl: (edu.system.rootPathUpload || '') + '/Handler/up_files_v2.ashx?outFolderPath=TinTuc/Editor/&userId=' + edu.system.userId + '&token=' + encodeURIComponent(edu.system.tokenJWT || '')
         });
         edCk.on('fileUploadResponse', function (evt) {
             evt.stop();
@@ -872,7 +872,7 @@ TinTuc.prototype = {
                 {
                     "mData": "SOLUONG",
                     "mRender": function (nRow, aData) {
-                        return aData.TIEUDIEM == 1 ? "Quan trọng": "";
+                        return aData.TIEUDIEM == 1 ? '<span class="tt-badge uutien"><i class="fa-solid fa-star"></i> Quan trọng</span>' : "";
                     }
                 },
                 {
@@ -1421,7 +1421,16 @@ TinTuc.prototype = {
     ----------------------------------------------*/
     getList_UngDung: function () {
         var me = this;
+var obj_save = {
+			'action': 'CMS_QuanLyNguoiDung_MH/DSA4BSAvKRIgIikULyYFNC8m',
+			'func': 'pkg_chung_quanlynguoidung.LayDanhSachUngDung',
+			'iM' : edu.system.iM,
 
+            'strTuKhoa': "",
+            'pageIndex': 1,
+            'pageSize': 1000,
+            'dTrangThai': 1
+        };
 
         edu.system.makeRequest({
             success: function (data) {
@@ -1443,17 +1452,12 @@ TinTuc.prototype = {
                 edu.system.alert("CMS_UngDung/LayDanhSach (ex): " + JSON.stringify(er), "w");
 
             },
-            type: 'GET',
-            action: 'CMS_UngDung/LayDanhSach',
+            type: 'POST',
+            action: obj_save.action,
 
             contentType: true,
 
-            data: {
-                'strTuKhoa': "",
-                'pageIndex': 1,
-                'pageSize': 1000,
-                'dTrangThai': 1
-            },
+            data: obj_save,
             fakedb: [
 
             ]

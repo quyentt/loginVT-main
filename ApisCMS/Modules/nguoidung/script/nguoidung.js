@@ -508,13 +508,13 @@ NguoiDung.prototype = {
                     me.getCount_NguoiDungKhoiTao();
                 }
                 else {
-                    edu.system.alert("CMS_NguoiDung/LayDanhSach: " + data.Message);
+                    edu.system.alert(": " + data.Message);
                 }
                 
             },
             error: function (er) {
                 
-                edu.system.alert("CMS_NguoiDung/LayDanhSach (er): " + JSON.stringify(er), "w");
+                edu.system.alert(" " + JSON.stringify(er), "w");
             },
             type: 'POST',
             action: obj_save.action,
@@ -560,13 +560,13 @@ NguoiDung.prototype = {
                     me.genTable_NguoiDung2(dtResult, iPager);
                 }
                 else {
-                    edu.system.alert("CMS_NguoiDung/LayDanhSach: " + data.Message);
+                    edu.system.alert(" " + data.Message);
                 }
 
             },
             error: function (er) {
 
-                edu.system.alert("CMS_NguoiDung/LayDanhSach (er): " + JSON.stringify(er), "w");
+                edu.system.alert(" " + JSON.stringify(er), "w");
             },
             type: 'POST',
             action: obj_save.action,
@@ -1017,11 +1017,13 @@ NguoiDung.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'CMS_Custom/ResetPassword',
-            
+            // ATTT 2026-11: CMS_Custom/ResetPassword da khoa; nguoi thuc hien lay tu token o server
+            'action': 'CMS_QuanLyNguoiDung_MH/EyQyJDURIDIyNi4zJQPP',
+            'func': 'pkg_chung_quanlynguoidung.ResetPassword',
+            'iM': edu.system.iM,
             'strId': strUser_Id,
             'strLoaiThongTin': edu.util.getValById("dropLoaiThongTin"),
-            'strNguoiThucHienId': edu.system.userId,
+            'strNguoiThucHienId': edu.system.userId, // du phong: server uu tien ID trong token, khong giai ma duoc moi dung ID nay
             'strMatKhau': edu.util.getValById("strPassResetA").replace(/ /g, '')
         };
         //

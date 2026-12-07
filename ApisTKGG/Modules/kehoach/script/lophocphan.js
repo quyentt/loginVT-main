@@ -1,4 +1,4 @@
-﻿/*----------------------------------------------
+/*----------------------------------------------
 --Author: Văn Hiệp
 --Phone: 
 --Date of created: 
@@ -24,6 +24,7 @@ LopHocPhan.prototype = {
         --Discription: Initial system
         -------------------------------------------*/
         edu.system.pageSize_default = 10;
+        me.initDisplayMode();
         me.getList_HeDaoTao();
         me.getList_KhoaDaoTao();
         me.getList_ChuongTrinhDaoTao();
@@ -221,6 +222,10 @@ LopHocPhan.prototype = {
             }
         });
 
+        $("#btnXacNhanKQ_TongHop").click(function (ev) {
+            ev.preventDefault();
+            me.moXacNhanKQ_TongHop();
+        });
         $("#btnXacNhan").click(function () {
             var arrChecked_Id = edu.util.getArrCheckedIds("tblLopHocPhan", "checkX");
             if (arrChecked_Id.length == 0) {
@@ -258,15 +263,19 @@ LopHocPhan.prototype = {
         });
 
         $("#btnTaoDuLieu").click(function () {
-            //var arrChecked_Id = edu.util.getArrCheckedIds("tblLopHocPhan", "checkX");
-            //if (arrChecked_Id.length == 0) {
-            //    edu.system.alert("Vui lòng chọn đối tượng!");
-            //    return;
-            //}
-            //arrChecked_Id.forEach(e => me.save_TaoDuLieu(e));
-            edu.system.confirm("Bạn có chắc chắn thực hiện?");
+            // [2026-12-06] Chạy đúng theo các bản ghi đã tick chọn trên bảng (trước đây gọi getList_LopHocPhanTaoDuLieu chỉ lọc theo Học phần + KHCT nên khi lọc theo GV vẫn quét chạy toàn bộ KHCT)
+            var arrChecked_Id = edu.util.getArrCheckedIds("tblLopHocPhan", "checkX");
+            if (arrChecked_Id.length == 0) {
+                edu.system.alert("Vui lòng chọn đối tượng!");
+                return;
+            }
+            edu.system.confirm("Bạn có chắc chắn thực hiện tạo dữ liệu chi tiết khối lượng cho <span style='color: red'>" + arrChecked_Id.length + "</span> dữ liệu đã chọn không?");
             $("#btnYes").click(function (e) {
-                me.getList_LopHocPhanTaoDuLieu();
+                edu.system.alert('<div id="zoneprocessXXXX"></div>');
+                edu.system.genHTML_Progress("zoneprocessXXXX", arrChecked_Id.length);
+                for (var i = 0; i < arrChecked_Id.length; i++) {
+                    me.save_TaoDuLieu(arrChecked_Id[i]);
+                }
             });
         });
 
@@ -398,6 +407,7 @@ LopHocPhan.prototype = {
                 edu.system.alert("Vui lòng chọn đối tượng!");
                 return;
             }
+            me._xacNhanTuDong = { tong: arrChecked_Id.length, loi: [] };
             edu.system.alert('<div id="zoneprocessXXXX"></div>');
             edu.system.genHTML_Progress("zoneprocessXXXX", arrChecked_Id.length);
             for (var i = 0; i < arrChecked_Id.length; i++) {
@@ -969,176 +979,206 @@ LopHocPhan.prototype = {
     --ULR: Modules
     -------------------------------------------*/
     /*------------------------------------------
-    --Discription: Xuất Excel danh sách Lớp học phần đang hiển thị
-    --Nguồn: me.dtLopHocPhan (đã apply bộ lọc & pageSize hiện tại)
-    --Lib: XLSX (SheetJS) load lazy từ CDN trong lophocphan.html
+    --Discription: [2026-12-02] Xuất Excel kiểu mới (Đông Á) — bộ xuất chung edu.exporter (Corei/exportexcel.js)
+    --  1. Lấy TOÀN BỘ kết quả theo bộ lọc đang chọn (không chỉ trang đang xem): pkg_klgv_v2_kehoach.LayDSKLGD_DuLieu, 1 trang lớn.
+    --  2. Cột "Phân loại theo nhóm lớp": mỗi lớp × mỗi phân loại 1 lần TKGG_XacNhan/LayTTKLGD_PhanLoai_XacNhan
+    --     (dùng lại ô đã tải ở trang đang xem; nhiều thì hỏi trước, cho phép bỏ qua).
+    --  3. Hộp "Lọc thêm khi xuất": khoa quản lý chuyên môn, khóa, hình thức học, đợt, giảng viên, khóa dữ liệu,
+    --     không tính theo TKB, lệch số tiết, từng phân loại; file có tiêu đề, dòng điều kiện, nhóm cột, dòng tổng, cố định tiêu đề.
     -------------------------------------------*/
     exportExcel_LopHocPhan: function () {
         var me = this;
-        if (typeof XLSX === 'undefined') {
-            edu.system.alert('Thư viện Excel chưa load xong. Vui lòng thử lại sau vài giây.', 'w');
-            return;
+        if (me._dangXuat) return;
+        me._napExporter(function (ex) {
+            me._dangXuat = true;
+            me._tienDoXuat("Đang lấy toàn bộ danh sách lớp theo bộ lọc…");
+            me._layTatCa_LopHocPhan().then(function (data) {
+                if (!data.length) throw new Error("Không có dữ liệu để xuất. Vui lòng chọn điều kiện rồi Tìm kiếm.");
+                return me._napPhanLoai_Xuat(data).then(function (bCoPhanLoai) { return { data: data, coPL: bCoPhanLoai }; });
+            }).then(function (kq) {
+                me._tienDoXuat(null);
+                me._dangXuat = false;
+                ex.exportWithConfirm(me._cauHinhXuat_LopHocPhan(kq.data, kq.coPL));
+            }).then(null, function (e) {
+                me._tienDoXuat(null);
+                me._dangXuat = false;
+                edu.system.alert(e && e.message ? e.message : "Không xuất được Excel.", "w");
+            });
+        });
+    },
+    _napExporter: function (cb) {
+        var ready = function () { return !!(window.edu && edu.exporter && typeof edu.exporter.exportWithConfirm === "function"); };
+        var dangKy = function () { if (!ready() && typeof window.exportexcel === "function" && window.exportexcelApi) edu.exporter = new window.exportexcel(); };
+        dangKy();
+        if (ready()) { cb(edu.exporter); return; }
+        if (!window.__lhpNapExporter) {
+            window.__lhpNapExporter = new Promise(function (resolve, reject) {
+                var s = document.createElement("script");
+                s.src = "Corei/exportexcel.js?v=1.9.4.0";
+                s.onload = function () { resolve(); };
+                s.onerror = function () { window.__lhpNapExporter = null; reject(new Error("không tải được Corei/exportexcel.js")); };
+                document.head.appendChild(s);
+            });
         }
-        var data = me.dtLopHocPhan || [];
-        if (!data.length) {
-            edu.system.alert('Không có dữ liệu để xuất. Vui lòng tìm kiếm trước.', 'w');
-            return;
+        window.__lhpNapExporter.then(function () {
+            dangKy();
+            if (!ready()) throw new Error("Corei/exportexcel.js không đăng ký được edu.exporter");
+            cb(edu.exporter);
+        }).then(null, function (e) { edu.system.alert("Chưa xuất Excel được: " + e.message, "w"); });
+    },
+    // Ô tiến trình nhỏ góc dưới phải (null = ẩn)
+    _tienDoXuat: function (strText) {
+        var $o = $("#lhpXuatTienDo");
+        if (strText == null) { $o.remove(); return; }
+        if (!$o.length) {
+            $o = $('<div id="lhpXuatTienDo" style="position:fixed;right:20px;bottom:70px;z-index:100070;background:#1e293b;color:#fff;padding:10px 14px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:13px;max-width:360px"></div>');
+            $("body").append($o);
         }
-        if (data.length > 5000) {
-            if (!confirm('Bạn sắp xuất ' + data.length.toLocaleString('vi-VN') + ' dòng dữ liệu. Quá trình có thể mất vài giây và sử dụng nhiều RAM. Tiếp tục?')) {
-                return;
-            }
+        $o.html('<i class="fa fa-spinner fa-spin" style="margin-right:6px"></i>' + strText);
+    },
+    _goiXuat: function (obj, strType) {
+        return new Promise(function (resolve, reject) {
+            edu.system.makeRequest({
+                success: function (data) {
+                    if (!data || !data.Success) { reject(new Error((data && data.Message) || "API trả lỗi")); return; }
+                    resolve(data.Data || []);
+                },
+                error: function (er) { reject(new Error(er && er.status ? "Lỗi " + er.status : "Không gọi được API")); },
+                type: strType, action: obj.action, contentType: true, data: obj, fakedb: []
+            }, false, false, false, null);
+        });
+    },
+    _layTatCa_LopHocPhan: function () {
+        var me = this;
+        return me._goiXuat({
+            'action': 'NS_KLGD_KeHoach_MH/DSA4BRIKDQYFHgU0DSgkNAPP',
+            'func': 'pkg_klgv_v2_kehoach.LayDSKLGD_DuLieu',
+            'iM': edu.system.iM,
+            'strTKB_HinhThucHoc_Id': edu.util.getValById('dropSearch_HinhThucHoc'),
+            'strTuKhoa': edu.util.getValById('txtAAAA'),
+            'strDaoTao_HocPhan_Id': edu.util.getValById('dropSearch_HocPhan'),
+            'strKLGD_TongHopKhoiLuong_Id': edu.system.getValById('dropSearch_KeHoach'),
+            'strKLGD_KeHoachChiTiet_Id': edu.util.getValById('dropSearch_KeHoachChiTiet'),
+            'strDotHoc_Id': edu.util.getValById('dropSearch_DotHoc'),
+            'strLoaiXacNhan_Id': edu.util.getValById('dropAAAA'),
+            'strHanhDongXacNhan_Id': edu.util.getValById('dropAAAA'),
+            'strDonViQuanLyHocPhan_Id': edu.util.getValById('dropSearch_DonViHP'),
+            'strDonViQuanLyGiangVien_Id': edu.util.getValById('dropSearch_DonViThanhVien'),
+            'strGiangVien_Id': edu.util.getValById('dropSearch_ThanhVien'),
+            'strNguoiThucHien_Id': edu.system.userId,
+            'dQuyMoBatDau': edu.system.getValById('txtQuyMoBatDau') ? edu.system.getValById('txtQuyMoBatDau') : -1,
+            'dQuyMoKetThuc': edu.system.getValById('txtQuyMoKetThuc') ? edu.system.getValById('txtQuyMoKetThuc') : -1,
+            'pageIndex': 1,
+            'pageSize': 1000000
+        }, "POST");
+    },
+    // Trả về true nếu có cột phân loại (đã lấy), false nếu bỏ qua
+    _napPhanLoai_Xuat: function (data) {
+        var me = this;
+        var dsPL = me.dtPhanLoai || [];
+        if (!dsPL.length) return Promise.resolve(false);
+        // dùng lại kết quả đã tải ở trang đang xem
+        var daCo = {};
+        (me.dtLopHocPhan || []).forEach(function (e) { daCo[e.ID] = e; });
+        var viec = [];
+        data.forEach(function (e) {
+            var cu = daCo[e.ID];
+            e._PhanLoai = $.extend({}, cu && cu._PhanLoai);
+            e._PhanLoaiLoaded = $.extend({}, cu && cu._PhanLoaiLoaded);
+            dsPL.forEach(function (pl) { if (!e._PhanLoaiLoaded[pl.ID]) viec.push({ e: e, pl: pl }); });
+        });
+        if (!viec.length) return Promise.resolve(true);
+        // thực tế Đông Á ~150 lượt/giây (1.585 lượt ~10 giây) -> chỉ hỏi khi rất nhiều
+        if (viec.length > 4000 && !window.confirm("Cột \"Phân loại theo nhóm lớp\" cần tải thêm " + viec.length.toLocaleString("vi-VN") + " lượt (" + data.length.toLocaleString("vi-VN") + " lớp × " + dsPL.length + " phân loại), có thể mất khoảng " + Math.max(1, Math.round(viec.length / 120)) + " giây.\n\nOK = xuất kèm phân loại. Cancel = xuất không kèm các cột phân loại.")) return Promise.resolve(false);
+        var i = 0, xong = 0;
+        function mot() {
+            if (i >= viec.length) return Promise.resolve();
+            var x = viec[i++];
+            return me._goiXuat({
+                'action': 'TKGG_XacNhan/LayTTKLGD_PhanLoai_XacNhan', 'type': 'GET',
+                'strLoaiXacNhan_Id': x.pl.ID, 'strDuLieuXacNhan': x.e.DULIEUXACNHAN, 'strNguoiThucHien_Id': edu.system.userId
+            }, "GET").then(function (dt) {
+                x.e._PhanLoaiLoaded[x.pl.ID] = true;
+                if (dt.length) x.e._PhanLoai[x.pl.ID] = dt[0].HANHDONG_TEN;
+            }, function () { }).then(function () {
+                xong++;
+                if (xong % 20 === 0 || xong === viec.length) me._tienDoXuat("Đang lấy phân loại theo nhóm lớp: " + xong + "/" + viec.length + "…");
+                return mot();
+            });
         }
+        me._tienDoXuat("Đang lấy phân loại theo nhóm lớp: 0/" + viec.length + "…");
+        var luong = [];
+        for (var k = 0; k < Math.min(6, viec.length); k++) luong.push(mot());
+        return Promise.all(luong).then(function () { return true; });
+    },
+    _cauHinhXuat_LopHocPhan: function (data, bCoPL) {
+        var me = this;
         var v = edu.util.returnEmpty;
-        var dsPhanLoai = me.dtPhanLoai || [];
-        var iMissingPhanLoai = 0;
-
-        // ===== Header 2 cấp giống UI: cột tĩnh rowspan=2, "Phân loại theo nhóm lớp" colspan=N =====
-        var staticHeaders = [
-            'STT', 'Mã học phần', 'Tên học phần', 'Lớp học phần', 'Hình thức học',
-            'Giảng viên', 'Phân bổ theo CTDT', 'Tổng số tiết TKB', 'Tổng tiết theo phân GV',
-            'Tổng tiết xác nhận', 'Năm học', 'Học kỳ', 'Đợt', 'Buổi bắt đầu', 'Buổi kết thúc',
-            'Khóa', 'Khoa quản lý chuyên môn', 'Số lượng', 'Số giờ chuẩn', 'Khóa dữ liệu',
-            'Không tính theo TKB'
+        var so = function (x) { var n = parseFloat(String(x == null ? "" : x).replace(",", ".")); return isNaN(n) ? "" : n; };
+        var lech = function (e) { return e.TONGSOTIETGIANG != e.TONGSOTIETGIANGXACNHAN || e.TONGSOTIETGIANG != e.TONGSOTIETTKBMO; };
+        var gv = function (e) { return String(v(e.GIANGVIEN)).split(",").map(function (s) { return $.trim(s); }).filter(function (s) { return s; }).join(", "); };
+        var TT = "Thông tin lớp học phần", ST = "Số tiết", TG = "Thời gian", KH = "Khoa / khóa", KL = "Khối lượng";
+        var cols = [
+            { header: "Mã học phần", field: "DAOTAO_HOCPHAN_MA", group: TT },
+            { header: "Tên học phần", field: "DAOTAO_HOCPHAN_TEN", group: TT, width: 32 },
+            { header: "Lớp học phần", field: "DAOTAO_LOPHOCPHAN_TEN", group: TT, width: 32 },
+            { header: "Hình thức học", field: "HINHTHUCHOC_MA", group: TT, align: "center" },
+            { header: "Giảng viên", render: gv, group: TT, width: 30 },
+            { header: "Phân bổ theo CTĐT", field: "TTPHANBOTHEOCTDT", group: TT, width: 40 },
+            { header: "TKB", render: function (e) { return so(e.TONGSOTIETTKBMO); }, group: ST, type: "number", sum: true },
+            { header: "Theo phân GV", render: function (e) { return so(e.TONGSOTIETGIANG); }, group: ST, type: "number", sum: true },
+            { header: "Xác nhận", render: function (e) { return so(e.TONGSOTIETGIANGXACNHAN); }, group: ST, type: "number", sum: true },
+            { header: "Lệch số tiết", render: function (e) { return lech(e) ? "Lệch" : ""; }, group: ST, align: "center" },
+            { header: "Năm học", field: "NAMHOC", group: TG, align: "center" },
+            { header: "Học kỳ", field: "HOCKY", group: TG, align: "center" },
+            { header: "Đợt", field: "DOTHOC", group: TG, align: "center" },
+            { header: "Buổi bắt đầu", field: "NGAYBATDAU", group: TG, align: "center" },
+            { header: "Buổi kết thúc", field: "NGAYKETTHUC", group: TG, align: "center" },
+            { header: "Khóa", field: "DAOTAO_KHOADAOTAO_TEN", group: KH },
+            { header: "Khoa quản lý chuyên môn", field: "DAOTAO_KHOAQUANLY_TEN", group: KH, width: 28 },
+            { header: "Số lượng", render: function (e) { return so(e.QUYMO); }, group: KL, type: "number", sum: true },
+            { header: "Số giờ chuẩn", render: function (e) { return so(e.TONGSOGIOCHUAN); }, group: KL, type: "number", format: "dec2", sum: true },
+            { header: "Khóa dữ liệu", render: function (e) { return e.KHOADULIEU == "1" ? "Khóa" : ""; }, group: KL, align: "center" },
+            { header: "Không tính theo TKB", render: function (e) { return parseFloat(e.KHONGTINHTHEOTKB) > 0 ? "Không tính theo TKB" : ""; }, group: KL }
         ];
-        var phanLoaiHeaders = dsPhanLoai.map(function (pl) { return pl.TEN; });
-        var nStatic = staticHeaders.length;
-        var nPL = phanLoaiHeaders.length;
-        var nCols = nStatic + nPL;
-
-        // Build 2 hàng header
-        var headerRow1 = new Array(nCols).fill('');
-        var headerRow2 = new Array(nCols).fill('');
-        for (var ih = 0; ih < nStatic; ih++) headerRow1[ih] = staticHeaders[ih];
-        if (nPL > 0) {
-            headerRow1[nStatic] = 'Phân loại theo nhóm lớp';
-            for (var jh = 0; jh < nPL; jh++) headerRow2[nStatic + jh] = phanLoaiHeaders[jh];
-        }
-
-        // Build data rows dạng array (positional)
-        var dataRows = data.map(function (e, i) {
-            var row = [
-                i + 1,
-                v(e.DAOTAO_HOCPHAN_MA),
-                v(e.DAOTAO_HOCPHAN_TEN),
-                v(e.DAOTAO_LOPHOCPHAN_TEN),
-                v(e.HINHTHUCHOC_MA),
-                v(e.GIANGVIEN),
-                v(e.TTPHANBOTHEOCTDT),
-                v(e.TONGSOTIETTKBMO),
-                v(e.TONGSOTIETGIANG),
-                v(e.TONGSOTIETGIANGXACNHAN),
-                v(e.NAMHOC),
-                v(e.HOCKY),
-                v(e.DOTHOC),
-                v(e.NGAYBATDAU),
-                v(e.NGAYKETTHUC),
-                v(e.DAOTAO_KHOADAOTAO_TEN),
-                v(e.DAOTAO_KHOAQUANLY_TEN),
-                v(e.QUYMO),
-                v(e.TONGSOGIOCHUAN),
-                (e.KHOADULIEU == '1' ? 'Khóa' : ''),
-                (parseFloat(e.KHONGTINHTHEOTKB) > 0 ? 'Không tính theo TKB' : '')
-            ];
-            dsPhanLoai.forEach(function (pl) {
-                var val = (e._PhanLoai && e._PhanLoai[pl.ID]) || '';
-                if (!val) {
-                    var $cell = $('#lbl' + e.ID + '_' + pl.ID);
-                    if ($cell.length) val = $.trim($cell.text());
-                }
-                var loaded = e._PhanLoaiLoaded && e._PhanLoaiLoaded[pl.ID];
-                if (!loaded && !val) iMissingPhanLoai++;
-                row.push(val);
-            });
-            return row;
+        var dsPL = bCoPL ? (me.dtPhanLoai || []) : [];
+        dsPL.forEach(function (pl) {
+            cols.push({ header: v(pl.TEN), group: "Phân loại theo nhóm lớp", render: function (e) { return (e._PhanLoai && e._PhanLoai[pl.ID]) || ""; } });
         });
-        if (iMissingPhanLoai > 0) {
-            if (!confirm('Có ' + iMissingPhanLoai + ' ô "Phân loại theo nhóm lớp" chưa tải xong (đang gọi API). Vẫn tiếp tục xuất Excel?')) {
-                return;
-            }
-        }
-
-        var aoa = [headerRow1, headerRow2].concat(dataRows);
-        var ws = XLSX.utils.aoa_to_sheet(aoa);
-
-        // Tính độ rộng cột (xét cả header con lẫn data)
-        var allHeaders = staticHeaders.concat(phanLoaiHeaders);
-        ws['!cols'] = allHeaders.map(function (h, idx) {
-            var maxLen = (h || '').length;
-            dataRows.forEach(function (r) {
-                var l = String(r[idx] == null ? '' : r[idx]).length;
-                if (l > maxLen) maxLen = l;
-            });
-            return { wch: Math.min(maxLen + 2, 40) };
-        });
-
-        // Merges: cột tĩnh rowspan=2; "Phân loại theo nhóm lớp" colspan=nPL
-        var merges = [];
-        for (var im = 0; im < nStatic; im++) {
-            merges.push({ s: { r: 0, c: im }, e: { r: 1, c: im } });
-        }
-        if (nPL > 1) {
-            merges.push({ s: { r: 0, c: nStatic }, e: { r: 0, c: nStatic + nPL - 1 } });
-        } else if (nPL === 1) {
-            // Chỉ 1 phân loại → vẫn rowspan=2 cho gọn
-            merges.push({ s: { r: 0, c: nStatic }, e: { r: 1, c: nStatic } });
-        }
-        ws['!merges'] = merges;
-
-        // ===== Styling (xlsx-js-style hỗ trợ; bản Community sẽ bỏ qua không lỗi) =====
-        var headerStyle = {
-            font: { bold: true, color: { rgb: "FFFFFF" }, sz: 11 },
-            fill: { patternType: "solid", fgColor: { rgb: "1F4E78" } },
-            alignment: { horizontal: "center", vertical: "center", wrapText: true },
-            border: {
-                top: { style: "thin", color: { rgb: "999999" } },
-                bottom: { style: "thin", color: { rgb: "999999" } },
-                left: { style: "thin", color: { rgb: "999999" } },
-                right: { style: "thin", color: { rgb: "999999" } }
-            }
+        var chon = function (strId, strNhan) {
+            var t = $.trim($("#" + strId + " option:selected").text() || "");
+            return edu.util.getValById(strId) && t ? strNhan + ": " + t : "";
         };
-        var yellowFill = { patternType: "solid", fgColor: { rgb: "FFFF00" } };
-        var thinBorder = {
-            top: { style: "thin", color: { rgb: "CCCCCC" } },
-            bottom: { style: "thin", color: { rgb: "CCCCCC" } },
-            left: { style: "thin", color: { rgb: "CCCCCC" } },
-            right: { style: "thin", color: { rgb: "CCCCCC" } }
-        };
-        // Style cho 2 hàng header (row 0 + row 1)
-        for (var hr = 0; hr <= 1; hr++) {
-            for (var hc = 0; hc < nCols; hc++) {
-                var addrH = XLSX.utils.encode_cell({ r: hr, c: hc });
-                if (!ws[addrH]) ws[addrH] = { v: '', t: 's' };
-                ws[addrH].s = headerStyle;
-            }
-        }
-        // Freeze 2 hàng header
-        ws['!freeze'] = { xSplit: 0, ySplit: 2 };
-        ws['!views'] = [{ state: 'frozen', ySplit: 2 }];
-        // Đặt chiều cao 2 hàng header cho dễ đọc khi wrap
-        ws['!rows'] = [{ hpt: 22 }, { hpt: 42 }];
-        // Style body, tô vàng dòng cảnh báo
-        data.forEach(function (e, i) {
-            var r = i + 2; // 2 hàng header phía trên
-            var isWarn = (e.TONGSOTIETGIANG != e.TONGSOTIETGIANGXACNHAN
-                       || e.TONGSOTIETGIANG != e.TONGSOTIETTKBMO);
-            for (var cc = 0; cc < nCols; cc++) {
-                var addr = XLSX.utils.encode_cell({ r: r, c: cc });
-                if (!ws[addr]) ws[addr] = { v: '', t: 's' };
-                var style = { border: thinBorder, alignment: { vertical: 'center', wrapText: true } };
-                if (isWarn) style.fill = yellowFill;
-                ws[addr].s = style;
-            }
+        var arrDK = [
+            chon("dropSearch_ThoiGianDaoTao", "Thời gian"), chon("dropSearch_KeHoach", "Kế hoạch"), chon("dropSearch_KeHoachChiTiet", "Kế hoạch chi tiết"),
+            chon("dropSearch_DotHoc", "Đợt học"), chon("dropSearch_DonViHP", "Đơn vị phụ trách học phần"), chon("dropSearch_HocPhan", "Học phần"),
+            chon("dropSearch_DonViThanhVien", "Đơn vị"), chon("dropSearch_ThanhVien", "Thành viên"), chon("dropSearch_HinhThucHoc", "Hình thức học")
+        ].filter(function (x) { return x; });
+        var qm1 = edu.system.getValById("txtQuyMoBatDau"), qm2 = edu.system.getValById("txtQuyMoKetThuc");
+        if (qm1 || qm2) arrDK.push("Quy mô lớp: " + (qm1 || "…") + " – " + (qm2 || "…"));
+        var nLech = data.filter(lech).length;
+        var filters = [
+            { label: "Khoa quản lý chuyên môn", field: "DAOTAO_KHOAQUANLY_TEN" },
+            { label: "Khóa", field: "DAOTAO_KHOADAOTAO_TEN" },
+            { label: "Hình thức học", field: "HINHTHUCHOC_MA" },
+            { label: "Đợt", field: "DOTHOC" },
+            { label: "Giảng viên", get: gv },
+            { label: "Khóa dữ liệu", get: function (e) { return e.KHOADULIEU == "1" ? "Đã khóa" : "Chưa khóa"; } },
+            { label: "Không tính theo TKB", get: function (e) { return parseFloat(e.KHONGTINHTHEOTKB) > 0 ? "Không tính theo TKB" : "Tính theo TKB"; } },
+            { label: "Số tiết (TKB / phân GV / xác nhận)", get: function (e) { return lech(e) ? "Lệch số tiết" : "Khớp"; } }
+        ];
+        dsPL.forEach(function (pl) {
+            filters.push({ label: "Phân loại: " + v(pl.TEN), get: function (e) { return (e._PhanLoai && e._PhanLoai[pl.ID]) || "(chưa xác định)"; } });
         });
-
-        var wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, 'Lớp học phần');
-
-        var now = new Date();
-        var pad = function (n) { return n < 10 ? '0' + n : n; };
-        var stamp = now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate())
-                    + '_' + pad(now.getHours()) + pad(now.getMinutes());
-        XLSX.writeFile(wb, 'LopHocPhan_' + stamp + '.xlsx');
+        return {
+            fileName: "LopHocPhan_XacDinhPhamVi",
+            name: "Lớp học phần",
+            title: "DANH SÁCH LỚP HỌC PHẦN - XÁC ĐỊNH PHẠM VI DỮ LIỆU TÍNH KHỐI LƯỢNG",
+            subTitles: arrDK.concat(["Tổng: " + data.length.toLocaleString("vi-VN") + " lớp" + (nLech ? " · " + nLech.toLocaleString("vi-VN") + " lớp lệch số tiết (cột Lệch số tiết)" : "")]),
+            columns: cols,
+            filters: filters,
+            data: data
+        };
     },
 
     getList_LopHocPhan: function () {
@@ -1279,22 +1319,24 @@ LopHocPhan.prototype = {
                 {
                     //"mDataProp": "GIANGVIEN",
                     "mRender": function (nRow, aData) {
-                        if (!aData.GIANGVIEN_ID) return ""
-                        var arrGiangVien_Id = [aData.GIANGVIEN_ID];
-                        var arrGiangVien = [aData.GIANGVIEN];
-                        if (aData.GIANGVIEN_ID.indexOf(',') != -1) {
-                            arrGiangVien_Id = aData.GIANGVIEN_ID.split(',');
-                            arrGiangVien = aData.GIANGVIEN.split(',');
-                        }
+                        // [2026-12-01] Chịu được dữ liệu thiếu: có GIANGVIEN_ID nhiều người nhưng GIANGVIEN (tên) null -> trước đây .split() lỗi,
+                        // cả bảng không vẽ được (Đông Á: lớp FL1219 N06 gán 2 định danh của cùng 1 GV, 1 định danh không có hồ sơ -> tên null).
+                        if (!aData.GIANGVIEN_ID) return "";
+                        var arrGiangVien_Id = String(aData.GIANGVIEN_ID).split(',');
+                        var arrGiangVien = String(aData.GIANGVIEN == null ? "" : aData.GIANGVIEN).split(',');
                         var row = '';
                         arrGiangVien_Id.forEach((e, i) => {
-                            row += '<a class="btn btn-default btnKhoiLuongCaNhan" id="' + aData.ID + '" name="' + e + '" title="' + arrGiangVien[i] + '">' + arrGiangVien[i] + '</a>';
+                            var strTen = $.trim(arrGiangVien[i] || "") || "(chưa có tên giảng viên)";
+                            row += '<a class="btn btn-default btnKhoiLuongCaNhan" id="' + aData.ID + '" name="' + $.trim(e) + '" title="' + strTen + '">' + strTen + '</a>';
                         })
                         return row;
                     }
                 },
                 {
-                    "mDataProp": "TTPHANBOTHEOCTDT"
+                    "mRender": function (nRow, aData) {
+                        var strVal = edu.util.returnEmpty(aData.TTPHANBOTHEOCTDT);
+                        return strVal ? strVal.replace(/;\s*/g, '; ') : '';
+                    }
                 },
                 {
                     "mDataProp": "TONGSOTIETTKBMO"
@@ -1365,6 +1407,15 @@ LopHocPhan.prototype = {
         });
         jsonForm.aoColumns.push(
             {
+                // Đào tạo xác nhận quá trình tổng hợp (KetQua_DAOTAO_XacNhan_Ten) - Đông Á 07/12/2026
+                "mRender": function (nRow, aData) {
+                    if (!window.XacNhanKQ_KLGD) return edu.util.returnEmpty(aData.KETQUA_DAOTAO_XACNHAN_TEN);
+                    return XacNhanKQ_KLGD.nhanTrangThai(aData.KETQUA_DAOTAO_XACNHAN_TEN, XacNhanKQ_KLGD.laDaXacNhan(aData.KETQUA_DAOTAO_XACNHAN_TEN, ''));
+                }
+            }
+        );
+        jsonForm.aoColumns.push(
+            {
                 "mRender": function (nRow, aData) {
                     return '<input type="checkbox" id="checkX' + aData.ID + '"/>';
                 }
@@ -1376,9 +1427,36 @@ LopHocPhan.prototype = {
         data.forEach(e => {
             if (e.TONGSOTIETGIANG != e.TONGSOTIETGIANGXACNHAN || e.TONGSOTIETGIANG != e.TONGSOTIETTKBMO) $("#tblLopHocPhan #" + e.ID).css({backgroundColor: 'yellow'})
         });
+        if (window.edu && edu.tableView) edu.tableView.refresh("tblLopHocPhan");   // [2026-12-07] áp lại cỡ chữ / ẩn cột / độ rộng (bảng vẽ lại cũng tự áp)
         me.syncScrollBar();
         //edu.system.genHTML_Progress("zoneprocessXXXX1", data.length);
         //data.forEach(e => me.getData_SoTiet(e));
+    },
+
+    /*------------------------------------------
+    --[2026-12-07] Cỡ chữ / mật độ / ẩn hiện cột / kéo độ rộng cột: dùng bộ chung edu.tableView (Corei/tableview.js)
+    --(thay bản viết riêng 2026-12-05; cỡ chữ + mật độ người dùng đã chọn ở bản cũ được giữ làm mặc định)
+    -------------------------------------------*/
+    initDisplayMode: function () {
+        var me = this;
+        var gan = function () {
+            var opts = {
+                host: "#lhpDisplayHost",
+                key: "TKGG.kehoach.lophocphan::tblLopHocPhan",
+                onChange: function () { me.syncScrollBar(); }
+            };
+            try {
+                var cu = JSON.parse(localStorage.getItem("lhp_display_cfg_v1") || "null");
+                if (cu && cu.font) opts.defaultFont = Number(cu.font);
+                if (cu && cu.density) opts.defaultDensity = cu.density;
+            } catch (e) { }
+            edu.tableView.attach("tblLopHocPhan", opts);
+        };
+        if (window.edu && edu.tableView) { gan(); return; }
+        var s = document.createElement("script");
+        s.src = "Corei/tableview.js?v=1.1";
+        s.onload = function () { if (window.edu && edu.tableView) gan(); };
+        document.head.appendChild(s);
     },
 
     syncScrollBar: function () {
@@ -1961,7 +2039,7 @@ LopHocPhan.prototype = {
             },
             complete: function () {
                 edu.system.start_Progress("zoneprocessXXXX", function () {
-                    //me.getList_LopHocPhan();
+                    me.getList_LopHocPhan();
                 });
             },
             type: 'POST',
@@ -2325,6 +2403,8 @@ LopHocPhan.prototype = {
             'strKLGD_KeHoachChitiet_Id': strKLGD_KeHoachChitiet_Id,
             'strNguoiThucHien_Id': strNguoiThucHien_Id,
         };
+        me._klcnKeHoach_Id = strKLGD_KeHoachChitiet_Id;
+        me._klcnNguoiDung_Id = strNguoiThucHien_Id;
         //
 
         edu.system.makeRequest({
@@ -2414,14 +2494,68 @@ LopHocPhan.prototype = {
                     "mDataProp": "TINHTRANGXACNHAN_TEN"
                 },
                 {
+                    "mRender": function (nRow, aData) {
+                        return '<span id="lblXNKQ_GV' + aData._XNKQ_I + '">' + edu.util.returnEmpty(aData.KETQUA_GV_XACNHAN_TEN) + '</span>';
+                    }
+                },
+                {
                     "mDataProp": "GHICHU"
                 }
             ]
         };
+        (data || []).forEach(function (e, i) { e._XNKQ_I = i; });
         edu.system.loadToTable_data(jsonForm);
         edu.system.insertSumAfterTable(jsonForm.strTable_Id, [11, 9, 10, 12])
         $("#tblKhoiLuongCaNhan tfoot").css({ 'text-align': 'center' })
+        this.napXacNhanKQ_KLCN(data);
         /*III. Callback*/
+    },
+    /*------------------------------------------
+    --Xác nhận kết quả khối lượng (Đông Á 07/12/2026) - dùng XacNhanKQ_KLGD (xacnhankq.js)
+    --  moXacNhanKQ_TongHop: Đào tạo xác nhận quá trình tổng hợp cho các lớp đã tích (khóa = ID || KLGD_KEHOACHCHITIET_ID)
+    --  napXacNhanKQ_KLCN : cột "Cá nhân xác nhận" trong bảng khối lượng cá nhân của giảng viên
+    -------------------------------------------*/
+    moXacNhanKQ_TongHop: function () {
+        var me = this;
+        var arrChecked_Id = edu.util.getArrCheckedIds("tblLopHocPhan", "checkX");
+        if (!arrChecked_Id.length) {
+            edu.system.alert("Vui lòng tích chọn lớp học phần cần xác nhận!");
+            return;
+        }
+        if (!window.XacNhanKQ_KLGD) { edu.system.alert("Thiếu file xacnhankq.js, vui lòng tải lại trang (Ctrl+F5)", "w"); return; }
+        var dsKhoa = [], khongKH = 0;
+        arrChecked_Id.forEach(function (strId) {
+            var e = (me.dtLopHocPhan || []).find(function (x) { return x.ID === strId; });
+            if (!e || !e.KLGD_KEHOACHCHITIET_ID) { khongKH++; return; }
+            var k = e.ID + e.KLGD_KEHOACHCHITIET_ID;
+            if (dsKhoa.indexOf(k) < 0) dsKhoa.push(k);
+        });
+        if (!dsKhoa.length) { edu.system.alert("Các lớp đã chọn chưa có kế hoạch chi tiết, không xác nhận được.", "w"); return; }
+        var tom = "Xác nhận kết quả tổng hợp khối lượng cho <b>" + dsKhoa.length + "</b> lớp học phần đã chọn. Sau khi Đào tạo xác nhận, giảng viên mới xác nhận được khối lượng cá nhân.";
+        if (khongKH) tom += "<br><span style='color:#b45309'>Bỏ qua " + khongKH + " lớp chưa có kế hoạch chi tiết.</span>";
+        XacNhanKQ_KLGD.moHop({
+            loaiMa: 'DAOTAO',
+            tieuDe: 'Xác nhận quá trình tổng hợp',
+            tomTat: tom,
+            dsKhoa: dsKhoa,
+            khoaLichSu: dsKhoa.length === 1 ? dsKhoa[0] : null,
+            onXong: function () { me.getList_LopHocPhan(); }
+        });
+    },
+    napXacNhanKQ_KLCN: function (data) {
+        var me = this;
+        if (!window.XacNhanKQ_KLGD || !data || !data.length) return;
+        var arrKH = data.map(function (e) { return e.KLGD_KEHOACHCHITIET_ID; });
+        if (!arrKH.filter(function (x) { return x; }).length) arrKH = [me._klcnKeHoach_Id];
+        XacNhanKQ_KLGD.layKhoaKLCN(arrKH, me._klcnNguoiDung_Id, function (map) {
+            data.forEach(function (e) {
+                var o = map[e.LOAI + '|' + e.ID];
+                if (!o) return;
+                var gv = XacNhanKQ_KLGD.tenGV(o);
+                var gvTot = gv && o.gvMa.every(function (m, i) { return XacNhanKQ_KLGD.laDaXacNhan(o.gvTen[i] || '', m); });
+                $("#lblXNKQ_GV" + e._XNKQ_I).html(XacNhanKQ_KLGD.nhanTrangThai(gv, gvTot));
+            });
+        });
     },
 
     getList_DuLieuChiTiet: function (objData) {
@@ -2983,31 +3117,27 @@ LopHocPhan.prototype = {
             'strNguoiThucHien_Id': edu.system.userId,
         };
 
+        // [2026-12-01] Không bật "Thành công" từng dòng (đè mất thanh tiến trình -> tiến trình kẹt khi chọn nhiều dòng):
+        // gom lỗi, chạy xong báo tổng kết 1 lần rồi nạp lại danh sách
+        var kq = me._xacNhanTuDong || (me._xacNhanTuDong = { tong: 1, loi: [] });
+        var tenDong = function () {
+            var r = (me.dtLopHocPhan || []).find(function (x) { return x.ID == strKLGD_DuLieu_Id; });
+            return r ? edu.util.returnEmpty(r.DAOTAO_LOPHOCPHAN_TEN) : strKLGD_DuLieu_Id;
+        };
         edu.system.makeRequest({
             success: function (data) {
-                var strKeHoachXuLy_Id = obj_save.strId;
-                if (data.Success) {
-                    edu.system.alert("Thành công");
-                    //$("#lblKetQua" + obj.ID).html("Thành công");
-                    if (!obj_save.strId)
-                        strKeHoachXuLy_Id = data.Id;
-                }
-                else {
-                    edu.system.alert(data.Message);
-                    //$("#lblKetQua" + obj.ID).html(data.Message);
-                }
-                //$("#tblInputDanhSachNhanSu tbody tr").each(function () {
-                //    me.save_ThanhVien($(this).attr("name"), this.id.replace(/rm_row/g, ''), strKeHoachXuLy_Id);
-                //});
-                //me.getList_XacDinhPhamVi();
-                //me.toggle_form();
+                if (!data.Success) kq.loi.push(tenDong() + ": " + edu.util.returnEmpty(data.Message));
             },
             error: function (er) {
-                edu.system.alert(obj_save.action + " (er): " + JSON.stringify(er), "w");
+                kq.loi.push(tenDong() + ": " + (er && er.statusText ? er.statusText : JSON.stringify(er)));
             },
             complete: function () {
                 edu.system.start_Progress("zoneprocessXXXX", function () {
-                    //me.getList_XacDinhPhamVi();
+                    var iOk = kq.tong - kq.loi.length;
+                    if (kq.loi.length) edu.system.alert("Xác nhận tự động xong " + iOk + "/" + kq.tong + " lớp học phần. Lỗi:<br/>" + kq.loi.join("<br/>"), "w");
+                    else edu.system.alert("Đã xác nhận tự động " + kq.tong + " lớp học phần.", "s");
+                    me._xacNhanTuDong = null;
+                    me.getList_LopHocPhan();
                 });
             },
             type: 'POST',

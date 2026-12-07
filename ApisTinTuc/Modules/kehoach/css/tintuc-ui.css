@@ -1,0 +1,660 @@
+﻿/* ═══ Tin tức (Nhập tin + Văn bản) — chuẩn UI UX Pro Max ═══
+   Chỉ tác động trong section.aps-tt-ui (tintuc.html, vanban.html). Không sửa CSS toàn cục.
+   Lặp class (.aps-tt-ui.aps-tt-ui) để thắng rule !important của Custom_V1/styles*.css và indexi.aspx. */
+
+.aps-tt-ui.aps-tt-ui {
+    --tt-navy: #14375f;
+    --tt-primary: #1d4ed8;
+    --tt-primary-hover: #1e40af;
+    --tt-text: #0f172a;
+    --tt-muted: #64748b;
+    --tt-border: #e2e8f0;
+    --tt-soft: #f8fafc;
+    --tt-sky: #eef4ff;
+    --tt-danger: #dc2626;
+    --tt-success: #16a34a;
+    color: var(--tt-text);
+}
+
+/* ─── Thẻ (card) ─── */
+.aps-tt-ui.aps-tt-ui .box.box-solid.box-search,
+.aps-tt-ui.aps-tt-ui .box.box-solid.aps-danhsach,
+.aps-tt-ui.aps-tt-ui .zone-bus.form-container {
+    background: #fff !important;
+    border: 1px solid var(--tt-border) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 4px 16px rgba(15, 23, 42, .05) !important;
+}
+.aps-tt-ui.aps-tt-ui .box.box-solid.box-search {
+    padding: 16px 20px !important;
+    margin-bottom: 16px !important;
+}
+.aps-tt-ui.aps-tt-ui .box.box-solid.aps-danhsach {
+    padding: 16px 20px 20px !important;
+}
+
+/* ─── Thanh tìm kiếm: hàng flex, ô cao đều 38px, có nhãn ─── */
+.aps-tt-ui.aps-tt-ui .area-search .inputSearch {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px 16px;
+    margin: 0 !important;
+}
+.aps-tt-ui.aps-tt-ui .area-search .item-search {
+    flex: 1 1 200px;
+    max-width: 320px;
+    width: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    float: none !important;
+}
+.aps-tt-ui.aps-tt-ui .area-search .item-search.tt-search-btn {
+    flex: 0 0 auto;
+}
+.aps-tt-ui.aps-tt-ui .tt-lbl {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--tt-muted);
+    margin: 0 0 6px;
+    line-height: 1.2;
+}
+.aps-tt-ui.aps-tt-ui .area-search .form-control,
+.aps-tt-ui.aps-tt-ui .area-search .select2-container .select2-selection--single {
+    height: 38px !important;
+    min-height: 38px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    font-size: 14px !important;
+    color: var(--tt-text) !important;
+    background: #fff !important;
+}
+.aps-tt-ui.aps-tt-ui .area-search .select2-container { width: 100% !important; }
+.aps-tt-ui.aps-tt-ui .area-search .select2-selection__rendered { line-height: 36px !important; }
+.aps-tt-ui.aps-tt-ui .area-search .select2-selection__arrow { height: 36px !important; }
+.aps-tt-ui.aps-tt-ui .area-search .form-control:focus {
+    border-color: var(--tt-primary) !important;
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, .15) !important;
+}
+.aps-tt-ui.aps-tt-ui .area-search .btn-search {
+    height: 38px;
+    padding: 0 18px !important;
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    border-radius: 8px !important;
+    background: var(--tt-primary) !important;
+    border: 1px solid var(--tt-primary) !important;
+    color: #fff !important;
+    font-weight: 600 !important;
+    white-space: nowrap;
+}
+.aps-tt-ui.aps-tt-ui .area-search .btn-search:hover { background: var(--tt-primary-hover) !important; }
+.aps-tt-ui.aps-tt-ui .area-search .btn-search i { color: #fff !important; }
+
+/* ─── Tiêu đề danh sách + nút ─── */
+.aps-tt-ui.aps-tt-ui .aps-danhsach > .box-header {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 0 0 14px !important;
+    border-bottom: 1px solid var(--tt-border);
+    margin-bottom: 14px;
+}
+.aps-tt-ui.aps-tt-ui .aps-danhsach > .box-header .box-title {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    margin: 0 !important;
+    font-size: 17px !important;
+    font-weight: 700 !important;
+    color: var(--tt-navy) !important;
+}
+.aps-tt-ui.aps-tt-ui .aps-danhsach > .box-header .box-title i { color: var(--tt-primary) !important; font-weight: 400; }
+.aps-tt-ui.aps-tt-ui .aps-danhsach > .box-header .badge {
+    float: none !important;
+    margin: 0 !important;
+    background: var(--tt-sky) !important;
+    color: var(--tt-primary) !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    border-radius: 999px !important;
+    padding: 4px 10px !important;
+    line-height: 1.2 !important;
+    display: inline-flex !important;
+    align-items: center;
+}
+.aps-tt-ui.aps-tt-ui .aps-danhsach > .box-header .box-tools {
+    position: static !important;
+    float: none !important;
+    display: flex;
+    gap: 10px;
+    margin: 0 !important;
+}
+.aps-tt-ui.aps-tt-ui .box-tools .btn,
+.aps-tt-ui.aps-tt-ui .box-footer .btn {
+    height: 38px;
+    padding: 0 16px !important;
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    font-size: 14px !important;
+}
+.aps-tt-ui.aps-tt-ui .box-tools .btn.btnAdd,
+.aps-tt-ui.aps-tt-ui .box-footer .btn.btn-primary {
+    background: var(--tt-primary) !important;
+    border: 1px solid var(--tt-primary) !important;
+    color: #fff !important;
+}
+.aps-tt-ui.aps-tt-ui .box-tools .btn.btnAdd:hover,
+.aps-tt-ui.aps-tt-ui .box-footer .btn.btn-primary:hover { background: var(--tt-primary-hover) !important; }
+.aps-tt-ui.aps-tt-ui .box-tools .btn.btnAdd i,
+.aps-tt-ui.aps-tt-ui .box-footer .btn.btn-primary i { color: #fff !important; }
+/* Nút Xóa: viền đỏ, tách khỏi nút chính */
+.aps-tt-ui.aps-tt-ui #btnXoaBanTin,
+.aps-tt-ui.aps-tt-ui #btnXoaTinTuc {
+    background: #fff !important;
+    border: 1px solid #fca5a5 !important;
+    color: var(--tt-danger) !important;
+    margin-right: 6px !important;
+}
+.aps-tt-ui.aps-tt-ui #btnXoaBanTin i,
+.aps-tt-ui.aps-tt-ui #btnXoaTinTuc i { color: var(--tt-danger) !important; }
+.aps-tt-ui.aps-tt-ui #btnXoaBanTin:hover,
+.aps-tt-ui.aps-tt-ui #btnXoaTinTuc:hover { background: #fef2f2 !important; }
+
+/* ─── Bảng ─── */
+.aps-tt-ui.aps-tt-ui .aps-table-select {
+    margin-top: 0 !important;
+    /* Không cố định chiều cao: bảng dài ra theo số dòng, trang tự cuộn như cũ; chỉ cuộn ngang khi bảng rộng hơn màn hình */
+    height: auto !important;
+    max-height: none !important;
+    overflow-x: auto;
+    overflow-y: visible;
+    border: 1px solid var(--tt-border);
+    border-radius: 10px;
+}
+.aps-tt-ui.aps-tt-ui .aps-table-select > .table {
+    margin: 0 !important;
+    border: 0 !important;
+    border-collapse: separate !important;
+    border-spacing: 0;
+}
+.aps-tt-ui.aps-tt-ui .aps-table-select > .table > thead > tr > th {
+    background: #f1f5f9 !important;
+    color: var(--tt-text) !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    padding: 11px 12px !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--tt-border) !important;
+    white-space: nowrap;
+    vertical-align: middle !important;
+}
+.aps-tt-ui.aps-tt-ui .aps-table-select > .table > tbody > tr > td {
+    padding: 10px 12px !important;
+    font-size: 14px !important;
+    font-weight: 500;
+    color: var(--tt-text) !important;
+    border: 0 !important;
+    border-bottom: 1px solid #eef2f7 !important;
+    vertical-align: middle !important;
+    background: transparent !important;
+}
+.aps-tt-ui.aps-tt-ui .aps-table-select > .table > tbody > tr:nth-child(even) > td { background: #fafbfd !important; }
+.aps-tt-ui.aps-tt-ui .aps-table-select > .table > tbody > tr:hover > td { background: var(--tt-sky) !important; }
+.aps-tt-ui.aps-tt-ui .aps-table-select > .table > tbody > tr > td:nth-child(2) { font-weight: 600; }
+/* Nhập tin có 14 cột: giữ cột Tiêu đề đủ rộng (trước bị ép, chữ rớt từng từ), các cột ngắn không xuống dòng */
+.aps-tt-ui.aps-tt-ui #tblTinTuc > tbody > tr > td:nth-child(2) { min-width: 300px; max-width: 460px; white-space: normal; }
+.aps-tt-ui.aps-tt-ui #tblTinTuc > tbody > tr > td:nth-child(3) { min-width: 140px; }
+.aps-tt-ui.aps-tt-ui #tblTinTuc > tbody > tr > td:nth-child(6) { min-width: 180px; }
+.aps-tt-ui.aps-tt-ui #tblTinTuc > tbody > tr > td:nth-child(4),
+.aps-tt-ui.aps-tt-ui #tblTinTuc > tbody > tr > td:nth-child(5),
+.aps-tt-ui.aps-tt-ui #tblTinTuc > tbody > tr > td:nth-child(9) { white-space: nowrap; }
+.aps-tt-ui.aps-tt-ui #tblBanTin > tbody > tr > td:nth-child(2) { min-width: 260px; }
+/* Trạng thái rỗng (systemroot sinh 1 ô colspan) */
+.aps-tt-ui.aps-tt-ui .aps-table-select > .table > tbody > tr > td[colspan] {
+    text-align: center !important;
+    color: var(--tt-muted) !important;
+    padding: 28px 12px !important;
+    font-style: italic;
+}
+/* Nút Sửa / Phạm vi / Gửi email trong dòng */
+.aps-tt-ui.aps-tt-ui .table .btnEdit {
+    width: 34px;
+    height: 34px;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px !important;
+    border: 1px solid var(--tt-border) !important;
+    background: #fff !important;
+}
+.aps-tt-ui.aps-tt-ui .table .btnEdit:hover { border-color: var(--tt-primary) !important; background: var(--tt-sky) !important; }
+.aps-tt-ui.aps-tt-ui .table .btnEdit i { color: var(--tt-primary) !important; font-size: 15px; }
+.aps-tt-ui.aps-tt-ui .table .btnPhamVi,
+.aps-tt-ui.aps-tt-ui .table .btnSendEmail {
+    height: 32px;
+    padding: 0 12px !important;
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    border-radius: 8px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    white-space: nowrap;
+}
+.aps-tt-ui.aps-tt-ui .table .btnPhamVi {
+    background: #fff !important;
+    border: 1px solid #93c5fd !important;
+    color: var(--tt-primary) !important;
+}
+.aps-tt-ui.aps-tt-ui .table .btnSendEmail {
+    background: #f0fdf4 !important;
+    border: 1px solid #86efac !important;
+    color: #15803d !important;
+}
+.aps-tt-ui.aps-tt-ui .table .btnSendEmail i { color: #15803d !important; }
+.aps-tt-ui.aps-tt-ui .table input[type=checkbox],
+.aps-tt-ui.aps-tt-ui .table thead input[type=checkbox] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: var(--tt-primary);
+}
+
+/* Huy hiệu trạng thái (Hiệu lực, Mục ưu tiên) */
+.aps-tt-ui.aps-tt-ui .tt-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.aps-tt-ui.aps-tt-ui .tt-badge.ok { background: #dcfce7; color: #15803d; }
+.aps-tt-ui.aps-tt-ui .tt-badge.het { background: #fee2e2; color: #b91c1c; }
+.aps-tt-ui.aps-tt-ui .tt-badge.uutien { background: #fef3c7; color: #b45309; }
+
+/* ─── File đính kèm trong bảng: chip gọn thay cho ô vuông lớn ─── */
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+}
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .item {
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    float: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: none !important;
+}
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .file-upload {
+    width: auto !important;
+    height: 30px !important;
+    min-height: 0 !important;
+    max-width: 230px;
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 6px;
+    padding: 0 10px !important;
+    margin: 0 !important;
+    border: 1px solid var(--tt-border) !important;
+    border-radius: 8px !important;
+    background: var(--tt-soft) !important;
+    box-shadow: none !important;
+}
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .file-upload:hover {
+    border-color: var(--tt-primary) !important;
+    background: var(--tt-sky) !important;
+}
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .file-upload i {
+    font-size: 16px !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    line-height: 1 !important;
+    flex: 0 0 auto;
+}
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .file-upload i.fa-file-pdf { color: #dc2626 !important; }
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .file-upload i.fa-file-word { color: #2563eb !important; }
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .file-upload i.fa-file-excel { color: #16a34a !important; }
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .upload-file {
+    display: block !important;
+    position: static !important;
+    font-style: normal !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+    color: #1e3a8a !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 190px;
+    margin: 0 !important;
+    padding: 0 !important;
+    text-align: left !important;
+}
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .upload-img {
+    width: 40px !important;
+    height: 30px !important;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+/* Clearfix ::before/::after của AdminLTE thành phần tử flex làm tiêu đề + nút dồn vào giữa */
+.aps-tt-ui.aps-tt-ui .aps-danhsach > .box-header::before,
+.aps-tt-ui.aps-tt-ui .aps-danhsach > .box-header::after,
+.aps-tt-ui.aps-tt-ui .zone-bus.form-container > .box-header::before,
+.aps-tt-ui.aps-tt-ui .zone-bus.form-container > .box-header::after,
+.aps-tt-ui.aps-tt-ui .zone-bus.form-container > .box-footer::before,
+.aps-tt-ui.aps-tt-ui .zone-bus.form-container > .box-footer::after,
+.aps-tt-ui.aps-tt-ui .area-search .inputSearch::before,
+.aps-tt-ui.aps-tt-ui .area-search .inputSearch::after {
+    display: none !important;
+    content: none !important;
+}
+.aps-tt-ui.aps-tt-ui .aps-danhsach > .box-header .box-tools { margin-left: auto !important; }
+
+/* indexi.aspx dựng file đính kèm bằng ul.mailbox-attachments (khác uploadfile.js) → chip gọn */
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .mailbox-attachments {
+    display: flex !important;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin: 0 !important;
+    padding: 0 !important;
+    list-style: none;
+}
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .mailbox-attachments > li {
+    float: none !important;
+    width: auto !important;
+    min-height: 0 !important;
+    height: 30px !important;
+    max-width: 230px;
+    margin: 0 !important;
+    padding: 0 10px !important;
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--tt-border) !important;
+    border-radius: 8px !important;
+    background: var(--tt-soft) !important;
+    box-shadow: none !important;
+    cursor: pointer;
+}
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .mailbox-attachments > li:hover {
+    border-color: var(--tt-primary) !important;
+    background: var(--tt-sky) !important;
+}
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .mailbox-attachment-icon {
+    display: inline-flex !important;
+    align-items: center;
+    width: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 16px !important;
+    line-height: 1 !important;
+    background: none !important;
+    border: 0 !important;
+}
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .mailbox-attachment-icon i {
+    font-size: 16px !important;
+    line-height: 1 !important;
+    cursor: pointer;
+}
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .mailbox-attachment-icon i[class*=pdf] { color: #dc2626 !important; }
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .mailbox-attachment-icon i[class*=word] { color: #2563eb !important; }
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .mailbox-attachment-icon i[class*=excel] { color: #16a34a !important; }
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .mailbox-attachment-icon i[class*=image] { color: #7c3aed !important; }
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .mailbox-attachment-info {
+    padding: 0 !important;
+    margin: 0 !important;
+    background: none !important;
+    border: 0 !important;
+    min-width: 0;
+}
+.aps-tt-ui.aps-tt-ui .table td [id^=txtFileDinhKem] .mailbox-attachment-name {
+    display: block !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: #1e3a8a !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 190px;
+    line-height: 1.2 !important;
+    text-align: left !important;
+}
+
+/* ─── Form Thêm/Sửa ─── */
+.aps-tt-ui.aps-tt-ui .zone-bus.form-container > .box-header {
+    background: #fff !important;
+    border-radius: 12px 12px 0 0 !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px !important;
+    border-bottom: 1px solid var(--tt-border) !important;
+}
+.aps-tt-ui.aps-tt-ui .zone-bus.form-container > .box-header .box-title,
+.aps-tt-ui.aps-tt-ui .zone-bus.form-container > .box-header .box-title span,
+.aps-tt-ui.aps-tt-ui .zone-bus.form-container > .box-header .box-title i {
+    font-size: 17px !important;
+    font-weight: 700 !important;
+    color: var(--tt-navy) !important;
+    margin: 0 !important;
+}
+.aps-tt-ui.aps-tt-ui .zone-bus.form-container > .box-header .pull-right { float: none !important; }
+.aps-tt-ui.aps-tt-ui .zone-bus.form-container > .box-header .btnClose {
+    width: 36px;
+    height: 36px;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px !important;
+}
+.aps-tt-ui.aps-tt-ui .zone-bus.form-container > .box-footer {
+    display: flex !important;
+    justify-content: flex-end !important;
+    padding: 12px 20px !important;
+    border-top: 1px solid var(--tt-border) !important;
+    background: #fff !important;
+    border-radius: 0 0 12px 12px;
+}
+.aps-tt-ui.aps-tt-ui .zone-bus.form-container > .box-footer .pull-right {
+    float: none !important;
+    display: flex;
+    gap: 10px;
+    margin-left: auto !important;
+}
+.aps-tt-ui.aps-tt-ui .zone-bus.form-container > .box-header .btnClose i { color: #475569 !important; }
+.aps-tt-ui.aps-tt-ui .zone-bus.form-container .form-control {
+    min-height: 38px;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    font-size: 14px !important;
+    color: var(--tt-text) !important;
+}
+.aps-tt-ui.aps-tt-ui .zone-bus.form-container .form-control:focus {
+    border-color: var(--tt-primary) !important;
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, .15) !important;
+}
+.aps-tt-ui.aps-tt-ui .zone-bus.form-container .select2-container .select2-selection--single {
+    min-height: 38px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+}
+.aps-tt-ui.aps-tt-ui .zone-bus.form-container .select2-container { width: 100% !important; }
+
+/* Form Văn bản: nhãn trái thẳng hàng, ô co giãn */
+.aps-tt-ui.aps-tt-ui #zoneEdit .aps-form-item {
+    display: flex;
+    align-items: center;
+    margin: 0 0 14px !important;
+}
+.aps-tt-ui.aps-tt-ui #zoneEdit .aps-form-lable {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: #334155 !important;
+}
+.aps-tt-ui.aps-tt-ui .tt-req { color: var(--tt-danger); margin-left: 2px; }
+
+/* Form Nhập tin: các thẻ section đồng bộ một màu nhấn (thay 5 màu AdminLTE khác nhau) */
+.aps-tt-ui.aps-tt-ui #zoneEdit > .box-body { background: #f5f6f8 !important; padding: 16px !important; }
+.aps-tt-ui.aps-tt-ui #zoneEdit .box-body > .row > .col > .box.box-solid {
+    border: 1px solid var(--tt-border) !important;
+    border-top: 3px solid var(--tt-primary) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .05) !important;
+    margin-bottom: 16px !important;
+}
+.aps-tt-ui.aps-tt-ui #zoneEdit .box-body > .row > .col > .box.box-solid > .box-header {
+    background: #fff !important;
+    border-radius: 8px 8px 0 0 !important;
+    padding: 12px 16px !important;
+    border-bottom: 1px solid var(--tt-border) !important;
+}
+.aps-tt-ui.aps-tt-ui #zoneEdit .box-body > .row > .col > .box.box-solid > .box-header .box-title {
+    color: var(--tt-navy) !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+}
+.aps-tt-ui.aps-tt-ui #zoneEdit .box-body > .row > .col > .box.box-solid > .box-header .box-title i { color: var(--tt-primary) !important; }
+.aps-tt-ui.aps-tt-ui #zoneEdit .box-body > .row > .col > .box.box-solid label {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: #334155 !important;
+}
+/* Khung tin ưu tiên: giữ nhấn cam nhẹ */
+.aps-tt-ui.aps-tt-ui #zoneEdit .box-body > .row > .col > .box.box-solid.tt-uutien {
+    border-top-color: #f59e0b !important;
+    background: #fffbeb !important;
+}
+.aps-tt-ui.aps-tt-ui #zoneEdit .tt-uutien label { color: #b45309 !important; }
+.aps-tt-ui.aps-tt-ui #zoneEdit .tt-uutien p { color: #92400e !important; opacity: .8; }
+
+/* Nhập tin: 7 điều kiện + nút Tìm kiếm chia đều 2 hàng x 4 ô */
+.aps-tt-ui.aps-tt-ui .aps-tintuc-detail .area-search .inputSearch {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px 16px;
+    align-items: end;
+}
+.aps-tt-ui.aps-tt-ui .aps-tintuc-detail .area-search .item-search {
+    max-width: none !important;
+    min-width: 0;
+}
+.aps-tt-ui.aps-tt-ui .aps-tintuc-detail .area-search .item-search.tt-search-btn .btn-search { width: 100%; justify-content: center; }
+@media (max-width: 992px) {
+    .aps-tt-ui.aps-tt-ui .aps-tintuc-detail .area-search .inputSearch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 576px) {
+    .aps-tt-ui.aps-tt-ui .aps-tintuc-detail .area-search .inputSearch { grid-template-columns: 1fr; }
+}
+
+/* Nút đóng (X) góc phải form: CSS toàn cục để chữ trắng (dành cho đầu form nền xanh) → trên nền trắng bị tàng hình.
+   Lặp id để thắng rule có id của indexi.aspx */
+#zoneEdit#zoneEdit > .box-header a.btn.btnClose,
+#zonePhamVi#zonePhamVi > .box-header a.btn.btnClose,
+#zoneSendEmail#zoneSendEmail > .box-header a.btn.btnClose {
+    width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    background: #fff !important;
+    color: #334155 !important;
+    opacity: 1 !important;
+    /* CSS toàn cục: position absolute; top 15px; right 5px → lệch xuống, sát mép. Đưa về flex của header */
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    margin: 0 !important;
+}
+#zoneEdit#zoneEdit > .box-header a.btn.btnClose i,
+#zonePhamVi#zonePhamVi > .box-header a.btn.btnClose i,
+#zoneSendEmail#zoneSendEmail > .box-header a.btn.btnClose i {
+    color: #334155 !important;
+    font-size: 16px !important;
+    font-weight: 400 !important;
+}
+#zoneEdit#zoneEdit > .box-header a.btn.btnClose:hover,
+#zonePhamVi#zonePhamVi > .box-header a.btn.btnClose:hover,
+#zoneSendEmail#zoneSendEmail > .box-header a.btn.btnClose:hover {
+    background: #fef2f2 !important;
+    border-color: #fca5a5 !important;
+}
+#zoneEdit#zoneEdit > .box-header a.btn.btnClose:hover i,
+#zonePhamVi#zonePhamVi > .box-header a.btn.btnClose:hover i,
+#zoneSendEmail#zoneSendEmail > .box-header a.btn.btnClose:hover i { color: #dc2626 !important; }
+
+/* ─── Chiều cao trang khớp nội dung (chỉ khi đang ở màn Tin tức) ───
+   CSS chung ép .content-wrapper min-height 10000px (để phủ thanh ứng dụng bên phải aside.control-sidebar
+   position absolute cao ~2200px) → thanh cuộn trang dài gấp nhiều lần form. Ở màn này:
+   - bỏ 10000px, chỉ tối thiểu bằng màn hình;
+   - form Thêm/Sửa (add-absolue = position absolute, không đẩy chiều cao) về position relative — danh sách đã ẩn khi mở form;
+   - thanh ứng dụng bên phải thành fixed + cuộn riêng để không kéo dài .wrapper. */
+.content-wrapper:has(.aps-tt-ui) {
+    min-height: calc(100vh - 100px) !important;
+    height: auto !important;
+}
+.aps-tt-ui.aps-tt-ui .zone-bus.form-container {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+}
+.wrapper:has(.aps-tt-ui) > .control-sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    height: 100vh !important;
+    overflow-y: auto !important;
+}
+
+/* Đầu form: CSS chung khóa height 52px + line-height 52px + overflow hidden → với padding và nút X 36px,
+   tiêu đề bị đẩy xuống, nút bị cắt đáy. Cho tự cao theo nội dung, căn giữa dọc */
+#zoneEdit#zoneEdit > .box-header,
+#zonePhamVi#zonePhamVi > .box-header,
+#zoneSendEmail#zoneSendEmail > .box-header {
+    height: auto !important;
+    min-height: 60px !important;
+    line-height: normal !important;
+    overflow: visible !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    padding: 12px 20px !important;
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 768px) {
+    .aps-tt-ui.aps-tt-ui .area-search .item-search { flex: 1 1 100%; max-width: none; }
+    .aps-tt-ui.aps-tt-ui .area-search .item-search.tt-search-btn .btn-search { width: 100%; justify-content: center; }
+    .aps-tt-ui.aps-tt-ui .aps-danhsach > .box-header .box-tools { width: 100%; }
+    .aps-tt-ui.aps-tt-ui .aps-danhsach > .box-header .box-tools .btn { flex: 1; justify-content: center; }
+    .aps-tt-ui.aps-tt-ui #zoneEdit .aps-form-item { flex-direction: column; align-items: stretch; }
+    .aps-tt-ui.aps-tt-ui #zoneEdit .aps-form-item > div { width: 100%; }
+    .aps-tt-ui.aps-tt-ui .box-tools .btn,
+    .aps-tt-ui.aps-tt-ui .box-footer .btn { min-height: 40px; }
+}

@@ -77,6 +77,9 @@ KhoiLuongCaNhan.prototype = {
         $("#chkSelectAll").on("click", function () {
             edu.util.checkedAll_BgRow(this, { table_id: "tblKhoiLuongCaNhan" });
         });
+        $("#btnXacNhanKQ").click(function () {
+            me.moXacNhanKQ();
+        });
         $('#dropSearch_BangTinh').on('select2:select', function (e) {
 
             me.getList_KhoiLuongCaNhan();
@@ -391,10 +394,15 @@ KhoiLuongCaNhan.prototype = {
             //    iDataRow: iPager
             //},
             colPos: {
-                center: [0, 1, 3, 5, 6, 7, 8,9 ,10 ,11, 12],
+                center: [0, 1, 2, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
                 //right: [5]
             },
             aoColumns: [
+                {
+                    "mRender": function (nRow, aData) {
+                        return '<input type="checkbox" id="checkX' + aData._XNKQ_I + '" aria-label="Chọn dòng"/>';
+                    }
+                },
                 {
                     "mRender": function (nRow, aData) {
                         return '<span><a class="btn btn-default btnEdit" id="' + aData.ID + '" title="Sửa"><i class="fa fa-edit color-active"></i></a></span>';
@@ -439,14 +447,87 @@ KhoiLuongCaNhan.prototype = {
                     "mDataProp": "TINHTRANGXACNHAN_TEN"
                 },
                 {
+                    "mRender": function (nRow, aData) {
+                        return '<span id="lblXNKQ_GV' + aData._XNKQ_I + '">' + edu.util.returnEmpty(aData.KETQUA_GV_XACNHAN_TEN) + '</span>';
+                    }
+                },
+                {
+                    "mRender": function (nRow, aData) {
+                        return '<span id="lblXNKQ_DT' + aData._XNKQ_I + '">' + edu.util.returnEmpty(aData.KETQUA_DAOTAO_XACNHAN_TEN) + '</span>';
+                    }
+                },
+                {
                     "mDataProp": "GHICHU"
                 }
             ]
         };
+        (data || []).forEach(function (e, i) { e._XNKQ_I = i; });
+        $("#chkSelectAll").prop("checked", false);
         edu.system.loadToTable_data(jsonForm);
-        edu.system.insertSumAfterTable(jsonForm.strTable_Id, [11, 9, 10,12])
+        edu.system.insertSumAfterTable(jsonForm.strTable_Id, [12, 10, 11, 13])
         $("#tblKhoiLuongCaNhan tfoot").css({'text-align': 'center'})
+        this.napXacNhanKQ(data);
         /*III. Callback*/
+    },
+    /*------------------------------------------
+    --Xác nhận kết quả khối lượng (Đông Á 07/12/2026): GV chỉ xác nhận được khi Đào tạo đã xác nhận.
+    --Khóa + tình trạng từng dòng: XacNhanKQ_KLGD.layKhoaKLCN (xacnhankq.js)
+    -------------------------------------------*/
+    napXacNhanKQ: function (data) {
+        var me = this;
+        me.mapXNKQ = {};
+        if (!window.XacNhanKQ_KLGD || !data || !data.length) return;
+        var arrKH = data.map(function (e) { return e.KLGD_KEHOACHCHITIET_ID; });
+        if (!arrKH.filter(function (x) { return x; }).length) arrKH = [edu.util.getValById('dropSearch_BangTinh')];
+        XacNhanKQ_KLGD.layKhoaKLCN(arrKH, me.strNguoiDung_Id, function (map) {
+            me.mapXNKQ = map;
+            data.forEach(function (e) {
+                var o = map[e.LOAI + '|' + e.ID];
+                if (!o) return;
+                var gv = XacNhanKQ_KLGD.tenGV(o);
+                var gvTot = gv && o.gvMa.every(function (m, i) { return XacNhanKQ_KLGD.laDaXacNhan(o.gvTen[i] || '', m); });
+                $("#lblXNKQ_GV" + e._XNKQ_I).html(XacNhanKQ_KLGD.nhanTrangThai(gv, gvTot));
+                $("#lblXNKQ_DT" + e._XNKQ_I).html(XacNhanKQ_KLGD.nhanTrangThai(o.dt, XacNhanKQ_KLGD.laDaXacNhan(o.dt, o.dtMa)));
+            });
+        });
+    },
+    moXacNhanKQ: function () {
+        var me = this;
+        var arrIdx = edu.util.getArrCheckedIds("tblKhoiLuongCaNhan", "checkX");
+        if (!arrIdx.length) {
+            edu.system.alert("Vui lòng tích chọn dòng khối lượng cần xác nhận!");
+            return;
+        }
+        if (!window.XacNhanKQ_KLGD) { edu.system.alert("Thiếu file xacnhankq.js, vui lòng tải lại trang (Ctrl+F5)", "w"); return; }
+        var dsKhoa = [], soDong = 0, chuaDT = [], khongKhoa = 0, khoaDau = null;
+        arrIdx.forEach(function (i) {
+            var e = me.dtKhoiLuongCaNhan[parseInt(i, 10)];
+            if (!e) return;
+            var o = (me.mapXNKQ || {})[e.LOAI + '|' + e.ID];
+            if (!o || !o.khoa.length) { khongKhoa++; return; }
+            if (!XacNhanKQ_KLGD.laDaXacNhan(o.dt, o.dtMa)) { chuaDT.push(edu.util.returnEmpty(e.TENLOP) || edu.util.returnEmpty(e.GHICHU)); return; }
+            soDong++;
+            if (!khoaDau) khoaDau = o.khoa[0];
+            o.khoa.forEach(function (k) { if (dsKhoa.indexOf(k) < 0) dsKhoa.push(k); });
+        });
+        if (!dsKhoa.length) {
+            var msg = "Không có dòng nào xác nhận được.";
+            if (chuaDT.length) msg += " " + chuaDT.length + " dòng Đào tạo chưa xác nhận kết quả tổng hợp (ví dụ: " + XacNhanKQ_KLGD.esc(chuaDT.slice(0, 3).join("; ")) + ").";
+            if (khongKhoa) msg += " " + khongKhoa + " dòng chưa lấy được dữ liệu xác nhận, vui lòng bấm Xem lại.";
+            edu.system.alert(msg, "w");
+            return;
+        }
+        var tom = "Xác nhận cho <b>" + soDong + "</b> dòng khối lượng đã chọn.";
+        if (chuaDT.length) tom += "<br><span style='color:#b45309'>Bỏ qua " + chuaDT.length + " dòng Đào tạo chưa xác nhận kết quả tổng hợp.</span>";
+        if (khongKhoa) tom += "<br><span style='color:#b45309'>Bỏ qua " + khongKhoa + " dòng chưa lấy được dữ liệu xác nhận.</span>";
+        XacNhanKQ_KLGD.moHop({
+            loaiMa: 'GV',
+            tieuDe: 'Xác nhận khối lượng',
+            tomTat: tom,
+            dsKhoa: dsKhoa,
+            khoaLichSu: soDong === 1 ? khoaDau : null,
+            onXong: function () { me.napXacNhanKQ(me.dtKhoiLuongCaNhan); }
+        });
     },
     viewForm_KhoiLuongCaNhan: function (objData, data, dataCot) {
         var me = this;
