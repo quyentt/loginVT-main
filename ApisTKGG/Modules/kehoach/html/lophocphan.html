@@ -20,6 +20,13 @@
         align-items: center;
         gap: 8px;
     }
+    /* [2026-12-08] Đông Á: các vùng Thêm mới / Duyệt buổi học / Khối lượng cá nhân dùng lớp chung add-absolue (position:absolute)
+       nên không đẩy chiều cao trang → bảng dài (VD 328 lớp ở "Thêm lớp cần tính") bị cắt ở khoảng dòng 184.
+       toggle_overide đã ẩn danh sách khi mở vùng này, nên cho vùng nằm trong luồng bình thường để trang dài theo nội dung. */
+    .aps-lophocphan > .zone-bus.add-absolue {
+        position: relative !important;
+        top: auto !important;
+    }
     /* [2026-12-07] Thanh Cỡ chữ / Hiển thị / Cột hiển thị = bộ dùng chung edu.tableView (Corei/tableview.js) */
     #lhpDisplayHost .tv-bar { margin: 0; }
     .aps-lophocphan .lhp-action-bar {
@@ -857,7 +864,7 @@
 <!-- page script -->
 <!-- [2026-12-02] Xuất Excel dùng bộ xuất chung edu.exporter (Corei/exportexcel.js) - bỏ nạp thư viện XLSX từ CDN -->
 <script src="modules/kehoach/script/xacnhankq.js?v=1.0.0.1"></script>
-<script src="modules/kehoach/script/lophocphan.js?v=1.0.0.15"></script>
+<script src="modules/kehoach/script/lophocphan.js?v=1.0.0.16"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['LopHocPhan'] = new LopHocPhan();
