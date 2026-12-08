@@ -54,7 +54,7 @@ HoSoXuatExcel.prototype = {
                     { label: "Lớp", field: "LOP_QUANLY", from: "dropSearch_LopQuanLy" },
                     { label: "Giới tính", field: "GIOITINH" }
                 ];
-                if (me.coDinhHuong()) arr.splice(3, 0, { label: "Định hướng (chuyên ngành)", field: "DINHHUONG_TEN" });
+                if (me.coDinhHuong()) arr.splice(3, 0, { label: "Định hướng", field: "DINHHUONG_TEN" });
                 return arr;
             }
         };
