@@ -343,6 +343,8 @@
     .aps-solenlop .sll-trang--vua { width: 900px; }
     .aps-solenlop .sll-trang--kha { width: 1000px; }
     .aps-solenlop .sll-trang--ngang { width: 1180px; }
+    /* Theo dõi học tập: mỗi lớp học phần một trang, xếp dọc */
+    .aps-solenlop #tabTheoDoiHocTap .sll-san { flex-direction: column; align-items: center; gap: 24px; }
 
     .aps-solenlop .sll-giay--bang {
         display: block;
@@ -457,6 +459,8 @@
         .aps-solenlop .sll-an-khi-in { display: none !important; }
         .aps-solenlop .sll-giay { box-shadow: none; }
         .aps-solenlop .sll-san { padding: 0; background: none; }
+        .aps-solenlop #tabTheoDoiHocTap .sll-san { display: block; }
+        .aps-solenlop .sll-trang-them { break-before: page; page-break-before: always; }
         .aps-solenlop .sll-nghi, .aps-solenlop .sll-chu, .aps-solenlop .sll-dong-hl td, .aps-solenlop .sll-dong-kt td { background: none !important; color: #000 !important; }
     }
 </style>
@@ -1080,7 +1084,7 @@
         </div>
     </div>
 </div>
-<script src="modules/solienlac/script/solienlac.js?v=1.0.0.6"></script>
+<script src="modules/solienlac/script/solienlac.js?v=1.0.0.7"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['SoLienLac'] = new SoLienLac();
