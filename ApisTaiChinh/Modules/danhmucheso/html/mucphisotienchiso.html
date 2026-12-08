@@ -30,36 +30,67 @@
             </div>
         </div>
         <div class="col-lg-12">
-            <div class="box box-solid">
+            <div class="mpcs-stats">
+                <div class="mpcs-stat"><div class="mpcs-stat-ic ic1"><i class="fa fa-list-ol"></i></div><div><div class="mpcs-stat-lb">Bản ghi mức phí</div><div class="mpcs-stat-vl" id="tkBanGhi_MPCS">0</div></div></div>
+                <div class="mpcs-stat"><div class="mpcs-stat-ic ic2"><i class="fa fa-graduation-cap"></i></div><div><div class="mpcs-stat-lb">Chương trình đào tạo</div><div class="mpcs-stat-vl" id="tkCTDT_MPCS">0</div><div class="mpcs-stat-sub" id="tkKhoanThu_MPCS"></div></div></div>
+                <div class="mpcs-stat"><div class="mpcs-stat-ic ic3"><i class="fa fa-money"></i></div><div><div class="mpcs-stat-lb">Mức tiền một kỳ</div><div class="mpcs-stat-vl mpcs-stat-sm" id="tkKhoang_MPCS">—</div><div class="mpcs-stat-sub" id="tkTong_MPCS"></div></div></div>
+            </div>
+        </div>
+        <div class="col-lg-12">
+            <div class="box box-solid mpcs-card" id="zoneBang_MPCS">
                 <div class="box-body">
-                    <div class="zone-action box-header pd0">
-                        <div class="pull-left">
-                            <h3 class="box-title line-38"><i class="fa-solid fa-circle-dollar-to-slot"></i> Mức phí số tiền theo kỳ thu
-                                <small id="lblTong_MPCS" class="mpcs-muted"></small></h3>
-                        </div>
-                        <div class="pull-right">
-                            <a id="btnXoa_MPCS" class="btn btn-danger"><i class="fa fa-trash"></i> Xóa</a>
-                            <a id="btnThem_MPCS" class="btn btn-primary ml-5"><i class="fa fa-plus"></i> Thêm mới</a>
+                    <div class="mpcs-head">
+                        <h3 class="mpcs-title"><i class="fa-solid fa-circle-dollar-to-slot"></i> Mức phí số tiền theo kỳ thu <small id="lblTong_MPCS" class="mpcs-muted"></small></h3>
+                        <div class="mpcs-actions">
+                            <a id="btnXuat_MPCS" class="btn btn-success"><i class="fa fa-file-excel-o"></i> Xuất Excel</a>
+                            <a id="btnXoa_MPCS" class="btn btn-danger disabled"><i class="fa fa-trash"></i> Xóa</a>
+                            <a id="btnThem_MPCS" class="btn btn-primary"><i class="fa fa-plus"></i> Thêm mới</a>
                         </div>
                     </div>
-                    <div class="mpcs-table-wrap mt-10">
-                        <table id="tblMPCS" class="table table-hover table-bordered">
+                    <div class="mpcs-toolbar">
+                        <div class="mpcs-view">
+                            <a class="active" data-view="ds"><i class="fa fa-list"></i> Danh sách</a>
+                            <a data-view="mt"><i class="fa fa-table"></i> Ma trận theo kỳ thu</a>
+                        </div>
+                        <div class="mpcs-quick">
+                            <i class="fa fa-search"></i>
+                            <input id="txtTimNhanh_MPCS" class="form-control" placeholder="Tìm nhanh mã / tên CTĐT, khoản thu, ghi chú..." />
+                        </div>
+                        <span id="lblChonDS_MPCS" class="mpcs-muted"></span>
+                    </div>
+                    <div id="zoneDS_MPCS" class="mpcs-table-wrap">
+                        <table id="tblMPCS" class="table table-hover mpcs-table">
                             <thead>
                                 <tr>
-                                    <th class="td-center" style="width:36px"><input type="checkbox" id="chkAll_MPCS" /></th>
-                                    <th class="td-center" style="width:50px">Stt</th>
-                                    <th>Khoản thu</th>
-                                    <th>Mã CTĐT</th>
-                                    <th>Chương trình đào tạo</th>
-                                    <th class="td-center" style="width:70px">Kỳ thu</th>
-                                    <th class="td-right" style="width:130px">Số tiền</th>
+                                    <th class="td-center" style="width:40px"><input type="checkbox" id="chkAll_MPCS" title="Chọn cả trang" /></th>
+                                    <th class="td-center" style="width:56px">Stt</th>
+                                    <th data-sort="TAICHINH_CACKHOANTHU_TEN">Khoản thu <i class="mpcs-sort fa fa-sort"></i></th>
+                                    <th data-sort="PHAMVIAPDUNG_MA" style="width:130px">Mã CTĐT <i class="mpcs-sort fa fa-sort"></i></th>
+                                    <th data-sort="PHAMVIAPDUNG_TEN">Chương trình đào tạo <i class="mpcs-sort fa fa-sort"></i></th>
+                                    <th data-sort="KYTHU" class="td-center" style="width:86px">Kỳ thu <i class="mpcs-sort fa fa-sort"></i></th>
+                                    <th data-sort="TONGSOTIEN" class="td-right" style="width:140px">Số tiền <i class="mpcs-sort fa fa-sort"></i></th>
                                     <th>Ghi chú</th>
-                                    <th class="td-center" style="width:120px">Cập nhật</th>
-                                    <th class="td-center" style="width:60px">Sửa</th>
+                                    <th class="td-center" style="width:130px">Cập nhật</th>
+                                    <th class="td-center" style="width:56px">Sửa</th>
                                 </tr>
                             </thead>
-                            <tbody></tbody>
+                            <tbody><tr><td colspan="10" class="mpcs-empty"><i class="fa fa-spinner fa-spin"></i><div>Đang tải...</div></td></tr></tbody>
                         </table>
+                    </div>
+                    <div id="zoneMT_MPCS" class="mpcs-table-wrap" style="display:none">
+                        <table id="tblMT_MPCS" class="table table-hover mpcs-table"><thead></thead><tbody></tbody></table>
+                    </div>
+                    <div class="mpcs-pager">
+                        <div class="mpcs-pager-l">
+                            <span id="lblTrang_MPCS" class="mpcs-muted"></span>
+                            <select id="dropSoDong_MPCS" class="form-control">
+                                <option value="20">20 dòng / trang</option>
+                                <option value="50">50 dòng / trang</option>
+                                <option value="100">100 dòng / trang</option>
+                                <option value="0">Tất cả</option>
+                            </select>
+                        </div>
+                        <ul id="ulTrang_MPCS" class="pagination mpcs-pagination"></ul>
                     </div>
                 </div>
             </div>
@@ -168,7 +199,52 @@
 <style>
     .mpcs label { font-weight: 600; color: #344054; margin-bottom: 4px; display: block; }
     .mpcs-muted { color: #667085; font-weight: normal; font-size: 13px; }
-    .mpcs-table-wrap { overflow: auto; max-height: calc(100vh - 330px); border-radius: 8px; }
+    .mpcs-table-wrap { overflow: auto; max-height: calc(100vh - 380px); min-height: 160px; border: 1px solid #eaecf0; border-radius: 10px; }
+    .mpcs-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 4px 0 14px; }
+    .mpcs-stat { display: flex; gap: 14px; align-items: center; background: #fff; border: 1px solid #eaecf0; border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+    .mpcs-stat-ic { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex: none; }
+    .mpcs-stat-ic.ic1 { background: #eff4ff; color: #2952cc; } .mpcs-stat-ic.ic2 { background: #ecfdf3; color: #067647; } .mpcs-stat-ic.ic3 { background: #fffaeb; color: #b54708; }
+    .mpcs-stat-lb { color: #667085; font-size: 13px; }
+    .mpcs-stat-vl { font-size: 24px; font-weight: 700; color: #101828; line-height: 1.2; }
+    .mpcs-stat-vl.mpcs-stat-sm { font-size: 18px; }
+    .mpcs-stat-sub { color: #667085; font-size: 12.5px; }
+    .mpcs-card { border-radius: 12px; }
+    .mpcs-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .mpcs-title { margin: 0; font-size: 18px; font-weight: 700; color: #1d4ed8; }
+    .mpcs-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .mpcs-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 10px; }
+    .mpcs-view { display: inline-flex; background: #f2f4f7; border-radius: 8px; padding: 3px; }
+    .mpcs-view a { padding: 6px 12px; border-radius: 6px; color: #475467; cursor: pointer; font-weight: 600; font-size: 13px; text-decoration: none; }
+    .mpcs-view a.active { background: #fff; color: #1d4ed8; box-shadow: 0 1px 3px rgba(16,24,40,.12); }
+    .mpcs-quick { position: relative; flex: 1 1 280px; max-width: 420px; }
+    .mpcs-quick i { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #98a2b3; }
+    .mpcs-quick .form-control { padding-left: 34px !important; border-radius: 8px; height: 36px; }
+    .mpcs-table { margin: 0; }
+    .mpcs-table > tbody > tr > td { vertical-align: middle; border-top: 1px solid #f2f4f7; }
+    .mpcs-table > thead > tr > th { border-bottom: 1px solid #eaecf0; white-space: nowrap; font-size: 13px; }
+    .mpcs-table th[data-sort] { cursor: pointer; user-select: none; }
+    .mpcs-sort { color: #98a2b3; margin-left: 4px; }
+    .mpcs-table tr.mpcs-on > td { background: #eff4ff; }
+    .mpcs-code { font-family: Consolas, monospace; background: #f2f4f7; border-radius: 4px; padding: 1px 6px; font-size: 12.5px; }
+    .mpcs-ky { display: inline-block; min-width: 28px; padding: 2px 8px; border-radius: 12px; background: #eff4ff; color: #2952cc; font-weight: 700; font-size: 12.5px; }
+    .mpcs-tien { font-variant-numeric: tabular-nums; font-weight: 600; color: #101828; }
+    .mpcs-icon { display: inline-flex; width: 30px; height: 30px; align-items: center; justify-content: center; border-radius: 8px; color: #475467; cursor: pointer; }
+    .mpcs-icon:hover { background: #eff4ff; color: #1d4ed8; }
+    .mpcs-cell { cursor: pointer; font-variant-numeric: tabular-nums; }
+    .mpcs-cell:hover { background: #eff4ff !important; color: #1d4ed8; text-decoration: underline; }
+    .mpcs-empty { text-align: center; padding: 40px 10px !important; color: #98a2b3; }
+    .mpcs-empty i { font-size: 28px; margin-bottom: 6px; }
+    .mpcs-pager { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 12px; }
+    .mpcs-pager-l { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .mpcs-pager-l select { width: auto; height: 32px; padding: 4px 8px; border-radius: 8px; }
+    .mpcs-pagination { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px; }
+    .mpcs-pagination > li { display: block; float: none; }
+    .mpcs-pagination > li > a { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 34px; padding: 0 10px; border: 1px solid #eaecf0; border-radius: 8px !important; margin: 0 !important; color: #344054; background: #fff; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; float: none; }
+    .mpcs-pagination > li > a:hover { background: #f2f4f7; color: #1d4ed8; }
+    .mpcs-pagination > li.active > a, .mpcs-pagination > li.active > a:hover { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+    .mpcs-pagination > li.disabled > a { color: #d0d5dd; cursor: default; background: #fff; }
+    #tblMT_MPCS td:nth-child(2), #tblMPCS td:nth-child(3) { white-space: nowrap; }
+    @media (max-width: 900px) { .mpcs-stats { grid-template-columns: 1fr; } .mpcs-quick { max-width: none; } }
     .mpcs-table-wrap thead th { position: sticky; top: 0; background: #f2f4f7; z-index: 1; color: #344054; }
     .mpcs-table-wrap .td-right, #tblMPCS td.td-right { text-align: right; }
     .mpcs-modal-table { max-height: 52vh; }
@@ -182,7 +258,7 @@
     .mpcs-err { color: #b42318; font-size: 12.5px; }
     .mpcs-money { text-align: right; }
 </style>
-<script src="modules/danhmucheso/scripts/mucphisotienchiso.js?v=1.0.0.1"></script>
+<script src="modules/danhmucheso/scripts/mucphisotienchiso.js?v=1.0.1.0"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['MucPhiChiSo'] = new MucPhiChiSo();
