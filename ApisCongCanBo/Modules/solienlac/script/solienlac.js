@@ -304,7 +304,15 @@ SoLienLac.prototype = {
             edu.system.makeRequest({
                 success: function (data) {
                     if (!data || !data.Success) { reject(new Error((data && data.Message) || "API trả lỗi")); return; }
-                    resolve(data.Data || []);
+                    var kq = data.Data || [];
+                    // Nhiều cursor: DAL đặt tên bảng "rsXxxOUTRefCur" → đổi về "rsXxx"
+                    if (kq && !Array.isArray(kq) && typeof kq === "object") {
+                        Object.keys(kq).forEach(function (k) {
+                            var k2 = k.replace(/OUTRefCur$/i, "");
+                            if (k2 !== k && kq[k2] === undefined) kq[k2] = kq[k];
+                        });
+                    }
+                    resolve(kq);
                 },
                 error: function (er) {
                     reject(new Error(er && er.status ? ("Lỗi " + er.status + (er.statusText ? " " + er.statusText : "")) : "Không gọi được API"));
