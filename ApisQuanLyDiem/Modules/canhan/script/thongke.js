@@ -33,6 +33,11 @@ thongke.prototype = {
         "GT1_ThongKeSoTCSinhVienDangKy": [ // DK01_Thống kê số TC Sinh viên đăng ký
             "dropSearch_QuyHocBong", "txtSearch_LanHoc", "txtSearch_LanThi",
             "txtSearch_DiemTB_Tu", "txtSearch_DiemTB_Den", "txtSearch_DiemTBTL_Tu", "txtSearch_DiemTBTL_Den"
+        ],
+        "TK_SVDANGKYKHACKHOA": [ // DK02_Thống kê số lượng sinh viên đăng ký khác khóa
+            "dropSearch_Lop_QD", "dropSearch_LoaiXet", "dropSearch_KeHoachXet", "dropSearch_QuyHocBong",
+            "txtSearch_SoTCTuSo", "txtSearch_SoTCDenSo", "txtSearch_LanHoc", "txtSearch_LanThi",
+            "txtSearch_DiemTB_Tu", "txtSearch_DiemTB_Den", "txtSearch_DiemTBTL_Tu", "txtSearch_DiemTBTL_Den"
         ]
     },
 
