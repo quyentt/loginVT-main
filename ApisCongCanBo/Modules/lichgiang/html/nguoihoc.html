@@ -14,6 +14,48 @@
         background: #f26522 !important;
         color: #fff !important;
     }
+
+    /* [2026-12-08] Thanh lọc + nút: cho xuống dòng khi hẹp, chữ nút không bị gãy / tràn khung */
+    .aps-nguoihoc .group-2 {
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 16px;
+    }
+
+    .aps-nguoihoc .group-2 .form-list-input {
+        flex: 1 1 460px;
+        min-width: 0;
+    }
+
+    .aps-nguoihoc .group-2 .form-list-input .form-item {
+        min-width: 0;
+    }
+
+    .aps-nguoihoc .group-2 .aps-all-button {
+        flex: 0 1 auto;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-left: auto;
+    }
+
+    .aps-nguoihoc .group-2 .aps-all-button > .btn,
+    .aps-nguoihoc .group-2 .aps-all-button .dropdown > .btn {
+        display: inline-flex;
+        align-items: center;
+        white-space: nowrap;
+        margin: 0 !important;
+        min-height: 38px;
+    }
+
+    .aps-nguoihoc .group-2 .aps-all-button .dropdown {
+        margin: 0 !important;
+    }
+
+    .aps-nguoihoc .group-2 .aps-all-button .dropdown:empty {
+        display: none;
+    }
 </style>
 <div class="one-door study-space">
     <div class="overlay"></div>
