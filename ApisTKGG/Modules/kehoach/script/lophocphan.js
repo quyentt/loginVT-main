@@ -1041,6 +1041,11 @@ LopHocPhan.prototype = {
         h += ' <span class="lhp-dem-chon">Đã chọn: <b>' + iChon + '</b></span>';
         $("#lblDemLop_Add").html(h);
     },
+    // "2025" -> "2025_2026"; giá trị khác giữ nguyên
+    hienNamHoc: function (v) {
+        var s = edu.util.returnEmpty(v).toString().trim();
+        return /^\d{4}$/.test(s) ? s + "_" + (parseInt(s, 10) + 1) : s;
+    },
     genTable_LopHocPhanAdd: function (data, iPager, bLocNgay) {
         var me = this;
         me.iTongLopHocPhanAdd = bLocNgay ? (data ? data.length : 0) : iPager;
@@ -1318,7 +1323,7 @@ LopHocPhan.prototype = {
             { header: "Theo phân GV", render: function (e) { return so(e.TONGSOTIETGIANG); }, group: ST, type: "number", sum: true },
             { header: "Xác nhận", render: function (e) { return so(e.TONGSOTIETGIANGXACNHAN); }, group: ST, type: "number", sum: true },
             { header: "Lệch số tiết", render: function (e) { return lech(e) ? "Lệch" : ""; }, group: ST, align: "center" },
-            { header: "Năm học", field: "NAMHOC", group: TG, align: "center" },
+            { header: "Năm học", render: function (e) { return me.hienNamHoc(e.NAMHOC); }, group: TG, align: "center" },
             { header: "Học kỳ", field: "HOCKY", group: TG, align: "center" },
             { header: "Đợt", field: "DOTHOC", group: TG, align: "center" },
             { header: "Buổi bắt đầu", field: "NGAYBATDAU", group: TG, align: "center" },
@@ -1540,7 +1545,8 @@ LopHocPhan.prototype = {
                     //}
                 },
                 {
-                    "mDataProp": "NAMHOC"
+                    // [2026-12-08] Đông Á: năm học hiện dạng 2025_2026 (dữ liệu NAMHOC chỉ có năm bắt đầu)
+                    "mRender": function (nRow, aData) { return me.hienNamHoc(aData.NAMHOC); }
                 },
                 {
                     "mDataProp": "HOCKY"
