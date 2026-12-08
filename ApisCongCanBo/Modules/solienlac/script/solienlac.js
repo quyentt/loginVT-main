@@ -83,10 +83,15 @@ SoLienLac.prototype = {
         $("#dropSearch_LopHocPhan").on("change", function () {
             me.taiTheoDoi(me.iLanTai);
         });
-        // Nút In (bìa, bìa lót, các tab): in tab đang mở; @media print ẩn bộ lọc, mỗi trang sổ sang trang giấy mới
-        $(".aps-solenlop").on("click", "[id^='btnIn_'], #btnBia_In, #btnBiaLot_In", function (e) {
+        // Nút In (bìa, bìa lót, các tab): chỉ in phần trang sổ của tab chứa nút (khung in riêng, không in cả màn)
+        $(".aps-solenlop").on("click", "[id^='btnIn_'], #btnBia_In, #btnBiaLot_In, #btnBia_XuatPDF", function (e) {
             e.preventDefault();
-            window.print();
+            me.inTab($(this).closest(".tab-pane"));
+        });
+        // Nút Xuất Excel: xuất đúng nội dung trang sổ đang hiển thị của tab (tiêu đề, thông tin, bảng, người ký)
+        $(".aps-solenlop").on("click", "[id^='btnExcel_']", function (e) {
+            e.preventDefault();
+            me.xuatExcelTab($(this).closest(".tab-pane"));
         });
         me.xoaDuLieu("Chọn lớp và học kỳ để xem sổ liên lạc.");
         me.hienThongTin();
@@ -487,6 +492,157 @@ SoLienLac.prototype = {
     /*------------------------------------------
     --Tiện ích hiển thị
     -------------------------------------------*/
+    /*------------------------------------------
+    --In / Xuất Excel phần trang sổ của một tab
+    -------------------------------------------*/
+    trangCuaTab: function ($tab) {
+        // Các trang sổ đang hiển thị của tab (Theo dõi học tập có thể nhiều trang — mỗi lớp học phần một trang)
+        return $tab.find(".sll-san > .sll-trang").filter(function () { return $(this).css("display") !== "none"; });
+    },
+    inTab: function ($tab) {
+        var me = this;
+        var $trang = me.trangCuaTab($tab);
+        if (!$trang.length) { edu.system.alert("Không có nội dung để in."); return; }
+        var bNgang = $trang.filter(".sll-trang--ngang, .sll-trang--kha").length > 0;
+        var strCss = "";
+        $("link[rel='stylesheet']").each(function () { if (this.href) strCss += '<link rel="stylesheet" href="' + me.esc(this.href) + '">'; });
+        $("style").each(function () {
+            if ((this.textContent || "").indexOf(".aps-solenlop") >= 0) strCss += "<style>" + this.textContent + "</style>";
+        });
+        strCss += "<style>" +
+            "@page { size: A4 " + (bNgang ? "landscape" : "portrait") + "; margin: 8mm; }" +
+            "html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }" +
+            ".aps-solenlop .sll-san { display: block !important; padding: 0 !important; background: none !important; border-radius: 0; }" +
+            ".aps-solenlop .sll-trang { margin: 0 auto; }" +
+            ".aps-solenlop .sll-trang--vua, .aps-solenlop .sll-trang--kha, .aps-solenlop .sll-trang--ngang { width: 100% !important; }" +
+            ".aps-solenlop .sll-trang + .sll-trang { break-before: page; page-break-before: always; }" +
+            ".aps-solenlop .sll-giay { box-shadow: none !important; }" +
+            ".aps-solenlop .sll-bangwrap { overflow: visible !important; max-height: none !important; }" +
+            ".aps-solenlop .sll-bang thead { display: table-header-group; }" +
+            ".aps-solenlop .sll-bang tr { break-inside: avoid; page-break-inside: avoid; }" +
+            ".aps-solenlop .sll-an-khi-in { display: none !important; }" +
+            "* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }" +
+            "</style>";
+        var strBody = "";
+        $trang.each(function () {
+            var $c = $(this).clone();
+            $c.find(".sll-an-khi-in, .btn, script").remove();
+            $c.find("[id]").removeAttr("id");
+            strBody += $c[0].outerHTML;
+        });
+        var strTieuDe = $.trim($tab.find(".sll-tieude").first().text()) || "Sổ liên lạc";
+        var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + me.esc(strTieuDe) + '</title>' + strCss +
+            '</head><body><div class="aps-solenlop"><div class="sll-san">' + strBody + '</div></div></body></html>';
+
+        $("#sllKhungIn").remove();
+        var ifr = document.createElement("iframe");
+        ifr.id = "sllKhungIn";
+        ifr.setAttribute("style", "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;");
+        document.body.appendChild(ifr);
+        var doc = ifr.contentWindow.document;
+        doc.open(); doc.write(html); doc.close();
+        var bDaIn = false;
+        var inNgay = function () {
+            if (bDaIn) return;
+            bDaIn = true;
+            var w = ifr.contentWindow;
+            var chay = function () {
+                w.focus();
+                w.print();
+                setTimeout(function () { $(ifr).remove(); }, 1500);
+            };
+            // chờ phông chữ nạp xong để trang in không bị đổi phông
+            if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(function () { setTimeout(chay, 150); }, chay);
+            else setTimeout(chay, 300);
+        };
+        ifr.onload = inNgay;
+        if (doc.readyState === "complete") setTimeout(inNgay, 400);
+        setTimeout(inNgay, 2500); // phòng khi onload không chạy (stylesheet lỗi)
+    },
+    xuatExcelTab: function ($tab) {
+        var me = this;
+        var $trang = me.trangCuaTab($tab);
+        if (!$trang.find("table.sll-bang").length) { edu.system.alert("Không có nội dung để xuất."); return; }
+        var VIEN = "border:0.5pt solid #000;";
+        var soCot = function ($t) {
+            var n = 0;
+            $t.find("tr").each(function () {
+                var k = 0;
+                $(this).children("th,td").each(function () { k += parseInt($(this).attr("colspan") || "1", 10) || 1; });
+                if (k > n) n = k;
+            });
+            return n || 1;
+        };
+        // độ rộng cột chung của cả file = bảng nhiều cột nhất (thead có rowspan: dòng đầu chưa đủ cột → lấy max mọi dòng)
+        var N = 1;
+        $trang.find("table.sll-bang").each(function () { N = Math.max(N, soCot($(this))); });
+        var la = function (s) { return /^-?\d+([.,]\d+)?$/.test(s); };
+        var o = "";
+        var dong = function (strNoiDung, strStyle) {
+            o += '<tr><td colspan="' + N + '" style="' + (strStyle || "") + '">' + strNoiDung + '</td></tr>';
+        };
+        $trang.each(function (iTrang) {
+            var $g = $(this);
+            if (iTrang > 0) { dong(""); dong(""); }
+            var strTieuDe = $.trim($g.find(".sll-tieude").first().text());
+            if (strTieuDe) dong(me.esc(strTieuDe), "font-weight:bold;font-size:14pt;text-align:center;height:24pt;");
+            $g.find(".sll-meta__dong").each(function () {
+                var arr = [];
+                $(this).children().each(function () { var t = $.trim($(this).text().replace(/\s+/g, " ")); if (t) arr.push(me.esc(t)); });
+                if (!arr.length) { var t = $.trim($(this).text().replace(/\s+/g, " ")); if (t) arr.push(me.esc(t)); }
+                if (arr.length) dong(arr.join("&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"), "text-align:center;");
+            });
+            $g.find("table.sll-bang").each(function () {
+                dong("");
+                $(this).find("tr").each(function () {
+                    var $tr = $(this);
+                    var bHl = $tr.hasClass("sll-dong-hl"), bKt = $tr.hasClass("sll-dong-kt");
+                    o += "<tr>";
+                    $tr.children("th,td").each(function () {
+                        var $c = $(this);
+                        var bTh = this.tagName === "TH" || $c.closest("tfoot").length > 0;
+                        var t = $.trim($c.text().replace(/\s+/g, " "));
+                        var st = VIEN + "vertical-align:middle;";
+                        if (bTh) st += "font-weight:bold;text-align:center;background:#f3f5fa;white-space:normal;";
+                        else if ($c.hasClass("c")) st += "text-align:center;";
+                        else if ($c.hasClass("r")) st += "text-align:right;";
+                        if ($c.hasClass("b") || bKt) st += "font-weight:bold;";
+                        if ($c.hasClass("sll-nghi--k")) st += "color:#b3261e;";
+                        if (bHl && !bTh) st += "background:#fff6f6;";
+                        if (bKt && !bTh) st += "background:#fffaf0;";
+                        if (!la(t)) st += "mso-number-format:'\\@';";
+                        var at = "";
+                        if ($c.attr("colspan")) at += ' colspan="' + $c.attr("colspan") + '"';
+                        if ($c.attr("rowspan")) at += ' rowspan="' + $c.attr("rowspan") + '"';
+                        o += "<td" + at + ' style="' + st + '">' + me.esc(t) + "</td>";
+                    });
+                    o += "</tr>";
+                });
+            });
+            $g.find(".sll-ky > div").each(function () {
+                var $b = $(this).children("b");
+                dong("");
+                dong(me.esc($.trim($b.first().text())), "text-align:right;font-weight:bold;");
+                dong(""); dong(""); dong("");
+                if ($b.length > 1) dong(me.esc($.trim($b.last().text())), "text-align:right;font-weight:bold;");
+            });
+        });
+        var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">' +
+            '<head><meta charset="utf-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>SoLienLac</x:Name>' +
+            '<x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->' +
+            '<style>td{font-family:"Times New Roman";font-size:11pt;}</style></head><body><table>' + o + '</table></body></html>';
+        var strTab = $.trim($("#" + $tab.attr("id") + "-tab").text()) || "SoLienLac";
+        var strLop = $.trim($("#dropSearch_Lop option:selected").text());
+        var bo = function (s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^A-Za-z0-9_-]+/g, "_").replace(/^_+|_+$/g, ""); };
+        var strTen = "SoLienLac_" + bo(strTab) + (strLop ? "_" + bo(strLop) : "") + ".xls";
+        var blob = new Blob(["﻿", html], { type: "application/vnd.ms-excel;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = strTen;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); $(a).remove(); }, 1000);
+    },
     esc: function (s) {
         if (s === null || s === undefined) return "";
         return String(s).replace(/[&<>"']/g, function (c) {
