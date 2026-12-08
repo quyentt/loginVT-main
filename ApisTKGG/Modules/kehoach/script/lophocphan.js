@@ -824,6 +824,106 @@ LopHocPhan.prototype = {
         if (!m) return null;
         return parseInt(m[3], 10) * 10000 + parseInt(m[2], 10) * 100 + parseInt(m[1], 10);
     },
+    /*------------------------------------------
+    --[2026-12-08] Đông Á: tình trạng xác nhận lớp HP (nhập điểm / điểm danh / danh sách thi)
+    --Hàm DB: AICREATE_TKGG_XACNHANLHP.LayTinhXacNhan_DSLop (gọi PKG_DIEM_THONGTIN2.LayTinhXacNhanTheoLopHocPhan từng lớp)
+    --XACNHANLOPHOCPHAN, XACNHANDIEMDANH: 1 = đã xác nhận, 0 = chưa
+    --XACNHANDANHSACHTHI: dạng 1;0;1 (mỗi danh sách thi 1 giá trị) -> chỉ coi là đã xác nhận khi không có số 0 nào
+    -------------------------------------------*/
+    mapXacNhanLHP: {},
+    layLocXacNhanLHP: function () {
+        return {
+            lhp: $("#chkLocXN_LopHocPhan").is(":checked"),
+            dd: $("#chkLocXN_DiemDanh").is(":checked"),
+            dst: $("#chkLocXN_DanhSachThi").is(":checked")
+        };
+    },
+    trangThaiXacNhanLHP: function (x, strLoai) {
+        // trả về 1 = đã xác nhận, 0 = chưa, null = chưa có dữ liệu / không có danh sách thi
+        if (!x) return null;
+        if (strLoai === 'lhp') return x.XACNHANLOPHOCPHAN === '1' || x.XACNHANLOPHOCPHAN === 1 ? 1 : 0;
+        if (strLoai === 'dd') return x.XACNHANDIEMDANH === '1' || x.XACNHANDIEMDANH === 1 ? 1 : 0;
+        var s = (x.XACNHANDANHSACHTHI == null ? '' : String(x.XACNHANDANHSACHTHI)).trim();
+        if (!s) return null;
+        return s.indexOf('0') >= 0 ? 0 : 1;
+    },
+    datLocXacNhanLHP: function (x, oLoc) {
+        var me = this;
+        if (!x) return false;
+        if (oLoc.lhp && me.trangThaiXacNhanLHP(x, 'lhp') !== 1) return false;
+        if (oLoc.dd && me.trangThaiXacNhanLHP(x, 'dd') !== 1) return false;
+        if (oLoc.dst && me.trangThaiXacNhanLHP(x, 'dst') !== 1) return false;
+        return true;
+    },
+    oXacNhanLHP: function (strLop_Id, strLoai) {
+        var me = this;
+        var x = me.mapXacNhanLHP[strLop_Id];
+        var strCls = 'lhp-xn lhp-xn-' + strLoai;
+        if (!x) return '<span class="' + strCls + '" data-id="' + strLop_Id + '" style="color:#94a3b8">…</span>';
+        var t = me.trangThaiXacNhanLHP(x, strLoai);
+        var strTitle = strLoai === 'dst' ? ' title="Danh sách thi: ' + edu.util.returnEmpty(x.XACNHANDANHSACHTHI) + '"' : '';
+        if (t === 1) return '<span class="' + strCls + '" data-id="' + strLop_Id + '"' + strTitle + ' style="color:#15803d;font-weight:600"><i class="fa fa-check-circle"></i> Đã XN</span>';
+        if (t === 0) return '<span class="' + strCls + '" data-id="' + strLop_Id + '"' + strTitle + ' style="color:#b45309"><i class="fa fa-clock-o"></i> Chưa</span>';
+        return '<span class="' + strCls + '" data-id="' + strLop_Id + '" title="Không có danh sách thi" style="color:#94a3b8">—</span>';
+    },
+    hienCongThucLHP: function (str) {
+        // "#CC1#*0.1+#GK#*0.3+#THI1#*0.6" -> "CC1×0.1 + GK×0.3 + THI1×0.6"
+        if (!str) return '';
+        return String(str).replace(/#/g, '').replace(/\*/g, '×').replace(/\+/g, ' + ');
+    },
+    // Lấy tình trạng xác nhận cho danh sách lớp, theo lô 100 lớp; fnTienDo(iXong, iTong), fnXong(strLoi)
+    layXacNhanLHP: function (arrDong, fnTienDo, fnXong) {
+        var me = this;
+        var arrId = [];
+        (arrDong || []).forEach(function (r) { if (r && r.ID && !me.mapXacNhanLHP[r.ID] && arrId.indexOf(r.ID) < 0) arrId.push(r.ID); });
+        var iTong = arrId.length, iXong = 0, strLoi = '';
+        if (fnTienDo) fnTienDo(0, iTong);
+        var chay = function () {
+            if (!arrId.length) { if (fnXong) fnXong(strLoi); return; }
+            var arrLo = arrId.splice(0, 100);
+            var obj = {
+                'action': 'NS_AICreate_TKGG_XacNhanLHP_MH/DSA4FSgvKRkgIg8pIC8eBRINLjEP',
+                'func': 'AICREATE_TKGG_XACNHANLHP.LayTinhXacNhan_DSLop',
+                'iM': edu.system.iM,
+                'strDSLopHocPhan_Id': arrLo.join(','),
+                'strNguoiThucHien_Id': edu.system.userId
+            };
+            edu.system.makeRequest({
+                success: function (data) {
+                    if (data && data.Success) {
+                        (data.Data || []).forEach(function (x) { if (x && x.ID) me.mapXacNhanLHP[x.ID] = x; });
+                    } else {
+                        strLoi = (data && data.Message) || 'Lỗi không rõ';
+                    }
+                    iXong += arrLo.length;
+                    if (fnTienDo) fnTienDo(iXong, iTong);
+                    chay();
+                },
+                error: function (er) {
+                    strLoi = JSON.stringify(er);
+                    iXong += arrLo.length;
+                    chay();
+                },
+                type: 'POST',
+                action: obj.action,
+                contentType: true,
+                data: obj,
+                fakedb: []
+            }, false, false, false, null);
+        };
+        chay();
+    },
+    // Nạp tình trạng xác nhận cho các dòng đang hiện (không lọc) rồi vẽ lại 3 ô
+    napXacNhanLHP: function (arrDong) {
+        var me = this;
+        me.layXacNhanLHP(arrDong, null, function () {
+            $("#tblLopHocPhanAdd .lhp-xn").each(function () {
+                var strId = $(this).attr("data-id");
+                var strLoai = $(this).hasClass("lhp-xn-lhp") ? 'lhp' : ($(this).hasClass("lhp-xn-dd") ? 'dd' : 'dst');
+                $(this).replaceWith(me.oXacNhanLHP(strId, strLoai));
+            });
+        });
+    },
     getList_LopHocPhanAdd: function () {
         var me = this;
         // Lọc theo ngày kết thúc ngay trên giao diện: có nhập ngày thì lấy toàn bộ rồi lọc, bỏ phân trang
@@ -835,6 +935,11 @@ LopHocPhan.prototype = {
             return;
         }
         var bLocNgay = (dTu !== null || dDen !== null);
+        // [2026-12-08] Đông Á: lọc theo tình trạng xác nhận (PKG_DIEM_THONGTIN2.LayTinhXacNhanTheoLopHocPhan qua AICREATE_TKGG_XACNHANLHP)
+        var oLocXN = me.layLocXacNhanLHP();
+        var bLocXN = oLocXN.lhp || oLocXN.dd || oLocXN.dst;
+        var bLocTatCa = bLocNgay || bLocXN;
+        me.mapXacNhanLHP = {}; // mỗi lần tìm lấy lại tình trạng mới
 
         //--Edit
         var obj_list = {
@@ -843,8 +948,8 @@ LopHocPhan.prototype = {
             'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('dropSearch_ThoiGianDaoTao'),
             'strDaoTao_HocPhan_Id': edu.util.getValById('dropSearch_HocPhanAdd'),
             'strNguoiThucHien_Id': edu.system.userId,
-            'pageIndex': bLocNgay ? 1 : edu.system.pageIndex_default,
-            'pageSize': bLocNgay ? 1000000 : edu.system.pageSize_default,
+            'pageIndex': bLocTatCa ? 1 : edu.system.pageIndex_default,
+            'pageSize': bLocTatCa ? 1000000 : edu.system.pageSize_default,
 
 
             'strDangKy_KeHoachDangKy_Id': '',
@@ -869,20 +974,39 @@ LopHocPhan.prototype = {
                         dtResult = data.Data;
                         iPager = data.Pager;
                     }
+                    var iTong = dtResult.length;
                     if (bLocNgay) {
-                        var iTong = dtResult.length;
                         dtResult = dtResult.filter(function (r) {
                             var d = me.soNgayLHP(r.NGAYKETTHUC);
                             if (d === null) return false;
                             return (dTu === null || d >= dTu) && (dDen === null || d <= dDen);
                         });
-                        $("#lblLocNgayAdd").html('Lọc ngày kết thúc' + (strTu ? ' từ <b>' + strTu + '</b>' : '') + (strDen ? ' đến <b>' + strDen + '</b>' : '')
-                            + ': <b style="color:#1d4ed8">' + dtResult.length + '</b> / ' + iTong + ' lớp.');
-                    } else {
-                        $("#lblLocNgayAdd").html('Nhập ngày rồi bấm Tìm kiếm để lọc lớp có ngày kết thúc trong khoảng.');
                     }
-                    me.dtLopHocPhanAdd = dtResult;
-                    me.genTable_LopHocPhanAdd(dtResult, iPager, bLocNgay);
+                    var strMoTaNgay = bLocNgay ? 'Ngày kết thúc' + (strTu ? ' từ <b>' + strTu + '</b>' : '') + (strDen ? ' đến <b>' + strDen + '</b>' : '') : '';
+                    if (!bLocXN) {
+                        $("#lblLocNgayAdd").html(bLocNgay
+                            ? 'Lọc ' + strMoTaNgay.charAt(0).toLowerCase() + strMoTaNgay.substring(1) + ': <b style="color:#1d4ed8">' + dtResult.length + '</b> / ' + iTong + ' lớp.'
+                            : 'Nhập ngày và/hoặc tích ô xác nhận rồi bấm Tìm kiếm để lọc.');
+                        me.dtLopHocPhanAdd = dtResult;
+                        me.genTable_LopHocPhanAdd(dtResult, iPager, bLocNgay);
+                        me.napXacNhanLHP(dtResult); // tình trạng xác nhận cho các dòng đang hiện
+                        return;
+                    }
+                    // Lọc xác nhận: duyệt các lớp (đã lọc ngày) theo từng lô qua hàm DB rồi giữ lớp thỏa các ô đã tích
+                    me.layXacNhanLHP(dtResult, function (iXong, iTongXN) {
+                        $("#lblLocNgayAdd").html('<i class="fa fa-spinner fa-spin"></i> Đang kiểm tra xác nhận: ' + iXong + ' / ' + iTongXN + ' lớp…');
+                    }, function (strLoi) {
+                        var dtLoc = dtResult.filter(function (r) { return me.datLocXacNhanLHP(me.mapXacNhanLHP[r.ID], oLocXN); });
+                        var arrTen = [];
+                        if (oLocXN.lhp) arrTen.push('nhập điểm');
+                        if (oLocXN.dd) arrTen.push('điểm danh');
+                        if (oLocXN.dst) arrTen.push('danh sách thi');
+                        $("#lblLocNgayAdd").html((strMoTaNgay ? strMoTaNgay + ', ' : '') + 'đã xác nhận ' + arrTen.join(' + ')
+                            + ': <b style="color:#1d4ed8">' + dtLoc.length + '</b> / ' + iTong + ' lớp.'
+                            + (strLoi ? '<br/><span style="color:#b91c1c">Lỗi kiểm tra: ' + edu.util.returnEmpty(strLoi) + '</span>' : ''));
+                        me.dtLopHocPhanAdd = dtLoc;
+                        me.genTable_LopHocPhanAdd(dtLoc, dtLoc.length, true);
+                    });
                 }
                 else {
                     edu.system.alert(obj_list.action + " : " + data.Message, "w");
@@ -914,7 +1038,7 @@ LopHocPhan.prototype = {
                 iDataRow: iPager
             },
             colPos: {
-                center: [0, 3, 4],
+                center: [0, 3, 4, 6, 7, 8, 9],
             },
             aoColumns: [
                 {
@@ -928,6 +1052,21 @@ LopHocPhan.prototype = {
                 },
                 {
                     "mDataProp": "NGAYKETTHUC"
+                },
+                {
+                    // [2026-12-08] Đông Á: công thức điểm của lớp (XAUCONGTHUCDIEM)
+                    "mRender": function (nRow, aData) {
+                        return '<span class="lhp-congthuc">' + edu.util.returnEmpty(me.hienCongThucLHP(aData.XAUCONGTHUCDIEM)) + '</span>';
+                    }
+                },
+                {
+                    "mRender": function (nRow, aData) { return me.oXacNhanLHP(aData.ID, 'lhp'); }
+                },
+                {
+                    "mRender": function (nRow, aData) { return me.oXacNhanLHP(aData.ID, 'dd'); }
+                },
+                {
+                    "mRender": function (nRow, aData) { return me.oXacNhanLHP(aData.ID, 'dst'); }
                 },
                 {
                     "mRender": function (nRow, aData) {
