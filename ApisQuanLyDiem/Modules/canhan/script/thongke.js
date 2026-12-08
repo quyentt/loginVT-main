@@ -24,6 +24,11 @@ thongke.prototype = {
             "dropSearch_LoaiXet", "dropSearch_KeHoachXet", "dropSearch_QuyHocBong",
             "txtSearch_SoTCTuSo", "txtSearch_SoTCDenSo", "txtSearch_LanHoc", "txtSearch_LanThi",
             "txtSearch_DiemTB_Tu", "txtSearch_DiemTB_Den", "txtSearch_DiemTBTL_Tu", "txtSearch_DiemTBTL_Den"
+        ],
+        "TK_CHUONGTRINHDAOTAOBC": [ // BC06. Chương trình đào tạo (lọc theo Khoa, Khóa, Chương trình)
+            "dropSearch_Lop_QD", "dropSearch_LoaiXet", "dropSearch_KeHoachXet", "dropSearch_QuyHocBong",
+            "txtSearch_SoTCTuSo", "txtSearch_SoTCDenSo", "txtSearch_LanHoc", "txtSearch_LanThi",
+            "txtSearch_DiemTB_Tu", "txtSearch_DiemTB_Den", "txtSearch_DiemTBTL_Tu", "txtSearch_DiemTBTL_Den"
         ]
     },
 
