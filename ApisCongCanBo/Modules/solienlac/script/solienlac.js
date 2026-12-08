@@ -84,9 +84,14 @@ SoLienLac.prototype = {
             me.taiTheoDoi(me.iLanTai);
         });
         // Nút In (bìa, bìa lót, các tab): chỉ in phần trang sổ của tab chứa nút (khung in riêng, không in cả màn)
-        $(".aps-solenlop").on("click", "[id^='btnIn_'], #btnBia_In, #btnBiaLot_In, #btnBia_XuatPDF", function (e) {
+        $(".aps-solenlop").on("click", "[id^='btnIn_'], #btnBia_In, #btnBiaLot_In", function (e) {
             e.preventDefault();
             me.inTab($(this).closest(".tab-pane"));
+        });
+        // Nút Xuất PDF (mọi tab): chụp trang sổ đúng như hiển thị rồi ghép thành file PDF A4
+        $(".aps-solenlop").on("click", "[id^='btnPdf_'], #btnBia_XuatPDF, #btnBiaLot_XuatPDF", function (e) {
+            e.preventDefault();
+            me.xuatPdfTab($(this).closest(".tab-pane"), $(this));
         });
         // Nút Xuất Excel: xuất đúng nội dung trang sổ đang hiển thị của tab (tiêu đề, thông tin, bảng, người ký)
         $(".aps-solenlop").on("click", "[id^='btnExcel_']", function (e) {
@@ -527,7 +532,6 @@ SoLienLac.prototype = {
         $trang.each(function () {
             var $c = $(this).clone();
             $c.find(".sll-an-khi-in, .btn, script").remove();
-            $c.find("[id]").removeAttr("id");
             strBody += $c[0].outerHTML;
         });
         var strTieuDe = $.trim($tab.find(".sll-tieude").first().text()) || "Sổ liên lạc";
@@ -559,89 +563,304 @@ SoLienLac.prototype = {
         if (doc.readyState === "complete") setTimeout(inNgay, 400);
         setTimeout(inNgay, 2500); // phòng khi onload không chạy (stylesheet lỗi)
     },
+    // Chữ in đậm / in hoa theo style đang hiển thị → HTML gọn (chỉ <b>) cho ô Excel
+    richText: function (el, iDamKhoi) {
+        var me = this;
+        var o = "";
+        var duyet = function (n) {
+            if (n.nodeType === 3) {
+                var t = n.nodeValue.replace(/\s+/g, " ");
+                if (!t.trim()) { if (o && !/ $/.test(o)) o += " "; return; }
+                var cs = getComputedStyle(n.parentNode);
+                if (cs.textTransform === "uppercase") t = t.toUpperCase();
+                t = me.esc(t);
+                var w = parseInt(cs.fontWeight, 10) || 400;
+                o += (w >= 600 && iDamKhoi < 600) ? "<b>" + t + "</b>" : t;
+                return;
+            }
+            if (n.nodeType !== 1) return;
+            var cs2 = getComputedStyle(n);
+            if (cs2.display === "none" || n.tagName === "IMG" || n.tagName === "I" || n.tagName === "SCRIPT") return;
+            var bFlex = /flex|grid/.test(cs2.display);
+            var arr = n.childNodes, bDau = true;
+            for (var i = 0; i < arr.length; i++) {
+                if (bFlex && arr[i].nodeType === 1) {
+                    if (!bDau) o += "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
+                    bDau = false;
+                }
+                duyet(arr[i]);
+            }
+        };
+        duyet(el);
+        return o.replace(/^\s+|\s+$/g, "");
+    },
+    mauCss: function (c) {
+        // "rgba(0, 0, 0, 0)" / transparent → ""; rgb(...) → #rrggbb
+        var m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/.exec(c || "");
+        if (!m || (m[4] !== undefined && Number(m[4]) < 0.1)) return "";
+        return "#" + [m[1], m[2], m[3]].map(function (x) { return ("0" + Number(x).toString(16)).slice(-2); }).join("");
+    },
     xuatExcelTab: function ($tab) {
         var me = this;
         var $trang = me.trangCuaTab($tab);
-        if (!$trang.find("table.sll-bang").length) { edu.system.alert("Không có nội dung để xuất."); return; }
-        var VIEN = "border:0.5pt solid #000;";
-        var soCot = function ($t) {
+        if (!$trang.length) { edu.system.alert("Không có nội dung để xuất."); return; }
+        var VIEN = "border:.5pt solid #000;";
+        var pt = function (px) { return Math.round(parseFloat(px) * 0.75 * 10) / 10; };
+        var la = function (s) { return /^-?\d+([.,]\d+)?$/.test(s); };
+        var soCot = function (t) {
             var n = 0;
-            $t.find("tr").each(function () {
+            $(t).find("tr").each(function () {
                 var k = 0;
-                $(this).children("th,td").each(function () { k += parseInt($(this).attr("colspan") || "1", 10) || 1; });
+                $(this).children("th,td").each(function () { k += this.colSpan || 1; });
                 if (k > n) n = k;
             });
             return n || 1;
         };
-        // độ rộng cột chung của cả file = bảng nhiều cột nhất (thead có rowspan: dòng đầu chưa đủ cột → lấy max mọi dòng)
-        var N = 1;
-        $trang.find("table.sll-bang").each(function () { N = Math.max(N, soCot($(this))); });
-        var la = function (s) { return /^-?\d+([.,]\d+)?$/.test(s); };
+        // Lưới cột chung: bảng nhiều cột nhất; trang không có bảng (Bìa) chia 8 cột đều theo bề rộng trang
+        var N = 1, $bangChinh = null;
+        $trang.find("table.sll-bang").each(function () { var k = soCot(this); if (k > N) { N = k; $bangChinh = $(this); } });
+        var arrRong = [];
+        if ($bangChinh) {
+            // độ rộng từng cột: lấy ở dòng có đủ N ô không gộp
+            $bangChinh.find("tr").each(function () {
+                var $o = $(this).children("th,td");
+                if ($o.length === N && !arrRong.length) $o.each(function () { arrRong.push(Math.round(this.getBoundingClientRect().width)); });
+            });
+        } else {
+            N = 8;
+            var w = Math.round(($trang.first().width() || 620) / N);
+            for (var i = 0; i < N; i++) arrRong.push(w);
+        }
+        while (arrRong.length < N) arrRong.push(60);
+
         var o = "";
-        var dong = function (strNoiDung, strStyle) {
-            o += '<tr><td colspan="' + N + '" style="' + (strStyle || "") + '">' + strNoiDung + '</td></tr>';
+        var oKhoi = function (el, strThem, strCanh) {
+            var cs = getComputedStyle(el);
+            var w = parseInt(cs.fontWeight, 10) || 400;
+            var al = cs.textAlign;
+            if (/flex/.test(cs.display)) al = /center|space/.test(cs.justifyContent) ? "center" : (/end|right/.test(cs.justifyContent) ? "right" : "left");
+            if (al === "start" || al === "justify") al = "left";
+            if (al === "end") al = "right";
+            if (strCanh) al = strCanh;
+            var st = "font-size:" + pt(cs.fontSize) + "pt;text-align:" + al + ";vertical-align:middle;" + (w >= 600 ? "font-weight:bold;" : "") +
+                (cs.fontStyle === "italic" ? "font-style:italic;" : "") + "white-space:normal;" + (strThem || "");
+            var h = Math.max(15, pt(el.getBoundingClientRect().height));
+            o += '<tr style="height:' + h + 'pt"><td colspan="' + N + '" style="' + st + '">' + me.richText(el, w) + '</td></tr>';
         };
-        $trang.each(function (iTrang) {
-            var $g = $(this);
-            if (iTrang > 0) { dong(""); dong(""); }
-            var strTieuDe = $.trim($g.find(".sll-tieude").first().text());
-            if (strTieuDe) dong(me.esc(strTieuDe), "font-weight:bold;font-size:14pt;text-align:center;height:24pt;");
-            $g.find(".sll-meta__dong").each(function () {
-                var arr = [];
-                $(this).children().each(function () { var t = $.trim($(this).text().replace(/\s+/g, " ")); if (t) arr.push(me.esc(t)); });
-                if (!arr.length) { var t = $.trim($(this).text().replace(/\s+/g, " ")); if (t) arr.push(me.esc(t)); }
-                if (arr.length) dong(arr.join("&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"), "text-align:center;");
-            });
-            $g.find("table.sll-bang").each(function () {
-                dong("");
-                $(this).find("tr").each(function () {
-                    var $tr = $(this);
-                    var bHl = $tr.hasClass("sll-dong-hl"), bKt = $tr.hasClass("sll-dong-kt");
-                    o += "<tr>";
-                    $tr.children("th,td").each(function () {
-                        var $c = $(this);
-                        var bTh = this.tagName === "TH" || $c.closest("tfoot").length > 0;
-                        var t = $.trim($c.text().replace(/\s+/g, " "));
-                        var st = VIEN + "vertical-align:middle;";
-                        if (bTh) st += "font-weight:bold;text-align:center;background:#f3f5fa;white-space:normal;";
-                        else if ($c.hasClass("c")) st += "text-align:center;";
-                        else if ($c.hasClass("r")) st += "text-align:right;";
-                        if ($c.hasClass("b") || bKt) st += "font-weight:bold;";
-                        if ($c.hasClass("sll-nghi--k")) st += "color:#b3261e;";
-                        if (bHl && !bTh) st += "background:#fff6f6;";
-                        if (bKt && !bTh) st += "background:#fffaf0;";
-                        if (!la(t)) st += "mso-number-format:'\\@';";
-                        var at = "";
-                        if ($c.attr("colspan")) at += ' colspan="' + $c.attr("colspan") + '"';
-                        if ($c.attr("rowspan")) at += ' rowspan="' + $c.attr("rowspan") + '"';
-                        o += "<td" + at + ' style="' + st + '">' + me.esc(t) + "</td>";
-                    });
-                    o += "</tr>";
+        var dongTrong = function (h) { o += '<tr style="height:' + (h || 12) + 'pt"><td colspan="' + N + '"></td></tr>'; };
+        var oBang = function (t) {
+            $(t).find("tr").each(function () {
+                var tr = this;
+                o += '<tr style="height:' + pt(tr.getBoundingClientRect().height) + 'pt">';
+                $(tr).children("th,td").each(function () {
+                    var c = this, cs = getComputedStyle(c);
+                    var bDoc = $(c).hasClass("sll-doc");
+                    var t2 = $.trim($(c).text().replace(/\s+/g, " "));
+                    var st = VIEN + "vertical-align:" + (bDoc ? "bottom" : "middle") + ";white-space:normal;" +
+                        "font-size:" + pt(bDoc ? getComputedStyle($(c).children()[0] || c).fontSize : cs.fontSize) + "pt;";
+                    var al = cs.textAlign === "start" ? "left" : cs.textAlign;
+                    st += "text-align:" + (bDoc ? "center" : al) + ";";
+                    if ((parseInt(cs.fontWeight, 10) || 400) >= 600) st += "font-weight:bold;";
+                    var mau = me.mauCss(cs.color); if (mau && mau !== "#000000") st += "color:" + mau + ";";
+                    var nen = me.mauCss(cs.backgroundColor) || me.mauCss(getComputedStyle(tr).backgroundColor);
+                    if (nen && nen !== "#ffffff") st += "background:" + nen + ";mso-pattern:auto none;";
+                    if (bDoc) st += "mso-rotate:90;";
+                    if (!la(t2)) st += "mso-number-format:'\\@';";
+                    var at = "";
+                    if (c.colSpan > 1) at += ' colspan="' + c.colSpan + '"';
+                    if (c.rowSpan > 1) at += ' rowspan="' + c.rowSpan + '"';
+                    o += "<td" + at + ' style="' + st + '">' + me.esc(t2) + "</td>";
                 });
+                o += "</tr>";
             });
-            $g.find(".sll-ky > div").each(function () {
-                var $b = $(this).children("b");
-                dong("");
-                dong(me.esc($.trim($b.first().text())), "text-align:right;font-weight:bold;");
-                dong(""); dong(""); dong("");
-                if ($b.length > 1) dong(me.esc($.trim($b.last().text())), "text-align:right;font-weight:bold;");
+        };
+        var SEL = ".sll-mau, .sll-coquan > *, .sll-ten, .sll-dungcho, .sll-thongtin .sll-dong, .sll-chan, .sll-tieude, .sll-meta__dong, table.sll-bang, .sll-ky > div";
+        $trang.each(function (iTrang) {
+            if (iTrang > 0) { dongTrong(); dongTrong(); }
+            var bBia = !$(this).find("table.sll-bang").length, yTruoc = null;
+            $(this).find(SEL).each(function () {
+                var el = this;
+                if ($(el).closest(".sll-an-khi-in").length || el.offsetParent === null) return;
+                // trang Bìa: giữ khoảng trống dọc giữa các khối như trên màn hình
+                var rr = el.getBoundingClientRect();
+                if (bBia && yTruoc !== null && rr.top - yTruoc > 6) dongTrong(Math.min(120, pt(rr.top - yTruoc)));
+                yTruoc = rr.bottom;
+                if (el.tagName === "TABLE") { dongTrong(6); oBang(el); return; }
+                if ($(el).parent().hasClass("sll-ky")) {
+                    // khối chữ ký: chức danh — chỗ ký — họ tên, căn phải
+                    var $b = $(el).children("b");
+                    dongTrong();
+                    oKhoi($b[0], "", "right");
+                    dongTrong(); dongTrong(); dongTrong();
+                    if ($b.length > 1) oKhoi($b[$b.length - 1], "", "right");
+                    return;
+                }
+                if (!bBia && $(el).is(".sll-tieude")) dongTrong(8);
+                oKhoi(el, $(el).hasClass("sll-mau") ? "border-top:1.5pt solid #000;" : "");
             });
         });
+        var bNgang = $trang.filter(".sll-trang--ngang, .sll-trang--kha").length > 0;
+        var cols = arrRong.map(function (w) { return '<col width="' + w + '" style="width:' + pt(w) + 'pt">'; }).join("");
+        // <style> (@page khổ giấy/chiều) phải đứng TRƯỚC khối x:WorksheetOptions thì Excel mới nhận chiều ngang
         var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">' +
-            '<head><meta charset="utf-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>SoLienLac</x:Name>' +
-            '<x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->' +
-            '<style>td{font-family:"Times New Roman";font-size:11pt;}</style></head><body><table>' + o + '</table></body></html>';
+            '<head><meta charset="utf-8">' +
+            '<style>@page{mso-page-orientation:' + (bNgang ? "landscape" : "portrait") + ';margin:.5in .4in .5in .4in;} table{border-collapse:collapse;table-layout:fixed;} td{font-family:"Times New Roman";font-size:11pt;}</style>' +
+            '<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>SoLienLac</x:Name>' +
+            '<x:WorksheetOptions><x:FitToPage/><x:Print><x:ValidPrinterInfo/><x:PaperSizeIndex>9</x:PaperSizeIndex><x:FitWidth>1</x:FitWidth><x:FitHeight>0</x:FitHeight></x:Print>' +
+            '</x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body>' +
+            '<table border="0" cellpadding="0" cellspacing="0">' + cols + o + '</table></body></html>';
+        var blob = new Blob(["﻿", html], { type: "application/vnd.ms-excel;charset=utf-8" });
+        me.taiFile(blob, me.tenFile($tab, "xls"));
+    },
+    tenFile: function ($tab, strDuoi) {
         var strTab = $.trim($("#" + $tab.attr("id") + "-tab").text()) || "SoLienLac";
         var strLop = $.trim($("#dropSearch_Lop option:selected").text());
+        if (!$("#dropSearch_Lop").val()) strLop = "";
         var bo = function (s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^A-Za-z0-9_-]+/g, "_").replace(/^_+|_+$/g, ""); };
-        var strTen = "SoLienLac_" + bo(strTab) + (strLop ? "_" + bo(strLop) : "") + ".xls";
-        var blob = new Blob(["﻿", html], { type: "application/vnd.ms-excel;charset=utf-8" });
+        return "SoLienLac_" + bo(strTab) + (strLop ? "_" + bo(strLop) : "") + "." + strDuoi;
+    },
+    taiFile: function (blob, strTen) {
         var a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = strTen;
         document.body.appendChild(a);
         a.click();
-        setTimeout(function () { URL.revokeObjectURL(a.href); $(a).remove(); }, 1000);
+        setTimeout(function () { URL.revokeObjectURL(a.href); $(a).remove(); }, 1500);
+    },
+
+    /*------------------------------------------
+    --Xuất PDF: chụp trang sổ đúng như hiển thị (html2canvas) → ghép ảnh thành PDF A4
+    -------------------------------------------*/
+    napHtml2Canvas: function () {
+        return new Promise(function (resolve, reject) {
+            if (window.html2canvas) { resolve(); return; }
+            var s = document.createElement("script");
+            s.src = "assets/plugin/btn-yeucau-hotro/html2canvas.min.js";
+            s.onload = function () { window.html2canvas ? resolve() : reject(); };
+            s.onerror = reject;
+            document.head.appendChild(s);
+        });
+    },
+    xuatPdfTab: function ($tab, $nut) {
+        var me = this;
+        var $trang = me.trangCuaTab($tab);
+        if (!$trang.length) { edu.system.alert("Không có nội dung để xuất."); return; }
+        if ($nut && $nut.data("dang")) return;
+        var strNut = $nut ? $nut.html() : "";
+        if ($nut) $nut.data("dang", 1).addClass("disabled").html('<i class="fa-solid fa-spinner fa-spin"></i><span>Đang tạo PDF…</span>');
+        var xong = function () { if ($nut) $nut.data("dang", 0).removeClass("disabled").html(strNut); $("#sllKhungPdf").remove(); };
+        me.napHtml2Canvas().then(function () {
+            // bản sao ngoài màn hình (giữ class để đúng CSS), bỏ bóng đổ
+            $("#sllKhungPdf").remove();
+            var $khung = $('<div id="sllKhungPdf" class="aps-solenlop" style="position:absolute;left:-30000px;top:0;background:#fff;"></div>').appendTo("body");
+            var arrEl = [];
+            $trang.each(function () {
+                var $c = $(this).clone();
+                $c.find(".sll-an-khi-in, .btn, script").remove();
+                $c.find("[id]").each(function () { this.id = "pdf_" + this.id; });
+                $c.css({ margin: 0, maxWidth: "none", width: $(this).outerWidth() + "px" });
+                $c.find(".sll-giay").css("box-shadow", "none");
+                $c.find(".sll-bangwrap").css({ overflow: "visible", maxHeight: "none" });
+                $khung.append($c);
+                arrEl.push($c[0]);
+            });
+            // tiêu đề cột dọc (writing-mode) html2canvas không vẽ được → thay bằng canvas chữ xoay
+            $khung.find("th.sll-doc > span").each(function () {
+                var sp = this, cs = getComputedStyle(sp), r = sp.getBoundingClientRect();
+                var cv = document.createElement("canvas"), k = 3;
+                var w = Math.ceil(r.width) || 16, h = Math.ceil(r.height) || 80;
+                cv.width = w * k; cv.height = h * k;
+                cv.style.width = w + "px"; cv.style.height = h + "px"; cv.style.display = "inline-block"; cv.style.verticalAlign = "bottom";
+                var g = cv.getContext("2d");
+                g.scale(k, k);
+                g.fillStyle = cs.color || "#000";
+                g.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+                g.textAlign = "left"; g.textBaseline = "middle";
+                g.translate(w / 2, h); g.rotate(-Math.PI / 2);
+                g.fillText(sp.textContent, 0, 0);
+                $(sp).replaceWith(cv);
+            });
+            var bNgang = $trang.filter(".sll-trang--ngang, .sll-trang--kha").length > 0;
+            var PW = bNgang ? 841.89 : 595.28, PH = bNgang ? 595.28 : 841.89, LE = 22;
+            var arrTrangPdf = [];
+            var chuoi = Promise.resolve();
+            arrEl.forEach(function (el) {
+                chuoi = chuoi.then(function () {
+                    var rEl = el.getBoundingClientRect();
+                    var wCss = rEl.width, hCss = rEl.height;
+                    // điểm cắt trang hợp lệ: đáy từng dòng bảng + đáy khối con
+                    var arrCat = [];
+                    $(el).find("tbody tr, tfoot tr, .sll-ky, .sll-meta, .sll-tieude").each(function () { arrCat.push(this.getBoundingClientRect().bottom - rEl.top); });
+                    arrCat.sort(function (a, b) { return a - b; });
+                    var thead = $(el).find("table.sll-bang thead")[0];
+                    var tH = thead ? [thead.getBoundingClientRect().top - rEl.top, thead.getBoundingClientRect().bottom - rEl.top] : null;
+                    return html2canvas(el, { scale: 2, backgroundColor: "#ffffff", useCORS: true, logging: false, windowWidth: Math.max(document.documentElement.clientWidth, wCss + 40) }).then(function (cv) {
+                        var s = cv.width / wCss; // px canvas / px css
+                        var k = (PW - 2 * LE) / wCss; // pt / px css
+                        var cao = (PH - 2 * LE) / k; // px css vừa 1 trang
+                        // vừa 1 trang, hoặc trang không có bảng (Bìa) → thu nhỏ vừa 1 trang, không cắt
+                        if (hCss <= cao + 1 || !thead) { arrTrangPdf.push(cv); return; }
+                        var y = 0, lan = 0;
+                        while (y < hCss - 1 && lan < 300) {
+                            var dau = (lan > 0 && tH) ? (tH[1] - tH[0]) : 0;
+                            var ht = Math.max(cao - dau, cao / 2), cuoi = y + ht;
+                            if (cuoi < hCss) {
+                                var c2 = arrCat.filter(function (b) { return b > y + 20 && b <= cuoi; });
+                                if (c2.length) cuoi = c2[c2.length - 1];
+                            } else cuoi = hCss;
+                            var p = document.createElement("canvas");
+                            p.width = cv.width; p.height = Math.ceil((dau + cuoi - y) * s);
+                            var g = p.getContext("2d");
+                            g.fillStyle = "#fff"; g.fillRect(0, 0, p.width, p.height);
+                            if (dau) g.drawImage(cv, 0, tH[0] * s, cv.width, dau * s, 0, 0, cv.width, dau * s);
+                            g.drawImage(cv, 0, y * s, cv.width, (cuoi - y) * s, 0, dau * s, cv.width, (cuoi - y) * s);
+                            arrTrangPdf.push(p);
+                            y = cuoi; lan++;
+                        }
+                    });
+                });
+            });
+            return chuoi.then(function () {
+                var blob = me.taoPdf(arrTrangPdf, PW, PH, LE);
+                me.taiFile(blob, me.tenFile($tab, "pdf"));
+                xong();
+            });
+        }).catch(function (e) {
+            xong();
+            edu.system.alert("Không tạo được PDF" + (e && e.message ? ": " + e.message : "") + ". Có thể dùng nút In → Lưu dưới dạng PDF.");
+        });
+    },
+    taoPdf: function (arrCanvas, PW, PH, LE) {
+        // PDF tối giản: mỗi trang 1 ảnh JPEG (DCTDecode), căn trên-giữa trong lề LE
+        var enc = function (s) { var u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i) & 255; return u; };
+        var parts = [], off = 0, xref = [];
+        var put = function (x) { var u = typeof x === "string" ? enc(x) : x; parts.push(u); off += u.length; };
+        var obj = function (n, body) { xref[n] = off; put(n + " 0 obj\n"); body(); put("\nendobj\n"); };
+        put("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+        var n = arrCanvas.length, kids = [];
+        for (var i = 0; i < n; i++) kids.push((3 + i * 3) + " 0 R");
+        obj(1, function () { put("<< /Type /Catalog /Pages 2 0 R >>"); });
+        obj(2, function () { put("<< /Type /Pages /Count " + n + " /Kids [" + kids.join(" ") + "] >>"); });
+        arrCanvas.forEach(function (cv, i) {
+            var b64 = cv.toDataURL("image/jpeg", 0.92).split(",")[1];
+            var bin = atob(b64), img = enc(bin);
+            var k = Math.min((PW - 2 * LE) / cv.width, (PH - 2 * LE) / cv.height);
+            var w = cv.width * k, h = cv.height * k, x = (PW - w) / 2, y = PH - LE - h;
+            var f = function (v) { return v.toFixed(2); };
+            var nP = 3 + i * 3, nC = nP + 1, nI = nP + 2;
+            var noi = "q " + f(w) + " 0 0 " + f(h) + " " + f(x) + " " + f(y) + " cm /Im0 Do Q";
+            obj(nP, function () { put("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + f(PW) + " " + f(PH) + "] /Resources << /XObject << /Im0 " + nI + " 0 R >> >> /Contents " + nC + " 0 R >>"); });
+            obj(nC, function () { put("<< /Length " + noi.length + " >>\nstream\n" + noi + "\nendstream"); });
+            obj(nI, function () {
+                put("<< /Type /XObject /Subtype /Image /Width " + cv.width + " /Height " + cv.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + img.length + " >>\nstream\n");
+                put(img); put("\nendstream");
+            });
+        });
+        var nObj = 3 + n * 3, xs = off;
+        var t = "xref\n0 " + nObj + "\n0000000000 65535 f \n";
+        for (var j = 1; j < nObj; j++) t += ("0000000000" + xref[j]).slice(-10) + " 00000 n \n";
+        put(t + "trailer\n<< /Size " + nObj + " /Root 1 0 R >>\nstartxref\n" + xs + "\n%%EOF");
+        return new Blob(parts, { type: "application/pdf" });
     },
     esc: function (s) {
         if (s === null || s === undefined) return "";
