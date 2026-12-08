@@ -159,7 +159,9 @@ LopHocPhan.prototype = {
         });
         $("[id$=chkSelectAll_LopHocPhanAdd]").on("click", function () {
             edu.util.checkedAll_BgRow(this, { table_id: "tblLopHocPhanAdd" });
+            me.demLopHocPhanAdd();
         });
+        $("#tblLopHocPhanAdd").on("change", "input[id^=checkX]", function () { me.demLopHocPhanAdd(); });
 
         $(".btnSave_LopHocPhan").click(function (e) {
             var arrChecked_Id = edu.util.getArrCheckedIds("tblLopHocPhanAdd", "checkX");
@@ -1028,8 +1030,20 @@ LopHocPhan.prototype = {
             ]
         }, false, false, false, null);
     },
+    // [2026-12-08] Đông Á: dòng đếm "Danh sách: N lớp · Đã chọn M" trên bảng thêm lớp
+    demLopHocPhanAdd: function () {
+        var me = this;
+        var iDong = $("#tblLopHocPhanAdd tbody input[id^=checkX]").length;
+        var iChon = edu.util.getArrCheckedIds("tblLopHocPhanAdd", "checkX").length;
+        var iTong = parseInt(me.iTongLopHocPhanAdd, 10) || iDong;
+        var h = 'Danh sách: <b>' + iTong + '</b> lớp';
+        if (iTong > iDong) h += ' (trang này hiện <b>' + iDong + '</b> lớp)';
+        h += ' <span class="lhp-dem-chon">Đã chọn: <b>' + iChon + '</b></span>';
+        $("#lblDemLop_Add").html(h);
+    },
     genTable_LopHocPhanAdd: function (data, iPager, bLocNgay) {
         var me = this;
+        me.iTongLopHocPhanAdd = bLocNgay ? (data ? data.length : 0) : iPager;
         var jsonForm = {
             strTable_Id: "tblLopHocPhanAdd",
             aaData: data,
@@ -1078,6 +1092,7 @@ LopHocPhan.prototype = {
         edu.system.loadToTable_data(jsonForm);
         // Đang lọc ngày: hiện toàn bộ kết quả, ẩn thanh phân trang cũ của bảng
         $(".zone-pag-header" + jsonForm.strTable_Id + ", .zone-pag-footer" + jsonForm.strTable_Id).toggle(!bLocNgay);
+        me.demLopHocPhanAdd();
     },
 
     /*------------------------------------------

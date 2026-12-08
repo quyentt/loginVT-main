@@ -411,8 +411,13 @@
                             .lhp-locxn input[type=checkbox] { margin:0 4px 0 0; vertical-align:-2px; cursor:pointer; }
                             #tblLopHocPhanAdd .lhp-congthuc { font-family:Consolas, monospace; font-size:12px; color:#334155; }
                             #tblLopHocPhanAdd .lhp-xn { font-size:12.5px; white-space:nowrap; }
+                            .lhp-dem { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0 0; font-size:13px; color:#475569; }
+                            .lhp-dem b { color:#1d4ed8; }
+                            .lhp-dem .lhp-dem-chon { padding:2px 10px; border-radius:12px; background:#eff6ff; border:1px solid #bfdbfe; }
                         </style>
                         <!--row 5-->
+                        <!-- [2026-12-08] Đông Á: đếm số lớp trong danh sách + số lớp đã tích (số cạnh "Hiển thị" là nút trang, không phải số lớp) -->
+                        <div id="lblDemLop_Add" class="lhp-dem"></div>
                         <div class="row aps-form-table aps-table-select mt-15">
                             <table id="tblLopHocPhanAdd" class="table table-hover table-bordered mr-0 mb-0">
                                 <thead>
@@ -852,7 +857,7 @@
 <!-- page script -->
 <!-- [2026-12-02] Xuất Excel dùng bộ xuất chung edu.exporter (Corei/exportexcel.js) - bỏ nạp thư viện XLSX từ CDN -->
 <script src="modules/kehoach/script/xacnhankq.js?v=1.0.0.1"></script>
-<script src="modules/kehoach/script/lophocphan.js?v=1.0.0.13"></script>
+<script src="modules/kehoach/script/lophocphan.js?v=1.0.0.14"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['LopHocPhan'] = new LopHocPhan();
