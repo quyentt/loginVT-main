@@ -18,6 +18,31 @@ thongke.prototype = {
     strSinhVien_Id: '',
     strDaoTao_LopQuanLy_Id: [],
     arrBaoCaoTK: [],
+    /* Bộ lọc ẩn theo mẫu báo cáo đang chọn: mã mẫu (MAUIMPORT_MA) -> danh sách id ô lọc */
+    dtAnLocTheoMau_TK: {
+        "TK_PHODIEMTHEOKHOA": [ // BC01. Phổ điểm môn học theo khóa
+            "dropSearch_LoaiXet", "dropSearch_KeHoachXet", "dropSearch_QuyHocBong",
+            "txtSearch_SoTCTuSo", "txtSearch_SoTCDenSo", "txtSearch_LanHoc", "txtSearch_LanThi",
+            "txtSearch_DiemTB_Tu", "txtSearch_DiemTB_Den", "txtSearch_DiemTBTL_Tu", "txtSearch_DiemTBTL_Den"
+        ]
+    },
+
+    /* Hiện lại mọi ô lọc từng bị ẩn, rồi ẩn (và xóa giá trị) các ô không dùng cho mẫu strMa */
+    anLocTheoMau_TK: function (strMa) {
+        var me = this;
+        var arrAn = me.dtAnLocTheoMau_TK[strMa] || [];
+        for (var x in me.dtAnLocTheoMau_TK) {
+            me.dtAnLocTheoMau_TK[x].forEach(function (id) {
+                $("#" + id).closest(".item-search").show();
+            });
+        }
+        arrAn.forEach(function (id) {
+            var $o = $("#" + id);
+            if ($o.is("select")) $o.val("").trigger("change.select2");
+            else $o.val("");
+            $o.closest(".item-search").hide();
+        });
+    },
 
     /* Dựng ô chọn #dropBaoCao_TK từ các mục mẫu báo cáo trong #zonebtnSVQD (ẩn) */
     genCombo_BaoCaoTK: function () {
@@ -266,6 +291,7 @@ thongke.prototype = {
         $("#dropBaoCao_TK").on("change", function () {
             var a = me.arrBaoCaoTK[$(this).val()];
             $("#btnSuaMau_TK").toggle(!!(a && $(a).siblings(".btnEdit_MauBaoCao").length));
+            me.anLocTheoMau_TK(a ? $(a).attr("name") : "");
         });
         $("#btnXuatBaoCao_TK").click(function (e) {
             e.preventDefault();
