@@ -17,6 +17,29 @@ thongke.prototype = {
     strPhamViMa: '',
     strSinhVien_Id: '',
     strDaoTao_LopQuanLy_Id: [],
+    arrBaoCaoTK: [],
+
+    /* Dựng ô chọn #dropBaoCao_TK từ các mục mẫu báo cáo trong #zonebtnSVQD (ẩn) */
+    genCombo_BaoCaoTK: function () {
+        var me = this;
+        var $sel = $("#dropBaoCao_TK");
+        if ($sel.length === 0) return;
+        var arrA = $("#zonebtnSVQD li > a").not(".btnEdit_MauBaoCao").toArray();
+        var strDangChon = "";
+        var aCu = me.arrBaoCaoTK[$sel.val()];
+        if (aCu) strDangChon = $(aCu).attr("name") || "";
+        me.arrBaoCaoTK = arrA;
+        var html = '<option value="">-- Chọn báo cáo, thống kê --</option>';
+        var iChon = "";
+        arrA.forEach(function (a, i) {
+            var strTen = $(a).text().replace(/\s+/g, " ").replace(/\s*-\s*$/, "").trim();
+            if (strDangChon && $(a).attr("name") === strDangChon) iChon = i;
+            html += '<option value="' + i + '">' + $("<div>").text(strTen).html() + '</option>';
+        });
+        $sel.html(html).val(String(iChon));
+        if ($.fn.select2 && !$sel.hasClass("select2-hidden-accessible")) $sel.select2();
+        $sel.trigger("change");
+    },
 
     init: function () {
         var me = this;
@@ -233,6 +256,31 @@ thongke.prototype = {
             addKeyValue('strQlsv_NguoiHoc_Id', e);
         });
     });
+        // Ô "Chọn báo cáo, thống kê" + nút Xuất báo cáo: nguồn là danh sách mẫu (ẩn) mà
+        // getList_MauImport dựng trong #zonebtnSVQD; bấm Xuất = bấm mục mẫu tương ứng.
+        me.genCombo_BaoCaoTK();
+        if (window.MutationObserver && document.getElementById("zonebtnSVQD")) {
+            new MutationObserver(function () { me.genCombo_BaoCaoTK(); })
+                .observe(document.getElementById("zonebtnSVQD"), { childList: true, subtree: true });
+        }
+        $("#dropBaoCao_TK").on("change", function () {
+            var a = me.arrBaoCaoTK[$(this).val()];
+            $("#btnSuaMau_TK").toggle(!!(a && $(a).siblings(".btnEdit_MauBaoCao").length));
+        });
+        $("#btnXuatBaoCao_TK").click(function (e) {
+            e.preventDefault();
+            var a = me.arrBaoCaoTK[$("#dropBaoCao_TK").val()];
+            if (!a) {
+                edu.system.alert("Vui lòng chọn báo cáo, thống kê cần xuất!", "w");
+                return;
+            }
+            $(a).trigger("click");
+        });
+        $("#btnSuaMau_TK").click(function (e) {
+            e.preventDefault();
+            var a = me.arrBaoCaoTK[$("#dropBaoCao_TK").val()];
+            if (a) $(a).siblings(".btnEdit_MauBaoCao").first().trigger("click");
+        });
         $("#tblHocKy_KetQua").delegate('.btnEdit', 'click', function (e) {
             var strId = this.id;
             me.toggle_edit()
