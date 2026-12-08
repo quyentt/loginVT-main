@@ -273,14 +273,10 @@ LopHocPhan.prototype = {
                 edu.system.alert("Vui lòng chọn đối tượng!");
                 return;
             }
-            edu.system.confirm("Bạn có chắc chắn thực hiện tạo dữ liệu chi tiết khối lượng cho <span style='color: red'>" + arrChecked_Id.length + "</span> dữ liệu đã chọn không?");
-            $("#btnYes").click(function (e) {
-                edu.system.alert('<div id="zoneprocessXXXX"></div>');
-                edu.system.genHTML_Progress("zoneprocessXXXX", arrChecked_Id.length);
-                for (var i = 0; i < arrChecked_Id.length; i++) {
-                    me.save_TaoDuLieu(arrChecked_Id[i]);
-                }
-            });
+            // [2026-12-08] Chạy qua form tiến trình chung edu.process (Corei/processrun.js): bấm là hiện ngay thẻ "Đã nhận lệnh",
+            // form liệt kê từng lớp, bấm Bắt đầu mới chạy (thay hộp xác nhận cũ), chạy lần lượt có giới hạn luồng, hiện tiến độ / lỗi từng lớp.
+            // Trước đây bắn cùng lúc mọi request (chọn tất cả = hàng trăm request) -> rất lâu mới thấy tiến trình.
+            me.chayTaoDuLieu(arrChecked_Id);
         });
 
         $("#btnTinhKhoiLuong").click(function () {
@@ -2265,6 +2261,77 @@ LopHocPhan.prototype = {
     --Discription: [0] GEN HTML ==> Systemroot
     --ULR: Modules
     -------------------------------------------*/
+    /*------------------------------------------
+    --[2026-12-08] Tạo dữ liệu chi tiết KL qua form tiến trình chung (edu.process)
+    -------------------------------------------*/
+    // Bảo đảm có edu.process: đã khởi tạo sẵn -> dùng; có lớp processrun mà chưa khởi tạo -> khởi tạo; chưa nạp -> nạp Corei/processrun.js
+    canTienTrinh: function (fnCo, fnKhong) {
+        var khoiTao = function () {
+            if (!edu.process && typeof window.processrun === "function") edu.process = new window.processrun();
+            return !!(edu.process && typeof edu.process.open === "function");
+        };
+        if (khoiTao()) { fnCo(); return; }
+        $.ajax({ url: "Corei/processrun.js", dataType: "script", cache: true })
+            .done(function () { if (khoiTao()) fnCo(); else fnKhong(); })
+            .fail(function () { fnKhong(); });
+    },
+    chayTaoDuLieu: function (arrId) {
+        var me = this;
+        // hiện ngay vòng chờ trong lúc chuẩn bị (lần đầu có thể phải nạp processrun.js)
+        var $cho = $('<div class="lhp-cho-lenh" style="position:fixed;inset:0;z-index:100050;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.25)">'
+            + '<div style="background:#fff;border-radius:12px;padding:18px 26px;box-shadow:0 10px 30px rgba(0,0,0,.2);font-size:15px;color:#0f172a;display:flex;align-items:center;gap:12px">'
+            + '<i class="fa fa-spinner fa-spin" style="font-size:22px;color:#2563eb"></i> Đang chuẩn bị tạo dữ liệu cho <b>' + arrId.length + '</b> lớp học phần…</div></div>').appendTo("body");
+        setTimeout(function () {
+            me.canTienTrinh(function () {
+                $cho.remove();
+                var map = {};
+                (me.dtLopHocPhan || []).forEach(function (r) { map[r.ID] = r; });
+                var arrItem = arrId.map(function (id) { return map[id] || { ID: id }; });
+                var v = edu.util.returnEmpty;
+                var dCach = edu.util.getValById('dropSearch_XacDinhDuLieuGiang');
+                var strCach = $("#dropSearch_XacDinhDuLieuGiang option:selected").text();
+                var bThanhCong = false;
+                edu.process.open({
+                    title: "Tạo dữ liệu chi tiết khối lượng",
+                    subTitles: [
+                        "Kế hoạch: " + ($("#dropSearch_KeHoach option:selected").text() || ""),
+                        "Xác định dữ liệu: " + (strCach || "(mặc định)")
+                    ],
+                    items: arrItem,
+                    unit: "lớp học phần",
+                    columns: [
+                        { header: "Mã học phần", render: function (r) { return v(r.DAOTAO_HOCPHAN_MA); } },
+                        { header: "Lớp học phần", render: function (r) { return v(r.DAOTAO_LOPHOCPHAN_TEN) || r.ID; } },
+                        { header: "Giảng viên", render: function (r) { return v(r.GIANGVIEN); } }
+                    ],
+                    request: function (r) {
+                        return {
+                            action: 'TKGG_TinhToan/ThucHienTaoDuLieuGiang',
+                            type: 'POST',
+                            data: {
+                                'action': 'TKGG_TinhToan/ThucHienTaoDuLieuGiang',
+                                'type': 'POST',
+                                'dCachXacDinhDuLieuGiang': dCach,
+                                'strKLGD_DuLieu_Id': r.ID,
+                                'strNguoiThucHien_Id': edu.system.userId
+                            }
+                        };
+                    },
+                    okMessage: "Đã tạo dữ liệu",
+                    concurrency: 3,
+                    fileName: "TaoDuLieuChiTietKL",
+                    onFinish: function (sum) { bThanhCong = sum && sum.ok > 0; },
+                    onClose: function (sum) { if (bThanhCong || (sum && sum.ok > 0)) me.getList_LopHocPhan(); }
+                });
+            }, function () {
+                // máy chủ chưa có processrun.js: chạy kiểu cũ nhưng đã có vòng chờ ngay từ đầu
+                $cho.remove();
+                edu.system.alert('<div id="zoneprocessXXXX"></div>');
+                edu.system.genHTML_Progress("zoneprocessXXXX", arrId.length);
+                for (var i = 0; i < arrId.length; i++) me.save_TaoDuLieu(arrId[i]);
+            });
+        }, 30);   // nhường trình duyệt vẽ vòng chờ trước
+    },
     save_TaoDuLieu: function (strKLGD_DuLieu_Id) {
         var me = this;
         //var obj = me.dtSinhVien.find(e => e.ID === strId);
