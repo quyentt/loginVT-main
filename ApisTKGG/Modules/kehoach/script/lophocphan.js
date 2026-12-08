@@ -156,7 +156,9 @@ LopHocPhan.prototype = {
         
         $("[id$=chkSelectAll_LopHocPhan]").on("click", function () {
             edu.util.checkedAll_BgRow(this, { table_id: "tblLopHocPhan" });
+            me.boChonDongAn();   // [2026-12-08] đang tìm nhanh: không tick các dòng đang bị ẩn
         });
+        me.ganTimNhanh();
         $("[id$=chkSelectAll_LopHocPhanAdd]").on("click", function () {
             edu.util.checkedAll_BgRow(this, { table_id: "tblLopHocPhanAdd" });
             me.demLopHocPhanAdd();
@@ -1375,6 +1377,61 @@ LopHocPhan.prototype = {
         };
     },
 
+    /*------------------------------------------
+    --[2026-12-08] Tìm nhanh trên dữ liệu đang hiển thị (Đông Á): gõ chữ là lọc ngay các dòng của bảng
+    --  - không phân biệt dấu / hoa thường; nhiều từ cách nhau dấu cách = dòng phải chứa đủ các từ
+    --  - chỉ ẩn/hiện dòng, không gọi lại máy chủ; muốn tìm trên nhiều dòng hơn thì tăng "Hiển thị" ở phân trang
+    --  - dòng bị ẩn được bỏ tick để các nút Xác nhận / Khóa / Tính... không chạy nhầm vào dòng không nhìn thấy
+    -------------------------------------------*/
+    boDau: function (s) {
+        return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+    },
+    ganTimNhanh: function () {
+        var me = this;
+        var hen = null;
+        $("#txtTimNhanh_LopHocPhan").off("input.timnhanh keydown.timnhanh")
+            .on("input.timnhanh", function () {
+                clearTimeout(hen);
+                hen = setTimeout(function () { me.locTimNhanh(); }, 150);
+            })
+            .on("keydown.timnhanh", function (e) {
+                if (e.key === "Escape") { $(this).val(""); me.locTimNhanh(); }
+                if (e.key === "Enter") { e.preventDefault(); me.locTimNhanh(); }
+            });
+        $("#btnXoaTimNhanh_LopHocPhan").off("click.timnhanh").on("click.timnhanh", function () {
+            $("#txtTimNhanh_LopHocPhan").val("").focus();
+            me.locTimNhanh();
+        });
+    },
+    locTimNhanh: function () {
+        var me = this;
+        var $txt = $("#txtTimNhanh_LopHocPhan");
+        if (!$txt.length) return;
+        var arrTu = me.boDau($txt.val()).split(/\s+/).filter(function (x) { return x; });
+        var $rows = $("#tblLopHocPhan tbody tr");
+        var iTong = 0, iKhop = 0;
+        $rows.each(function () {
+            var $tr = $(this);
+            if (!$tr.find("input[id^=checkX]").length) return;   // bỏ qua dòng tổng / dòng "không có dữ liệu"
+            iTong++;
+            var bKhop = true;
+            if (arrTu.length) {
+                var s = me.boDau($tr.text() + " " + $tr.find("input[type=text], select").map(function () { return $(this).val(); }).get().join(" "));
+                for (var i = 0; i < arrTu.length; i++) { if (s.indexOf(arrTu[i]) < 0) { bKhop = false; break; } }
+            }
+            $tr.toggleClass("lhp-an-timnhanh", !bKhop);
+            if (bKhop) iKhop++;
+        });
+        $txt.closest(".lhp-timnhanh").toggleClass("dang-loc", arrTu.length > 0);
+        $("#lblTimNhanh_LopHocPhan").text(arrTu.length ? ("Khớp " + iKhop + "/" + iTong + " dòng đang hiển thị") : "");
+        me.boChonDongAn();
+    },
+    boChonDongAn: function () {
+        $("#tblLopHocPhan tbody tr.lhp-an-timnhanh input[id^=checkX]:checked").each(function () {
+            $(this).prop("checked", false);
+            $(this).closest("tr").removeClass("tr-bg");
+        });
+    },
     getList_LopHocPhan: function () {
         var me = this;
 
@@ -1622,6 +1679,7 @@ LopHocPhan.prototype = {
         data.forEach(e => {
             if (e.TONGSOTIETGIANG != e.TONGSOTIETGIANGXACNHAN || e.TONGSOTIETGIANG != e.TONGSOTIETTKBMO) $("#tblLopHocPhan #" + e.ID).css({backgroundColor: 'yellow'})
         });
+        me.locTimNhanh();   // [2026-12-08] bảng vẽ lại (đổi trang / tìm kiếm) thì áp lại ô tìm nhanh
         if (window.edu && edu.tableView) edu.tableView.refresh("tblLopHocPhan");   // [2026-12-07] áp lại cỡ chữ / ẩn cột / độ rộng (bảng vẽ lại cũng tự áp)
         me.syncScrollBar();
         //edu.system.genHTML_Progress("zoneprocessXXXX1", data.length);

@@ -5,6 +5,17 @@
     }
 
     /* Thanh tiêu đề + chế độ hiển thị + hàng nút thao tác tách gọn, không bị vỡ ở zoom 100% */
+    /* [2026-12-08] Ô tìm nhanh trên dữ liệu đang hiển thị */
+    .aps-lophocphan .lhp-timnhanh { position: relative; display: flex; align-items: center; gap: 8px; margin-left: auto; flex: 0 1 380px; min-width: 240px; }
+    .aps-lophocphan .lhp-timnhanh input { width: 100%; height: 36px; padding: 6px 32px 6px 34px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; color: #0f172a; background: #fff; outline: none; transition: border-color .15s, box-shadow .15s; }
+    .aps-lophocphan .lhp-timnhanh input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
+    .aps-lophocphan .lhp-timnhanh.dang-loc input { border-color: #f59e0b; background: #fffbeb; }
+    .aps-lophocphan .lhp-timnhanh-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 13px; pointer-events: none; }
+    .aps-lophocphan .lhp-timnhanh-xoa { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); display: none; color: #64748b; font-size: 18px; line-height: 1; text-decoration: none !important; }
+    .aps-lophocphan .lhp-timnhanh.dang-loc .lhp-timnhanh-xoa { display: block; }
+    .aps-lophocphan .lhp-timnhanh-xoa:hover { color: #dc2626; }
+    .aps-lophocphan .lhp-timnhanh-dem { position: absolute; right: 0; top: 100%; margin-top: 2px; font-size: 12px; color: #b45309; white-space: nowrap; }
+    #tblLopHocPhan tbody tr.lhp-an-timnhanh { display: none !important; }
     .aps-lophocphan .lhp-header-bar {
         display: flex;
         flex-wrap: wrap;
@@ -231,6 +242,13 @@
                         </h3>
                         <!-- [2026-12-07] Cỡ chữ / mật độ / ẩn hiện cột / kéo độ rộng cột: edu.tableView (Corei/tableview.js) tự vẽ vào đây -->
                         <div id="lhpDisplayHost"></div>
+                        <!-- [2026-12-08] Tìm nhanh: gõ chữ lọc ngay các dòng đang hiển thị (không gọi lại máy chủ) - lophocphan.js ganTimNhanh -->
+                        <div class="lhp-timnhanh" title="Lọc ngay trên các dòng đang hiển thị. Gõ nhiều từ cách nhau bằng dấu cách = phải khớp tất cả; không phân biệt dấu, hoa thường. Esc để xóa.">
+                            <i class="fa-solid fa-magnifying-glass lhp-timnhanh-icon"></i>
+                            <input type="text" id="txtTimNhanh_LopHocPhan" autocomplete="off" placeholder="Tìm nhanh trên dữ liệu đang hiển thị..." />
+                            <a href="javascript:void(0);" id="btnXoaTimNhanh_LopHocPhan" class="lhp-timnhanh-xoa" title="Xóa (Esc)">&times;</a>
+                            <span id="lblTimNhanh_LopHocPhan" class="lhp-timnhanh-dem"></span>
+                        </div>
                     </div>
                     <div class="lhp-action-bar">
                         <a id="btnLopHocPhan" class="btn btn-default"><i class="fa fa-trash"></i> Xóa</a>
@@ -866,7 +884,7 @@
 <!-- page script -->
 <!-- [2026-12-02] Xuất Excel dùng bộ xuất chung edu.exporter (Corei/exportexcel.js) - bỏ nạp thư viện XLSX từ CDN -->
 <script src="modules/kehoach/script/xacnhankq.js?v=1.0.0.1"></script>
-<script src="modules/kehoach/script/lophocphan.js?v=1.0.0.16"></script>
+<script src="modules/kehoach/script/lophocphan.js?v=1.0.0.17"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['LopHocPhan'] = new LopHocPhan();
