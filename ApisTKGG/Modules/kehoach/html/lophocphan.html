@@ -149,6 +149,11 @@
     #tblLopHocPhan thead tr#zonePhanLoai th { min-width: 96px; max-width: 150px; text-align: center; }
     #tblLopHocPhan thead tr:first-child th:last-child,    #tblLopHocPhan tbody td:last-child,    #tblLopHocPhan tfoot td:last-child    { min-width: 38px;  text-align: center; } /* Checkbox */
 
+    /* [2026-12-09] Chế độ xem Theo lớp / Theo GV - Lớp */
+    #main-content-wrapper .lhp-btn-gvlop { width: 100% !important; background: #fff; color: #1d4ed8; border: 1px solid #1d4ed8; font-weight: 600; }
+    #main-content-wrapper .lhp-btn-gvlop:hover, #main-content-wrapper .lhp-btn-gvlop.active { background: #1d4ed8; color: #fff; }
+    #main-content-wrapper .lhp-chedo { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #e2e8f0; color: #334155; vertical-align: middle; }
+    #main-content-wrapper .lhp-chedo.lhp-chedo-gv { background: #dbeafe; color: #1d4ed8; }
 </style>
 <section class="content aps-TKGG">
     <div class="row aps-lophocphan">
@@ -220,6 +225,12 @@
                                     <i class="fa fa-search"></i> <span class="lang" key="">Tìm kiếm</span>
                                 </a>
                             </div>
+                            <!-- [2026-12-09] Đông Á: view theo Giảng viên - Lớp (PKG_KLGV_V2_KEHOACH.LayDSKLGD_DuLieu_GiangVien) - lophocphan.js datCheDoXem -->
+                            <div class="col-sm-3 item-search">
+                                <a id="btnSearch_GVLop" class="btn btn-default btn-search lhp-btn-gvlop" title="Tìm kiếm và hiển thị mỗi dòng là 1 giảng viên của 1 lớp học phần; Xuất Excel xuất theo view này">
+                                    <i class="fa-solid fa-chalkboard-user"></i> <span>Tìm kiếm theo GV - Lớp</span>
+                                </a>
+                            </div>
                             <div class="col-sm-3 item-search">
                                 <div class="dropdown" id="zonebtnBaoCao_LopHocPhan">
                                 </div>
@@ -239,6 +250,7 @@
                             <span class="badge bg-light-blue">
                                 <span id="lblLopHocPhan_Tong"></span>
                             </span>
+                            <span id="lblCheDoXem_LopHocPhan" class="lhp-chedo">Theo lớp</span>
                         </h3>
                         <!-- [2026-12-07] Cỡ chữ / mật độ / ẩn hiện cột / kéo độ rộng cột: edu.tableView (Corei/tableview.js) tự vẽ vào đây -->
                         <div id="lhpDisplayHost"></div>
@@ -958,7 +970,7 @@
 <!-- page script -->
 <!-- [2026-12-02] Xuất Excel dùng bộ xuất chung edu.exporter (Corei/exportexcel.js) - bỏ nạp thư viện XLSX từ CDN -->
 <script src="modules/kehoach/script/xacnhankq.js?v=1.0.0.1"></script>
-<script src="modules/kehoach/script/lophocphan.js?v=1.0.0.19"></script>
+<script src="modules/kehoach/script/lophocphan.js?v=1.0.0.20"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['LopHocPhan'] = new LopHocPhan();

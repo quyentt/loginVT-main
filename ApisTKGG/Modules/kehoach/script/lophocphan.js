@@ -148,6 +148,13 @@ LopHocPhan.prototype = {
             me.getList_LopHocPhan();
         });
         $("#btnSearch").click(function (e) {
+            me.datCheDoXem("LOP");
+            me.getList_LopHocPhan();
+        });
+        // [2026-12-09] Đông Á: view theo Giảng viên - Lớp (mỗi dòng = 1 GV của 1 lớp) — PKG_KLGV_V2_KEHOACH.LayDSKLGD_DuLieu_GiangVien,
+        // cùng tham số + cột như LayDSKLGD_DuLieu nên dùng chung bảng, phân trang, Xuất Excel
+        $("#btnSearch_GVLop").click(function (e) {
+            me.datCheDoXem("GVLOP");
             me.getList_LopHocPhan();
         });
         $("#btnSearchAdd").click(function (e) {
@@ -1252,11 +1259,28 @@ LopHocPhan.prototype = {
             }, false, false, false, null);
         });
     },
+    /*------------------------------------------
+    --[2026-12-09] Chế độ xem danh sách: LOP = theo lớp (LayDSKLGD_DuLieu), GVLOP = theo giảng viên - lớp (LayDSKLGD_DuLieu_GiangVien)
+    -------------------------------------------*/
+    cheDoXem: "LOP",
+    datCheDoXem: function (strCheDo) {
+        var me = this;
+        me.cheDoXem = strCheDo === "GVLOP" ? "GVLOP" : "LOP";
+        var bGV = me.cheDoXem === "GVLOP";
+        $("#lblCheDoXem_LopHocPhan").text(bGV ? "Theo giảng viên - lớp" : "Theo lớp").toggleClass("lhp-chedo-gv", bGV);
+        $("#btnSearch_GVLop").toggleClass("active", bGV);
+        $("#btnSearch").toggleClass("active", !bGV);
+    },
+    _apiDanhSach: function () {
+        return this.cheDoXem === "GVLOP"
+            ? { action: 'NS_KLGD_KeHoach_MH/DSA4BRIKDQYFHgU0DSgkNB4GKCAvJhcoJC8P', func: 'pkg_klgv_v2_kehoach.LayDSKLGD_DuLieu_GiangVien' }
+            : { action: 'NS_KLGD_KeHoach_MH/DSA4BRIKDQYFHgU0DSgkNAPP', func: 'pkg_klgv_v2_kehoach.LayDSKLGD_DuLieu' };
+    },
     _layTatCa_LopHocPhan: function () {
         var me = this;
         return me._goiXuat({
-            'action': 'NS_KLGD_KeHoach_MH/DSA4BRIKDQYFHgU0DSgkNAPP',
-            'func': 'pkg_klgv_v2_kehoach.LayDSKLGD_DuLieu',
+            'action': me._apiDanhSach().action,
+            'func': me._apiDanhSach().func,
             'iM': edu.system.iM,
             'strTKB_HinhThucHoc_Id': edu.util.getValById('dropSearch_HinhThucHoc'),
             'strTuKhoa': edu.util.getValById('txtAAAA'),
@@ -1375,10 +1399,10 @@ LopHocPhan.prototype = {
             filters.push({ label: "Phân loại: " + v(pl.TEN), get: function (e) { return (e._PhanLoai && e._PhanLoai[pl.ID]) || "(chưa xác định)"; } });
         });
         return {
-            fileName: "LopHocPhan_XacDinhPhamVi",
-            name: "Lớp học phần",
-            title: "DANH SÁCH LỚP HỌC PHẦN - XÁC ĐỊNH PHẠM VI DỮ LIỆU TÍNH KHỐI LƯỢNG",
-            subTitles: arrDK.concat(["Tổng: " + data.length.toLocaleString("vi-VN") + " lớp" + (nLech ? " · " + nLech.toLocaleString("vi-VN") + " lớp lệch số tiết (cột Lệch số tiết)" : "")]),
+            fileName: me.cheDoXem === "GVLOP" ? "GiangVien_LopHocPhan_XacDinhPhamVi" : "LopHocPhan_XacDinhPhamVi",
+            name: me.cheDoXem === "GVLOP" ? "Giảng viên - Lớp" : "Lớp học phần",
+            title: me.cheDoXem === "GVLOP" ? "DANH SÁCH GIẢNG VIÊN - LỚP HỌC PHẦN - XÁC ĐỊNH PHẠM VI DỮ LIỆU TÍNH KHỐI LƯỢNG" : "DANH SÁCH LỚP HỌC PHẦN - XÁC ĐỊNH PHẠM VI DỮ LIỆU TÍNH KHỐI LƯỢNG",
+            subTitles: arrDK.concat(["Tổng: " + data.length.toLocaleString("vi-VN") + (me.cheDoXem === "GVLOP" ? " dòng giảng viên - lớp" : " lớp") + (nLech ? " · " + nLech.toLocaleString("vi-VN") + " lớp lệch số tiết (cột Lệch số tiết)" : "")]),
             columns: cols,
             filters: filters,
             data: data
@@ -1445,8 +1469,8 @@ LopHocPhan.prototype = {
 
         //--Edit
         var obj_save = {
-            'action': 'NS_KLGD_KeHoach_MH/DSA4BRIKDQYFHgU0DSgkNAPP',
-            'func': 'pkg_klgv_v2_kehoach.LayDSKLGD_DuLieu',
+            'action': me._apiDanhSach().action,
+            'func': me._apiDanhSach().func,
             'iM': edu.system.iM,
             'strTKB_HinhThucHoc_Id': edu.util.getValById('dropSearch_HinhThucHoc'),
             'strTuKhoa': edu.util.getValById('txtAAAA'),
