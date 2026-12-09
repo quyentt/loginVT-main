@@ -222,7 +222,7 @@ SoLienLac.prototype = {
             if (n !== null && me.soTG(e.HOCKY) !== null && arrNam.indexOf(n) < 0) arrNam.push(n);
         });
         arrNam.sort(function (a, b) { return b - a; });
-        var data = arrNam.map(function (n) { return { ID: String(n), TEN: n + "-" + (n + 1) }; });
+        var data = arrNam.map(function (n) { return { ID: String(n), TEN: n + "_" + (n + 1) }; });
         var bChuaChon = !$("#dropSearch_NamHoc").val();
         me.genCombo(data, "dropSearch_NamHoc", "TEN", "Chọn năm học");
         if (bChuaChon) {
