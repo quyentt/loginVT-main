@@ -7,7 +7,7 @@ var GSThi = GSThi || {};
 
 // Nap CSS dung chung (the <link> trong fragment khong duoc framework them tien to thu muc ung dung)
 (function () {
-    var v = '1.0.1.16';
+    var v = '1.0.1.18';
     if (document.getElementById('gsThiCss_' + v.replace(/\./g, ''))) return;
     $('link[id^="gsThiCss_"]').remove();
     $('<link rel="stylesheet" id="gsThiCss_' + v.replace(/\./g, '') + '" href="ApisGiamSatThi/modules/giamsat/css/giamsat.css?v=' + v + '" />').appendTo('head');
@@ -35,7 +35,22 @@ GSThi.A = {
     Them_Thi_GiamSat_KhaoSat_SV: 'TP_GiamSatThi_MH/FSkkLB4VKSgeBiggLBIgNR4KKSAuEiA1HhIX',
     Xoa_Thi_GiamSat_KhaoSat_SV: 'TP_GiamSatThi_MH/GS4gHhUpKB4GKCAsEiA1HgopIC4SIDUeEhcP',
     TraLoi_KhaoSat_CauHoi: 'TP_GiamSatThi_MH/FTMgDS4oHgopIC4SIDUeAiA0CS4o',
-    HoanThanh_KhaoSat: 'TP_GiamSatThi_MH/CS4gLxUpIC8pHgopIC4SIDUP'
+    HoanThanh_KhaoSat: 'TP_GiamSatThi_MH/CS4gLxUpIC8pHgopIC4SIDUP',
+    LayDSMauKhaoSat: 'TP_GiamSatThi_MH/DSA4BRIMIDQKKSAuEiA1',
+    LayDSCauHoi_KS_Mau: 'TP_GiamSatThi_MH/DSA4BRICIDQJLigeChIeDCA0',
+    LayDSKetQuaKhaoSat: 'TP_GiamSatThi_MH/DSA4BRIKJDUQNCAKKSAuEiA1',
+    LayChiTietPhieuKhaoSat: 'TP_GiamSatThi_MH/DSA4AikoFSgkNREpKCQ0CikgLhIgNQPP',
+    LayBaoCaoKhaoSat: 'TP_GiamSatThi_MH/DSA4AyAuAiAuCikgLhIgNQPP',
+    LayCauHinhKhaoSat: 'TP_GiamSatThi_MH/DSA4AiA0CSgvKQopIC4SIDUP',
+    Them_Thi_GiamSat_KS_Mau: 'TP_GiamSatThi_MH/FSkkLB4VKSgeBiggLBIgNR4KEh4MIDQP',
+    Sua_Thi_GiamSat_KS_Mau: 'TP_GiamSatThi_MH/EjQgHhUpKB4GKCAsEiA1HgoSHgwgNAPP',
+    Xoa_Thi_GiamSat_KS_Mau: 'TP_GiamSatThi_MH/GS4gHhUpKB4GKCAsEiA1HgoSHgwgNAPP',
+    Gan_Thi_GiamSat_KS_Mau_DotThi: 'TP_GiamSatThi_MH/BiAvHhUpKB4GKCAsEiA1HgoSHgwgNB4FLjUVKSgP',
+    Them_Thi_GiamSat_KS_CauHoi: 'TP_GiamSatThi_MH/FSkkLB4VKSgeBiggLBIgNR4KEh4CIDQJLigP',
+    Sua_Thi_GiamSat_KS_CauHoi: 'TP_GiamSatThi_MH/EjQgHhUpKB4GKCAsEiA1HgoSHgIgNAkuKAPP',
+    DoiThuTu_Thi_GiamSat_KS_CauHoi: 'TP_GiamSatThi_MH/BS4oFSk0FTQeFSkoHgYoICwSIDUeChIeAiA0CS4o',
+    Xoa_Thi_GiamSat_KS_CauHoi: 'TP_GiamSatThi_MH/GS4gHhUpKB4GKCAsEiA1HgoSHgIgNAkuKAPP',
+    Luu_CauHinhKhaoSat: 'TP_GiamSatThi_MH/DTQ0HgIgNAkoLykKKSAuEiA1'
 };
 
 /*------------------------------------------
@@ -94,9 +109,19 @@ GSThi.loi = function (s) {
         'Vi pham nay da duoc ghi': 'Vi phạm này đã được ghi.',
         'Sinh vien da tra loi khao sat, khong xoa duoc': 'Sinh viên đã trả lời khảo sát, không xóa được.',
         'Vui long chon ngay thi hoac phong thi': 'Vui lòng chọn ngày thi hoặc phòng thi.',
-        'Vui long chon dot thi hoac tu ngay': 'Vui lòng chọn đợt thi hoặc từ ngày.'
+        'Vui long chon dot thi hoac tu ngay': 'Vui lòng chọn đợt thi hoặc từ ngày.',
+        'Vui long nhap ten mau phieu': 'Vui lòng nhập tên mẫu phiếu.',
+        'Vui long nhap noi dung cau hoi': 'Vui lòng nhập nội dung câu hỏi.',
+        'Loai cau hoi khong HOP LE': 'Loại câu hỏi không hợp lệ.',
+        'Mau phieu khong ton tai': 'Mẫu phiếu không tồn tại.',
+        'Du lieu khong ton tai': 'Dữ liệu không tồn tại (có thể đã bị xóa).'
     };
-    return map[s] || s;
+    if (map[s]) return map[s];
+    var m = /^Mau da dung cho (\d+) phieu khao sat/.exec(s || '');
+    if (m) return 'Mẫu đã dùng cho ' + m[1] + ' phiếu khảo sát nên không xóa được — hãy chuyển sang "Ngừng dùng".';
+    m = /^Cau hoi da co (\d+) cau tra loi, khong doi loai/.exec(s || '');
+    if (m) return 'Câu hỏi đã có ' + m[1] + ' câu trả lời nên không đổi loại câu hỏi được (vẫn sửa được nội dung).';
+    return s;
 };
 
 GSThi.esc = function (s) {
@@ -343,3 +368,31 @@ GSThi.ganMenu = function (strNut_Id, strMenu_Id, fnChon) {
     $(document).off("click.gsm").on("click.gsm", function () { $(".gs-menu.mo").removeClass("mo"); });
     $(document).off("keydown.gsm").on("keydown.gsm", function (e) { if (e.key === "Escape") $(".gs-menu.mo").removeClass("mo"); });
 };
+
+/*------------------------------------------
+--Discription: Van ban A4 trong iframe -> in / luu PDF, tai Word (dung chung bien ban, bao cao)
+-------------------------------------------*/
+GSThi.inIframe = function (strIframe_Id, strTenFile) {
+    var f = document.getElementById(strIframe_Id);
+    if (!f || !f.contentWindow) return;
+    var doc = f.contentWindow.document, cu = doc.title;
+    doc.title = strTenFile || cu;
+    f.contentWindow.focus();
+    f.contentWindow.print();
+    setTimeout(function () { doc.title = cu; }, 1000);
+};
+
+GSThi.taiWord = function (strHtml, strTenFile) {
+    if (!strHtml) return;
+    var html = strHtml.replace('<html>', '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">')
+        .replace(/<style id="gs-xem">[\s\S]*?<\/style>/, '');
+    var blob = new Blob(['﻿', html], { type: 'application/msword' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (strTenFile || 'VanBan') + '.doc';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+};
+
+GSThi.tenFile = function (s) { return String(s || '').replace(/[\\/:*?"<>|\s()]+/g, '_'); };

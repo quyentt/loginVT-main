@@ -353,3 +353,62 @@
 .gs-modal .gs-ptab button:focus-visible { outline: 2px solid #2457d6; outline-offset: 1px; }
 .gs-modal .gs-ks-goiy { background: #f2f6ff; border: 1px solid #dbe5fb; color: #1e3a8a; border-radius: 10px; padding: 9px 12px; font-size: 13px; line-height: 1.5; margin-bottom: 12px; }
 @media (max-width: 640px) { .gs-modal .gs-ptab button { font-size: 13px; padding: 8px 6px; } .gs-modal .gs-ptab-so { display: none; } }
+
+/* ===== Trang Khao sat: the trang, mau phieu, mau bao cao ===== */
+.gs-trang .gs-ttab { display: flex; gap: 6px; background: #e9edf3; border-radius: 14px; padding: 5px; margin-bottom: 16px; flex-wrap: wrap; }
+.gs-trang .gs-ttab button { flex: 1 1 180px; border: 0; background: transparent; color: #4b5563; font-weight: 600; font-size: 14px; padding: 10px 14px; border-radius: 10px; cursor: pointer; display: inline-flex; gap: 9px; align-items: center; justify-content: center; min-height: 44px; }
+.gs-trang .gs-ttab button i { font-size: 15px; }
+.gs-trang .gs-ttab button.on { background: #fff; color: #1e40af; box-shadow: 0 1px 3px rgba(16,24,40,.12); }
+.gs-trang .gs-ttab button:focus-visible { outline: 2px solid #2457d6; outline-offset: 1px; }
+.gs-trang .gs-ttab-so { width: 22px; height: 22px; border-radius: 50%; background: rgba(0,0,0,.06); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+.gs-trang .gs-ttab button.on .gs-ttab-so { background: #2457d6; color: #fff; }
+.gs-trang .gs-luong { background: #f2f6ff; border: 1px solid #dbe5fb; color: #1e3a8a; border-radius: 12px; padding: 10px 14px; font-size: 13px; line-height: 1.55; margin-bottom: 16px; display: flex; gap: 10px; align-items: flex-start; }
+.gs-trang .gs-luong i { margin-top: 3px; }
+.gs-trang .gs-2cot { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; }
+.gs-trang .gs-2cot.rong-trai { grid-template-columns: 400px minmax(0, 1fr); }
+@media (max-width: 1100px) { .gs-trang .gs-2cot, .gs-trang .gs-2cot.rong-trai { grid-template-columns: 1fr; } }
+.gs-trang .gs-mau-ds { display: flex; flex-direction: column; gap: 8px; }
+.gs-trang .gs-mau-the { border: 1.5px solid #e4e8ef; border-radius: 12px; padding: 11px 13px; background: #fff; cursor: pointer; text-align: left; width: 100%; transition: border-color .15s, background .15s; }
+.gs-trang .gs-mau-the:hover { border-color: #b9c8ee; }
+.gs-trang .gs-mau-the.on { border-color: #2457d6; background: #f5f8ff; }
+.gs-trang .gs-mau-the b { display: block; color: #1f2937; font-size: 14px; }
+.gs-trang .gs-mau-the small { display: block; color: #6b7280; font-size: 12px; margin-top: 3px; }
+.gs-trang .gs-mau-the .gs-nhan { margin-top: 6px; margin-right: 4px; }
+.gs-trang .gs-ch { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: start; border: 1px solid #e4e8ef; border-radius: 12px; padding: 11px 12px; background: #fff; margin-bottom: 8px; }
+.gs-trang .gs-ch-so { width: 30px; height: 30px; border-radius: 50%; background: #eaf0fd; color: #2457d6; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+.gs-trang .gs-ch-nd { color: #1f2937; font-weight: 600; font-size: 14px; line-height: 1.45; }
+.gs-trang .gs-ch-phu { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.gs-trang .gs-ch-xem { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+.gs-trang .gs-ch-xem span { border: 1px solid #d5dbe5; border-radius: 8px; padding: 3px 10px; font-size: 12.5px; color: #6b7280; background: #fafbfd; }
+.gs-trang .gs-ch-xem .gs-ch-tl { width: 100%; height: 34px; border-style: dashed; }
+.gs-trang .gs-ch-nut { display: flex; gap: 4px; }
+.gs-trang .gs-ch-nut .gs-nut { width: 34px; padding: 0; justify-content: center; }
+.gs-trang .gs-ch-nut .gs-nut:disabled { opacity: .35; }
+.gs-trang .gs-chk { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #374151; font-size: 13.5px; cursor: pointer; margin: 0; }
+.gs-trang .gs-chk input, .gs-modal .gs-chk input { width: 17px; height: 17px; accent-color: #2457d6; margin: 0; }
+.gs-trang .gs-luoi2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+.gs-trang .gs-luoi2 .gs-o-day { grid-column: 1 / -1; }
+.gs-trang .gs-nhom-ten { font-size: 12px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .4px; margin: 16px 0 10px; padding-top: 12px; border-top: 1px dashed #e4e8ef; }
+.gs-trang .gs-nhom-ten:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.gs-trang .gs-bc-xem { background: #e5e7eb; border-radius: 12px; padding: 14px; }
+.gs-trang .gs-bc-xem iframe { display: block; width: 100%; height: calc(100vh - 260px); min-height: 560px; border: 0; background: transparent; }
+.gs-trang .gs-o-ghichu { font-size: 12px; color: #6b7280; margin-top: 5px; }
+.gs-trang .gs-o-ghichu code { background: #f1f3f6; border-radius: 4px; padding: 0 4px; color: #1e40af; }
+.gs-trang .select2-container--default .select2-selection--multiple { min-height: 42px; border: 1px solid #d5dbe5; border-radius: 10px; }
+.gs-modal .gs-loai { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.gs-modal .gs-loai label { margin: 0; border: 1.5px solid #dfe4ec; border-radius: 10px; padding: 10px 12px; cursor: pointer; background: #fff; font-weight: 600; color: #374151; display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; line-height: 1.35; }
+.gs-modal .gs-loai label small { display: block; font-weight: 400; color: #6b7280; font-size: 12px; margin-top: 2px; }
+.gs-modal .gs-loai label.on { border-color: #2457d6; background: #f5f8ff; color: #1e40af; }
+.gs-modal .gs-loai input { margin-top: 3px; accent-color: #2457d6; }
+@media (max-width: 640px) { .gs-modal .gs-loai { grid-template-columns: 1fr; } }
+.gs-modal .gs-pq { border: 1px solid #e4e8ef; border-radius: 12px; padding: 11px 13px; background: #fff; margin-bottom: 8px; }
+.gs-modal .gs-pq.bt { border-color: #f2c4c4; background: #fffafa; }
+.gs-modal .gs-pq-nd { font-weight: 600; color: #1f2937; font-size: 14px; }
+.gs-modal .gs-pq-tl { margin-top: 7px; font-size: 13.5px; color: #374151; }
+.gs-modal .gs-diem { display: inline-flex; gap: 4px; }
+.gs-modal .gs-diem span { width: 28px; height: 28px; border-radius: 8px; border: 1px solid #d5dbe5; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; color: #9aa3af; }
+.gs-modal .gs-diem span.on { background: #2457d6; border-color: #2457d6; color: #fff; }
+.gs-modal .gs-ykien { background: #f7f9fc; border-left: 3px solid #2457d6; border-radius: 6px; padding: 7px 10px; white-space: pre-wrap; }
+.gs-modal .gs-chk { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #374151; font-size: 13.5px; cursor: pointer; margin: 0; }
+.gs-trang label.gs-chk, .gs-modal label.gs-chk { display: inline-flex !important; align-items: flex-start; gap: 8px; line-height: 1.4; margin: 0; }
+.gs-trang label.gs-chk input, .gs-modal label.gs-chk input { flex: 0 0 17px; width: 17px !important; height: 17px !important; min-height: 0 !important; padding: 0 !important; margin: 1px 0 0 !important; float: none; position: static; }
