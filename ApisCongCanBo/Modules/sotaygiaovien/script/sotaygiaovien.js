@@ -1,7 +1,9 @@
 /*----------------------------------------------
 --Màn: Sổ tay giáo viên (Sổ tay nhà giáo - Mẫu 10, QĐ 961/QĐ-CĐCKNN) — Cổng cán bộ
 --Date of created: 09/12/2026
---Note: Chỉ hiện các lớp học phần giáo viên đang đăng nhập được xếp lịch / phân công giảng dạy trong TKB.
+--Note: Bộ lọc giống Sổ lên lớp (Hệ → Khóa → Ngành → Lớp, Năm học → Học kỳ → Đợt, Học phần), lấy toàn bộ, không theo quyền;
+--      Lớp học phần lấy theo lớp + đợt + học phần (AICREATE_TH_THONGTIN.LayDSLopHocPhan); nhà giáo = GV được phân công lớp HP.
+--      (09/12/2026 bản đầu chỉ lấy lớp HP của GV đăng nhập — tạm bỏ theo yêu cầu.)
 --      Dữ liệu: SinhVienAPI SV_AICreate_SoTayGV_MH (package chỉ đọc AICREATE_STGV_THONGTIN).
 --      Kế thừa tiện ích của SoLienLac (modules/solienlac/script/solienlac.js): bộ lọc năm học → học kỳ → đợt,
 --      in / xuất Excel / xuất PDF trang sổ, esc, so, chip...
@@ -10,7 +12,8 @@
 function SoTayGV() { };
 SoTayGV.prototype = $.extend(Object.create(SoLienLac.prototype), {
     dtThoiGian: [],
-    dtLHP: [],
+    dtLopHP: [],
+    dtHocPhanLop: [],
     dtTT: null,
     dtNhaGiao: [],
     iLanTai: 0,
@@ -19,27 +22,20 @@ SoTayGV.prototype = $.extend(Object.create(SoLienLac.prototype), {
     SODONG_ND: 57,
 
     ACT2: {
-        LOPHP: ["SV_AICreate_SoTayGV_MH/DSA4BRINLjEJLiIRKSAvHgYoIC8mFygkLwPP", "AICREATE_STGV_THONGTIN.LayDSLopHocPhan_GiangVien"],
         THONGTIN: ["SV_AICreate_SoTayGV_MH/DSA4FRUNLjEJLiIRKSAv", "AICREATE_STGV_THONGTIN.LayTTLopHocPhan"],
         THEODOI: ["SV_AICreate_SoTayGV_MH/DSA4FRUVKSQuBS4oCS4iFSAx", "AICREATE_STGV_THONGTIN.LayTTTheoDoiHocTap"],
         NOIDUNG: ["SV_AICreate_SoTayGV_MH/DSA4BRIPLigFNC8mBiggLyYFIDgP", "AICREATE_STGV_THONGTIN.LayDSNoiDungGiangDay"],
         BANGDIEM: ["SV_AICreate_SoTayGV_MH/DSA4FRUDIC8mBSgkLAPP", "AICREATE_STGV_THONGTIN.LayTTBangDiem"]
     },
 
+    // Dùng nguyên init của Sổ lên lớp: gắn bộ lọc + nút In/PDF/Excel; các bước tải dữ liệu ghi đè bên dưới
     init: function () {
-        var me = this;
-        $("#dropSearch_NamHoc, #dropSearch_KyHoc, #dropSearch_HocKy, #dropSearch_LopHocPhan").each(function () {
-            if ($.fn.select2 && !$(this).hasClass("select2-hidden-accessible")) $(this).select2({ dropdownParent: $(document.body), width: "100%" });
-        });
-        $("#dropSearch_NamHoc").on("change", function () { me.genKyHoc(); });
-        $("#dropSearch_KyHoc").on("change", function () { me.genDot(); });
-        $("#dropSearch_HocKy").on("change", function () { me.taiTheoLop(); });
-        $("#dropSearch_LopHocPhan").on("change", function () { me.taiLop(); });
-        $(".aps-solenlop").on("click", "[id^='btnIn_']", function (e) { e.preventDefault(); me.inTab($(this).closest(".tab-pane")); });
-        $(".aps-solenlop").on("click", "[id^='btnPdf_']", function (e) { e.preventDefault(); me.xuatPdfTab($(this).closest(".tab-pane"), $(this)); });
-        $(".aps-solenlop").on("click", "[id^='btnExcel_']", function (e) { e.preventDefault(); me.xuatExcelTab($(this).closest(".tab-pane")); });
-        me.veMau("Chọn năm học, học kỳ và lớp học phần được phân công để xem sổ tay.");
-        me.getList_ThoiGianDaoTao();
+        SoLienLac.prototype.init.call(this);
+    },
+    // Thay "xóa dữ liệu" của Sổ lên lớp: vẽ mẫu trống của sổ tay
+    xoaDuLieu: function (strMsg) {
+        if (/sổ lên lớp/i.test(strMsg || "")) strMsg = "Chọn lớp, đợt và lớp học phần để xem sổ tay nhà giáo.";
+        this.veMau(strMsg);
     },
     // genCombo (kế thừa) gọi hienThongTin; màn này hiển thị theo lớp học phần nên không cần
     hienThongTin: function () { },
@@ -52,35 +48,62 @@ SoTayGV.prototype = $.extend(Object.create(SoLienLac.prototype), {
     goi2: function (act, thamSo) {
         return SoLienLac.prototype.goi.call(this, act, $.extend({
             strTKB_LopMonHoc_Id: edu.util.getValById("dropSearch_LopHocPhan"),
-            strNguoiThucHien_Id: edu.system.userId
+            strNguoiThucHien_Id: ""
         }, thamSo));
     },
     lhpChon: function () {
         var strId = edu.util.getValById("dropSearch_LopHocPhan");
-        return this.dtLHP.find(function (e) { return e.ID === strId; }) || null;
+        return (this.dtLopHP || []).find(function (e) { return e.ID === strId; }) || null;
     },
 
     /*------------------------------------------
-    --Đợt đổi (genDot kế thừa gọi taiTheoLop): lấy lớp học phần của giáo viên
+    --Lớp + đợt đổi (gọi từ bộ lọc kế thừa): học phần của lớp trong đợt, rồi danh sách lớp học phần
     -------------------------------------------*/
     taiTheoLop: function () {
         var me = this;
         var iLan = ++me.iLanTai;
-        var strTG = edu.util.getValById("dropSearch_HocKy");
-        if (!strTG) { me.dtLHP = []; me.genCombo([], "dropSearch_LopHocPhan", "TEN", "Chọn lớp học phần"); me.veMau("Chọn đợt để xem các lớp học phần được phân công."); return; }
-        me.goi2(me.ACT2.LOPHP, { strDaoTao_ThoiGianDaoTao_Id: strTG }).then(function (data) {
+        me.dtHocPhanLop = []; me.dtLopHP = [];
+        me.genCombo([], "dropSearch_LopHocPhan", "MALOP", "Chọn lớp học phần");
+        if (!me.coLopHocKy()) {
+            me.getList_HocPhan();
+            me.veMau("Chọn lớp và đợt để xem các lớp học phần.");
+            return;
+        }
+        me.veMau("Đang tải danh sách lớp học phần...");
+        me.goi(me.ACT.HOCPHAN, {}).then(function (d) {
             if (iLan !== me.iLanTai) return;
-            me.dtLHP = (data || []).map(function (e) {
-                e.TEN = (e.MALOP || e.TENLOP || "") + " - " + (e.TENHOCPHAN || "") + (e.LOPQUANLY ? " (" + e.LOPQUANLY + ")" : "");
-                return e;
+            me.dtHocPhanLop = d || [];
+            me.getList_HocPhan();
+            me.taiTheoHocPhan();
+        }).catch(function () {
+            if (iLan !== me.iLanTai) return;
+            me.getList_HocPhan();
+            me.taiTheoHocPhan();
+        });
+    },
+    // Học phần đổi: lớp học phần của lớp trong đợt (lọc theo học phần nếu chọn)
+    taiTheoHocPhan: function () {
+        var me = this;
+        if (!me.coLopHocKy()) return;
+        var iLan = ++me.iLanTai;
+        me.goi(me.ACT.LOPHP, { strDaoTao_HocPhan_Id: edu.util.getValById("dropSearch_HocPhan") }).then(function (d) {
+            if (iLan !== me.iLanTai) return;
+            me.dtLopHP = d || [];
+            me.genCombo(me.dtLopHP, "dropSearch_LopHocPhan", "MALOP", me.dtLopHP.length ? "Chọn lớp học phần (" + me.dtLopHP.length + ")" : "Không có lớp học phần", function (nRow, e) {
+                return e.MALOP + " - " + (e.TENHOCPHAN || "") + " (" + (e.SOSINHVIEN || 0) + " SV)";
             });
-            me.genCombo(me.dtLHP, "dropSearch_LopHocPhan", "TEN", me.dtLHP.length ? "Chọn lớp học phần" : "Không có lớp học phần được phân công");
-            if (!edu.util.getValById("dropSearch_LopHocPhan") && me.dtLHP.length === 1) $("#dropSearch_LopHocPhan").val(me.dtLHP[0].ID).trigger("change.select2");
+            if (!edu.util.getValById("dropSearch_LopHocPhan") && me.dtLopHP.length === 1) $("#dropSearch_LopHocPhan").val(me.dtLopHP[0].ID).trigger("change.select2");
             me.taiLop();
         }).catch(function (e) {
             if (iLan !== me.iLanTai) return;
+            me.dtLopHP = [];
+            me.genCombo([], "dropSearch_LopHocPhan", "MALOP", "Chọn lớp học phần");
             me.veMau("Không lấy được lớp học phần: " + e.message);
         });
+    },
+    // Lớp học phần đổi (init kế thừa gọi taiTheoDoi)
+    taiTheoDoi: function () {
+        this.taiLop();
     },
 
     // Chọn lớp học phần: tải 4 phần song song; phần nào lỗi thì để mẫu trống kèm thông báo
@@ -88,7 +111,7 @@ SoTayGV.prototype = $.extend(Object.create(SoLienLac.prototype), {
         var me = this;
         var iLan = ++me.iLanTai;
         if (!edu.util.getValById("dropSearch_LopHocPhan")) {
-            me.veMau(me.dtLHP.length ? "Chọn lớp học phần để xem sổ tay." : "Không có lớp học phần được phân công trong đợt này.");
+            me.veMau((me.dtLopHP || []).length ? "Chọn lớp học phần để xem sổ tay." : "Chọn lớp, đợt để xem các lớp học phần.");
             return;
         }
         me.veMau("");
@@ -127,7 +150,7 @@ SoTayGV.prototype = $.extend(Object.create(SoLienLac.prototype), {
 
     hienTT: function () {
         var me = this, b = me.dtTT || {}, aL = me.lhpChon() || {};
-        var strGV = b.GIAOVIEN || "", strHP = b.TENHOCPHAN || aL.TENHOCPHAN || "", strLop = b.LOP || aL.LOPQUANLY || "";
+        var strGV = b.GIAOVIEN || "", strHP = b.TENHOCPHAN || aL.TENHOCPHAN || "", strLop = b.LOP || me.textCombo("dropSearch_Lop");
         $("#lblBia_GiaoVien").html(me.esc(strGV));
         $("#lblBia_HocPhan, #lblTT_HocPhan").html(me.esc(strHP));
         $("#lblBia_TrinhDo, #lblTT_TrinhDo").html(me.esc(b.TRINHDO));

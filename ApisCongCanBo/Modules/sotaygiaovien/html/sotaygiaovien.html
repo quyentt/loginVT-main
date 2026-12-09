@@ -484,11 +484,109 @@
 <a href="#">Sổ điện tử</a><i class="fal fa-angle-right"></i><a href="#">Sổ tay giáo viên</a></p></div>
 <div class="nav-content-right"><a class="d-block text-right" href><i class="fas fa-question-circle"></i></a></div></div></div>
 <div class="box-content aps-solenlop aps-student-list aps-admissions pt-0 pl20 pr20 pb-0">
-<div class="box box-solid box-shadow box-header aps-filter-sv aps-admissions-lable pd0 mb-15 sll-an-khi-in"><div class="box box-solid box-search-ff">
-<div class="tiepnhandauvao-filter-box box-search-main pt-0"><div class="sll-loc-nhan"><i class="fa-duotone fa-solid fa-filter-list"></i><span>Bộ lọc</span></div>
-<div class="left"><div class="item item-select"><div class="label">Năm học</div><div class="form-item d-flex form-add-info flex-grow-1"><div class="input-group no-icon"><i class="fal fa-angle-down"></i><select id="dropSearch_NamHoc" class="form-select select-opt"><option value="">Chọn năm học</option></select></div></div></div><div class="item item-select"><div class="label">Học kỳ</div><div class="form-item d-flex form-add-info flex-grow-1"><div class="input-group no-icon"><i class="fal fa-angle-down"></i><select id="dropSearch_KyHoc" class="form-select select-opt"><option value="">Chọn học kỳ</option></select></div></div></div><div class="item item-select"><div class="label">Đợt</div><div class="form-item d-flex form-add-info flex-grow-1"><div class="input-group no-icon"><i class="fal fa-angle-down"></i><select id="dropSearch_HocKy" class="form-select select-opt"><option value="">Chọn đợt</option></select></div></div></div><div class="item item-select"><div class="label">Lớp học phần (được phân công)</div><div class="form-item d-flex form-add-info flex-grow-1"><div class="input-group no-icon"><i class="fal fa-angle-down"></i><select id="dropSearch_LopHocPhan" class="form-select select-opt"><option value="">Chọn lớp học phần</option></select></div></div></div></div>
-<div class="right d-none"></div></div></div></div>
-<div class="row aps-student-manager-content aps-admissions-content pd0"><div class="col-12 pl0 pr0 mb-20 aps-file-item"><div class="box box-solid box-shadow aps-hs-dauVao pd0">
+<div class="box box-solid box-shadow box-header aps-filter-sv aps-admissions-lable pd0 mb-15 sll-an-khi-in">
+        <div class="box box-solid box-search-ff">
+            <div class="tiepnhandauvao-filter-box box-search-main pt-0">
+                <div class="sll-loc-nhan"><i class="fa-duotone fa-solid fa-filter-list"></i><span>Bộ lọc</span></div>
+                <div class="left">
+                    <div class="item item-select">
+                        <div class="label">Hệ đào tạo</div>
+                        <div class="form-item d-flex form-add-info flex-grow-1">
+                            <div class="input-group no-icon">
+                                <i class="fal fa-angle-down"></i>
+                                <select id="dropSearch_HeDaoTao" class="form-select select-opt">
+                                    <option value="">Chọn hệ đào tạo</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item item-select">
+                        <div class="label">Khóa</div>
+                        <div class="form-item d-flex form-add-info flex-grow-1">
+                            <div class="input-group no-icon">
+                                <i class="fal fa-angle-down"></i>
+                                <select id="dropSearch_KhoaDaoTao" class="form-select select-opt">
+                                    <option value="">Chọn khóa</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item item-select">
+                        <div class="label">Ngành</div>
+                        <div class="form-item d-flex form-add-info flex-grow-1">
+                            <div class="input-group no-icon">
+                                <i class="fal fa-angle-down"></i>
+                                <select id="dropSearch_Nganh" class="form-select select-opt">
+                                    <option value="">Chọn ngành</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item item-select">
+                        <div class="label">Lớp</div>
+                        <div class="form-item d-flex form-add-info flex-grow-1">
+                            <div class="input-group no-icon">
+                                <i class="fal fa-angle-down"></i>
+                                <select id="dropSearch_Lop" class="form-select select-opt">
+                                    <option value="">Chọn lớp</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item item-select">
+                        <div class="label">Năm học</div>
+                        <div class="form-item d-flex form-add-info flex-grow-1">
+                            <div class="input-group no-icon">
+                                <i class="fal fa-angle-down"></i>
+                                <select id="dropSearch_NamHoc" class="form-select select-opt">
+                                    <option value="">Chọn năm học</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item item-select">
+                        <div class="label">Học kỳ</div>
+                        <div class="form-item d-flex form-add-info flex-grow-1">
+                            <div class="input-group no-icon">
+                                <i class="fal fa-angle-down"></i>
+                                <select id="dropSearch_KyHoc" class="form-select select-opt">
+                                    <option value="">Chọn học kỳ</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item item-select">
+                        <div class="label">Đợt</div>
+                        <div class="form-item d-flex form-add-info flex-grow-1">
+                            <div class="input-group no-icon">
+                                <i class="fal fa-angle-down"></i>
+                                <select id="dropSearch_HocKy" class="form-select select-opt">
+                                    <option value="">Chọn đợt</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item item-select">
+                        <div class="label">Học phần</div>
+                        <div class="form-item d-flex form-add-info flex-grow-1">
+                            <div class="input-group no-icon">
+                                <i class="fal fa-angle-down"></i>
+                                <select id="dropSearch_HocPhan" class="form-select select-opt">
+                                    <option value="">Chọn học phần</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item item-select"><div class="label">Lớp học phần</div><div class="form-item d-flex form-add-info flex-grow-1"><div class="input-group no-icon"><i class="fal fa-angle-down"></i><select id="dropSearch_LopHocPhan" class="form-select select-opt"><option value="">Chọn lớp học phần</option></select></div></div></div>
+                </div>
+
+                <div class="right d-none"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ Sổ tay nhà giáo: 8 tab theo Mẫu số 10 ============ -->
+    <div class="row aps-student-manager-content aps-admissions-content pd0"><div class="col-12 pl0 pr0 mb-20 aps-file-item"><div class="box box-solid box-shadow aps-hs-dauVao pd0">
 <div class="hosodauvao-tabs aps-tabs-border pl20 pr20 pb-20 pt10"><ul class="nav nav-tabs sll-an-khi-in" id="tabSoTayGV" role="tablist"><li class="nav-item" role="presentation"><button class="nav-link active" id="tabBia-tab" data-bs-toggle="tab" data-bs-target="#tabBia" type="button" role="tab" aria-controls="tabBia" aria-selected="true"><i class="fa-duotone fa-solid fa-book"></i>Bìa</button></li><li class="nav-item" role="presentation"><button class="nav-link" id="tabThongTin-tab" data-bs-toggle="tab" data-bs-target="#tabThongTin" type="button" role="tab" aria-controls="tabThongTin" aria-selected="false"><i class="fa-duotone fa-solid fa-circle-info"></i>Thông tin lớp học</button></li><li class="nav-item" role="presentation"><button class="nav-link" id="tabTheoDoi-tab" data-bs-toggle="tab" data-bs-target="#tabTheoDoi" type="button" role="tab" aria-controls="tabTheoDoi" aria-selected="false"><i class="fa-duotone fa-solid fa-clipboard-user"></i>Theo dõi ngày học tập</button></li><li class="nav-item" role="presentation"><button class="nav-link" id="tabNoiDung-tab" data-bs-toggle="tab" data-bs-target="#tabNoiDung" type="button" role="tab" aria-controls="tabNoiDung" aria-selected="false"><i class="fa-duotone fa-solid fa-list-check"></i>Nội dung giảng dạy</button></li><li class="nav-item" role="presentation"><button class="nav-link" id="tabBangDiem-tab" data-bs-toggle="tab" data-bs-target="#tabBangDiem" type="button" role="tab" aria-controls="tabBangDiem" aria-selected="false"><i class="fa-duotone fa-solid fa-table-list"></i>Bảng ghi điểm</button></li><li class="nav-item" role="presentation"><button class="nav-link" id="tabCaBiet-tab" data-bs-toggle="tab" data-bs-target="#tabCaBiet" type="button" role="tab" aria-controls="tabCaBiet" aria-selected="false"><i class="fa-duotone fa-solid fa-user-shield"></i>HSSV cá biệt</button></li><li class="nav-item" role="presentation"><button class="nav-link" id="tabTuDanhGia-tab" data-bs-toggle="tab" data-bs-target="#tabTuDanhGia" type="button" role="tab" aria-controls="tabTuDanhGia" aria-selected="false"><i class="fa-duotone fa-solid fa-pen-to-square"></i>Tự đánh giá</button></li><li class="nav-item" role="presentation"><button class="nav-link" id="tabHuongDan-tab" data-bs-toggle="tab" data-bs-target="#tabHuongDan" type="button" role="tab" aria-controls="tabHuongDan" aria-selected="false"><i class="fa-duotone fa-solid fa-circle-question"></i>Hướng dẫn</button></li></ul>
 <div class="tab-content" id="tabSoTayGVContent">
 <!-- Bìa / Bìa lót -->
@@ -543,7 +641,7 @@
 </div>
 <!-- dùng lại tiện ích của Sổ lên lớp (in, xuất Excel/PDF, bộ lọc năm học - học kỳ - đợt) -->
 <script src="modules/solienlac/script/solienlac.js?v=1.0.0.15"></script>
-<script src="modules/sotaygiaovien/script/sotaygiaovien.js?v=1.0.0.1"></script>
+<script src="modules/sotaygiaovien/script/sotaygiaovien.js?v=1.0.0.2"></script>
 <script type="text/javascript">
     var main_doc = main_doc || {};
     main_doc['SoTayGV'] = new SoTayGV();
