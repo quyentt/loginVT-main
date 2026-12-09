@@ -77,12 +77,15 @@
 <div class="modal fade gs-modal" id="modalGSPhong" tabindex="-1" role="dialog" aria-labelledby="lblGSPhong_TieuDe">
     <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
         <div class="modal-content">
-            <div class="modal-header">
-                <div>
-                    <h5 class="modal-title" id="lblGSPhong_TieuDe">Giám sát phòng thi</h5>
-                    <div class="gs-modal-phu" id="lblGSPhong_Phu"></div>
+            <div class="gs-mh">
+                <div class="gs-mh-trai">
+                    <div class="gs-mh-icon"><i class="fa fa-eye"></i></div>
+                    <div style="min-width:0">
+                        <div class="gs-mh-ten" id="lblGSPhong_TieuDe">Giám sát phòng thi</div>
+                        <div class="gs-mh-chip" id="zoneGSPhong_Chip"></div>
+                    </div>
                 </div>
-                <button type="button" class="close btn-close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Đóng"><span aria-hidden="true"></span></button>
+                <button type="button" class="gs-mh-dong" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Đóng" title="Đóng"><i class="fa fa-times"></i></button>
             </div>
             <div class="modal-body">
                 <div class="gs-khoi">
@@ -90,27 +93,46 @@
                     <div class="gs-tt" id="zoneGSPhong_ThongTin"></div>
                 </div>
 
-                <div class="gs-khoi">
+                <div class="gs-khoi gs-khoi-form">
                     <div class="gs-khoi-ten"><i class="fa fa-pencil-square-o"></i> <span id="lblGSPhong_FormTieuDe">Ghi biên bản giám sát</span></div>
-                    <label>Tình trạng phòng thi <span class="text-danger">*</span></label>
-                    <div class="gs-chon-tt mb-3" id="zoneGSPhong_TinhTrang" role="radiogroup" aria-label="Tình trạng phòng thi"></div>
-                    <div class="row">
-                        <div class="col-sm-4 mb-3">
-                            <label for="txtGSPhong_SoSV">Số SV có mặt</label>
-                            <input id="txtGSPhong_SoSV" class="form-control" inputmode="numeric" placeholder="VD: 38" />
-                        </div>
-                        <div class="col-sm-8 mb-3">
-                            <label for="txtGSPhong_GhiChu">Ghi chú</label>
-                            <input id="txtGSPhong_GhiChu" class="form-control" placeholder="Mô tả cụ thể nếu có bất thường" />
+
+                    <div class="gs-buoc">
+                        <div class="gs-buoc-so">1</div>
+                        <div class="gs-buoc-nd">
+                            <div class="gs-buoc-ten">Tình trạng phòng thi <span class="gs-batbuoc">*</span></div>
+                            <div id="zoneGSPhong_TinhTrang" role="radiogroup" aria-label="Tình trạng phòng thi"></div>
                         </div>
                     </div>
-                    <label>Cán bộ coi thi vi phạm</label>
-                    <div id="zoneGSPhong_ViPham"></div>
-                    <button type="button" class="gs-nut gs-nut-phu gs-nut-nho" id="btnGSPhong_ThemVP"><i class="fa fa-plus"></i> Thêm vi phạm CBCT</button>
+
+                    <div class="gs-buoc">
+                        <div class="gs-buoc-so">2</div>
+                        <div class="gs-buoc-nd">
+                            <div class="gs-buoc-ten">Số sinh viên có mặt và ghi chú</div>
+                            <div class="gs-hang-2">
+                                <div>
+                                    <label for="txtGSPhong_SoSV">Số SV có mặt</label>
+                                    <div class="gs-o-so"><input id="txtGSPhong_SoSV" class="form-control" inputmode="numeric" placeholder="VD: 28" /><span id="lblGSPhong_TongSV">/ 0</span></div>
+                                </div>
+                                <div>
+                                    <label for="txtGSPhong_GhiChu">Ghi chú <span class="gs-mo" id="lblGSPhong_GhiChuGoiY" style="font-weight:400">(không bắt buộc)</span></label>
+                                    <input id="txtGSPhong_GhiChu" class="form-control" placeholder="Mô tả cụ thể nếu có bất thường" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="gs-buoc" style="margin-bottom:0">
+                        <div class="gs-buoc-so">3</div>
+                        <div class="gs-buoc-nd">
+                            <div class="gs-buoc-ten">Cán bộ coi thi vi phạm <span class="gs-mo" style="font-weight:400">(nếu có)</span></div>
+                            <div id="zoneGSPhong_ViPham"></div>
+                            <button type="button" class="gs-nut gs-nut-phu gs-nut-nho" id="btnGSPhong_ThemVP"><i class="fa fa-plus"></i> Thêm vi phạm CBCT</button>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="gs-khoi" style="margin-bottom:0">
-                    <div class="gs-khoi-ten"><i class="fa fa-history"></i> Biên bản đã ghi</div>
+                    <div class="gs-khoi-ten"><i class="fa fa-history"></i> Biên bản đã ghi <span class="gs-dem-bb" id="lblGSPhong_SoBB"></span></div>
                     <div id="zoneGSPhong_BienBan"></div>
                 </div>
             </div>
@@ -123,8 +145,8 @@
     </div>
 </div>
 
-<script src="modules/giamsat/script/giamsatchung.js?v=1.0.1.6"></script>
-<script src="modules/giamsat/script/giamsatphongthi.js?v=1.0.1.0"></script>
+<script src="modules/giamsat/script/giamsatchung.js?v=1.0.1.7"></script>
+<script src="modules/giamsat/script/giamsatphongthi.js?v=1.0.1.1"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['GSPhongThi'] = new GSPhongThi();
