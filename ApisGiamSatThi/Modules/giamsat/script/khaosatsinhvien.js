@@ -20,6 +20,14 @@ GSKhaoSat.prototype = {
         $("#txtKS_NgayThi").change(function () { me.danhDauNgayNhanh(); me.loadCaThi(); });
         $("#btnKS_Xem").click(function () { me.getList_Phong(); });
         $("#btnKS_Chon").click(function () { me.chonNgauNhien(null); });
+        $("#btnKS_Excel").click(function () {
+            var tt = [];
+            if ($("#dropKS_DotThi").val()) tt.push('Đợt thi: ' + $("#dropKS_DotThi option:selected").text());
+            tt.push('Ngày thi: ' + $("#txtKS_NgayThi").val() + ($("#dropKS_CaThi").val() ? ' · ' + $("#dropKS_CaThi option:selected").text() : ''));
+            tt.push('Tổng: ' + $("#lblKS_Tong").text() + ' phòng · ' + $("#lblKS_DaChonPhong").text() + ' phòng đã chọn SV · SV được chọn ' + $("#lblKS_SVChon").text() + ' · đã trả lời ' + $("#lblKS_SVTL").text());
+            tt.push('Ngày xuất: ' + GSThi.homNay());
+            GSThi.xuatChuan({ tieuDe: 'DANH SÁCH PHÒNG THI KHẢO SÁT SINH VIÊN', thongTin: tt, bang: [{ id: 'tblKS_Phong', ten: 'Danh sách phòng thi' }] });
+        });
         $("#zoneKS_NgayNhanh").delegate("button", "click", function () {
             $("#txtKS_NgayThi").val(GSThi.ngayLech(parseInt(this.getAttribute("data-lech"), 10)));
             me.danhDauNgayNhanh();
@@ -84,7 +92,7 @@ GSKhaoSat.prototype = {
                 + '<td class="so">' + (e.SOSV || 0) + '</td>'
                 + '<td class="so">' + (chon ? '<span class="gs-nhan n-cam">' + chon + '</span>' : '<span class="gs-mo">—</span>') + '</td>'
                 + '<td>' + (chon ? '<div class="gs-tiendo"><div class="gs-tiendo-thanh"><div style="width:' + pt + '%"></div></div><span>' + tl + '/' + chon + '</span></div>' : '<span class="gs-mo">Chưa chọn</span>') + '</td>'
-                + '<td class="phai"><span style="color:#2457d6;font-weight:600;font-size:13px;white-space:nowrap">Chi tiết <i class="fa fa-angle-right"></i></span></td></tr>';
+                + '<td class="phai gs-khongxuat"><span style="color:#2457d6;font-weight:600;font-size:13px;white-space:nowrap">Chi tiết <i class="fa fa-angle-right"></i></span></td></tr>';
         });
         $("#tblKS_Phong tbody").html(html || '<tr><td colspan="8"><div class="gs-trong" style="border:0"><i class="fa fa-calendar-o"></i><b>Không có phòng thi</b>Thử chọn ngày hoặc đợt thi khác.</div></td></tr>');
         $("#lblKS_Tong").text(dt.length);

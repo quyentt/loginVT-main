@@ -7,7 +7,7 @@ var GSThi = GSThi || {};
 
 // Nap CSS dung chung (the <link> trong fragment khong duoc framework them tien to thu muc ung dung)
 (function () {
-    var v = '1.0.1.8';
+    var v = '1.0.1.9';
     if (document.getElementById('gsThiCss_' + v.replace(/\./g, ''))) return;
     $('link[id^="gsThiCss_"]').remove();
     $('<link rel="stylesheet" id="gsThiCss_' + v.replace(/\./g, '') + '" href="ApisGiamSatThi/modules/giamsat/css/giamsat.css?v=' + v + '" />').appendTo('head');
@@ -232,4 +232,81 @@ GSThi.xuatExcel = function (arrTable_Id, strTenFile) {
     document.body.appendChild(a);
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+};
+
+/*------------------------------------------
+--Discription: Xuat Excel theo chuan chung cua he thong (edu.system.reportAllTable_User -> reportcms BaoCao.aspx, file .xlsx)
+--  op: { tieuDe, thongTin: [chuoi...], bang: [{id, ten}], tenFile }
+--  Ghep cac bang vao 1 bang tam (an ngoai man hinh) roi goi ham xuat chung; khong co ham chung thi xuat .xls cu
+-------------------------------------------*/
+GSThi.xuatChuan = function (op) {
+    var dsBang = (op.bang || []).filter(function (b) { return $("#" + b.id).length; });
+    if (!dsBang.length) return;
+    if (!edu.system || typeof edu.system.reportAllTable_User !== "function") {
+        GSThi.xuatExcel(dsBang.map(function (b) { return b.id; }), op.tenFile);
+        return;
+    }
+    var chu = function (el) {
+        var $c = $(el).clone();
+        $c.find(".gs-khongxuat, .gs-mo-xuat").remove();
+        return GSThi.esc($.trim($c.text().replace(/\s+/g, ' ')));
+    };
+    var phan = [], N = 1;
+    dsBang.forEach(function (b) {
+        var $t = $("#" + b.id);
+        var dau = [];
+        $t.find("thead tr:last th, thead tr:last td").each(function () { if (!$(this).hasClass("gs-khongxuat")) dau.push(chu(this)); });
+        var dong = [];
+        $t.find("tbody tr").each(function () {
+            var o = [];
+            $(this).children("td").each(function () { if (!$(this).hasClass("gs-khongxuat")) o.push(chu(this)); });
+            if (o.length <= 1 && dau.length > 1) return; // dong trong / thong bao
+            dong.push(o);
+        });
+        N = Math.max(N, dau.length);
+        phan.push({ ten: b.ten || $t.attr("data-tieude") || '', dau: dau, dong: dong });
+    });
+    var hang = function (o, strStyle) {
+        var s = '<tr>';
+        o.forEach(function (x, i) {
+            var cs = (i === o.length - 1 && o.length < N) ? ' colspan="' + (N - o.length + 1) + '"' : '';
+            s += '<td' + cs + (strStyle ? ' style="' + strStyle + '"' : '') + '>' + x + '</td>';
+        });
+        return s + '</tr>';
+    };
+    var html = '<thead><tr><th colspan="' + N + '">' + GSThi.esc(op.tieuDe || 'BÁO CÁO') + '</th></tr></thead><tbody>';
+    (op.thongTin || []).forEach(function (x) { html += hang([GSThi.esc(x)]); });
+    phan.forEach(function (p, i) {
+        html += hang(['']);
+        if (phan.length > 1) html += hang([(i + 1) + '. ' + GSThi.esc(p.ten).toUpperCase()], 'font-weight:bold');
+        html += hang(p.dau, 'font-weight:bold');
+        if (!p.dong.length) html += hang(['(Không có dữ liệu)']);
+        p.dong.forEach(function (o) { html += hang(o); });
+    });
+    html += '</tbody>';
+    $("#tblGS_XuatTam").remove();
+    $('<table id="tblGS_XuatTam" style="position:absolute;left:-20000px;top:0;border-collapse:collapse;font-size:13px"></table>').html(html).appendTo("body");
+    $("#tblGS_XuatTam td, #tblGS_XuatTam th").css({ padding: "4px 10px", "white-space": "nowrap" });
+    edu.system.reportAllTable_User("tblGS_XuatTam");
+};
+
+/*------------------------------------------
+--Discription: Menu nut (dropdown don gian) — $nut: nut, $menu: .gs-menu ngay sau nut
+-------------------------------------------*/
+GSThi.ganMenu = function (strNut_Id, strMenu_Id, fnChon) {
+    var $nut = $("#" + strNut_Id), $menu = $("#" + strMenu_Id);
+    $nut.attr({ "aria-haspopup": "true", "aria-expanded": "false" }).off("click.gsm").on("click.gsm", function (e) {
+        e.stopPropagation();
+        var mo = !$menu.hasClass("mo");
+        $(".gs-menu.mo").removeClass("mo");
+        $menu.toggleClass("mo", mo);
+        $nut.attr("aria-expanded", mo ? "true" : "false");
+    });
+    $menu.off("click.gsm").on("click.gsm", "button[data-chon]", function (e) {
+        e.stopPropagation();
+        $menu.removeClass("mo"); $nut.attr("aria-expanded", "false");
+        fnChon(this.getAttribute("data-chon"));
+    });
+    $(document).off("click.gsm").on("click.gsm", function () { $(".gs-menu.mo").removeClass("mo"); });
+    $(document).off("keydown.gsm").on("keydown.gsm", function (e) { if (e.key === "Escape") $(".gs-menu.mo").removeClass("mo"); });
 };

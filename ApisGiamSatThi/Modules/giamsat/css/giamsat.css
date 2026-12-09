@@ -285,3 +285,24 @@
 .gs-modal tr.gs-dong-chon td { background: #fffaf3; }
 .gs-modal tr.gs-dong-chon .gs-avatar { background: #fff2e6; color: #c2560c; }
 @media (max-width: 640px) { .gs-modal .gs-ks-tom span { font-size: 18px; } .gs-modal .gs-chan > .gs-mo { display: none; } }
+
+/* ---- Menu nut (Xuat Excel) ---- */
+.gs-trang .gs-menu-boc { position: relative; display: inline-block; }
+.gs-trang .gs-menu { display: none; position: absolute; right: 0; top: calc(100% + 6px); z-index: 1050; min-width: 290px; background: #fff; border: 1px solid #e4e8ef; border-radius: 12px; box-shadow: 0 12px 32px rgba(16,24,40,.16); padding: 6px; }
+.gs-trang .gs-menu.mo { display: block; }
+.gs-trang .gs-menu button { display: flex; align-items: flex-start; gap: 10px; width: 100%; border: 0; background: transparent; text-align: left; padding: 9px 10px; border-radius: 8px; cursor: pointer; color: #1f2937; }
+.gs-trang .gs-menu button:hover, .gs-trang .gs-menu button:focus-visible { background: #f2f6ff; outline: none; }
+.gs-trang .gs-menu button i { width: 18px; text-align: center; color: #2457d6; margin-top: 2px; }
+.gs-trang .gs-menu button b { display: block; font-weight: 600; font-size: 13.5px; }
+.gs-trang .gs-menu button small { display: block; color: #6b7280; font-size: 12px; }
+.gs-trang .gs-menu button[data-chon="all"] { border-bottom: 1px solid #eef1f5; border-radius: 8px 8px 0 0; margin-bottom: 4px; padding-bottom: 11px; }
+/* ---- Bieu do thong ke ---- */
+.gs-trang .gs-luoi-bd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.gs-trang .gs-luoi-bd .gs-hop { margin-bottom: 0; }
+.gs-trang .gs-bd-phu { color: #6b7280; font-size: 12.5px; font-weight: 500; }
+.gs-trang .gs-bd-khung { position: relative; height: 270px; }
+.gs-trang .gs-bd-trong { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; flex-direction: column; gap: 8px; color: #9aa3af; font-size: 13.5px; }
+.gs-trang .gs-bd-trong i { font-size: 30px; color: #d5dbe5; }
+.gs-trang .gs-bd-khung.trong canvas { display: none !important; }
+.gs-trang .gs-bd-khung.trong .gs-bd-trong { display: flex; }
+@media (max-width: 991px) { .gs-trang .gs-luoi-bd { grid-template-columns: 1fr; } }

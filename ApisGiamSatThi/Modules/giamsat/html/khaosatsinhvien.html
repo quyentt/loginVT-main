@@ -4,6 +4,9 @@
             <h2>Khảo sát sinh viên phòng thi</h2>
             <p>Chọn ngẫu nhiên sinh viên mỗi phòng; sau khi ca thi kết thúc, sinh viên được chọn phải trả lời phiếu thì mới dùng tiếp hệ thống.</p>
         </div>
+        <div class="gs-dau-phai">
+            <button id="btnKS_Excel" type="button" class="gs-nut gs-nut-phu"><i class="fa fa-file-excel-o" style="color:#15803d"></i> Xuất Excel</button>
+        </div>
     </div>
 
     <div class="gs-hop">
@@ -66,7 +69,7 @@
                         <th class="so">Số SV</th>
                         <th class="so">Được chọn</th>
                         <th style="width:180px">Đã trả lời</th>
-                        <th class="phai"></th>
+                        <th class="phai gs-khongxuat"></th>
                     </tr>
                 </thead>
                 <tbody></tbody>
@@ -113,8 +116,8 @@
     </div>
 </div>
 
-<script src="modules/giamsat/script/giamsatchung.js?v=1.0.1.8"></script>
-<script src="modules/giamsat/script/khaosatsinhvien.js?v=1.0.1.1"></script>
+<script src="modules/giamsat/script/giamsatchung.js?v=1.0.1.9"></script>
+<script src="modules/giamsat/script/khaosatsinhvien.js?v=1.0.1.2"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['GSKhaoSat'] = new GSKhaoSat();

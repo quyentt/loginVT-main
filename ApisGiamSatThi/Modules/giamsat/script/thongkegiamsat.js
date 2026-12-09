@@ -16,8 +16,133 @@ GSThongKe.prototype = {
             if (dang) { $("#dropTK_DotThi").val(dang.ID); me.getThongKe(); }
         });
         $("#btnTK_Xem").click(function () { me.getThongKe(); });
-        $("#btnTK_Excel").click(function () {
-            GSThi.xuatExcel(["tblTK_TinhTrang", "tblTK_CauHoi", "tblTK_ViPham", "tblTK_Phong"], "ThongKeGiamSatThi_" + GSThi.homNay().replace(/\//g, ''));
+        GSThi.ganMenu("btnTK_Excel", "menuTK_Excel", function (strChon) { me.xuatExcel(strChon); });
+    },
+
+    bd: {},
+    dsTK: null,
+
+    xuatExcel: function (strChon) {
+        var ds = [
+            { id: 'tblTK_Phong', ten: 'Chi tiết theo phòng thi' },
+            { id: 'tblTK_ViPham', ten: 'Cán bộ coi thi vi phạm' },
+            { id: 'tblTK_CauHoi', ten: 'Kết quả khảo sát sinh viên' },
+            { id: 'tblTK_TinhTrang', ten: 'Tình trạng phòng thi (theo biên bản)' }
+        ];
+        if (strChon !== 'all') ds = ds.filter(function (b) { return b.id === strChon; });
+        var tt = [];
+        var strDot = $("#dropTK_DotThi").val() ? $("#dropTK_DotThi option:selected").text() : '';
+        if (strDot) tt.push('Đợt thi: ' + strDot);
+        var strTu = $.trim($("#txtTK_TuNgay").val()), strDen = $.trim($("#txtTK_DenNgay").val());
+        if (strTu || strDen) tt.push('Thời gian: ' + (strTu || '…') + ' – ' + (strDen || '…'));
+        tt.push('Tổng: ' + $("#lblTK_Phong").text() + ' phòng · ' + $("#lblTK_BatThuong").text() + ' phòng bất thường · '
+            + $("#lblTK_ViPham").text() + ' lượt vi phạm CBCT · SV trả lời/được chọn ' + $("#lblTK_KhaoSat").text() + ' · ' + $("#lblTK_CanhBao").text() + ' phòng cần xem lại');
+        tt.push('Ngày xuất: ' + GSThi.homNay());
+        GSThi.xuatChuan({
+            tieuDe: strChon === 'all' ? 'BÁO CÁO TỔNG HỢP GIÁM SÁT THI' : ds[0].ten.toUpperCase(),
+            thongTin: tt,
+            bang: ds
+        });
+    },
+
+    /*------------------------------------------
+    --Discription: Bieu do (Chart.js 2.x nap san o indexi.aspx)
+    -------------------------------------------*/
+    ve: function (strKey, strCanvas, coDuLieu, config) {
+        var me = this;
+        if (me.bd[strKey]) { me.bd[strKey].destroy(); me.bd[strKey] = null; }
+        var $k = $("#" + strCanvas).closest(".gs-bd-khung");
+        $k.toggleClass("trong", !coDuLieu);
+        if (!coDuLieu || typeof Chart === "undefined") return;
+        config.options = $.extend(true, {
+            responsive: true, maintainAspectRatio: false, animation: { duration: 500 },
+            legend: { labels: { fontFamily: 'inherit', fontColor: '#374151', boxWidth: 12, padding: 14 } },
+            tooltips: { backgroundColor: '#111827', titleFontStyle: '600', xPadding: 10, yPadding: 8, cornerRadius: 8 }
+        }, config.options || {});
+        me.bd[strKey] = new Chart(document.getElementById(strCanvas).getContext("2d"), config);
+    },
+
+    veTinhTrang: function (dt) {
+        var mauDo = ['#dc2626', '#ea580c', '#d97706', '#be123c', '#f97316', '#9f1239', '#b45309'], iDo = 0;
+        var tong = dt.reduce(function (s, e) { return s + (e.SOLUONG || 0); }, 0);
+        var bt = dt.filter(function (e) { return e.BINHTHUONG == 1; }).reduce(function (s, e) { return s + (e.SOLUONG || 0); }, 0);
+        $("#lblTKBD_TinhTrang").text(tong ? (Math.round(100 * bt / tong) + '% bình thường · ' + tong + ' biên bản') : '');
+        this.ve('tt', 'cvTK_TinhTrang', tong > 0, {
+            type: 'doughnut',
+            data: {
+                labels: dt.map(function (e) { return e.TEN; }),
+                datasets: [{ data: dt.map(function (e) { return e.SOLUONG; }), borderWidth: 2, borderColor: '#fff',
+                    backgroundColor: dt.map(function (e) { return e.BINHTHUONG == 1 ? '#16a34a' : mauDo[(iDo++) % mauDo.length]; }) }]
+            },
+            options: { cutoutPercentage: 62, legend: { position: 'right' },
+                tooltips: { callbacks: { label: function (it, d) { var v = d.datasets[0].data[it.index]; return d.labels[it.index] + ': ' + v + ' (' + Math.round(100 * v / tong) + '%)'; } } } }
+        });
+    },
+
+    veTheoNgay: function (dt) {
+        var nhom = {};
+        dt.forEach(function (e) {
+            var k = e.NGAYTHI || '?';
+            if (!nhom[k]) nhom[k] = { phong: 0, bt: 0, cb: 0 };
+            nhom[k].phong++;
+            if (e.SOBATTHUONG > 0 || e.SOVIPHAM > 0) nhom[k].bt++;
+            if (e.CANHBAO == 1) nhom[k].cb++;
+        });
+        var khoa = function (s) { var p = (s || '').split('/'); return p.length === 3 ? p[2] + p[1] + p[0] : s; };
+        var ngay = Object.keys(nhom).sort(function (a, b) { return khoa(a) < khoa(b) ? -1 : 1; });
+        var nhan = ngay.map(function (s) { return s.length === 10 ? s.substring(0, 5) : s; });
+        var o = function (ten, mau, k) { return { label: ten, backgroundColor: mau, borderWidth: 0, data: ngay.map(function (d) { return nhom[d][k]; }) }; };
+        this.ve('ngay', 'cvTK_Ngay', ngay.length > 0, {
+            type: 'bar',
+            data: { labels: nhan, datasets: [o('Phòng giám sát', '#93b4f5', 'phong'), o('Phòng bất thường', '#dc2626', 'bt'), o('Cần xem lại', '#f59e0b', 'cb')] },
+            options: {
+                legend: { position: 'bottom' },
+                tooltips: { mode: 'index', intersect: false, callbacks: { title: function (it) { return 'Ngày ' + ngay[it[0].index]; } } },
+                scales: {
+                    xAxes: [{ gridLines: { display: false }, barPercentage: 0.8, categoryPercentage: 0.7 }],
+                    yAxes: [{ ticks: { beginAtZero: true, precision: 0, callback: function (v) { return Math.floor(v) === v ? v : ''; } }, gridLines: { color: '#eef1f5', zeroLineColor: '#e4e8ef' } }]
+                }
+            }
+        });
+    },
+
+    veCauHoi: function (dt) {
+        var ds = dt.filter(function (e) { return e.LOAICAUHOI == 1; });
+        var bt = ds.map(function (e) { return e.BATTHUONGKHICO == 1 ? (e.SOCO || 0) : (e.SOKHONG || 0); });
+        var tot = ds.map(function (e) { return e.BATTHUONGKHICO == 1 ? (e.SOKHONG || 0) : (e.SOCO || 0); });
+        var coDL = ds.some(function (e) { return (e.SOCO || 0) + (e.SOKHONG || 0) > 0; });
+        var ngan = function (s) { s = s || ''; return s.length > 38 ? s.substring(0, 36) + '…' : s; };
+        this.ve('ch', 'cvTK_CauHoi', coDL, {
+            type: 'horizontalBar',
+            data: {
+                labels: ds.map(function (e, i) { return (i + 1) + '. ' + ngan(e.TEN); }),
+                datasets: [{ label: 'Bình thường', backgroundColor: '#16a34a', data: tot }, { label: 'Báo bất thường', backgroundColor: '#dc2626', data: bt }]
+            },
+            options: {
+                legend: { position: 'bottom' },
+                tooltips: { mode: 'index', intersect: false, callbacks: { title: function (it) { return ds[it[0].index].TEN; } } },
+                scales: {
+                    xAxes: [{ stacked: true, ticks: { beginAtZero: true, callback: function (v) { return Math.floor(v) === v ? v : ''; } }, gridLines: { color: '#eef1f5' } }],
+                    yAxes: [{ stacked: true, gridLines: { display: false }, barPercentage: 0.7 }]
+                }
+            }
+        });
+    },
+
+    veViPham: function (dt) {
+        var nhom = {};
+        dt.forEach(function (e) { var k = e.LOAIVIPHAM_TEN || 'Khác'; nhom[k] = (nhom[k] || 0) + (e.SOLAN || 0); });
+        var loai = Object.keys(nhom).sort(function (a, b) { return nhom[b] - nhom[a]; });
+        this.ve('vp', 'cvTK_ViPham', loai.length > 0, {
+            type: 'horizontalBar',
+            data: { labels: loai, datasets: [{ label: 'Số lượt', backgroundColor: '#f97316', data: loai.map(function (k) { return nhom[k]; }) }] },
+            options: {
+                legend: { display: false },
+                scales: {
+                    xAxes: [{ ticks: { beginAtZero: true, callback: function (v) { return Math.floor(v) === v ? v : ''; } }, gridLines: { color: '#eef1f5' } }],
+                    yAxes: [{ gridLines: { display: false }, barPercentage: 0.6 }]
+                }
+            }
         });
     },
 
@@ -35,6 +160,10 @@ GSThongKe.prototype = {
             me.genCauHoi(ds.rsCauHoi || []);
             me.genViPham(ds.rsViPham || []);
             me.genPhong(ds.rsPhong || []);
+            me.veTinhTrang(ds.rsTinhTrang || []);
+            me.veTheoNgay(ds.rsPhong || []);
+            me.veCauHoi(ds.rsCauHoi || []);
+            me.veViPham(ds.rsViPham || []);
         });
     },
 

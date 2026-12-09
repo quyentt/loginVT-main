@@ -5,7 +5,16 @@
             <p>Tổng hợp biên bản giám sát, vi phạm của cán bộ coi thi và kết quả khảo sát sinh viên theo đợt / khoảng ngày.</p>
         </div>
         <div class="gs-dau-phai">
-            <button id="btnTK_Excel" type="button" class="gs-nut gs-nut-phu"><i class="fa fa-file-excel-o"></i> Xuất Excel</button>
+            <div class="gs-menu-boc">
+                <button id="btnTK_Excel" type="button" class="gs-nut gs-nut-phu"><i class="fa fa-file-excel-o" style="color:#15803d"></i> Xuất Excel <i class="fa fa-angle-down"></i></button>
+                <div class="gs-menu" id="menuTK_Excel" role="menu">
+                    <button type="button" role="menuitem" data-chon="all"><i class="fa fa-files-o"></i><span><b>Báo cáo tổng hợp</b><small>Tất cả bảng trong một file</small></span></button>
+                    <button type="button" role="menuitem" data-chon="tblTK_Phong"><i class="fa fa-table"></i><span><b>Chi tiết theo phòng thi</b><small>Mỗi phòng một dòng</small></span></button>
+                    <button type="button" role="menuitem" data-chon="tblTK_ViPham"><i class="fa fa-user-times"></i><span><b>Cán bộ coi thi vi phạm</b></span></button>
+                    <button type="button" role="menuitem" data-chon="tblTK_CauHoi"><i class="fa fa-comments-o"></i><span><b>Kết quả khảo sát sinh viên</b></span></button>
+                    <button type="button" role="menuitem" data-chon="tblTK_TinhTrang"><i class="fa fa-clipboard"></i><span><b>Tình trạng phòng thi</b></span></button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -41,6 +50,25 @@
                 <div class="gs-kpi-thanh"><div id="barTK_KhaoSat" style="width:0;background:#15803d"></div></div></div></div>
         <div class="gs-kpi-o"><div class="gs-kpi-icon mau-cam"><i class="fa fa-flag"></i></div>
             <div><div class="gs-kpi-so" id="lblTK_CanhBao">0</div><div class="gs-kpi-ten">Phòng cần xem lại</div></div></div>
+    </div>
+
+    <div class="gs-luoi-bd">
+        <div class="gs-hop gs-bd">
+            <div class="gs-hop-dau"><h3><i class="fa fa-pie-chart"></i> Tình trạng phòng thi</h3><span class="gs-bd-phu" id="lblTKBD_TinhTrang"></span></div>
+            <div class="gs-bd-khung"><canvas id="cvTK_TinhTrang" aria-label="Biểu đồ tình trạng phòng thi" role="img"></canvas><div class="gs-bd-trong"><i class="fa fa-pie-chart"></i>Chưa có biên bản</div></div>
+        </div>
+        <div class="gs-hop gs-bd">
+            <div class="gs-hop-dau"><h3><i class="fa fa-bar-chart"></i> Diễn biến theo ngày thi</h3><span class="gs-bd-phu">Số phòng</span></div>
+            <div class="gs-bd-khung"><canvas id="cvTK_Ngay" aria-label="Biểu đồ số phòng theo ngày" role="img"></canvas><div class="gs-bd-trong"><i class="fa fa-bar-chart"></i>Chưa có dữ liệu</div></div>
+        </div>
+        <div class="gs-hop gs-bd">
+            <div class="gs-hop-dau"><h3><i class="fa fa-comments-o"></i> Sinh viên đánh giá theo câu hỏi</h3><span class="gs-bd-phu">Số câu trả lời</span></div>
+            <div class="gs-bd-khung"><canvas id="cvTK_CauHoi" aria-label="Biểu đồ kết quả khảo sát" role="img"></canvas><div class="gs-bd-trong"><i class="fa fa-comments-o"></i>Chưa có sinh viên trả lời</div></div>
+        </div>
+        <div class="gs-hop gs-bd">
+            <div class="gs-hop-dau"><h3><i class="fa fa-user-times"></i> Vi phạm của cán bộ coi thi theo loại</h3><span class="gs-bd-phu">Số lượt</span></div>
+            <div class="gs-bd-khung"><canvas id="cvTK_ViPham" aria-label="Biểu đồ vi phạm cán bộ coi thi" role="img"></canvas><div class="gs-bd-trong"><i class="fa fa-check-circle"></i>Không có vi phạm</div></div>
+        </div>
     </div>
 
     <div class="gs-luoi-2">
@@ -94,8 +122,8 @@
     </div>
 </section>
 
-<script src="modules/giamsat/script/giamsatchung.js?v=1.0.1.8"></script>
-<script src="modules/giamsat/script/thongkegiamsat.js?v=1.0.1.0"></script>
+<script src="modules/giamsat/script/giamsatchung.js?v=1.0.1.9"></script>
+<script src="modules/giamsat/script/thongkegiamsat.js?v=1.0.1.1"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['GSThongKe'] = new GSThongKe();
