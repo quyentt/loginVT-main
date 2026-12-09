@@ -3,8 +3,8 @@
 --Date of created: 07/12/2026
 --Note: Bộ lọc Hệ → Khóa → Ngành (CTĐT) → Lớp, Học kỳ, Học phần dùng các hàm đã có
 --      (giống ApisCongCanBo/Modules/nhapdiem/script/inbangdiem.js):
---      KHCT_ThongTin/LayDSDaoTao_HeDaoTaoQuyen, LayDSKS_DaoTao_KhoaDaoTaoQuyen,
---      KHCT_Quyen_ThongTin/LayDSKS_DaoTao_ToChucCTQuyen, LayDSKS_DaoTao_LopQuanLyQuyen,
+--      KHCT_ThongTin_MH (pkg_kehoach_thongtin): LayDSDaoTao_HeDaoTao, LayDSKS_DaoTao_KhoaDaoTao,
+--      LayDSKS_DaoTao_ToChucCT, LayDSKS_DaoTao_LopQuanLy (lấy toàn bộ, không theo quyền),
 --      edu.system.getList_ThoiGianDaoTao, edu.system.getList_HocPhan (theo CTĐT).
 --      Dữ liệu các tab: SinhVienAPI SV_AICreate_SoLienLac_MH (package chỉ đọc AICREATE_TH_THONGTIN).
 --      Chọn Lớp + Học kỳ → Bìa, DS nhà giáo, Tổng hợp, combo Học phần (học phần lớp học trong kỳ);
@@ -106,11 +106,12 @@ SoLienLac.prototype = {
     },
 
     /*------------------------------------------
-    --Lấy dữ liệu bộ lọc (theo quyền người dùng)
+    --Lấy dữ liệu bộ lọc: lấy toàn bộ (pkg_kehoach_thongtin), không lọc theo quyền người dùng
     -------------------------------------------*/
     goiDanhSach: function (obj_list, callback) {
-        obj_list.strNguoiThucHien_Id = edu.system.userId;
-        obj_list.strChucNang_Id = edu.system.strChucNang_Id;
+        obj_list.iM = edu.system.iM;
+        obj_list.strNguoiThucHien_Id = "";
+        obj_list.strTuKhoa = "";
         obj_list.pageIndex = 1;
         obj_list.pageSize = 1000000;
         edu.system.makeRequest({
@@ -126,7 +127,7 @@ SoLienLac.prototype = {
                 edu.system.alert("Lỗi: " + JSON.stringify(er));
                 callback([]);
             },
-            type: "GET",
+            type: "POST",
             action: obj_list.action,
             contentType: true,
             data: obj_list,
@@ -136,11 +137,9 @@ SoLienLac.prototype = {
     getList_HeDaoTao: function () {
         var me = this;
         me.goiDanhSach({
-            'action': 'KHCT_ThongTin/LayDSDaoTao_HeDaoTaoQuyen',
-            'type': 'GET',
-            'strTuKhoa': '',
-            'strDaoTao_KhoaQuanLy_Id': '',
-            'strDaoTao_HinhThucDaoTao_Id': '',
+            'action': 'KHCT_ThongTin_MH/DSA4BRIFIC4VIC4eCSQFIC4VIC4P',
+            'func': 'pkg_kehoach_thongtin.LayDSDaoTao_HeDaoTao',
+            'strDAOTAO_HinhThucDaoTao_Id': '',
             'strDaoTao_BacDaoTao_Id': ''
         }, function (data) {
             me.dtHeDaoTao = data;
@@ -150,13 +149,10 @@ SoLienLac.prototype = {
     getList_KhoaDaoTao: function () {
         var me = this;
         me.goiDanhSach({
-            'action': 'KHCT_ThongTin/LayDSKS_DaoTao_KhoaDaoTaoQuyen',
-            'type': 'GET',
-            'strTuKhoa': '',
-            'strDaoTao_KhoaQuanLy_Id': '',
-            'strDaoTao_HeDaoTao_Id': edu.util.getValById('dropSearch_HeDaoTao'),
-            'strDaoTao_CoSoDaoTao_Id': '',
-            'strNguoiTao_Id': ''
+            'action': 'KHCT_ThongTin_MH/DSA4BRIKEh4FIC4VIC4eCikuIAUgLhUgLgPP',
+            'func': 'pkg_kehoach_thongtin.LayDSKS_DaoTao_KhoaDaoTao',
+            'strDAOTAO_HeDaoTao_Id': edu.util.getValById('dropSearch_HeDaoTao'),
+            'strDaoTao_CoSoDaoTao_Id': ''
         }, function (data) {
             me.dtKhoaDaoTao = data;
             me.genCombo(data, "dropSearch_KhoaDaoTao", "TENKHOA", "Chọn khóa");
@@ -165,9 +161,8 @@ SoLienLac.prototype = {
     getList_ChuongTrinhDaoTao: function () {
         var me = this;
         me.goiDanhSach({
-            'action': 'KHCT_Quyen_ThongTin/LayDSKS_DaoTao_ToChucCTQuyen',
-            'type': 'GET',
-            'strTuKhoa': '',
+            'action': 'KHCT_ThongTin_MH/DSA4BRIKEh4FIC4VIC4eFS4CKTQiAhUP',
+            'func': 'pkg_kehoach_thongtin.LayDSKS_DaoTao_ToChucCT',
             'strDaoTao_HeDaoTao_Id': edu.util.getValById('dropSearch_HeDaoTao'),
             'strDaoTao_KhoaDaoTao_Id': edu.util.getValById('dropSearch_KhoaDaoTao'),
             'strDaoTao_N_CN_Id': '',
@@ -181,17 +176,15 @@ SoLienLac.prototype = {
     getList_LopQuanLy: function () {
         var me = this;
         me.goiDanhSach({
-            'action': 'KHCT_Quyen_ThongTin/LayDSKS_DaoTao_LopQuanLyQuyen',
-            'type': 'GET',
-            'strTuKhoa': '',
+            'action': 'KHCT_ThongTin_MH/DSA4BRIKEh4FIC4VIC4eDS4xEDQgLw04',
+            'func': 'pkg_kehoach_thongtin.LayDSKS_DaoTao_LopQuanLy',
             'strDaoTao_HeDaoTao_Id': edu.util.getValById('dropSearch_HeDaoTao'),
             'strDaoTao_CoSoDaoTao_Id': '',
             'strDaoTao_KhoaDaoTao_Id': edu.util.getValById('dropSearch_KhoaDaoTao'),
             'strDaoTao_Nganh_Id': '',
             'strDaoTao_LoaiLop_Id': '',
             'strDaoTao_ToChucCT_Id': edu.util.getValById('dropSearch_Nganh'),
-            'strDaoTao_KhoaQuanLy_Id': '',
-            'strNhomlop_Id': ''
+            'strDaoTao_KhoaQuanLy_Id': ''
         }, function (data) {
             me.dtLop = data;
             me.genCombo(data, "dropSearch_Lop", "TEN", "Chọn lớp");
