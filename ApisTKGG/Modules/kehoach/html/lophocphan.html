@@ -871,6 +871,80 @@
                     </div>
 
                 </div>
+                <!-- [2026-12-09] Đông Á: phân bổ số tiết chi tiết cho từng giảng viên (PKG_KLGV_V2_THONGTIN.*DuLieuMoRongXacNhan) -->
+                <div class="pbgv-zone">
+                    <div class="pbgv-head">
+                        <span class="pbgv-title"><i class="fa fa-users"></i> Phân bổ chi tiết cho từng giảng viên</span>
+                        <a class="btn btn-primary btn-sm" id="btnPBGV_ThemMoi"><i class="fa fa-plus"></i> Thêm mới</a>
+                    </div>
+                    <div class="pbgv-add" id="zonePBGV_Them" style="display:none">
+                        <div class="pbgv-add-row">
+                            <div class="pbgv-f pbgv-f-gv">
+                                <label>Giảng viên của lớp</label>
+                                <select id="dropPBGV_GiangVien" class="form-control"></select>
+                            </div>
+                            <div class="pbgv-f pbgv-f-sl">
+                                <label>Số lượng</label>
+                                <input type="number" step="any" min="0" id="txtPBGV_SoLuong" class="form-control" />
+                            </div>
+                            <div class="pbgv-f pbgv-f-mt">
+                                <label>Ghi chú</label>
+                                <input type="text" id="txtPBGV_MoTa" class="form-control" />
+                            </div>
+                            <div class="pbgv-f pbgv-f-bt">
+                                <a class="btn btn-primary" id="btnPBGV_Them"><i class="fa fa-check"></i> Thêm</a>
+                                <a class="btn btn-default" id="btnPBGV_HuyThem"><i class="fa fa-times"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pbgv-table-wrap">
+                        <table class="table table-bordered pbgv-table" id="tblPBGV">
+                            <thead>
+                                <tr>
+                                    <th style="width:44px">STT</th>
+                                    <th>Thông tin giảng viên</th>
+                                    <th style="width:110px">Số lượng</th>
+                                    <th>Ghi chú</th>
+                                    <th style="width:54px"><input type="checkbox" id="chkPBGV_All" title="Chọn tất cả" /></th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="2" class="text-right"><b>Tổng phân bổ</b></td>
+                                    <td class="text-center"><b id="lblPBGV_Tong">0</b></td>
+                                    <td colspan="2"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <div class="pbgv-actions">
+                        <a class="btn btn-danger btn-sm" id="btnPBGV_Xoa"><i class="fa fa-trash"></i> Xóa</a>
+                        <a class="btn btn-success btn-sm" id="btnPBGV_Luu"><i class="fa fa-save"></i> Lưu phân bổ</a>
+                    </div>
+                </div>
+                <style>
+                    #myModalApDat .modal-dialog { width: 820px; max-width: 96vw; }
+                    #myModalApDat .pbgv-zone { margin-top: 14px; border: 1px solid #e3e8ef; border-radius: 8px; padding: 12px; background: #fff; }
+                    #myModalApDat .pbgv-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+                    #myModalApDat .pbgv-title { font-weight: 600; color: #1f3a68; font-size: 14px; }
+                    #myModalApDat .pbgv-add { background: #f5f8fc; border: 1px dashed #c5d3e6; border-radius: 6px; padding: 10px; margin-bottom: 10px; }
+                    #myModalApDat .pbgv-add-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+                    #myModalApDat .pbgv-f label { display: block; font-weight: normal; color: #555; margin-bottom: 3px; font-size: 12px; }
+                    #myModalApDat .pbgv-f-gv { flex: 1 1 260px; min-width: 200px; }
+                    #myModalApDat .pbgv-f-sl { flex: 0 0 110px; }
+                    #myModalApDat .pbgv-f-mt { flex: 1 1 160px; }
+                    #myModalApDat .pbgv-f-bt { flex: 0 0 auto; display: flex; gap: 4px; }
+                    #myModalApDat .pbgv-table-wrap { max-height: 300px; overflow: auto; }
+                    #myModalApDat .pbgv-table { margin-bottom: 0; }
+                    #myModalApDat .pbgv-table th { background: #f1f4f9; text-align: center; vertical-align: middle; font-weight: 600; }
+                    #myModalApDat .pbgv-table td { vertical-align: middle; }
+                    #myModalApDat .pbgv-table input.form-control { height: 30px; padding: 4px 8px; }
+                    #myModalApDat .pbgv-table .pbgv-sub { color: #777; font-size: 12px; }
+                    #myModalApDat .pbgv-table tr.pbgv-doi td { background: #fffbe6; }
+                    #myModalApDat .pbgv-empty { text-align: center; color: #888; padding: 14px; }
+                    #myModalApDat .pbgv-actions { display: flex; justify-content: space-between; margin-top: 10px; }
+                </style>
             </div>
             <div class="clear"></div>
             <div id="notify"></div>
@@ -884,7 +958,7 @@
 <!-- page script -->
 <!-- [2026-12-02] Xuất Excel dùng bộ xuất chung edu.exporter (Corei/exportexcel.js) - bỏ nạp thư viện XLSX từ CDN -->
 <script src="modules/kehoach/script/xacnhankq.js?v=1.0.0.1"></script>
-<script src="modules/kehoach/script/lophocphan.js?v=1.0.0.18"></script>
+<script src="modules/kehoach/script/lophocphan.js?v=1.0.0.19"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['LopHocPhan'] = new LopHocPhan();

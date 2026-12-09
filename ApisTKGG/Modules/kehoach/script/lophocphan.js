@@ -331,6 +331,7 @@ LopHocPhan.prototype = {
             me.strLopHocPhan_Id = strId;
             $("#myModalApDat").modal("show");
             me.getList_ApDat(strId);
+            me.pbgv_batDau(strId);
         });
         $("#tblLopHocPhan").delegate(".btnKhoiLuongCaNhan", "click", function () {
             var strId = this.id;
@@ -416,6 +417,17 @@ LopHocPhan.prototype = {
         });
         $("#btnSave_ApDat").click(function () {
             me.save_ApDat();
+        });
+        /* [2026-12-09] Phan bo so tiet cho tung giang vien (KLGD_DULIEU_MoRong_XacNhan) */
+        $("#btnPBGV_ThemMoi").click(function () { me.pbgv_moFormThem(); });
+        $("#btnPBGV_HuyThem").click(function () { $("#zonePBGV_Them").slideUp(150); });
+        $("#btnPBGV_Them").click(function () { me.pbgv_them(); });
+        $("#btnPBGV_Luu").click(function () { me.pbgv_luu(); });
+        $("#btnPBGV_Xoa").click(function () { me.pbgv_xoa(); });
+        $("#chkPBGV_All").on("change", function () { $("#tblPBGV tbody .chkPBGV").prop("checked", this.checked); });
+        $("#tblPBGV").on("input", ".txtPBGV_SL, .txtPBGV_MT", function () {
+            $(this).closest("tr").addClass("pbgv-doi");
+            me.pbgv_tinhTong();
         });
     },
     resetCombobox: function (point) {
@@ -3549,5 +3561,224 @@ LopHocPhan.prototype = {
 
             ]
         }, false, false, false, null);
+    },
+
+    /*------------------------------------------
+    --Discription: [2026-12-09] Phan bo chi tiet so luong cho tung giang vien (Dong A)
+    --  PKG_KLGV_V2_THONGTIN.LayDS/Them/Sua/XoaDuLieuMoRongXacNhan
+    --  KeHoachChiTiet + DuLieuXacNhan lay theo ban ghi lop dang chon; giang vien lay tu GIANGVIEN_ID/GIANGVIEN cua ban ghi
+    -------------------------------------------*/
+    pbgv_batDau: function (strId) {
+        var me = this;
+        me.pbgvRow = (me.dtLopHocPhan || []).find(function (e) { return e.ID == strId; }) || {};
+        me.dtPBGV = [];
+        $("#zonePBGV_Them").hide();
+        $("#chkPBGV_All").prop("checked", false);
+        me.pbgv_genTable();
+        me.pbgv_getList();
+    },
+    pbgv_dsGiangVien: function () {
+        var r = this.pbgvRow || {};
+        var ids = String(edu.util.returnEmpty(r.GIANGVIEN_ID)).split(",").map(function (x) { return x.trim(); });
+        var ten = String(edu.util.returnEmpty(r.GIANGVIEN)).split(/,\s*/);
+        var kq = [];
+        ids.forEach(function (id, i) {
+            if (!id) return;
+            kq.push({ id: id, ten: (ids.length === ten.length && ten[i]) ? ten[i].trim() : id });
+        });
+        return kq;
+    },
+    pbgv_getList: function () {
+        var me = this;
+        var r = me.pbgvRow || {};
+        if (!r.KLGD_KEHOACHCHITIET_ID || !r.DULIEUXACNHAN) return;
+        var obj_save = {
+            'action': 'NS_KLGD_ThongTin_MH/DSA4BRIFNA0oJDQMLhMuLyYZICIPKSAv',
+            'func': 'PKG_KLGV_V2_THONGTIN.LayDSDuLieuMoRongXacNhan',
+            'iM': edu.system.iM,
+            'strTuKhoa': '',
+            'strNguoiThucHien_Id': edu.system.userId,
+            'strDaoTao_ThoiGianDaoTao_Id': '',
+            'strKLGD_KeHoachChiTiet_Id': r.KLGD_KEHOACHCHITIET_ID,
+            'strDuLieuXacNhan': r.DULIEUXACNHAN,
+            'strNguoiDung_Id': '',
+        };
+        edu.system.makeRequest({
+            success: function (data) {
+                if (data.Success) {
+                    me.dtPBGV = data.Data || [];
+                    me.pbgv_genTable();
+                }
+                else {
+                    edu.system.alert("Lấy phân bổ giảng viên: " + data.Message, "w");
+                }
+            },
+            error: function (er) { edu.system.alert(" (er): " + JSON.stringify(er), "w"); },
+            type: 'POST',
+            action: obj_save.action,
+            contentType: true,
+            data: obj_save,
+            fakedb: []
+        }, false, false, false, null);
+    },
+    pbgv_esc: function (x) {
+        return String(edu.util.returnEmpty(x)).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    },
+    pbgv_genTable: function () {
+        var me = this;
+        var data = me.dtPBGV || [];
+        var html = "";
+        if (!data.length) {
+            html = '<tr><td colspan="5" class="pbgv-empty">Chưa phân bổ cho giảng viên nào. Bấm <b>Thêm mới</b> để thêm.</td></tr>';
+        }
+        data.forEach(function (e, i) {
+            var ten = edu.util.returnEmpty(e.NGUOIDUNG_HOTEN);
+            var ma = edu.util.returnEmpty(e.NGUOIDUNG_MASO);
+            if (!ten) {
+                var gv = me.pbgv_dsGiangVien().find(function (g) { return g.id == e.NGUOIDUNG_ID; });
+                ten = gv ? gv.ten : edu.util.returnEmpty(e.NGUOIDUNG_ID);
+            }
+            html += '<tr id="' + me.pbgv_esc(e.ID) + '">'
+                + '<td class="text-center">' + (i + 1) + '</td>'
+                + '<td>' + me.pbgv_esc(ten) + (ma ? ' - <span class="pbgv-sub">' + me.pbgv_esc(ma) + '</span>' : '') + '</td>'
+                + '<td><input type="number" step="any" min="0" class="form-control text-center txtPBGV_SL" value="' + me.pbgv_esc(e.SOLUONG) + '" /></td>'
+                + '<td><input type="text" class="form-control txtPBGV_MT" value="' + me.pbgv_esc(e.MOTA) + '" /></td>'
+                + '<td class="text-center"><input type="checkbox" class="chkPBGV" /></td>'
+                + '</tr>';
+        });
+        $("#tblPBGV tbody").html(html);
+        $("#chkPBGV_All").prop("checked", false);
+        me.pbgv_tinhTong();
+    },
+    pbgv_tinhTong: function () {
+        var t = 0;
+        $("#tblPBGV tbody .txtPBGV_SL").each(function () { var v = parseFloat($(this).val()); if (!isNaN(v)) t += v; });
+        $("#lblPBGV_Tong").html(Math.round(t * 100) / 100);
+    },
+    pbgv_moFormThem: function () {
+        var me = this;
+        var r = me.pbgvRow || {};
+        if (!r.KLGD_KEHOACHCHITIET_ID || !r.DULIEUXACNHAN) {
+            edu.system.alert("Bản ghi chưa có kế hoạch chi tiết / dữ liệu xác nhận nên chưa phân bổ được.");
+            return;
+        }
+        var ds = me.pbgv_dsGiangVien();
+        if (!ds.length) {
+            edu.system.alert("Lớp này chưa có giảng viên.");
+            return;
+        }
+        var daCo = {};
+        (me.dtPBGV || []).forEach(function (e) { daCo[e.NGUOIDUNG_ID] = 1; });
+        var opt = "";
+        ds.forEach(function (g) {
+            opt += '<option value="' + me.pbgv_esc(g.id) + '"' + (daCo[g.id] ? ' disabled' : '') + '>' + me.pbgv_esc(g.ten) + (daCo[g.id] ? ' (đã phân bổ)' : '') + '</option>';
+        });
+        $("#dropPBGV_GiangVien").html(opt);
+        var conLai = ds.find(function (g) { return !daCo[g.id]; });
+        if (conLai) $("#dropPBGV_GiangVien").val(conLai.id);
+        $("#txtPBGV_SoLuong").val("");
+        $("#txtPBGV_MoTa").val("");
+        $("#zonePBGV_Them").slideDown(150);
+        $("#txtPBGV_SoLuong").focus();
+    },
+    pbgv_them: function () {
+        var me = this;
+        var r = me.pbgvRow || {};
+        var strGV = $("#dropPBGV_GiangVien").val();
+        var sl = $("#txtPBGV_SoLuong").val();
+        if (!strGV) { edu.system.alert("Vui lòng chọn giảng viên."); return; }
+        if ($("#dropPBGV_GiangVien option:selected").prop("disabled")) { edu.system.alert("Giảng viên này đã được phân bổ, sửa số lượng ở bảng bên dưới."); return; }
+        if (sl === "" || isNaN(parseFloat(sl))) { edu.system.alert("Vui lòng nhập số lượng."); return; }
+        var obj_save = {
+            'action': 'NS_KLGD_ThongTin_MH/FSkkLAU0DSgkNAwuEy4vJhkgIg8pIC8P',
+            'func': 'PKG_KLGV_V2_THONGTIN.ThemDuLieuMoRongXacNhan',
+            'iM': edu.system.iM,
+            'strKLGD_KeHoachChiTiet_Id': r.KLGD_KEHOACHCHITIET_ID,
+            'strDuLieuXacNhan': r.DULIEUXACNHAN,
+            'strNguoiDung_Id': strGV,
+            'dSoLuong': parseFloat(sl),
+            'strMoTa': $("#txtPBGV_MoTa").val(),
+            'strNguoiThucHien_Id': edu.system.userId,
+        };
+        edu.system.makeRequest({
+            success: function (data) {
+                if (data.Success) {
+                    $("#zonePBGV_Them").slideUp(150);
+                    me.pbgv_getList();
+                }
+                else {
+                    edu.system.alert("Thêm phân bổ: " + data.Message);
+                }
+            },
+            error: function (er) { edu.system.alert(JSON.stringify(er)); },
+            type: "POST",
+            action: obj_save.action,
+            contentType: true,
+            data: obj_save,
+            fakedb: []
+        }, false, false, false, null);
+    },
+    pbgv_luu: function () {
+        var me = this;
+        var rows = $("#tblPBGV tbody tr.pbgv-doi");
+        if (!rows.length) rows = $("#tblPBGV tbody .chkPBGV:checked").closest("tr");
+        if (!rows.length) { edu.system.alert("Chưa có dòng nào thay đổi."); return; }
+        var loi = [], ok = 0, viec = [];
+        rows.each(function () {
+            var sl = $(this).find(".txtPBGV_SL").val();
+            if (sl === "" || isNaN(parseFloat(sl))) { loi.push("Dòng " + ($(this).index() + 1) + ": chưa nhập số lượng"); return; }
+            viec.push({ id: this.id, sl: parseFloat(sl), mt: $(this).find(".txtPBGV_MT").val() });
+        });
+        viec.forEach(function (v) {
+            var obj_save = {
+                'action': 'NS_KLGD_ThongTin_MH/EjQgBTQNKCQ0DC4TLi8mGSAiDykgLwPP',
+                'func': 'PKG_KLGV_V2_THONGTIN.SuaDuLieuMoRongXacNhan',
+                'iM': edu.system.iM,
+                'strId': v.id,
+                'dSoLuong': v.sl,
+                'strMoTa': v.mt,
+                'strNguoiThucHien_Id': edu.system.userId,
+            };
+            edu.system.makeRequest({
+                success: function (data) { if (data.Success) ok++; else loi.push(data.Message); },
+                error: function (er) { loi.push(JSON.stringify(er)); },
+                type: "POST",
+                action: obj_save.action,
+                contentType: true,
+                async: false,
+                data: obj_save,
+                fakedb: []
+            }, false, false, false, null);
+        });
+        edu.system.alert(loi.length ? ("Đã lưu " + ok + " dòng. Lỗi:<br/>" + loi.join("<br/>")) : ("Lưu phân bổ thành công (" + ok + " dòng)."));
+        me.pbgv_getList();
+    },
+    pbgv_xoa: function () {
+        var me = this;
+        var ids = $("#tblPBGV tbody .chkPBGV:checked").map(function () { return $(this).closest("tr").attr("id"); }).get();
+        if (!ids.length) { edu.system.alert("Vui lòng chọn dòng cần xóa."); return; }
+        if (!window.confirm("Xóa " + ids.length + " dòng phân bổ giảng viên đã chọn?")) return;
+        var loi = [];
+        ids.forEach(function (id) {
+            var obj_save = {
+                'action': 'NS_KLGD_ThongTin_MH/GS4gBTQNKCQ0DC4TLi8mGSAiDykgLwPP',
+                'func': 'PKG_KLGV_V2_THONGTIN.XoaDuLieuMoRongXacNhan',
+                'iM': edu.system.iM,
+                'strId': id,
+                'strNguoiThucHien_Id': edu.system.userId,
+            };
+            edu.system.makeRequest({
+                success: function (data) { if (!data.Success) loi.push(data.Message); },
+                error: function (er) { loi.push(JSON.stringify(er)); },
+                type: "POST",
+                action: obj_save.action,
+                contentType: true,
+                async: false,
+                data: obj_save,
+                fakedb: []
+            }, false, false, false, null);
+        });
+        if (loi.length) edu.system.alert("Lỗi khi xóa:<br/>" + loi.join("<br/>"));
+        me.pbgv_getList();
     },
 }
