@@ -1,4 +1,26 @@
-﻿<div class="one-door">
+﻿<style>
+    /* Dòng Tổng bảng Khối lượng cá nhân: cùng kiểu khung với thân bảng (chỉ kẻ ngang), nền nhạt, chữ đậm (Đông Á 07/12/2026) */
+    #tblKhoiLuongCaNhan > tfoot > tr > td {
+        border-left: 0 !important; border-right: 0 !important;
+        border-top: 2px solid #cbd5e1 !important; border-bottom: 1px solid #cbd5e1 !important;
+        background: #f8fafc; font-weight: 700; color: #0f172a; vertical-align: middle;
+        padding-top: 10px; padding-bottom: 10px;
+    }
+    #tblKhoiLuongCaNhan > tfoot > tr > td:first-child { text-align: center; color: #475569; }
+    /* Mô tả bảng tính (MOTA) dạng thẻ thông báo - Đông Á 07/12/2026 */
+    .klcn-info .item.klcn-mota {
+        display: flex; gap: 12px; align-items: flex-start;
+        flex-basis: 100%; width: 100%; margin: 4px 0 14px 0 !important;
+        padding: 14px 18px; background: #fef9c3; border: 1px solid #facc15;
+        border-left: 6px solid #f59e0b; border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(180, 83, 9, .15);
+    }
+    .klcn-mota-icon { color: #d97706; font-size: 22px; margin-top: 2px; flex: 0 0 auto; }
+    .klcn-mota-noidung { flex: 1 1 auto; min-width: 0; }
+    .klcn-mota-nhan { font-size: 12px; font-weight: 700; color: #b45309; text-transform: uppercase; letter-spacing: .03em; margin-bottom: 4px; }
+    .klcn-mota-chu { font-size: 14.5px; font-weight: 500; line-height: 1.7; color: #713f12; white-space: pre-line; text-align: justify; overflow-wrap: anywhere; }
+</style>
+<div class="one-door">
     <div class="overlay"></div>
     <div class="content-tab no-tab">
         <div class="d-flex justify-content-between">
@@ -53,6 +75,13 @@
                         <span class="color-66">Thuộc đơn vị: </span>
                         <span class="fw-bold" id="lblDonVi"></span>
                     </div>
+                    <div class="item klcn-mota" id="zoneMoTaBangTinh" style="display:none">
+                        <i class="fa-solid fa-triangle-exclamation klcn-mota-icon" aria-hidden="true"></i>
+                        <div class="klcn-mota-noidung">
+                            <div class="klcn-mota-nhan">Lưu ý quan trọng – Thầy/Cô vui lòng đọc kỹ</div>
+                            <div id="lblMoTaBangTinh" class="klcn-mota-chu"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -63,8 +92,10 @@
                         <i class="fa fa-poll-people mr-10"></i> Danh sách Khối lượng cá nhân
                     </h3>
                 </div>
-                <div class="pull-right box-btn">
-                    <div class="btn btn-primary min-w-auto px-4 ms-auto ms-lg-0 btnSave_DuyetBuoiHoc" id=""><i
+                <div class="pull-right box-btn d-flex aps-gap-10">
+                    <div class="btn btn-success min-w-auto px-4" id="btnXacNhanKQ" role="button" title="Xác nhận kết quả khối lượng cho các dòng đã tích chọn (chỉ xác nhận được khi Đào tạo đã xác nhận)"><i
+                            class="fa-solid fa-circle-check me-2"></i>Xác nhận khối lượng</div>
+                    <div class="btn btn-primary min-w-auto px-4 ms-auto ms-lg-0 btnSave_DuyetBuoiHoc" id="" style="display:none" title="Ẩn: nút không gắn chức năng ở màn này (Đông Á 07/12/2026)"><i
                             class="fal fa-save me-2"></i>Lưu</div>
                 </div>
             </div>
@@ -74,6 +105,7 @@
                     <thead>
                         <tr>
                             <th class="text-center w-50px" scope="col">STT</th>
+                            <th class="text-center w-50px" scope="col" title="Chọn tất cả"><input type="checkbox" id="chkSelectAll" aria-label="Chọn tất cả"></th>
                             <th class="text-center" scope="col">Chi tiết</th>
                             <th class="text-center" scope="col">Duyệt buổi học</th>
                             <th class="" scope="col">Thông tin bậc hệ</th>
@@ -87,6 +119,8 @@
                             <th class="text-center" scope="col">Số lượng <br>(Số tiết|Số ngày)</th>
                             <th class="text-center " scope="col">Giờ chuẩn <br> quy đổi</th>
                             <th class="text-center" scope="col">Tình trạng <br> xác nhận</th>
+                            <th class="text-center" scope="col">Cá nhân <br> xác nhận</th>
+                            <th class="text-center" scope="col">Đơn vị tổng hợp <br> xác nhận</th>
                             <th class="text-center" scope="col">Ghi chú</th>
                         </tr>
                     </thead>
@@ -188,7 +222,8 @@
 </div>
 
 
-<script src="modules/lichgiang/script/khoiluongcanhan.js?v=1.0.0.2"></script>
+<script src="modules/lichgiang/script/xacnhankq.js?v=1.0.0.1"></script>
+<script src="modules/lichgiang/script/khoiluongcanhan.js?v=1.0.0.3"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['KhoiLuongCaNhan'] = new KhoiLuongCaNhan();

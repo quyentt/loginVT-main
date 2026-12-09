@@ -1,4 +1,4 @@
-﻿/*----------------------------------------------
+/*----------------------------------------------
 --Author:
 --Phone:
 --Date of created: 29/06/2018
@@ -596,17 +596,23 @@ HeSoQuyMo.prototype = {
             $("#myModal_HeSoLHP").modal("show");
         });
 
-        ["CTDT", "LHP"].forEach(function (p) {
-            $("#drop" + p + "_ThoiGian, #drop" + p + "_HeDaoTao").on("select2:select", function () {
-                me.getList_KB_KhoaDaoTao(p);
-                me.getList_KB_ChuongTrinh(p);
-            });
-            $("#drop" + p + "_KhoaDaoTao").on("select2:select", function () {
-                me.getList_KB_ChuongTrinh(p);
-            });
-        });
-        $("#dropCTDT_ThoiGian, #dropCTDT_HeDaoTao").on("select2:select", function () {
+        /*-- Khai theo CTDT: He / Khoa / CTDT dung bo ham chung (khong phu thuoc ThoiGian) --*/
+        $("#dropCTDT_HeDaoTao").on("select2:select", function () {
+            $("#dropCTDT_KhoaDaoTao").val("").trigger("change");
             $("#dropCTDT_ChuongTrinh").val(null).trigger("change");
+            me.getList_KB_KhoaDaoTao("CTDT");
+            me.getList_KB_ChuongTrinh("CTDT");
+        });
+        $("#dropCTDT_KhoaDaoTao").on("select2:select", function () {
+            me.getList_KB_ChuongTrinh("CTDT");
+        });
+        /*-- Khai theo LHP: dac thu theo ky to chuc lop HP -> Khoa / CTDT loc theo ThoiGian --*/
+        $("#dropLHP_ThoiGian, #dropLHP_HeDaoTao").on("select2:select", function () {
+            me.getList_KB_KhoaDaoTao("LHP");
+            me.getList_KB_ChuongTrinh("LHP");
+        });
+        $("#dropLHP_KhoaDaoTao").on("select2:select", function () {
+            me.getList_KB_ChuongTrinh("LHP");
         });
         $("#dropCTDT_ChuongTrinh").on("change", function () {
             $("#lblCTDT_SoChon").html(me.getMulti("dropCTDT_ChuongTrinh").length);
@@ -672,7 +678,7 @@ HeSoQuyMo.prototype = {
     /*------------------------------------------
     --Discription: [2026-12-02] Khai theo CTĐT – đến chi tiết học phần (Đông Á)
     --  Bố cục 2 khung như "Thêm mới cho tổ hợp học phần - CTĐT" (hesophamvi): trái = danh sách CTĐT
-    --  (DKH_PhanCong_LopHP/LayDSChuongTrinhToChuc theo thời gian / hệ / khóa, lọc tên-mã tại chỗ),
+    --  (bộ hàm chung edu.system.getList_HeDaoTao / getList_KhoaDaoTao / getList_ChuongTrinhDaoTao),
     --  phải = học phần của CTĐT đang xem (KHCT_HocPhan_ChuongTrinh/LayDSKS_DaoTao_HocPhan_CT_N) có ô tích.
     --  Tích được học phần của nhiều CTĐT; mỗi tổ hợp (học phần, CTĐT) = 1 lần Them_KLGD_HeSo_QuyMoSoLuong,
     --  ParamPhamViApDung_Id = Id CTĐT + Id Loại (hình thức) + Id học phần; còn lại như khai từng bản ghi.
@@ -688,14 +694,13 @@ HeSoQuyMo.prototype = {
             e.preventDefault();
             if (!edu.util.getValById("dropCTHP_ThoiGian")) $("#dropCTHP_ThoiGian").val(edu.util.getValById("dropSearch_ThoiGian")).trigger("change");
             if (!edu.util.getValById("dropCTHP_LoaiBang")) me.macDinh("dropCTHP_LoaiBang", "dropSearch_PhanLoai");
-            if (!me.dtCT_CTHP.length) {
-                me.getList_KB_KhoaDaoTao("CTHP");
-                me.getList_CT_CTHP();
-            }
+            if ($("#dropCTHP_KhoaDaoTao option").length === 0) me.getList_KB_KhoaDaoTao("CTHP");
+            if (!me.dtCT_CTHP.length) me.getList_CT_CTHP();
             me.capNhat_CTHP();
             $("#myModal_HeSoCTHP").modal("show");
         });
-        $("#dropCTHP_ThoiGian, #dropCTHP_HeDaoTao").on("select2:select", function () {
+        $("#dropCTHP_HeDaoTao").on("select2:select", function () {
+            $("#dropCTHP_KhoaDaoTao").val("").trigger("change");
             me.getList_KB_KhoaDaoTao("CTHP");
             me.getList_CT_CTHP();
         });
@@ -745,31 +750,31 @@ HeSoQuyMo.prototype = {
     },
     getList_CT_CTHP: function () {
         var me = this;
-        if (!edu.util.getValById("dropCTHP_ThoiGian")) {
-            me.dtCT_CTHP = [];
-            $("#lblCTHP_TongCT").text(0);
-            $("#zoneCTHP_ChuongTrinh").html('<div class="cthp-empty">Chọn thời gian rồi bấm Tìm CTĐT.</div>');
-            return;
-        }
-        var strKey = [edu.util.getValById("dropCTHP_ThoiGian"), edu.util.getValById("dropCTHP_HeDaoTao"), edu.util.getValById("dropCTHP_KhoaDaoTao")].join("|");
-        me._keyCT_CTHP = strKey;
+        var strHe = edu.util.getValById("dropCTHP_HeDaoTao");
+        var strKhoa = edu.util.getValById("dropCTHP_KhoaDaoTao");
+        var strTuKhoa = $.trim(edu.util.getValById("txtCTHP_TuKhoa"));
+        var iTok = me._tokCT_CTHP = (me._tokCT_CTHP || 0) + 1;
         $("#zoneCTHP_ChuongTrinh").html('<div class="cthp-empty"><i class="fa fa-spinner fa-spin"></i> Đang tải chương trình…</div>');
-        me.callGet({
-            'action': 'DKH_PhanCong_LopHP/LayDSChuongTrinhToChuc',
-            'type': 'GET',
-            'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('dropCTHP_ThoiGian'),
-            'strDaoTao_KhoaDaoTao_Id': edu.util.getValById('dropCTHP_KhoaDaoTao'),
-            'strDaoTao_HeDaoTao_Id': edu.util.getValById('dropCTHP_HeDaoTao'),
-            'strDaoTao_KhoaQuanLy_Id': '',
-        }, function (data) {
-            if (me._keyCT_CTHP !== strKey) return;   // đã đổi bộ lọc trong lúc chờ
+        edu.system.getList_ChuongTrinhDaoTao({
+            strDaoTao_HeDaoTao_Id: strHe,
+            strKhoaDaoTao_Id: strKhoa,
+            strN_CN_LOP_Id: "",
+            strKhoaQuanLy_Id: "",
+            strToChucCT_Cha_Id: "",
+            strNguoiThucHien_Id: "",
+            strTuKhoa: strTuKhoa,
+            pageIndex: 1,
+            pageSize: 1000000
+        }, "", "", function (data) {
+            if (me._tokCT_CTHP !== iTok) return;   // đã đổi bộ lọc trong lúc chờ
             var map = {};
             me.dtCT_CTHP = (data || []).filter(function (x) {
                 if (!x.ID || map[x.ID]) return false;
                 map[x.ID] = 1;
-                x._loc = me.boDau(edu.util.returnEmpty(x.TENCHUONGTRINH) + " " + edu.util.returnEmpty(x.MACHUONGTRINH));
+                x._loc = me.boDau([x.TENCHUONGTRINH, x.MACHUONGTRINH, x.DAOTAO_KHOADAOTAO_TEN, x.DAOTAO_N_CN_TEN].map(edu.util.returnEmpty).join(" "));
                 return true;
             });
+            me._strTuKhoaDaTai_CTHP = strTuKhoa;
             me.genList_CT_CTHP();
         });
     },
@@ -780,7 +785,8 @@ HeSoQuyMo.prototype = {
     genList_CT_CTHP: function () {
         var me = this;
         var s = me.boDau($.trim($("#txtCTHP_TuKhoa").val() || ""));
-        var arr = me.dtCT_CTHP.filter(function (ct) { return !s || ct._loc.indexOf(s) !== -1; });
+        var bLocTaiCho = !!s && me.boDau(me._strTuKhoaDaTai_CTHP || "") !== s;
+        var arr = bLocTaiCho ? me.dtCT_CTHP.filter(function (ct) { return ct._loc.indexOf(s) !== -1; }) : me.dtCT_CTHP;
         $("#lblCTHP_TongCT").text(arr.length);
         var h = "";
         arr.forEach(function (ct) {
@@ -963,28 +969,33 @@ HeSoQuyMo.prototype = {
     },
     getList_KB_KhoaDaoTao: function (p) {
         var me = this;
-        var obj_list = {
-            'action': 'DKH_PhanCong_LopHP/LayDSKhoaToChuc',
-            'type': 'GET',
-            'strDaoTao_HeDaoTao_Id': edu.util.getValById('drop' + p + '_HeDaoTao'),
-            'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('drop' + p + '_ThoiGian'),
-        };
-        me.callGet(obj_list, function (data) {
+        if (p === "LHP") {
+            var obj_list = {
+                'action': 'DKH_PhanCong_LopHP/LayDSKhoaToChuc',
+                'type': 'GET',
+                'strDaoTao_HeDaoTao_Id': edu.util.getValById('dropLHP_HeDaoTao'),
+                'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('dropLHP_ThoiGian'),
+            };
+            me.callGet(obj_list, function (data) {
+                me.genCombo_KB(data, ["dropLHP_KhoaDaoTao"], "TENKHOA", "Tất cả khóa đào tạo");
+            });
+            return;
+        }
+        // CTDT / CTHP: dung bo ham chung (LayDSKS_DaoTao_KhoaDaoTao)
+        edu.system.getList_KhoaDaoTao({
+            strHeDaoTao_Id: edu.util.getValById("drop" + p + "_HeDaoTao"),
+            strCoSoDaoTao_Id: "",
+            strTuKhoa: "",
+            pageIndex: 1,
+            pageSize: 1000000
+        }, "", "", function (data) {
             me.genCombo_KB(data, ["drop" + p + "_KhoaDaoTao"], "TENKHOA", "Tất cả khóa đào tạo");
         });
     },
     getList_KB_ChuongTrinh: function (p) {
         var me = this;
-        var obj_list = {
-            'action': 'DKH_PhanCong_LopHP/LayDSChuongTrinhToChuc',
-            'type': 'GET',
-            'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('drop' + p + '_ThoiGian'),
-            'strDaoTao_KhoaDaoTao_Id': edu.util.getValById('drop' + p + '_KhoaDaoTao'),
-            'strDaoTao_HeDaoTao_Id': edu.util.getValById('drop' + p + '_HeDaoTao'),
-            'strDaoTao_KhoaQuanLy_Id': '',
-        };
-        me.callGet(obj_list, function (data) {
-            var arrChon = me.getMulti("dropCTDT_ChuongTrinh");
+        var fnRender = function (data) {
+            var arrChon = p == "CTDT" ? me.getMulti("dropCTDT_ChuongTrinh") : [];
             // [2026-12-01] Hiện tên + mã chương trình (nhiều CTĐT trùng tên giữa các khóa, vd "Công nghệ chế tạo máy" x5) — mặc định cho mọi ô chương trình
             (data || []).forEach(function (x) {
                 var strMa = $.trim(edu.util.returnEmpty(x.MACHUONGTRINH));
@@ -992,7 +1003,31 @@ HeSoQuyMo.prototype = {
             });
             me.genCombo_KB(data, ["drop" + p + "_ChuongTrinh"], "TEN_HIENTHI", p == "CTDT" ? "" : (p == "CTHP" ? "Chọn chương trình đào tạo" : "Tất cả chương trình đào tạo"));
             if (p == "CTDT") $("#dropCTDT_ChuongTrinh").val(arrChon).trigger("change");
-        });
+        };
+        if (p === "LHP") {
+            var obj_list = {
+                'action': 'DKH_PhanCong_LopHP/LayDSChuongTrinhToChuc',
+                'type': 'GET',
+                'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('dropLHP_ThoiGian'),
+                'strDaoTao_KhoaDaoTao_Id': edu.util.getValById('dropLHP_KhoaDaoTao'),
+                'strDaoTao_HeDaoTao_Id': edu.util.getValById('dropLHP_HeDaoTao'),
+                'strDaoTao_KhoaQuanLy_Id': '',
+            };
+            me.callGet(obj_list, fnRender);
+            return;
+        }
+        // CTDT: dung bo ham chung (LayDSKS_DaoTao_ToChucCT)
+        edu.system.getList_ChuongTrinhDaoTao({
+            strDaoTao_HeDaoTao_Id: edu.util.getValById("drop" + p + "_HeDaoTao"),
+            strKhoaDaoTao_Id: edu.util.getValById("drop" + p + "_KhoaDaoTao"),
+            strN_CN_LOP_Id: "",
+            strKhoaQuanLy_Id: "",
+            strToChucCT_Cha_Id: "",
+            strNguoiThucHien_Id: "",
+            strTuKhoa: "",
+            pageIndex: 1,
+            pageSize: 1000000
+        }, "", "", fnRender);
     },
     getList_KB_LopHocPhan: function (iPage) {
         var me = this;

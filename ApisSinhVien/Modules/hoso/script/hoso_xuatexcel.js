@@ -2,6 +2,7 @@
 --Author: Claude
 --Date of created: 01/12/2026
 --Discription: Màn "Hồ sơ sinh viên" (hoso_danhsach) - nút Xuất Excel thông tin sinh viên đầy đủ trường
+--  [2026-12-08] CMC: package bản CMC trả thêm nhóm Định hướng (chuyên ngành) SV đăng ký -> thêm cột + bỏ cột trống; tự nạp exportexcel.js nếu shell chưa có.
 --  (cùng bố cục file "THÔNG TIN SINH VIÊN": cá nhân, CCCD, hộ khẩu, xét tuyển, bố, mẹ, trúng tuyển).
 --  Dùng chuẩn xuất Excel chung edu.exporter.attachTable (Corei/exportexcel.js) ở chế độ fetchAll:
 --    nút chuẩn, thẻ "Đã nhận lệnh" khi nạp, hộp thoại xuất có lọc thêm + lưu ý, dòng điều kiện lọc, chân trang ngày/người xuất.
@@ -19,14 +20,19 @@ HoSoXuatExcel.prototype = {
         { label: "Lớp", id: "dropSearch_LopQuanLy" }
     ],
 
-    init: function () {
+    init: function (daThuNap) {
         var me = this;
         if (!edu.exporter || !edu.exporter.attachTable) {
-            // Shell chưa nạp bộ xuất chuẩn -> báo rõ thay vì im lặng
+            // [2026-12-08] Shell chưa nạp bộ xuất chuẩn (vd indexi.aspx của trường chưa có thẻ script) -> tự nạp 1 lần
+            if (!daThuNap) {
+                $.ajax({ url: "Corei/exportexcel.js?v=" + Date.now(), dataType: "script", cache: true })
+                    .always(function () { me.init(true); });
+                return;
+            }
             $("#zoneXuatExcelDSSV_HoSo").html('<a class="btn btn-success w-100 ml-0 disabled" title="Trang chưa nạp Corei/exportexcel.js - tải lại trang (Ctrl+F5)"><i class="fa fa-file-excel-o"></i> Xuất Excel</a>');
             return;
         }
-        edu.exporter.attachTable({
+        var cfg = {
             table: "DSSV_HoSo",
             append: "#zoneXuatExcelDSSV_HoSo",
             label: "Xuất Excel",
@@ -38,19 +44,23 @@ HoSoXuatExcel.prototype = {
             },
             filters: [me.O_LOC],
             fetchAll: function () { return me.napDuLieu(); },
-            columns: me.cot(),
             notice: function (rows) {
                 return me.coLoc() ? "" : "Chưa chọn điều kiện lọc ở ô tìm kiếm: file gồm TOÀN BỘ " + rows.length + " sinh viên. Có thể lọc thêm theo hệ / khóa / lớp ngay dưới đây.";
             },
             extraFilters: function () {
-                return [
+                var arr = [
                     { label: "Hệ đào tạo", field: "HE_DAOTAO", from: "dropSearch_HeDaoTao" },
                     { label: "Khóa đào tạo", field: "KHOA_DAOTAO", from: "dropSearch_KhoaDaoTao" },
                     { label: "Lớp", field: "LOP_QUANLY", from: "dropSearch_LopQuanLy" },
                     { label: "Giới tính", field: "GIOITINH" }
                 ];
+                if (me.coDinhHuong()) arr.splice(3, 0, { label: "Định hướng", field: "DINHHUONG_TEN" });
+                return arr;
             }
-        });
+        };
+        // [2026-12-08] Cột tính lúc xuất (sau khi nạp dữ liệu): bản CMC có nhóm "Định hướng" và bỏ các cột trống toàn bộ
+        Object.defineProperty(cfg, "columns", { get: function () { return me.cotXuat(); } });
+        edu.exporter.attachTable(cfg);
         // Nút chuẩn chèn vào khung bên trái: giãn hết chiều ngang như nút Tìm kiếm
         $("#zoneXuatExcelDSSV_HoSo .btnEduExp").addClass("w-100 ml-0").css("margin-left", 0)
             .attr("title", "Xuất Excel đầy đủ thông tin sinh viên theo điều kiện tìm kiếm (toàn bộ danh sách, không chỉ trang đang xem)");
@@ -82,7 +92,8 @@ HoSoXuatExcel.prototype = {
             edu.system.makeRequest({
                 success: function (data) {
                     if (!data.Success) { reject(new Error(data.Message || "API trả lỗi")); return; }
-                    resolve(me.chuanHoa(data.Data || []));
+                    me._rows = me.chuanHoa(data.Data || []);
+                    resolve(me._rows);
                 },
                 error: function (er) { reject(new Error(er && er.statusText ? er.statusText : JSON.stringify(er))); },
                 type: 'POST',
@@ -106,6 +117,39 @@ HoSoXuatExcel.prototype = {
             });
         });
         return dt;
+    },
+
+    // Dữ liệu có nhóm Định hướng (package bản CMC trả cột DINHHUONG_TEN)
+    coDinhHuong: function () {
+        var r = this._rows || [];
+        return r.length > 0 && Object.prototype.hasOwnProperty.call(r[0], "DINHHUONG_TEN");
+    },
+
+    cotXuat: function () {
+        var me = this, arr = me.cot();
+        if (!me.coDinhHuong()) return arr;              // bản Đông Á: giữ nguyên bộ cột cũ
+        var G_LOP = "Lớp hiện tại", G_DH = "Định hướng (chuyên ngành) đăng ký";
+        // Mã SV lên đầu (bản CMC không có nhóm trúng tuyển)
+        var iMa = arr.findIndex(function (c) { return c.field === "MASO"; });
+        if (iMa >= 0) arr.unshift({ header: "Mã sinh viên", field: "MASO", align: "center" }), arr.splice(iMa + 1, 1);
+        var i = arr.findIndex(function (c) { return c.field === "KHOA_DAOTAO"; });
+        arr.splice(i, 0, { header: "Chương trình đào tạo", field: "CHUONGTRINH_TEN", group: G_LOP });
+        arr.push(
+            { header: "Mã định hướng", field: "DINHHUONG_MA", group: G_DH, align: "center" },
+            { header: "Tên định hướng", field: "DINHHUONG_TEN", group: G_DH },
+            { header: "Tên tiếng Anh", field: "DINHHUONG_TENTA", group: G_DH },
+            { header: "Số quyết định", field: "DINHHUONG_SOQD", group: G_DH },
+            { header: "Ngày quyết định", field: "DINHHUONG_NGAYQD", group: G_DH, align: "center" }
+        );
+        // Bỏ cột không có giá trị ở dòng nào (bản CMC không có thông tin xét tuyển / trúng tuyển)
+        var rows = me._rows || [];
+        return arr.filter(function (c) {
+            for (var k = 0; k < rows.length; k++) {
+                var v = rows[k][c.field];
+                if (v !== null && v !== undefined && String(v).trim() !== "") return true;
+            }
+            return false;
+        });
     },
 
     cot: function () {

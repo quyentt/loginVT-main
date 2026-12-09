@@ -1,4 +1,4 @@
-﻿/*----------------------------------------------
+/*----------------------------------------------
 --Author: Văn Hiệp
 --Phone: 
 --Date of created: 
@@ -22,6 +22,7 @@ KeHoachXuLy.prototype = {
     dtXacNhan: [],
     dtPhi: [],
     strPhi_Id: '',
+    dtDSD: [],
 
     init: function () {
         var me = this;
@@ -140,6 +141,7 @@ KeHoachXuLy.prototype = {
         $("#tblKeHoachXuLy").delegate('.btnDSD', 'click', function (e) {
             var strId = this.id;
             me.strKeHoachXuLy_Id = strId;
+            me.dtDSD = [];
             edu.util.toggle_overide("zone-bus", "zoneDSD");
             me.getList_HocPhan_DSD();
             me.getList_DanhSachHoc_DSD();
@@ -752,6 +754,11 @@ KeHoachXuLy.prototype = {
         $("#btnAdd_ChuaTao").click(function () {
             $("#modalChuaTaoDSD").modal("show");
             me.getList_ChuaTaoDSD();
+        });
+        me._ensureExporter();
+        $("#btnXuatExcel_DSD").click(function (e) {
+            e.preventDefault();
+            me.exportExcel_DSD();
         });
 
         $("#btnAdd_TinhDiemDSD").click(function () {
@@ -4423,6 +4430,7 @@ KeHoachXuLy.prototype = {
                     if (edu.util.checkValue(data.Data)) {
                         dtResult = data.Data;
                     }
+                    me.dtDSD = dtResult;
                     me.genTable_DSD(dtResult);
                 }
                 else {
@@ -4524,6 +4532,101 @@ KeHoachXuLy.prototype = {
             ]
         };
         edu.system.loadToTable_data(jsonForm);
+    },
+    /*------------------------------------------
+    --Discription: Xuất Excel "Danh sách nhập điểm" (#zoneDSD) theo chuẩn chung edu.exporter (Corei/exportexcel.js)
+    --  Hỗ trợ cả indexi.aspx (Bootstrap 3, nạp sẵn) và index.aspx (Bootstrap 5, tự nạp lazy qua _ensureExporter).
+    -------------------------------------------*/
+    _ensureExporter: function (cb) {
+        var ready = function () { return !!(window.edu && edu.exporter && typeof edu.exporter.exportWithConfirm === "function"); };
+        var dangKy = function () { if (!ready() && typeof window.exportexcel === "function" && window.exportexcelApi) edu.exporter = new window.exportexcel(); };
+        dangKy();
+        if (ready()) { if (cb) cb(edu.exporter); return; }
+        if (!window.__dkhThiLaiNapExporter) {
+            window.__dkhThiLaiNapExporter = new Promise(function (resolve, reject) {
+                var s = document.createElement("script");
+                s.src = "Corei/exportexcel.js?v=1.9.4.0";
+                s.onload = function () { resolve(); };
+                s.onerror = function () { window.__dkhThiLaiNapExporter = null; reject(new Error("không tải được Corei/exportexcel.js")); };
+                document.head.appendChild(s);
+            });
+        }
+        window.__dkhThiLaiNapExporter.then(function () {
+            dangKy();
+            if (!ready()) throw new Error("Corei/exportexcel.js không đăng ký được edu.exporter");
+            return true;
+        }).then(null, function (ex) {
+            if (cb) edu.system.alert("Chưa dùng được chức năng Xuất Excel chung: " + ex.message + ". Kiểm tra file Corei/exportexcel.js trên máy chủ.", "w");
+            else if (window.console) console.warn("[thilai/kehoach] " + ex.message);
+            return false;
+        }).then(function (bOk) {
+            if (bOk && cb) cb(edu.exporter);
+        });
+    },
+    exportExcel_DSD: function () {
+        var me = this;
+        me._ensureExporter(function (exp) {
+            var data = me.dtDSD || [];
+            if (!data.length) {
+                edu.system.alert("Không có dữ liệu danh sách nhập điểm để xuất.", "w");
+                return;
+            }
+            var v = edu.util.returnEmpty;
+            var aKeHoach = (me.dtKeHoachXuLy || []).find(function (e) { return e.ID == me.strKeHoachXuLy_Id; }) || {};
+            var arrSub = [];
+            if (v(aKeHoach.TENKEHOACH)) arrSub.push("Kế hoạch: " + v(aKeHoach.TENKEHOACH));
+            var strLoc = exp.filterText([
+                { label: "Học phần", id: "dropHocPhan_DSD" },
+                { label: "Danh sách điểm", id: "dropDanhSachHoc_DSD" }
+            ]);
+            if (strLoc) arrSub.push(strLoc);
+
+            exp.exportWithConfirm({
+                fileName: "DanhSachNhapDiem_ThiLai",
+                name: "Danh sách nhập điểm",
+                title: "DANH SÁCH NHẬP ĐIỂM THI LẠI",
+                subTitles: arrSub,
+                columns: [
+                    { header: "Danh sách điểm", field: "DIEM_DANHSACHHOC_TEN" },
+                    { header: "Mã số", field: "QLSV_NGUOIHOC_MASO" },
+                    { header: "Họ tên", render: function (r) { return (v(r.QLSV_NGUOIHOC_HODEM) + " " + v(r.QLSV_NGUOIHOC_TEN)).trim(); } },
+                    { header: "Ngày sinh", field: "QLSV_NGUOIHOC_NGAYSINH", align: "center" },
+                    { header: "Giới tính", field: "GIOITINH_TEN", align: "center" },
+                    { header: "Lớp quản lý", field: "DAOTAO_LOPQUANLY_TEN" },
+                    { header: "Chương trình", field: "DAOTAO_CHUONGTRINH_TEN" },
+                    { header: "Khóa", field: "DAOTAO_KHOADAOTAO_TEN", align: "center" },
+                    { header: "Mã học phần", field: "DAOTAO_HOCPHAN_MA", align: "center" },
+                    { header: "Tên học phần", field: "DAOTAO_HOCPHAN_TEN" },
+                    { header: "Số tín chỉ", field: "HOCTRINH", type: "number", format: "general", align: "center" },
+                    { header: "Lần học", field: "LANHOC", type: "number", format: "int", align: "center" },
+                    { header: "Lần thi", field: "LANTHI", type: "number", format: "int", align: "center" },
+                    { header: "Thời gian", field: "THOIGIAN", align: "center" },
+                    { header: "Lớp học phần gốc", field: "DAOTAO_LOPHOCPHAN_GOC_TEN" },
+                    { header: "Điểm", field: "DIEM", type: "number", format: "general", align: "center" },
+                    { header: "Điểm quy đổi", field: "DIEMQUYDOI", type: "number", format: "general", align: "center" },
+                    { header: "Điểm quy đổi chữ", field: "DIEMCHU", align: "center" },
+                    { header: "Đánh giá", field: "DANHGIA_TEN", align: "center" }
+                ],
+                data: data,
+                filters: [
+                    { label: "Danh sách điểm", field: "DIEM_DANHSACHHOC_TEN", from: "dropDanhSachHoc_DSD" },
+                    {
+                        label: "Học phần",
+                        get: function (r) {
+                            var ten = v(r.DAOTAO_HOCPHAN_TEN), ma = v(r.DAOTAO_HOCPHAN_MA);
+                            return ma ? ten + " - " + ma : ten;
+                        },
+                        from: "dropHocPhan_DSD"
+                    },
+                    { label: "Khóa", field: "DAOTAO_KHOADAOTAO_TEN" },
+                    { label: "Chương trình", field: "DAOTAO_CHUONGTRINH_TEN" },
+                    { label: "Lớp quản lý", field: "DAOTAO_LOPQUANLY_TEN" },
+                    { label: "Thời gian", field: "THOIGIAN" },
+                    { label: "Điểm quy đổi chữ", get: function (r) { return v(r.DIEMCHU) || "(Chưa có điểm)"; } },
+                    { label: "Đánh giá", get: function (r) { return v(r.DANHGIA_TEN) || "(Chưa có đánh giá)"; } }
+                ]
+            });
+        });
     },
 
     getList_ChuaTaoDSD: function () {

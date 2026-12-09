@@ -1,4 +1,4 @@
-﻿/*----------------------------------------------
+/*----------------------------------------------
 --Author:
 --Phone:
 --Date of created: 29/06/2018
@@ -85,7 +85,11 @@ HeSoPhamVi.prototype = {
             me.danhDauLoai_CDHV("segHPCT_Loai");
             me.getList_PhamVi_CDHV("rdoHPCT_Loai", "dropHPCT_PhamVi", "lblHPCT_PhamVi");
         });
-        $("#dropHPCT_HeDaoTao").on("select2:select", function () { me.getList_KhoaDaoTao_HPCT(); me.getList_CT_HPCT(); });
+        $("#dropHPCT_HeDaoTao").on("select2:select", function () {
+            $("#dropHPCT_KhoaDaoTao").val("").trigger("change");
+            me.getList_KhoaDaoTao_HPCT();
+            me.getList_CT_HPCT();
+        });
         $("#dropHPCT_KhoaDaoTao").on("select2:select", function () { me.getList_CT_HPCT(); });
         $("#btnHPCT_Search").click(function () { me.getList_CT_HPCT(); });
         $("#txtHPCT_TuKhoa").keypress(function (e) {
@@ -817,8 +821,8 @@ HeSoPhamVi.prototype = {
 
     /*------------------------------------------
     --Discription: [6] Them cho to hop hoc phan - CTDT
-    --  CTDT: KHCT_ToChucChuongTrinh/LayDanhSach; hoc phan cua CTDT: KHCT_HocPhan_ChuongTrinh/LayDanhSach
-    --  (cung bo ham man Chuong trinh - hoc phan / Xem CTDT cua ApisKeHoachChuongTrinh)
+    --  He / Khoa / CTDT: bo ham chung edu.system.getList_HeDaoTao / getList_KhoaDaoTao / getList_ChuongTrinhDaoTao
+    --  Hoc phan cua CTDT: KHCT_HocPhan_ChuongTrinh/LayDanhSach
     -------------------------------------------*/
     /* strMode: "" = to hop hoc phan - CTDT; "CDHV" = chuc danh/hoc vi cho tung hoc phan theo CTDT
        (them khoi chon chuc danh/hoc vi, bat buoc loc he dao tao vi ma pham vi ghep ca Id he) */
@@ -884,23 +888,23 @@ HeSoPhamVi.prototype = {
             $("#zoneHPCT_ChuongTrinh").html('<div class="hspv-empty">Chọn hệ đào tạo trước (mã phạm vi ghép cả Id hệ đào tạo), rồi bấm Tìm CTĐT.</div>');
             return;
         }
+        var iTok = me._tokCT_HPCT = (me._tokCT_HPCT || 0) + 1;
         $("#zoneHPCT_ChuongTrinh").html('<div class="hspv-empty"><i class="fa fa-spinner fa-spin"></i> Đang tải chương trình…</div>');
-        me.callGet({
-            'action': 'KHCT_ToChucChuongTrinh/LayDanhSach',
-            'type': 'GET',
-            'strTuKhoa': edu.util.getValById("txtHPCT_TuKhoa"),
-            'strDaoTao_KhoaDaoTao_Id': edu.util.getValById("dropHPCT_KhoaDaoTao"),
-            'strDaoTao_N_CN_Id': "",
-            'strDaoTao_KhoaQuanLy_Id': "",
-            'strDaoTao_HeDaoTao_Id': edu.util.getValById("dropHPCT_HeDaoTao"),
-            'strDaoTao_ToChucCT_Cha_Id': "",
-            'strNguoiThucHien_Id': "",
-            'pageIndex': 1,
-            'pageSize': 240000
-        }, function (data) {
+        edu.system.getList_ChuongTrinhDaoTao({
+            strDaoTao_HeDaoTao_Id: strHe,
+            strKhoaDaoTao_Id: edu.util.getValById("dropHPCT_KhoaDaoTao"),
+            strN_CN_LOP_Id: "",
+            strKhoaQuanLy_Id: "",
+            strToChucCT_Cha_Id: "",
+            strNguoiThucHien_Id: "",
+            strTuKhoa: edu.util.getValById("txtHPCT_TuKhoa"),
+            pageIndex: 1,
+            pageSize: 1000000
+        }, "", "", function (data) {
+            if (me._tokCT_HPCT !== iTok) return;
             // ham lay CTDT khong tra he dao tao -> gan he cua bo loc luc tim (CTDT loc theo he nao thi thuoc he do)
-            data.forEach(function (ct) { ct.HSPV_HEDAOTAO_ID = strHe; ct.HSPV_HEDAOTAO_TEN = strHeTen; });
-            me.dtCT_HPCT = data;
+            (data || []).forEach(function (ct) { ct.HSPV_HEDAOTAO_ID = strHe; ct.HSPV_HEDAOTAO_TEN = strHeTen; });
+            me.dtCT_HPCT = data || [];
             me.genList_CT_HPCT();
         });
     },

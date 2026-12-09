@@ -1,4 +1,4 @@
-﻿/*----------------------------------------------
+/*----------------------------------------------
 --Author: Văn Hiệp
 --Phone: 
 --Date of created: 
@@ -180,12 +180,13 @@ InBangDiem.prototype = {
         $('#dropSearch_LoaiXet').on('select2:select', function (e) {
             me.getList_KeHoach();
         });
-        $("#MainContent").delegate(".ckbDSTrangThaiSV_QD_ALL", "click", function (e) {
-            
+        $("#DSTrangThaiSV_QD").off("change.ttsv").on("change.ttsv", ".ckbDSTrangThaiSV_QD_ALL", function () {
             var checked_status = this.checked;
-            $(".ckbDSTrangThaiSV_QD").each(function () {
-                this.checked = checked_status;
-            });
+            $("#DSTrangThaiSV_QD .ckbDSTrangThaiSV_QD").prop("checked", checked_status);
+        }).on("change.ttsv", ".ckbDSTrangThaiSV_QD", function () {
+            var $items = $("#DSTrangThaiSV_QD .ckbDSTrangThaiSV_QD");
+            var bAll = $items.length > 0 && $items.filter(":not(:checked)").length === 0;
+            $("#DSTrangThaiSV_QD .ckbDSTrangThaiSV_QD_ALL").prop("checked", bAll);
         });
         
         $("#dropPhanViTongHop").on("select2:select", function () {
@@ -503,14 +504,18 @@ InBangDiem.prototype = {
         main_doc.InBangDiem.dtTrangThai = data;
         var row = '';
         row += '<div class="col-lg-3 checkbox-inline user-check-print">';
-        row += '<input type="checkbox" class="ckbDSTrangThaiSV_QD_ALL" style="float: left;"  checked="checked"/>';
-        row += '<span><b>Tất cả</b></p></span>';
+        row += '<label style="cursor:pointer; font-weight:normal; margin:0; display:inline-flex; align-items:center; gap:6px;">';
+        row += '<input type="checkbox" class="ckbDSTrangThaiSV_QD_ALL" checked="checked" style="margin:0;"/>';
+        row += '<span><b>Tất cả</b></span>';
+        row += '</label>';
         row += '</div>';
         for (var i = 0; i < data.length; i++) {
             var strcheck = "";
             row += '<div class="col-lg-3 checkbox-inline user-check-print">';
-            row += '<input checked="checked" type="checkbox" style="float: left;"  id="' + data[i].ID + '" class="ckbDSTrangThaiSV_QD" title="' + data[i].TEN + '"' + strcheck + '/>';
-            row += '<span><p>' + data[i].TEN + '</p></span>';
+            row += '<label style="cursor:pointer; font-weight:normal; margin:0; display:inline-flex; align-items:center; gap:6px;">';
+            row += '<input checked="checked" type="checkbox" style="margin:0;" id="' + data[i].ID + '" class="ckbDSTrangThaiSV_QD" title="' + data[i].TEN + '"' + strcheck + '/>';
+            row += '<span>' + data[i].TEN + '</span>';
+            row += '</label>';
             row += '</div>';
         }
         $("#DSTrangThaiSV_QD").html(row);

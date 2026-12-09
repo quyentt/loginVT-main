@@ -8067,10 +8067,14 @@ systemroot.prototype = {
         var _timerImport = null;
         var _bImportRunning = false;
 
-        function _showImportMsg(strNoiDung) {
+        function _showImportMsg(strNoiDung, bLoi) {
+            var strMau = bLoi === false
+                ? "background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46"
+                : "background:#fef2f2;border:1px solid #fecaca;color:#991b1b";
+            var strIcon = bLoi === false ? "fa-circle-check" : "fa-triangle-exclamation";
             $("#zoneImportMsg1")
-                .attr("style", "display:block;margin:10px 0;padding:11px 14px;border-radius:6px;font-size:13.5px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b")
-                .html('<i class="fa-solid fa-triangle-exclamation" style="margin-right:8px"></i>' + strNoiDung);
+                .attr("style", "display:block;margin:10px 0;padding:11px 14px;border-radius:6px;font-size:13.5px;" + strMau)
+                .html('<i class="fa-solid ' + strIcon + '" style="margin-right:8px"></i>' + strNoiDung);
         }
 
         function _startImportProgress() {
@@ -8162,7 +8166,7 @@ systemroot.prototype = {
                 success: function (data) {
                     _stopImportProgress();
                     if (data.Success) {
-                        data = data.Data;
+                        data = data.Data || [];
                         $(".tableError").remove();
                         if (data.length > 0) {
                             var iThanhCong = 0;
@@ -8188,7 +8192,13 @@ systemroot.prototype = {
                             row += '</tbody>';
                             row += '<thead><tr><td colspan="2">Thành công <span class="italic color-active">' + iThanhCong + '</span>; Thất bại: <span class="italic color-warning">' + iThatBai + '</span></td></tr></thead>';
                             row += '</table>';
-                            edu.system.alert(row);
+                            if (iThatBai === 0) {
+                                _showImportMsg("Import thành công " + iThanhCong + " dòng dữ liệu.", false);
+                            } else {
+                                edu.system.alert(row);
+                            }
+                        } else {
+                            _showImportMsg("Import dữ liệu thành công!", false);
                         }
                         if (sCallback != undefined && sCallback != "undefined" && sCallback != "") {
                             eval(sCallback);
