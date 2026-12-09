@@ -284,12 +284,13 @@
                     <select id="dropHPSD_NamHoc" style="display:none"><option value="">-- Chọn năm học --</option></select>
                     <select id="dropHPSD_He"><option value="">-- Chọn hệ đào tạo --</option></select>
                     <input type="text" id="txtHPSD_TuKhoa" placeholder="Tìm ngành, chuyên ngành, CTĐT (không cần dấu)">
+                    <button type="button" class="btn btn-primary hpsd-chi-nganh" id="btnHPSD_KeThua" disabled title="Chép phân bổ số tiết của học phần sang các CTĐT đã tích chọn"><i class="fa fa-copy"></i> Kế thừa phân bổ tiết<span class="hpsd-dem"></span></button>
                     <a class="btn btn-success" id="btnHPSD_Excel"><i class="fa fa-file-excel"></i> Xuất Excel</a>
                 </div>
                 <div class="hpsd-bang">
                     <table id="tblHPSD" class="table table-hover table-bordered table-noborder"></table>
                 </div>
-                <div class="hpsd-note"><i class="fa fa-circle-info"></i> Bấm "x kỳ · y lớp" hoặc "Xem lớp" để xem danh sách lớp học phần (mã lớp, giảng viên, sĩ số).</div>
+                <div class="hpsd-note"><i class="fa fa-circle-info"></i> Bấm "x kỳ · y lớp" hoặc "Xem lớp" để xem danh sách lớp học phần (mã lớp, giảng viên, sĩ số). Cột phân bổ tiết: ô màu cam = khác phân bổ của học phần, "—" = CTĐT chưa khai loại đó; tích chọn CTĐT rồi bấm "Kế thừa phân bổ tiết" để chép phân bổ của học phần sang.</div>
             </div>
             <div class="box-footer" style="display:none !important;">
                 <div class="pull-right">
@@ -304,7 +305,7 @@
     </div>
 </section>
 <!-- page script -->
-<script src="modules/noidungdaotao/script/hocphan_sudung.js?v=1.0.0.2"></script>
+<script src="modules/noidungdaotao/script/hocphan_sudung.js?v=1.0.0.4"></script>
 <script src="modules/noidungdaotao/script/hocphan.js?v=1.0.0.2"></script>
 <script type="text/javascript">
     var main_doc = {};
