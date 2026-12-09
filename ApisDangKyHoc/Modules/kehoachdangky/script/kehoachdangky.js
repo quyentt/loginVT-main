@@ -38,6 +38,9 @@ KeHoachDangKy.prototype = {
         $("#btnSave").click(function () {
             me.save_KeHoachDangKy();
         });
+        $("#dropSearch_ThoiGian").on("select2:select change", function () {
+            me.getList_KeHoachDangKy();
+        });
         $(".btnSearch_KHDK").click(function () {
             me.getList_KeHoachDangKy("", edu.util.getValById("dropSearch_CheDoDangKy"), edu.util.getValById("txtSearch_TuKhoa"));
         });
@@ -972,9 +975,8 @@ KeHoachDangKy.prototype = {
         //--Edit
         var obj_list = {
             'action': 'DKH_KeHoachDangKy/LayDanhSach',
-            
-
             'strTuKhoa': edu.util.getValById("txtSearch_TuKhoa"),
+            'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById("dropSearch_ThoiGian"),
             'strNguoiThucHien_Id': "",
             'pageIndex': edu.system.pageIndex_default,
             'pageSize': edu.system.pageSize_default,
@@ -1515,7 +1517,7 @@ KeHoachDangKy.prototype = {
                 code: "",
                 avatar: ""
             },
-            renderPlace: ["dropSearch_ThoiGianDaoTao"],
+            renderPlace: ["dropSearch_ThoiGian"],
             type: "",
             title: "Tất cả học kỳ",
         }
