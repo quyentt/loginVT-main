@@ -950,10 +950,26 @@ SoLienLac.prototype = {
     thongBaoBang: function (strTable, strMsg) {
         this.thongBaoBangEl($("#" + strTable), strMsg);
     },
-    thongBaoBangEl: function ($t, strMsg) {
+    // Không có dữ liệu: để các dòng trống như mẫu sổ (in ra điền tay được); câu thông báo hiện phía trên bảng, không in
+    thongBaoBangEl: function ($t, strMsg, nDong) {
         var n = 0;
         $t.find("thead tr:first th").each(function () { n += parseInt($(this).attr("colspan") || "1", 10); });
-        $t.find("tbody").html('<tr><td colspan="' + (n || 1) + '" class="c sll-trong">' + this.esc(strMsg) + '</td></tr>');
+        n = n || 1;
+        nDong = nDong || parseInt($t.attr("data-dong") || "20", 10);
+        var bTT = $.trim($t.find("thead tr:first th:first").text()) === "TT";
+        var html = "";
+        for (var i = 0; i < nDong; i++) {
+            html += '<tr class="sll-dong-trong">';
+            for (var j = 0; j < n; j++) html += (j === 0 && bTT) ? '<td class="c">' + (i + 1) + '</td>' : '<td>&nbsp;</td>';
+            html += '</tr>';
+        }
+        $t.find("tbody").html(html);
+        $t.find("tfoot").remove();
+        this.boTrong($t);
+        if (strMsg) $t.closest(".sll-bangwrap").before('<div class="sll-trongmsg sll-an-khi-in"><i class="fa-light fa-circle-info"></i>' + this.esc(strMsg) + '</div>');
+    },
+    boTrong: function ($t) {
+        $t.closest(".sll-giay").find(".sll-trongmsg").remove();
     },
     tenNhaGiao: function (strHP) {
         var arr = [];
@@ -990,7 +1006,7 @@ SoLienLac.prototype = {
                 '</td><td class="r">' + me.so(e.SOGIO) + '</td></tr>';
         }).join("");
         if (!data.length) { me.thongBaoBang("tblDanhSachGV", "Lớp chưa có lớp học phần trong học kỳ này."); }
-        else $("#tblDanhSachGV tbody").html(html);
+        else { me.boTrong($("#tblDanhSachGV")); $("#tblDanhSachGV tbody").html(html); }
         me.datChip("tabDanhSachGV", me.chip(arrGV.length + " nhà giáo") + me.chip(me.so(me.tong(data, "SOGIO")) + " giờ"));
         me.datMeta("tabDanhSachGV", { "Lớp": me.textCombo("dropSearch_Lop") });
     },
@@ -1010,7 +1026,9 @@ SoLienLac.prototype = {
             dtCT.forEach(function (e) { if (arrNgay.indexOf(e.NGAY) < 0) arrNgay.push(e.NGAY); });
             arrNgay.sort(function (a, b) { return a.split("/").reverse().join("") < b.split("/").reverse().join("") ? -1 : 1; });
         }
-        var nNgay = Math.max(arrNgay.length, 1);
+        var nTrong = arrNgay.length ? 0 : 19; // mẫu sổ: 19 cột ngày
+        var nNgay = arrNgay.length || nTrong;
+        me.boTrong($tbl);
         var map = {};
         dtCT.forEach(function (e) {
             var k = e.QLSV_NGUOIHOC_ID + "|" + e.NGAY;
@@ -1018,14 +1036,14 @@ SoLienLac.prototype = {
         });
         var thead = '<tr><th rowspan="2" class="w-tt">TT</th><th rowspan="2" class="w-ma">Mã HSSV</th><th rowspan="2" class="w-ten">Họ và tên HSSV</th><th rowspan="2" class="w-lop">Lớp</th><th colspan="' + nNgay +
             '">' + (bTheoHP ? 'Ngày học' : 'Ngày có HSSV nghỉ') + '</th><th colspan="3">Số giờ nghỉ</th></tr><tr>' +
-            (arrNgay.length ? arrNgay.map(function (n) { return '<th class="sll-doc"><span>' + me.esc(n) + '</span></th>'; }).join("") : '<th class="sll-doc"><span></span></th>') +
+            (arrNgay.length ? arrNgay.map(function (n) { return '<th class="sll-doc"><span>' + me.esc(n) + '</span></th>'; }).join("") : new Array(nTrong + 1).join('<th class="sll-doc"><span></span></th>')) +
             '<th class="w-so3">P</th><th class="w-so3">K</th><th class="w-so3">Tổng</th></tr>';
         $tbl.find("thead").html(thead);
         if (!dtSV.length) { me.thongBaoBangEl($tbl, "Lớp học phần chưa có HSSV đăng ký."); }
         else {
             $tbl.find("tbody").html(dtSV.map(function (sv, i) {
                 var o = '<tr><td class="c">' + (i + 1) + '</td><td class="c">' + me.esc(sv.MASO) + '</td><td>' + me.esc(sv.HOTEN) + '</td><td>' + me.esc(sv.LOPQUANLY) + '</td>';
-                if (!arrNgay.length) o += '<td></td>';
+                if (!arrNgay.length) o += new Array(nTrong + 1).join('<td></td>');
                 arrNgay.forEach(function (n) {
                     var a = map[sv.QLSV_NGUOIHOC_ID + "|" + n];
                     if (!a) { o += '<td></td>'; return; }
@@ -1058,7 +1076,7 @@ SoLienLac.prototype = {
                 '</td><td>' + me.esc(e.GHICHU) + '</td></tr>';
         }).join("");
         if (!data.length) { me.thongBaoBang("tblNoiDungGiangDay", "Chưa có buổi học trong học kỳ."); }
-        else $("#tblNoiDungGiangDay tbody").html(html + '<tr><td></td><td class="c b">' + me.so(nTong) + '</td><td></td><td></td></tr>');
+        else me.boTrong($("#tblNoiDungGiangDay")), $("#tblNoiDungGiangDay tbody").html(html + '<tr><td></td><td class="c b">' + me.so(nTong) + '</td><td></td><td></td></tr>');
         me.datChip("tabNoiDungGiangDay", me.chip(data.length + " buổi") + me.chip(me.so(nTong) + " giờ") + me.chip(nCoND + " buổi đã khai nội dung"));
         me.datMeta("tabNoiDungGiangDay", { "Lớp": me.textCombo("dropSearch_Lop"), "Học kỳ": me.hk.ky, "Năm học": me.hk.nam, "Tổng số giờ": me.so(nTong) });
     },
@@ -1074,15 +1092,17 @@ SoLienLac.prototype = {
         var arrDK = dtTP.filter(function (e) { return e.NHOM === "DK"; });
         var aTB = dtTP.filter(function (e) { return e.NHOM === "TB"; })[0];
         var aThi = dtTP.filter(function (e) { return e.NHOM === "THI"; })[0];
-        var nTX = Math.max(arrTX.length, 1), nDK = Math.max(arrDK.length, 1);
+        var nTX = arrTX.length || 3, nDK = arrDK.length || 6; // mẫu sổ: 3 cột TX, 6 cột định kỳ
+        var rep = function (str, k) { return new Array(k + 1).join(str); };
+        me.boTrong($t);
         var thDoc = function (s, rs) { return '<th' + (rs ? ' rowspan="' + rs + '"' : '') + ' class="sll-doc"><span>' + me.esc(s) + '</span></th>'; };
         var thead = '<tr><th rowspan="3" class="w-tt">TT</th><th rowspan="3" class="w-ten">Họ và tên HSSV</th>' +
             '<th rowspan="2" colspan="' + nTX + '" class="w-tx">Điểm kiểm tra thường xuyên MH/MĐ</th><th colspan="' + nDK + '">Ngày kiểm tra</th>' +
             thDoc("Điểm TB kiểm tra", 3) + '<th colspan="2">Điểm thi kết thúc</th><th colspan="4">Điểm MH/MĐ</th>' + thDoc("Ghi chú", 3) + '</tr><tr>' +
-            (arrDK.length ? arrDK.map(function (e) { return thDoc(e.NGAYKIEMTRA || e.KYHIEU); }).join("") : thDoc("")) +
+            (arrDK.length ? arrDK.map(function (e) { return thDoc(e.NGAYKIEMTRA || e.KYHIEU); }).join("") : rep(thDoc(""), nDK)) +
             '<th colspan="2" class="sll-nho">' + me.esc(aThi ? aThi.NGAYKIEMTRA : "") + '</th>' +
             thDoc("Điểm số lần 1", 2) + thDoc("Điểm chữ lần 1", 2) + thDoc("Điểm số lần 2", 2) + thDoc("Điểm chữ lần 2", 2) + '</tr><tr>' +
-            (arrTX.length ? arrTX.map(function (e) { return '<th class="w-so3" title="' + me.esc(e.NGAYKIEMTRA) + '">' + me.esc(e.KYHIEU) + '</th>'; }).join("") : '<th class="w-so3"></th>') +
+            (arrTX.length ? arrTX.map(function (e) { return '<th class="w-so3" title="' + me.esc(e.NGAYKIEMTRA) + '">' + me.esc(e.KYHIEU) + '</th>'; }).join("") : rep('<th class="w-so3"></th>', nTX)) +
             '<th colspan="' + nDK + '">Điểm kiểm tra định kỳ</th><th class="w-so3">Lần 1</th><th class="w-so3">Lần 2</th></tr>';
         $t.find("thead").html(thead);
         if (!d) {
@@ -1097,8 +1117,8 @@ SoLienLac.prototype = {
         var html = dtSV.map(function (sv, i) {
             var g = function (tp, lan) { return tp ? map[sv.QLSV_NGUOIHOC_ID + "|" + tp.DIEM_THANHPHANDIEM_ID + "|" + (lan || 1)] : ""; };
             var s = '<tr><td class="c">' + (i + 1) + '</td><td>' + me.esc(sv.HOTEN) + '</td>';
-            s += arrTX.length ? arrTX.map(function (tp) { return o(g(tp)); }).join("") : '<td></td>';
-            s += arrDK.length ? arrDK.map(function (tp) { return o(g(tp)); }).join("") : '<td></td>';
+            s += arrTX.length ? arrTX.map(function (tp) { return o(g(tp)); }).join("") : rep('<td></td>', nTX);
+            s += arrDK.length ? arrDK.map(function (tp) { return o(g(tp)); }).join("") : rep('<td></td>', nDK);
             s += o(g(aTB)) + o(g(aThi, 1)) + o(g(aThi, 2));
             var chu = sv.DIEMCHU_L2 || sv.DIEMCHU_L1;
             if (chu) { var c = String(chu).charAt(0).toUpperCase(); oChu[c] = (oChu[c] || 0) + 1; if (c === "F") nHL++; }
@@ -1136,7 +1156,7 @@ SoLienLac.prototype = {
                 me.esc(e.CANHBAOHOCTAP) + '</td><td class="c">' + me.esc(rl) + '</td><td>' + me.esc(gc.join("; ")) + '</td></tr>';
         }).join("");
         if (!data.length) me.thongBaoBang("tblTongHop", "Lớp chưa có HSSV.");
-        else $("#tblTongHop tbody").html(html);
+        else { me.boTrong($("#tblTongHop")); $("#tblTongHop tbody").html(html); }
         var nCB = data.filter(function (e) { return e.CANHBAOHOCTAP; }).length;
         me.datChip("tabTongHop", me.chip(data.length + " HSSV") + (nCB ? me.chip(nCB + " cảnh báo học tập", "k") : ""));
         me.datMeta("tabTongHop", { "Lớp": me.textCombo("dropSearch_Lop"), "Học kỳ": me.hk.ky, "Năm học": me.hk.nam });

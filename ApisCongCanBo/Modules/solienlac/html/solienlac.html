@@ -100,6 +100,9 @@
     .aps-solenlop .sll-chan .sll-hoa { text-transform: uppercase; }
 
     .aps-solenlop .sll-trong { margin: 20px 0 0; color: #888; font-style: italic; }
+    /* không có dữ liệu: dòng trống như mẫu sổ + câu thông báo (không in) */
+    .aps-solenlop .sll-trongmsg { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 8px 12px; border-radius: 8px; background: #f1f5fb; color: #475569; font-size: 13px; }
+    .aps-solenlop .sll-bang tbody tr.sll-dong-trong td { height: 26px; }
 
     /* ---------- bộ lọc: MỘT dòng, nhãn "Bộ lọc" cùng hàng, các ô dàn đều hết chiều rộng ---------- */
     .aps-solenlop .aps-filter-sv > .box-search-ff {
@@ -816,7 +819,7 @@
                             <div class="sll-meta"><div class="sll-meta__dong"><span>Lớp: <b class="sll-gt">64CĐT1</b></span></div>
                             </div>
                             <div class="sll-bangwrap">
-                            <table class="sll-bang" id="tblDanhSachGV"><thead>
+                            <table class="sll-bang" id="tblDanhSachGV" data-dong="12"><thead>
                             <tr><th class="w-tt">TT</th><th>Họ tên nhà giáo</th><th>Tên Môn học/Mô đun</th><th class="w-so">Số giờ</th></tr>
                             </thead>
                             <tbody>
@@ -859,7 +862,7 @@
                             <div class="sll-meta__dong"><span>Lớp: <b class="sll-gt">64CĐT1</b></span><span>Học kỳ: <b class="sll-gt">II</b></span><span>Năm học: <b class="sll-gt">2024-2025</b></span><span>Nhà giáo: <b class="sll-gt">Vũ Bá Tòng</b></span></div>
                             </div>
                             <div class="sll-bangwrap">
-                            <table class="sll-bang sll-bang--day" id="tblTheoDoiHocTap"><thead>
+                            <table class="sll-bang sll-bang--day" id="tblTheoDoiHocTap" data-dong="30"><thead>
                             <tr><th rowspan="2" class="w-tt">TT</th><th rowspan="2" class="w-ten">Họ và tên HSSV</th><th colspan="19">Ngày có HSSV nghỉ</th><th colspan="3">Số giờ nghỉ</th></tr>
                             <tr><th class="sll-doc"><span>03/03/2025</span></th><th class="sll-doc"><span>04/03/2025</span></th><th class="sll-doc"><span>05/03/2025</span></th><th class="sll-doc"><span>06/03/2025</span></th><th class="sll-doc"><span>07/03/2025</span></th><th class="sll-doc"><span>10/03/2025</span></th><th class="sll-doc"><span>11/03/2025</span></th><th class="sll-doc"><span>12/03/2025</span></th><th class="sll-doc"><span>13/03/2025</span></th><th class="sll-doc"><span>14/03/2025</span></th><th class="sll-doc"><span>17/03/2025</span></th><th class="sll-doc"><span>18/03/2025</span></th><th class="sll-doc"><span>19/03/2025</span></th><th class="sll-doc"><span>20/03/2025</span></th><th class="sll-doc"><span>21/03/2025</span></th><th class="sll-doc"><span></span></th><th class="sll-doc"><span></span></th><th class="sll-doc"><span></span></th><th class="sll-doc"><span></span></th><th class="w-so3">P</th><th class="w-so3">K</th><th class="w-so3">Tổng</th></tr>
                             </thead>
@@ -910,7 +913,7 @@
                             <div class="sll-meta__dong"><span>Tổng số giờ: <b class="sll-gt">75</b></span></div>
                             </div>
                             <div class="sll-bangwrap">
-                            <table class="sll-bang" id="tblNoiDungGiangDay"><thead>
+                            <table class="sll-bang" id="tblNoiDungGiangDay" data-dong="30"><thead>
                             <tr><th class="w-ngay">Ngày lên lớp</th><th class="w-so">Số giờ</th><th>Nội dung giảng dạy</th><th class="w-ghichu">Ghi chú</th></tr>
                             </thead>
                             <tbody>
@@ -962,7 +965,7 @@
                             <div class="sll-meta__dong"><span>Lớp: <b class="sll-gt">64CĐT1</b></span><span>Nhà giáo: <b class="sll-gt">Vũ Bá Tòng</b></span></div>
                             </div>
                             <div class="sll-bangwrap">
-                            <table class="sll-bang sll-bang--day" id="tblBangDiem"><thead>
+                            <table class="sll-bang sll-bang--day" id="tblBangDiem" data-dong="30"><thead>
                             <tr><th rowspan="3" class="w-tt">TT</th><th rowspan="3" class="w-ten">Họ và tên HSSV</th><th rowspan="3" colspan="3" class="w-tx">Điểm kiểm tra thường xuyên MH/MĐ</th><th colspan="6">Ngày kiểm tra</th><th rowspan="3" class="sll-doc"><span>Điểm TB kiểm tra</span></th><th colspan="2">Điểm thi kết thúc</th><th colspan="4">Điểm MH/MĐ</th><th rowspan="3" class="sll-doc"><span>Ghi chú</span></th></tr>
                             <tr><th class="sll-doc"><span>10/03/2025</span></th><th class="sll-doc"><span>21/03/2025</span></th><th class="sll-doc"><span></span></th><th class="sll-doc"><span></span></th><th class="sll-doc"><span></span></th><th class="sll-doc"><span></span></th><th colspan="2" class="sll-nho">25/03/2025</th><th rowspan="2" class="sll-doc"><span>Điểm số lần 1</span></th><th rowspan="2" class="sll-doc"><span>Điểm chữ lần 1</span></th><th rowspan="2" class="sll-doc"><span>Điểm số lần 2</span></th><th rowspan="2" class="sll-doc"><span>Điểm chữ lần 2</span></th></tr>
                             <tr><th colspan="6">Điểm kiểm tra định kỳ</th><th class="w-so3">Lần 1</th><th class="w-so3">Lần 2</th></tr>
@@ -1014,7 +1017,7 @@
                             <div class="sll-meta__dong"><span>Lớp: <b class="sll-gt">64CĐT1</b></span></div>
                             </div>
                             <div class="sll-bangwrap">
-                            <table class="sll-bang" id="tblTongHop"><thead>
+                            <table class="sll-bang" id="tblTongHop" data-dong="30"><thead>
                             <tr><th class="w-tt">TT</th><th class="w-ten">Họ và tên HSSV</th><th class="w-diem">Điểm TBC tích lũy</th><th>Cảnh báo học tập</th><th class="w-diem">Xếp loại rèn luyện</th><th class="w-ghichu">Ghi chú</th></tr>
                             </thead>
                             <tbody>
@@ -1106,7 +1109,7 @@
         </div>
     </div>
 </div>
-<script src="modules/solienlac/script/solienlac.js?v=1.0.0.14"></script>
+<script src="modules/solienlac/script/solienlac.js?v=1.0.0.15"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['SoLienLac'] = new SoLienLac();
