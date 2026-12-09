@@ -644,7 +644,7 @@ systemroot.prototype = {
             headers: { 'Authorization': strtokenJWT },
             data: dataPost,
             cache: false,
-            dataType: constant.setting.method.DATA_TYPE,
+            dataType: op.dataType || constant.setting.method.DATA_TYPE,
             contentType: op.contentType2,
             success: function (d, s, x) {
                 me.iSoLuong--;
@@ -682,8 +682,7 @@ systemroot.prototype = {
             error: function (x, t, m) {
                 me.iSoLuong--;
                 try {
-                    var logLoi = JSON.parse(JSON.stringify(x));
-                    logLoi.ham = (dtShow && dtShow.func) || op.func || op.action;
+                    var logLoi = Object.assign({ ham: (dtShow && dtShow.func) || op.func || op.action }, JSON.parse(JSON.stringify(x)));
                     me.makeLog("ERRORAPI", JSON.stringify(logLoi));
                 } catch (e) { } // [2026-12-02] goi API loi -> ghi log ERRORAPI (bang logError tren SystemCall)
                 if (x.status === 401) {
@@ -1315,6 +1314,7 @@ systemroot.prototype = {
                 ({
                     url: me.rootPath + "/Handler/up_fileImport.ashx?outFolderPath=" + strOutFolderPath,
                     method: 'POST',
+                    headers: me.tokenJWT ? { 'Authorization': 'Bearer ' + me.tokenJWT } : {},
                     contentType: false,
                     processData: false,
                     data: formData,
@@ -1349,6 +1349,8 @@ systemroot.prototype = {
                     error: function (err) {
                         console.log(11111);
                         loadFileSuccess = 2;
+                        progressbarDiv.hide();
+                        if (err.status === 401) { me.xuLy401(); return; }
                         me.alert(err.statusText);
                     }
                 });
@@ -7300,6 +7302,32 @@ systemroot.prototype = {
         }
     },
 
+    getColWidths: function (strTable_Id) {
+        try {
+            var tbl = document.getElementById(strTable_Id);
+            if (!tbl) return "";
+            var map = {};
+            var rows = tbl.rows;
+            for (var r = 0; r < rows.length; r++) {
+                var cells = rows[r].cells;
+                for (var c = 0; c < cells.length; c++) {
+                    var cell = cells[c];
+                    if (cell.colSpan && cell.colSpan > 1) continue;
+                    if (cell.style && cell.style.display === "none") continue;
+                    if ($(cell).hasClass("tdhidden")) continue;
+                    var rect = cell.getBoundingClientRect();
+                    var w = Math.round(rect.width);
+                    if (w <= 0) continue;
+                    var key = Math.round(rect.left);
+                    if (!map[key] || w > map[key]) map[key] = w;
+                }
+            }
+            var keys = Object.keys(map).map(Number).sort(function (a, b) { return a - b; });
+            var arr = [];
+            for (var i = 0; i < keys.length; i++) arr.push(map[keys[i]]);
+            return arr.join(",");
+        } catch (e) { return ""; }
+    },
     reportAllTable: function (strTable_Id, strLoaiBaoCao, strDuongDan, callback) {
         var me = this;
         var uuid = edu.util.uuid();
@@ -7469,7 +7497,8 @@ systemroot.prototype = {
             if (edu.util.checkValue(strDuongDan)) {
                 me.report(strLoaiBaoCao, strDuongDan, callback, uuid);
             } else {
-                var url_report = edu.system.strhost + "/reportcms/Modules/Common/BaoCao.aspx?id=" + uuid + "&table=" + strTable_Id;
+                var strColWidth = edu.system.getColWidths(strTable_Id);
+                var url_report = edu.system.strhost + "/reportcms/Modules/Common/BaoCao.aspx?id=" + uuid + "&table=" + strTable_Id + "&colwidth=" + encodeURIComponent(strColWidth);
                 location.href = url_report;
             }
         }
@@ -7479,6 +7508,7 @@ systemroot.prototype = {
 
                 type: "POST",
                 action: 'SYS_Report/AllTable_Element',
+                dataType: "text",
 
                 contentType2: 'application/json',
                 complete: function () {
@@ -7683,7 +7713,8 @@ systemroot.prototype = {
         function report() {
             var colreport = "";
             if ($("#" + strTable_Id).attr("colreport")) colreport = $("#" + strTable_Id).attr("colreport");
-            var url_report = edu.system.strhost + "/reportcms/Modules/Common/BaoCao.aspx?id=" + uuid + "&type=input&table=" + strTable_Id + "&colreport=" + colreport;
+            var strColWidth = edu.system.getColWidths(strTable_Id);
+            var url_report = edu.system.strhost + "/reportcms/Modules/Common/BaoCao.aspx?id=" + uuid + "&type=input&table=" + strTable_Id + "&colreport=" + colreport + "&colwidth=" + encodeURIComponent(strColWidth);
             location.href = url_report;
         }
 
@@ -7692,6 +7723,7 @@ systemroot.prototype = {
 
                 type: "POST",
                 action: 'SYS_Report/AllTable_Element',
+                dataType: "text",
 
                 contentType2: 'application/json',
                 complete: function () {
@@ -7906,7 +7938,8 @@ systemroot.prototype = {
         function report() {
             var colreport = "";
             if ($("#" + strTable_Id).attr("colreport")) colreport = $("#" + strTable_Id).attr("colreport");
-            var url_report = edu.system.strhost + "/reportcms/Modules/Common/BaoCao.aspx?id=" + uuid + "&type=" + type + "&table=" + strTable_Id + "&colreport=" + colreport;
+            var strColWidth = edu.system.getColWidths(strTable_Id);
+            var url_report = edu.system.strhost + "/reportcms/Modules/Common/BaoCao.aspx?id=" + uuid + "&type=" + type + "&table=" + strTable_Id + "&colreport=" + colreport + "&colwidth=" + encodeURIComponent(strColWidth);
             location.href = url_report;
         }
 
@@ -7915,6 +7948,7 @@ systemroot.prototype = {
 
                 type: "POST",
                 action: 'SYS_Report/AllTable_Element',
+                dataType: "text",
 
                 contentType2: 'application/json',
                 complete: function () {

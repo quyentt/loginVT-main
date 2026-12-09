@@ -20,6 +20,7 @@ SoLienLac.prototype = {
     dtThoiGian: [],
     dtHocPhanLop: [],
     dtNhaGiao: [],
+    dtLopHP: [],
     dtBia: null,
     iLanTai: 0,
 
@@ -28,6 +29,7 @@ SoLienLac.prototype = {
         HOCPHAN: ["SV_AICreate_SoLienLac_MH/DSA4BRIJLiIRKSAvHhUpJC4NLjEP", "AICREATE_TH_THONGTIN.LayDSHocPhan_TheoLop"],
         NHAGIAO: ["SV_AICreate_SoLienLac_MH/DSA4BRIPKSAGKCAu", "AICREATE_TH_THONGTIN.LayDSNhaGiao"],
         THEODOI: ["SV_AICreate_SoLienLac_MH/DSA4FRUVKSQuBS4oCS4iFSAx", "AICREATE_TH_THONGTIN.LayTTTheoDoiHocTap"],
+        LOPHP: ["SV_AICreate_SoLienLac_MH/DSA4BRINLjEJLiIRKSAv", "AICREATE_TH_THONGTIN.LayDSLopHocPhan"],
         NOIDUNG: ["SV_AICreate_SoLienLac_MH/DSA4BRIPLigFNC8mBiggLyYFIDgP", "AICREATE_TH_THONGTIN.LayDSNoiDungGiangDay"],
         BANGDIEM: ["SV_AICreate_SoLienLac_MH/DSA4FRUDIC8mBSgkLAPP", "AICREATE_TH_THONGTIN.LayTTBangDiem"],
         TONGHOP: ["SV_AICreate_SoLienLac_MH/DSA4BRIVLi8mCS4x", "AICREATE_TH_THONGTIN.LayDSTongHop"]
@@ -36,7 +38,7 @@ SoLienLac.prototype = {
     init: function () {
         var me = this;
         // Combo lọc có ô gõ tìm kiếm (select2) như các màn khác; page_load của khung đã gắn thì thôi
-        $("#dropSearch_HeDaoTao, #dropSearch_KhoaDaoTao, #dropSearch_Nganh, #dropSearch_Lop, #dropSearch_HocKy, #dropSearch_HocPhan").each(function () {
+        $("#dropSearch_HeDaoTao, #dropSearch_KhoaDaoTao, #dropSearch_Nganh, #dropSearch_Lop, #dropSearch_HocKy, #dropSearch_HocPhan, #dropSearch_LopHocPhan").each(function () {
             if ($.fn.select2 && !$(this).hasClass("select2-hidden-accessible")) $(this).select2({ dropdownParent: $(document.body), width: "100%" });
         });
         me.getList_HeDaoTao();
@@ -76,6 +78,25 @@ SoLienLac.prototype = {
         $("#dropSearch_HocPhan").on("change", function () {
             me.hienThongTin();
             me.taiTheoHocPhan();
+        });
+        // Tab Theo dõi học tập: chọn lớp học phần (danh sách SV đăng ký của lớp học phần)
+        $("#dropSearch_LopHocPhan").on("change", function () {
+            me.taiTheoDoi(me.iLanTai);
+        });
+        // Nút In (bìa, bìa lót, các tab): chỉ in phần trang sổ của tab chứa nút (khung in riêng, không in cả màn)
+        $(".aps-solenlop").on("click", "[id^='btnIn_'], #btnBia_In, #btnBiaLot_In", function (e) {
+            e.preventDefault();
+            me.inTab($(this).closest(".tab-pane"));
+        });
+        // Nút Xuất PDF (mọi tab): chụp trang sổ đúng như hiển thị rồi ghép thành file PDF A4
+        $(".aps-solenlop").on("click", "[id^='btnPdf_'], #btnBia_XuatPDF, #btnBiaLot_XuatPDF", function (e) {
+            e.preventDefault();
+            me.xuatPdfTab($(this).closest(".tab-pane"), $(this));
+        });
+        // Nút Xuất Excel: xuất đúng nội dung trang sổ đang hiển thị của tab (tiêu đề, thông tin, bảng, người ký)
+        $(".aps-solenlop").on("click", "[id^='btnExcel_']", function (e) {
+            e.preventDefault();
+            me.xuatExcelTab($(this).closest(".tab-pane"));
         });
         me.xoaDuLieu("Chọn lớp và học kỳ để xem sổ liên lạc.");
         me.hienThongTin();
@@ -298,7 +319,15 @@ SoLienLac.prototype = {
             edu.system.makeRequest({
                 success: function (data) {
                     if (!data || !data.Success) { reject(new Error((data && data.Message) || "API trả lỗi")); return; }
-                    resolve(data.Data || []);
+                    var kq = data.Data || [];
+                    // Nhiều cursor: DAL đặt tên bảng "rsXxxOUTRefCur" → đổi về "rsXxx"
+                    if (kq && !Array.isArray(kq) && typeof kq === "object") {
+                        Object.keys(kq).forEach(function (k) {
+                            var k2 = k.replace(/OUTRefCur$/i, "");
+                            if (k2 !== k && kq[k2] === undefined) kq[k2] = kq[k];
+                        });
+                    }
+                    resolve(kq);
                 },
                 error: function (er) {
                     reject(new Error(er && er.status ? ("Lỗi " + er.status + (er.statusText ? " " + er.statusText : "")) : "Không gọi được API"));
@@ -366,9 +395,18 @@ SoLienLac.prototype = {
         me.hienKy("tabBangDiem", strGV);
 
         me.thongBaoBang("tblTheoDoiHocTap", "Đang tải dữ liệu...");
-        me.goi(me.ACT.THEODOI, tham).then(function (d) {
-            if (iLan === me.iLanTai) me.genTable_TheoDoi(d, !!strHP);
-        }).catch(function (e) { me.baoLoi("tblTheoDoiHocTap", e); });
+        me.goi(me.ACT.LOPHP, tham).then(function (d) {
+            if (iLan !== me.iLanTai) return;
+            me.dtLopHP = d || [];
+            me.genCombo(me.dtLopHP, "dropSearch_LopHocPhan", "MALOP", "Tất cả lớp học phần (" + me.dtLopHP.length + ")", function (nRow, e) {
+                return e.MALOP + " - " + (e.TENHOCPHAN || "") + " (" + (e.SOSINHVIEN || 0) + " SV)";
+            });
+            me.taiTheoDoi(iLan);
+        }).catch(function (e) {
+            me.dtLopHP = [];
+            me.genCombo([], "dropSearch_LopHocPhan", "MALOP", "Tất cả lớp học phần");
+            me.taiTheoDoi(iLan);
+        });
 
         me.thongBaoBang("tblNoiDungGiangDay", "Đang tải dữ liệu...");
         me.goi(me.ACT.NOIDUNG, tham).then(function (d) {
@@ -385,9 +423,445 @@ SoLienLac.prototype = {
         }).catch(function (e) { me.baoLoi("tblBangDiem", e); });
     },
 
+    // Theo dõi học tập: chọn 1 lớp học phần = 1 trang; để trống = mỗi lớp học phần của lớp 1 trang (in được tất cả)
+    taiTheoDoi: function (iLan) {
+        var me = this;
+        if (!me.coLopHocKy()) return;
+        var strHP = edu.util.getValById('dropSearch_HocPhan');
+        var strLHP = edu.util.getValById('dropSearch_LopHocPhan');
+        me.xoaTrangThem();
+        var arrLHP = strLHP ? me.dtLopHP.filter(function (e) { return e.ID === strLHP; }) : me.dtLopHP.slice();
+        if (!arrLHP.length) {
+            // Không có danh sách lớp học phần: gộp theo lớp / học phần như cũ
+            var strTenHP = strHP ? me.textCombo("dropSearch_HocPhan").replace(/^\S+\s-\s/, "") : "Tất cả học phần";
+            me.datMeta("tabTheoDoiHocTap", { "MÔN HỌC": strTenHP, "Nhà giáo": me.tenNhaGiao(strHP) });
+            me.thongBaoBang("tblTheoDoiHocTap", "Đang tải dữ liệu...");
+            me.goi(me.ACT.THEODOI, { strDaoTao_HocPhan_Id: strHP, strTKB_LopMonHoc_Id: strLHP }).then(function (d) {
+                if (iLan === me.iLanTai && strLHP === edu.util.getValById('dropSearch_LopHocPhan')) me.datChipTheoDoi([me.genTable_TheoDoi(d, !!(strHP || strLHP), null)], !!(strHP || strLHP));
+            }).catch(function (e) { me.baoLoi("tblTheoDoiHocTap", e); });
+            return;
+        }
+        // Trang đầu dùng sẵn, các lớp sau nhân bản trang đầu
+        var $dau = me.trangDauTheoDoi();
+        var arrTrang = arrLHP.map(function (e, i) {
+            var $t = i === 0 ? $dau : $dau.clone().addClass("sll-trang-them").insertAfter(i === 1 ? $dau : $("#tabTheoDoiHocTap .sll-trang-them").last());
+            if (i > 0) $t.find("table").removeAttr("id");
+            me.datMetaTrang($t, e);
+            me.thongBaoBangEl($t.find("table.sll-bang"), "Đang tải dữ liệu...");
+            return $t;
+        });
+        var arrKQ = new Array(arrLHP.length), iTiep = 0, nXong = 0;
+        var laConMoi = function () { return iLan === me.iLanTai && strLHP === edu.util.getValById('dropSearch_LopHocPhan'); };
+        var chay = function () {
+            if (iTiep >= arrLHP.length || !laConMoi()) return;
+            var i = iTiep++;
+            me.goi(me.ACT.THEODOI, { strDaoTao_HocPhan_Id: arrLHP[i].DAOTAO_HOCPHAN_ID || strHP, strTKB_LopMonHoc_Id: arrLHP[i].ID }).then(function (d) {
+                if (!laConMoi()) return;
+                arrKQ[i] = me.genTable_TheoDoi(d, true, arrLHP[i], arrTrang[i]);
+            }).catch(function (e) {
+                if (laConMoi()) me.thongBaoBangEl(arrTrang[i].find("table.sll-bang"), "Không lấy được dữ liệu: " + (e && e.message ? e.message : e));
+            }).then(function () {
+                if (!laConMoi()) return;
+                nXong++;
+                me.datChipTheoDoi(arrKQ.filter(Boolean), true, arrLHP.length > 1 ? (nXong < arrLHP.length ? "Đang tải " + nXong + "/" + arrLHP.length + " lớp học phần" : arrLHP.length + " lớp học phần") : "");
+                chay();
+            });
+        };
+        for (var k = 0; k < 3; k++) chay();
+    },
+    trangDauTheoDoi: function () {
+        return $("#tblTheoDoiHocTap").closest(".sll-trang");
+    },
+    xoaTrangThem: function () {
+        $("#tabTheoDoiHocTap .sll-trang-them").remove();
+    },
+    datMetaTrang: function ($t, aLHP) {
+        var me = this;
+        var o = { "MÔN HỌC": aLHP.TENHOCPHAN || "", "Lớp": aLHP.MALOP || "", "Nhà giáo": me.tenNhaGiao(aLHP.DAOTAO_HOCPHAN_ID) };
+        $t.find(".sll-meta span").each(function () {
+            var $b = $(this).children("b.sll-gt");
+            if (!$b.length) return;
+            var strNhan = $.trim($(this).clone().children().remove().end().text()).replace(/:$/, "");
+            for (var k in o) { if (strNhan.indexOf(k) === 0) { $b.html(me.esc(o[k])); break; } }
+        });
+    },
+    datChipTheoDoi: function (arrKQ, bTheoHP, strThem) {
+        var me = this;
+        var nSV = 0, nBuoi = 0, p = 0, k = 0;
+        arrKQ.forEach(function (r) { nSV += r.nSV; nBuoi += r.nNgay; p += r.p; k += r.k; });
+        me.datChip("tabTheoDoiHocTap", (strThem ? me.chip(strThem) : "") + me.chip(nSV + " HSSV") + me.chip(nBuoi + (bTheoHP ? " buổi" : " ngày có nghỉ")) +
+            me.chip("P · nghỉ có phép: " + me.so(p) + " giờ", "p") +
+            me.chip("K · nghỉ không phép: " + me.so(k) + " giờ", "k"));
+    },
+
     /*------------------------------------------
     --Tiện ích hiển thị
     -------------------------------------------*/
+    /*------------------------------------------
+    --In / Xuất Excel phần trang sổ của một tab
+    -------------------------------------------*/
+    trangCuaTab: function ($tab) {
+        // Các trang sổ đang hiển thị của tab (Theo dõi học tập có thể nhiều trang — mỗi lớp học phần một trang)
+        return $tab.find(".sll-san > .sll-trang").filter(function () { return $(this).css("display") !== "none"; });
+    },
+    inTab: function ($tab) {
+        var me = this;
+        var $trang = me.trangCuaTab($tab);
+        if (!$trang.length) { edu.system.alert("Không có nội dung để in."); return; }
+        var bNgang = $trang.filter(".sll-trang--ngang, .sll-trang--kha").length > 0;
+        var strCss = "";
+        $("link[rel='stylesheet']").each(function () { if (this.href) strCss += '<link rel="stylesheet" href="' + me.esc(this.href) + '">'; });
+        $("style").each(function () {
+            if ((this.textContent || "").indexOf(".aps-solenlop") >= 0) strCss += "<style>" + this.textContent + "</style>";
+        });
+        strCss += "<style>" +
+            "@page { size: A4 " + (bNgang ? "landscape" : "portrait") + "; margin: 8mm; }" +
+            "html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }" +
+            ".aps-solenlop .sll-san { display: block !important; padding: 0 !important; background: none !important; border-radius: 0; }" +
+            ".aps-solenlop .sll-trang { margin: 0 auto; }" +
+            ".aps-solenlop .sll-trang--vua, .aps-solenlop .sll-trang--kha, .aps-solenlop .sll-trang--ngang { width: 100% !important; }" +
+            ".aps-solenlop .sll-trang + .sll-trang { break-before: page; page-break-before: always; }" +
+            ".aps-solenlop .sll-giay { box-shadow: none !important; }" +
+            ".aps-solenlop .sll-bangwrap { overflow: visible !important; max-height: none !important; }" +
+            ".aps-solenlop .sll-bang thead { display: table-header-group; }" +
+            ".aps-solenlop .sll-bang tr { break-inside: avoid; page-break-inside: avoid; }" +
+            ".aps-solenlop .sll-an-khi-in { display: none !important; }" +
+            "* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }" +
+            "</style>";
+        var strBody = "";
+        $trang.each(function () {
+            var $c = $(this).clone();
+            $c.find(".sll-an-khi-in, .btn, script").remove();
+            strBody += $c[0].outerHTML;
+        });
+        var strTieuDe = $.trim($tab.find(".sll-tieude").first().text()) || "Sổ liên lạc";
+        var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + me.esc(strTieuDe) + '</title>' + strCss +
+            '</head><body><div class="aps-solenlop"><div class="sll-san">' + strBody + '</div></div></body></html>';
+
+        $("#sllKhungIn").remove();
+        var ifr = document.createElement("iframe");
+        ifr.id = "sllKhungIn";
+        ifr.setAttribute("style", "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;");
+        document.body.appendChild(ifr);
+        var doc = ifr.contentWindow.document;
+        doc.open(); doc.write(html); doc.close();
+        var bDaIn = false;
+        var inNgay = function () {
+            if (bDaIn) return;
+            bDaIn = true;
+            var w = ifr.contentWindow;
+            var chay = function () {
+                w.focus();
+                w.print();
+                setTimeout(function () { $(ifr).remove(); }, 1500);
+            };
+            // chờ phông chữ nạp xong để trang in không bị đổi phông
+            if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(function () { setTimeout(chay, 150); }, chay);
+            else setTimeout(chay, 300);
+        };
+        ifr.onload = inNgay;
+        if (doc.readyState === "complete") setTimeout(inNgay, 400);
+        setTimeout(inNgay, 2500); // phòng khi onload không chạy (stylesheet lỗi)
+    },
+    // Chữ in đậm / in hoa theo style đang hiển thị → HTML gọn (chỉ <b>) cho ô Excel
+    richText: function (el, iDamKhoi) {
+        var me = this;
+        var o = "";
+        var duyet = function (n) {
+            if (n.nodeType === 3) {
+                var t = n.nodeValue.replace(/\s+/g, " ");
+                if (!t.trim()) { if (o && !/ $/.test(o)) o += " "; return; }
+                var cs = getComputedStyle(n.parentNode);
+                if (cs.textTransform === "uppercase") t = t.toUpperCase();
+                t = me.esc(t);
+                var w = parseInt(cs.fontWeight, 10) || 400;
+                o += (w >= 600 && iDamKhoi < 600) ? "<b>" + t + "</b>" : t;
+                return;
+            }
+            if (n.nodeType !== 1) return;
+            var cs2 = getComputedStyle(n);
+            if (cs2.display === "none" || n.tagName === "IMG" || n.tagName === "I" || n.tagName === "SCRIPT") return;
+            var bFlex = /flex|grid/.test(cs2.display);
+            var arr = n.childNodes, bDau = true;
+            for (var i = 0; i < arr.length; i++) {
+                if (bFlex && arr[i].nodeType === 1) {
+                    if (!bDau) o += "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
+                    bDau = false;
+                }
+                duyet(arr[i]);
+            }
+        };
+        duyet(el);
+        return o.replace(/^\s+|\s+$/g, "");
+    },
+    mauCss: function (c) {
+        // "rgba(0, 0, 0, 0)" / transparent → ""; rgb(...) → #rrggbb
+        var m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/.exec(c || "");
+        if (!m || (m[4] !== undefined && Number(m[4]) < 0.1)) return "";
+        return "#" + [m[1], m[2], m[3]].map(function (x) { return ("0" + Number(x).toString(16)).slice(-2); }).join("");
+    },
+    xuatExcelTab: function ($tab) {
+        var me = this;
+        var $trang = me.trangCuaTab($tab);
+        if (!$trang.length) { edu.system.alert("Không có nội dung để xuất."); return; }
+        var VIEN = "border:.5pt solid #000;";
+        var pt = function (px) { return Math.round(parseFloat(px) * 0.75 * 10) / 10; };
+        var la = function (s) { return /^-?\d+([.,]\d+)?$/.test(s); };
+        var soCot = function (t) {
+            var n = 0;
+            $(t).find("tr").each(function () {
+                var k = 0;
+                $(this).children("th,td").each(function () { k += this.colSpan || 1; });
+                if (k > n) n = k;
+            });
+            return n || 1;
+        };
+        // Lưới cột chung: bảng nhiều cột nhất; trang không có bảng (Bìa) chia 8 cột đều theo bề rộng trang
+        var N = 1, $bangChinh = null;
+        $trang.find("table.sll-bang").each(function () { var k = soCot(this); if (k > N) { N = k; $bangChinh = $(this); } });
+        var arrRong = [];
+        if ($bangChinh) {
+            // độ rộng từng cột: lấy ở dòng có đủ N ô không gộp
+            $bangChinh.find("tr").each(function () {
+                var $o = $(this).children("th,td");
+                if ($o.length === N && !arrRong.length) $o.each(function () { arrRong.push(Math.round(this.getBoundingClientRect().width)); });
+            });
+        } else {
+            N = 8;
+            var w = Math.round(($trang.first().width() || 620) / N);
+            for (var i = 0; i < N; i++) arrRong.push(w);
+        }
+        while (arrRong.length < N) arrRong.push(60);
+
+        var o = "";
+        var oKhoi = function (el, strThem, strCanh) {
+            var cs = getComputedStyle(el);
+            var w = parseInt(cs.fontWeight, 10) || 400;
+            var al = cs.textAlign;
+            if (/flex/.test(cs.display)) al = /center|space/.test(cs.justifyContent) ? "center" : (/end|right/.test(cs.justifyContent) ? "right" : "left");
+            if (al === "start" || al === "justify") al = "left";
+            if (al === "end") al = "right";
+            if (strCanh) al = strCanh;
+            var st = "font-size:" + pt(cs.fontSize) + "pt;text-align:" + al + ";vertical-align:middle;" + (w >= 600 ? "font-weight:bold;" : "") +
+                (cs.fontStyle === "italic" ? "font-style:italic;" : "") + "white-space:normal;" + (strThem || "");
+            var h = Math.max(15, pt(el.getBoundingClientRect().height));
+            o += '<tr style="height:' + h + 'pt"><td colspan="' + N + '" style="' + st + '">' + me.richText(el, w) + '</td></tr>';
+        };
+        var dongTrong = function (h) { o += '<tr style="height:' + (h || 12) + 'pt"><td colspan="' + N + '"></td></tr>'; };
+        var oBang = function (t) {
+            $(t).find("tr").each(function () {
+                var tr = this;
+                o += '<tr style="height:' + pt(tr.getBoundingClientRect().height) + 'pt">';
+                $(tr).children("th,td").each(function () {
+                    var c = this, cs = getComputedStyle(c);
+                    var bDoc = $(c).hasClass("sll-doc");
+                    var t2 = $.trim($(c).text().replace(/\s+/g, " "));
+                    var st = VIEN + "vertical-align:" + (bDoc ? "bottom" : "middle") + ";white-space:normal;" +
+                        "font-size:" + pt(bDoc ? getComputedStyle($(c).children()[0] || c).fontSize : cs.fontSize) + "pt;";
+                    var al = cs.textAlign === "start" ? "left" : cs.textAlign;
+                    st += "text-align:" + (bDoc ? "center" : al) + ";";
+                    if ((parseInt(cs.fontWeight, 10) || 400) >= 600) st += "font-weight:bold;";
+                    var mau = me.mauCss(cs.color); if (mau && mau !== "#000000") st += "color:" + mau + ";";
+                    var nen = me.mauCss(cs.backgroundColor) || me.mauCss(getComputedStyle(tr).backgroundColor);
+                    if (nen && nen !== "#ffffff") st += "background:" + nen + ";mso-pattern:auto none;";
+                    if (bDoc) st += "mso-rotate:90;";
+                    if (!la(t2)) st += "mso-number-format:'\\@';";
+                    var at = "";
+                    if (c.colSpan > 1) at += ' colspan="' + c.colSpan + '"';
+                    if (c.rowSpan > 1) at += ' rowspan="' + c.rowSpan + '"';
+                    o += "<td" + at + ' style="' + st + '">' + me.esc(t2) + "</td>";
+                });
+                o += "</tr>";
+            });
+        };
+        var SEL = ".sll-mau, .sll-coquan > *, .sll-ten, .sll-dungcho, .sll-thongtin .sll-dong, .sll-chan, .sll-tieude, .sll-meta__dong, table.sll-bang, .sll-ky > div";
+        $trang.each(function (iTrang) {
+            if (iTrang > 0) { dongTrong(); dongTrong(); }
+            var bBia = !$(this).find("table.sll-bang").length, yTruoc = null;
+            $(this).find(SEL).each(function () {
+                var el = this;
+                if ($(el).closest(".sll-an-khi-in").length || el.offsetParent === null) return;
+                // trang Bìa: giữ khoảng trống dọc giữa các khối như trên màn hình
+                var rr = el.getBoundingClientRect();
+                if (bBia && yTruoc !== null && rr.top - yTruoc > 6) dongTrong(Math.min(120, pt(rr.top - yTruoc)));
+                yTruoc = rr.bottom;
+                if (el.tagName === "TABLE") { dongTrong(6); oBang(el); return; }
+                if ($(el).parent().hasClass("sll-ky")) {
+                    // khối chữ ký: chức danh — chỗ ký — họ tên, căn phải
+                    var $b = $(el).children("b");
+                    dongTrong();
+                    oKhoi($b[0], "", "right");
+                    dongTrong(); dongTrong(); dongTrong();
+                    if ($b.length > 1) oKhoi($b[$b.length - 1], "", "right");
+                    return;
+                }
+                if (!bBia && $(el).is(".sll-tieude")) dongTrong(8);
+                oKhoi(el, $(el).hasClass("sll-mau") ? "border-top:1.5pt solid #000;" : "");
+            });
+        });
+        var bNgang = $trang.filter(".sll-trang--ngang, .sll-trang--kha").length > 0;
+        var cols = arrRong.map(function (w) { return '<col width="' + w + '" style="width:' + pt(w) + 'pt">'; }).join("");
+        // <style> (@page khổ giấy/chiều) phải đứng TRƯỚC khối x:WorksheetOptions thì Excel mới nhận chiều ngang
+        var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">' +
+            '<head><meta charset="utf-8">' +
+            '<style>@page{mso-page-orientation:' + (bNgang ? "landscape" : "portrait") + ';margin:.5in .4in .5in .4in;} table{border-collapse:collapse;table-layout:fixed;} td{font-family:"Times New Roman";font-size:11pt;}</style>' +
+            '<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>SoLienLac</x:Name>' +
+            '<x:WorksheetOptions><x:FitToPage/><x:Print><x:ValidPrinterInfo/><x:PaperSizeIndex>9</x:PaperSizeIndex><x:FitWidth>1</x:FitWidth><x:FitHeight>0</x:FitHeight></x:Print>' +
+            '</x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body>' +
+            '<table border="0" cellpadding="0" cellspacing="0">' + cols + o + '</table></body></html>';
+        var blob = new Blob(["﻿", html], { type: "application/vnd.ms-excel;charset=utf-8" });
+        me.taiFile(blob, me.tenFile($tab, "xls"));
+    },
+    tenFile: function ($tab, strDuoi) {
+        var strTab = $.trim($("#" + $tab.attr("id") + "-tab").text()) || "SoLienLac";
+        var strLop = $.trim($("#dropSearch_Lop option:selected").text());
+        if (!$("#dropSearch_Lop").val()) strLop = "";
+        var bo = function (s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^A-Za-z0-9_-]+/g, "_").replace(/^_+|_+$/g, ""); };
+        return "SoLienLac_" + bo(strTab) + (strLop ? "_" + bo(strLop) : "") + "." + strDuoi;
+    },
+    taiFile: function (blob, strTen) {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = strTen;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); $(a).remove(); }, 1500);
+    },
+
+    /*------------------------------------------
+    --Xuất PDF: chụp trang sổ đúng như hiển thị (html2canvas) → ghép ảnh thành PDF A4
+    -------------------------------------------*/
+    napHtml2Canvas: function () {
+        return new Promise(function (resolve, reject) {
+            if (window.html2canvas) { resolve(); return; }
+            var s = document.createElement("script");
+            s.src = "assets/plugin/btn-yeucau-hotro/html2canvas.min.js";
+            s.onload = function () { window.html2canvas ? resolve() : reject(); };
+            s.onerror = reject;
+            document.head.appendChild(s);
+        });
+    },
+    xuatPdfTab: function ($tab, $nut) {
+        var me = this;
+        var $trang = me.trangCuaTab($tab);
+        if (!$trang.length) { edu.system.alert("Không có nội dung để xuất."); return; }
+        if ($nut && $nut.data("dang")) return;
+        var strNut = $nut ? $nut.html() : "";
+        if ($nut) $nut.data("dang", 1).addClass("disabled").html('<i class="fa-solid fa-spinner fa-spin"></i><span>Đang tạo PDF…</span>');
+        var xong = function () { if ($nut) $nut.data("dang", 0).removeClass("disabled").html(strNut); $("#sllKhungPdf").remove(); };
+        me.napHtml2Canvas().then(function () {
+            // bản sao ngoài màn hình (giữ class để đúng CSS), bỏ bóng đổ
+            $("#sllKhungPdf").remove();
+            var $khung = $('<div id="sllKhungPdf" class="aps-solenlop" style="position:absolute;left:-30000px;top:0;background:#fff;"></div>').appendTo("body");
+            var arrEl = [];
+            $trang.each(function () {
+                var $c = $(this).clone();
+                $c.find(".sll-an-khi-in, .btn, script").remove();
+                $c.find("[id]").each(function () { this.id = "pdf_" + this.id; });
+                $c.css({ margin: 0, maxWidth: "none", width: $(this).outerWidth() + "px" });
+                $c.find(".sll-giay").css("box-shadow", "none");
+                $c.find(".sll-bangwrap").css({ overflow: "visible", maxHeight: "none" });
+                $khung.append($c);
+                arrEl.push($c[0]);
+            });
+            // tiêu đề cột dọc (writing-mode) html2canvas không vẽ được → thay bằng canvas chữ xoay
+            $khung.find("th.sll-doc > span").each(function () {
+                var sp = this, cs = getComputedStyle(sp), r = sp.getBoundingClientRect();
+                var cv = document.createElement("canvas"), k = 3;
+                var w = Math.ceil(r.width) || 16, h = Math.ceil(r.height) || 80;
+                cv.width = w * k; cv.height = h * k;
+                cv.style.width = w + "px"; cv.style.height = h + "px"; cv.style.display = "inline-block"; cv.style.verticalAlign = "bottom";
+                var g = cv.getContext("2d");
+                g.scale(k, k);
+                g.fillStyle = cs.color || "#000";
+                g.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+                g.textAlign = "left"; g.textBaseline = "middle";
+                g.translate(w / 2, h); g.rotate(-Math.PI / 2);
+                g.fillText(sp.textContent, 0, 0);
+                $(sp).replaceWith(cv);
+            });
+            var bNgang = $trang.filter(".sll-trang--ngang, .sll-trang--kha").length > 0;
+            var PW = bNgang ? 841.89 : 595.28, PH = bNgang ? 595.28 : 841.89, LE = 22;
+            var arrTrangPdf = [];
+            var chuoi = Promise.resolve();
+            arrEl.forEach(function (el) {
+                chuoi = chuoi.then(function () {
+                    var rEl = el.getBoundingClientRect();
+                    var wCss = rEl.width, hCss = rEl.height;
+                    // điểm cắt trang hợp lệ: đáy từng dòng bảng + đáy khối con
+                    var arrCat = [];
+                    $(el).find("tbody tr, tfoot tr, .sll-ky, .sll-meta, .sll-tieude").each(function () { arrCat.push(this.getBoundingClientRect().bottom - rEl.top); });
+                    arrCat.sort(function (a, b) { return a - b; });
+                    var thead = $(el).find("table.sll-bang thead")[0];
+                    var tH = thead ? [thead.getBoundingClientRect().top - rEl.top, thead.getBoundingClientRect().bottom - rEl.top] : null;
+                    return html2canvas(el, { scale: 2, backgroundColor: "#ffffff", useCORS: true, logging: false, windowWidth: Math.max(document.documentElement.clientWidth, wCss + 40) }).then(function (cv) {
+                        var s = cv.width / wCss; // px canvas / px css
+                        var k = (PW - 2 * LE) / wCss; // pt / px css
+                        var cao = (PH - 2 * LE) / k; // px css vừa 1 trang
+                        // vừa 1 trang, hoặc trang không có bảng (Bìa) → thu nhỏ vừa 1 trang, không cắt
+                        if (hCss <= cao + 1 || !thead) { arrTrangPdf.push(cv); return; }
+                        var y = 0, lan = 0;
+                        while (y < hCss - 1 && lan < 300) {
+                            var dau = (lan > 0 && tH) ? (tH[1] - tH[0]) : 0;
+                            var ht = Math.max(cao - dau, cao / 2), cuoi = y + ht;
+                            if (cuoi < hCss) {
+                                var c2 = arrCat.filter(function (b) { return b > y + 20 && b <= cuoi; });
+                                if (c2.length) cuoi = c2[c2.length - 1];
+                            } else cuoi = hCss;
+                            var p = document.createElement("canvas");
+                            p.width = cv.width; p.height = Math.ceil((dau + cuoi - y) * s);
+                            var g = p.getContext("2d");
+                            g.fillStyle = "#fff"; g.fillRect(0, 0, p.width, p.height);
+                            if (dau) g.drawImage(cv, 0, tH[0] * s, cv.width, dau * s, 0, 0, cv.width, dau * s);
+                            g.drawImage(cv, 0, y * s, cv.width, (cuoi - y) * s, 0, dau * s, cv.width, (cuoi - y) * s);
+                            arrTrangPdf.push(p);
+                            y = cuoi; lan++;
+                        }
+                    });
+                });
+            });
+            return chuoi.then(function () {
+                var blob = me.taoPdf(arrTrangPdf, PW, PH, LE);
+                me.taiFile(blob, me.tenFile($tab, "pdf"));
+                xong();
+            });
+        }).catch(function (e) {
+            xong();
+            edu.system.alert("Không tạo được PDF" + (e && e.message ? ": " + e.message : "") + ". Có thể dùng nút In → Lưu dưới dạng PDF.");
+        });
+    },
+    taoPdf: function (arrCanvas, PW, PH, LE) {
+        // PDF tối giản: mỗi trang 1 ảnh JPEG (DCTDecode), căn trên-giữa trong lề LE
+        var enc = function (s) { var u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i) & 255; return u; };
+        var parts = [], off = 0, xref = [];
+        var put = function (x) { var u = typeof x === "string" ? enc(x) : x; parts.push(u); off += u.length; };
+        var obj = function (n, body) { xref[n] = off; put(n + " 0 obj\n"); body(); put("\nendobj\n"); };
+        put("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+        var n = arrCanvas.length, kids = [];
+        for (var i = 0; i < n; i++) kids.push((3 + i * 3) + " 0 R");
+        obj(1, function () { put("<< /Type /Catalog /Pages 2 0 R >>"); });
+        obj(2, function () { put("<< /Type /Pages /Count " + n + " /Kids [" + kids.join(" ") + "] >>"); });
+        arrCanvas.forEach(function (cv, i) {
+            var b64 = cv.toDataURL("image/jpeg", 0.92).split(",")[1];
+            var bin = atob(b64), img = enc(bin);
+            var k = Math.min((PW - 2 * LE) / cv.width, (PH - 2 * LE) / cv.height);
+            var w = cv.width * k, h = cv.height * k, x = (PW - w) / 2, y = PH - LE - h;
+            var f = function (v) { return v.toFixed(2); };
+            var nP = 3 + i * 3, nC = nP + 1, nI = nP + 2;
+            var noi = "q " + f(w) + " 0 0 " + f(h) + " " + f(x) + " " + f(y) + " cm /Im0 Do Q";
+            obj(nP, function () { put("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + f(PW) + " " + f(PH) + "] /Resources << /XObject << /Im0 " + nI + " 0 R >> >> /Contents " + nC + " 0 R >>"); });
+            obj(nC, function () { put("<< /Length " + noi.length + " >>\nstream\n" + noi + "\nendstream"); });
+            obj(nI, function () {
+                put("<< /Type /XObject /Subtype /Image /Width " + cv.width + " /Height " + cv.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + img.length + " >>\nstream\n");
+                put(img); put("\nendstream");
+            });
+        });
+        var nObj = 3 + n * 3, xs = off;
+        var t = "xref\n0 " + nObj + "\n0000000000 65535 f \n";
+        for (var j = 1; j < nObj; j++) t += ("0000000000" + xref[j]).slice(-10) + " 00000 n \n";
+        put(t + "trailer\n<< /Size " + nObj + " /Root 1 0 R >>\nstartxref\n" + xs + "\n%%EOF");
+        return new Blob(parts, { type: "application/pdf" });
+    },
     esc: function (s) {
         if (s === null || s === undefined) return "";
         return String(s).replace(/[&<>"']/g, function (c) {
@@ -430,7 +904,9 @@ SoLienLac.prototype = {
         $("#" + strTab + " .sll-ky b:last-child").html(this.esc(strTen || ""));
     },
     thongBaoBang: function (strTable, strMsg) {
-        var $t = $("#" + strTable);
+        this.thongBaoBangEl($("#" + strTable), strMsg);
+    },
+    thongBaoBangEl: function ($t, strMsg) {
         var n = 0;
         $t.find("thead tr:first th").each(function () { n += parseInt($(this).attr("colspan") || "1", 10); });
         $t.find("tbody").html('<tr><td colspan="' + (n || 1) + '" class="c sll-trong">' + this.esc(strMsg) + '</td></tr>');
@@ -444,6 +920,7 @@ SoLienLac.prototype = {
     },
     xoaDuLieu: function (strMsg) {
         var me = this;
+        me.xoaTrangThem();
         ["tblDanhSachGV", "tblTheoDoiHocTap", "tblNoiDungGiangDay", "tblBangDiem", "tblTongHop"].forEach(function (t) {
             me.thongBaoBang(t, strMsg);
         });
@@ -465,10 +942,10 @@ SoLienLac.prototype = {
         var arrGV = [];
         var html = data.map(function (e, i) {
             if (e.GIAOVIEN_ID && arrGV.indexOf(e.GIAOVIEN_ID) < 0) arrGV.push(e.GIAOVIEN_ID);
-            return '<tr><td class="c">' + (i + 1) + '</td><td>' + me.esc(e.HOTEN) + '</td><td>' + me.esc(e.TENHOCPHAN) +
+            return '<tr><td class="c">' + (i + 1) + '</td><td>' + (e.GIAOVIEN_ID ? me.esc(e.HOTEN) : '<i style="color:#94a3b8">Chưa phân công giảng viên</i>') + '</td><td>' + me.esc(e.TENHOCPHAN) +
                 '</td><td class="r">' + me.so(e.SOGIO) + '</td></tr>';
         }).join("");
-        if (!data.length) { me.thongBaoBang("tblDanhSachGV", "Lớp chưa có lịch giảng trong học kỳ này."); }
+        if (!data.length) { me.thongBaoBang("tblDanhSachGV", "Lớp chưa có lớp học phần trong học kỳ này."); }
         else $("#tblDanhSachGV tbody").html(html);
         me.datChip("tabDanhSachGV", me.chip(arrGV.length + " nhà giáo") + me.chip(me.so(me.tong(data, "SOGIO")) + " giờ"));
         me.datMeta("tabDanhSachGV", { "Lớp": me.textCombo("dropSearch_Lop") });
@@ -477,9 +954,10 @@ SoLienLac.prototype = {
     /*------------------------------------------
     --d.4 Theo dõi học tập: cột ngày (đã chọn học phần = mọi ngày học theo TKB, chưa chọn = ngày có HSSV nghỉ)
     -------------------------------------------*/
-    genTable_TheoDoi: function (d, bTheoHP) {
+    genTable_TheoDoi: function (d, bTheoHP, aLHP, $trang) {
         var me = this;
         d = d || {};
+        var $tbl = $trang ? $trang.find("table.sll-bang") : $("#tblTheoDoiHocTap");
         var dtSV = d.rsSinhVien || [], dtCT = d.rsChiTiet || [], dtNgay = d.rsNgay || [];
         var arrNgay = [];
         if (bTheoHP) {
@@ -494,15 +972,15 @@ SoLienLac.prototype = {
             var k = e.QLSV_NGUOIHOC_ID + "|" + e.NGAY;
             (map[k] = map[k] || []).push(e);
         });
-        var thead = '<tr><th rowspan="2" class="w-tt">TT</th><th rowspan="2" class="w-ten">Họ và tên HSSV</th><th colspan="' + nNgay +
+        var thead = '<tr><th rowspan="2" class="w-tt">TT</th><th rowspan="2" class="w-ma">Mã HSSV</th><th rowspan="2" class="w-ten">Họ và tên HSSV</th><th rowspan="2" class="w-lop">Lớp</th><th colspan="' + nNgay +
             '">' + (bTheoHP ? 'Ngày học' : 'Ngày có HSSV nghỉ') + '</th><th colspan="3">Số giờ nghỉ</th></tr><tr>' +
             (arrNgay.length ? arrNgay.map(function (n) { return '<th class="sll-doc"><span>' + me.esc(n) + '</span></th>'; }).join("") : '<th class="sll-doc"><span></span></th>') +
             '<th class="w-so3">P</th><th class="w-so3">K</th><th class="w-so3">Tổng</th></tr>';
-        $("#tblTheoDoiHocTap thead").html(thead);
-        if (!dtSV.length) { me.thongBaoBang("tblTheoDoiHocTap", "Lớp chưa có HSSV."); }
+        $tbl.find("thead").html(thead);
+        if (!dtSV.length) { me.thongBaoBangEl($tbl, "Lớp học phần chưa có HSSV đăng ký."); }
         else {
-            $("#tblTheoDoiHocTap tbody").html(dtSV.map(function (sv, i) {
-                var o = '<tr><td class="c">' + (i + 1) + '</td><td>' + me.esc(sv.HOTEN) + '</td>';
+            $tbl.find("tbody").html(dtSV.map(function (sv, i) {
+                var o = '<tr><td class="c">' + (i + 1) + '</td><td class="c">' + me.esc(sv.MASO) + '</td><td>' + me.esc(sv.HOTEN) + '</td><td>' + me.esc(sv.LOPQUANLY) + '</td>';
                 if (!arrNgay.length) o += '<td></td>';
                 arrNgay.forEach(function (n) {
                     var a = map[sv.QLSV_NGUOIHOC_ID + "|" + n];
@@ -516,10 +994,9 @@ SoLienLac.prototype = {
                     '</td><td class="c b">' + (p + k ? me.so(p + k) : '') + '</td></tr>';
             }).join(""));
         }
-        me.datChip("tabTheoDoiHocTap", me.chip(dtSV.length + " HSSV") + me.chip((bTheoHP ? dtNgay.length + " buổi" : arrNgay.length + " ngày có nghỉ")) +
-            me.chip("P · nghỉ có phép: " + me.so(me.tong(dtSV, "SOGIONGHI_P")) + " giờ", "p") +
-            me.chip("K · nghỉ không phép: " + me.so(me.tong(dtSV, "SOGIONGHI_K")) + " giờ", "k"));
-        me.datMeta("tabTheoDoiHocTap", { "Lớp": me.textCombo("dropSearch_Lop") });
+        if ($trang && aLHP) me.datMetaTrang($trang, aLHP);
+        else me.datMeta("tabTheoDoiHocTap", { "Lớp": aLHP ? aLHP.MALOP : me.textCombo("dropSearch_Lop") });
+        return { nSV: dtSV.length, nNgay: bTheoHP ? dtNgay.length : arrNgay.length, p: me.tong(dtSV, "SOGIONGHI_P"), k: me.tong(dtSV, "SOGIONGHI_K") };
     },
 
     /*------------------------------------------

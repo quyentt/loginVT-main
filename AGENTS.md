@@ -1,4 +1,4 @@
-<!-- Sinh tu dong boi AI-DUNGCHUNG/xuat.py ngay 2026-12-03 tu nguon Claude. Dung sua tay: sua nguon roi chay lai xuat.py. -->
+<!-- Sinh tu dong boi AI-DUNGCHUNG/xuat.py ngay 2026-12-09 tu nguon Claude. Dung sua tay: sua nguon roi chay lai xuat.py. -->
 # LoginVTGit — ghi chú cho trợ lý AI (ChatGPT/Codex, Claude)
 
 Trả lời bằng tiếng Việt.

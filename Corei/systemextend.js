@@ -7947,3 +7947,19 @@ systemextend.prototype = {
         }
     },
 };
+
+/* [AI 2026-12-08] Ghi nhận thao tác + ảnh giao diện cho tài liệu HDSD (Corei/hdsd-ghinhan.js).
+   Chỉ nạp ở tên miền trong danh sách; máy chủ (cmsapi CMS_AICreate_HDSD/CauHinh) mới quyết định bật cho tài khoản nào.
+   Tắt trên 1 máy: localStorage.hdsd_off = '1' hoặc ?hdsd=0. Lỗi nạp (404) thì bỏ qua, không ảnh hưởng trang. */
+(function () {
+    try {
+        var hosts = ['localhost', '127.0.0.1', '192.168.1.98'];
+        if (hosts.indexOf(location.hostname) < 0) return;
+        if (/[?&]hdsd=0/.test(location.search) || localStorage.getItem('hdsd_off') === '1') return;
+        var s = document.createElement('script');
+        s.src = 'Corei/hdsd-ghinhan.js?v=1.0.1';
+        s.async = true;
+        s.onerror = function () { };
+        document.head.appendChild(s);
+    } catch (e) { }
+})();
