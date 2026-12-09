@@ -26,6 +26,7 @@ GSThongKe.prototype = {
         var ds = [
             { id: 'tblTK_Phong', ten: 'Chi tiết theo phòng thi' },
             { id: 'tblTK_ViPham', ten: 'Cán bộ coi thi vi phạm' },
+            { id: 'tblTK_ViPhamSV', ten: 'Sinh viên vi phạm quy chế' },
             { id: 'tblTK_CauHoi', ten: 'Kết quả khảo sát sinh viên' },
             { id: 'tblTK_TinhTrang', ten: 'Tình trạng phòng thi (theo biên bản)' }
         ];
@@ -36,7 +37,7 @@ GSThongKe.prototype = {
         var strTu = $.trim($("#txtTK_TuNgay").val()), strDen = $.trim($("#txtTK_DenNgay").val());
         if (strTu || strDen) tt.push('Thời gian: ' + (strTu || '…') + ' – ' + (strDen || '…'));
         tt.push('Tổng: ' + $("#lblTK_Phong").text() + ' phòng · ' + $("#lblTK_BatThuong").text() + ' phòng bất thường · '
-            + $("#lblTK_ViPham").text() + ' lượt vi phạm CBCT · SV trả lời/được chọn ' + $("#lblTK_KhaoSat").text() + ' · ' + $("#lblTK_CanhBao").text() + ' phòng cần xem lại');
+            + $("#lblTK_ViPham").text() + ' lượt vi phạm CBCT · ' + $("#lblTK_ViPhamSV").text() + ' lượt SV vi phạm · SV trả lời/được chọn ' + $("#lblTK_KhaoSat").text() + ' · ' + $("#lblTK_CanhBao").text() + ' phòng cần xem lại');
         tt.push('Ngày xuất: ' + GSThi.homNay());
         GSThi.xuatChuan({
             tieuDe: strChon === 'all' ? 'BÁO CÁO TỔNG HỢP GIÁM SÁT THI' : ds[0].ten.toUpperCase(),
@@ -85,7 +86,7 @@ GSThongKe.prototype = {
             var k = e.NGAYTHI || '?';
             if (!nhom[k]) nhom[k] = { phong: 0, bt: 0, cb: 0 };
             nhom[k].phong++;
-            if (e.SOBATTHUONG > 0 || e.SOVIPHAM > 0) nhom[k].bt++;
+            if (e.SOBATTHUONG > 0 || e.SOVIPHAM > 0 || e.SOVIPHAMSV > 0) nhom[k].bt++;
             if (e.CANHBAO == 1) nhom[k].cb++;
         });
         var khoa = function (s) { var p = (s || '').split('/'); return p.length === 3 ? p[2] + p[1] + p[0] : s; };
@@ -151,11 +152,12 @@ GSThongKe.prototype = {
         var strTu = $.trim($("#txtTK_TuNgay").val()), strDen = $.trim($("#txtTK_DenNgay").val());
         if (!GSThi.ngayHopLe(strTu) || !GSThi.ngayHopLe(strDen)) { edu.system.alert("Ngày phải có dạng dd/mm/yyyy."); return; }
         if (!$("#dropTK_DotThi").val() && !strTu) { edu.system.alert("Vui lòng chọn đợt thi hoặc từ ngày."); return; }
-        GSThi.goi('LayThongKeGiamSat', {
+        var objLoc = {
             'strThi_DotThi_Id': $("#dropTK_DotThi").val(),
             'strTuNgay': strTu,
             'strDenNgay': strDen
-        }, function (ds) {
+        };
+        GSThi.goi('LayThongKeGiamSat', objLoc, function (ds) {
             me.genTinhTrang(ds.rsTinhTrang || []);
             me.genCauHoi(ds.rsCauHoi || []);
             me.genViPham(ds.rsViPham || []);
@@ -164,6 +166,79 @@ GSThongKe.prototype = {
             me.veTheoNgay(ds.rsPhong || []);
             me.veCauHoi(ds.rsCauHoi || []);
             me.veViPham(ds.rsViPham || []);
+            me.dtPhong = ds.rsPhong || [];
+            me.getViPhamSV(objLoc);
+        });
+    },
+
+    getViPhamSV: function (objLoc) {
+        var me = this;
+        GSThi.goi('LayThongKeViPhamSV', objLoc, function (dt) {
+            dt = dt || [];
+            me.genViPhamSV(dt);
+            me.veViPhamSV(dt);
+            me.veVPNgay(me.dtPhong || [], dt);
+        }, function (err) {
+            me.genViPhamSV([]);
+            me.veViPhamSV([]);
+            me.veVPNgay(me.dtPhong || [], []);
+            edu.system.alert(GSThi.loi(err), "w");
+        });
+    },
+
+    genViPhamSV: function (dt) {
+        var dsSV = {};
+        var html = dt.map(function (e, i) {
+            dsSV[e.QLSV_NGUOIHOC_ID] = 1;
+            return '<tr><td class="so">' + (i + 1) + '</td><td>' + GSThi.esc(e.MASINHVIEN || '') + '</td><td><b>' + GSThi.esc(e.HOTEN || '') + '</b></td>'
+                + '<td><span class="gs-nhan n-do">' + GSThi.esc(e.LOAIVIPHAM_TEN || '') + '</span></td><td>' + GSThi.esc(e.MOTA || '') + '</td>'
+                + '<td>' + GSThi.esc(e.NGAYTHI || '') + '</td><td>' + GSThi.esc(e.TENCATHI || '') + '</td><td>' + GSThi.esc(e.TENPHONGHOC || '') + '</td>'
+                + '<td>' + GSThi.esc(e.TENHOCPHAN || '') + (e.MAHOCPHAN ? ' <span class="gs-mo">(' + GSThi.esc(e.MAHOCPHAN) + ')</span>' : '') + '</td>'
+                + '<td>' + GSThi.esc(e.CANBOGIAMSAT_TEN || '') + '</td></tr>';
+        }).join('');
+        var iSV = Object.keys(dsSV).length;
+        $("#tblTK_ViPhamSV tbody").html(html || '<tr><td colspan="10"><div class="gs-trong-nho"><i class="fa fa-check"></i> Không có sinh viên vi phạm.</div></td></tr>');
+        $("#lblTK_ViPhamSV").text(dt.length);
+        $("#lblTK_SoSVVP").text(dt.length ? '(' + iSV + ' SV)' : '');
+        $("#lblTK_ViPhamSVPhu").text(dt.length ? dt.length + ' lượt · ' + iSV + ' sinh viên' : '');
+    },
+
+    veViPhamSV: function (dt) {
+        var nhom = {};
+        dt.forEach(function (e) { var k = e.LOAIVIPHAM_TEN || 'Khác'; nhom[k] = (nhom[k] || 0) + 1; });
+        var loai = Object.keys(nhom).sort(function (a, b) { return nhom[b] - nhom[a]; });
+        this.ve('vpsv', 'cvTK_ViPhamSV', loai.length > 0, {
+            type: 'horizontalBar',
+            data: { labels: loai, datasets: [{ label: 'Số lượt', backgroundColor: '#dc2626', data: loai.map(function (k) { return nhom[k]; }) }] },
+            options: {
+                legend: { display: false },
+                scales: {
+                    xAxes: [{ ticks: { beginAtZero: true, callback: function (v) { return Math.floor(v) === v ? v : ''; } }, gridLines: { color: '#eef1f5' } }],
+                    yAxes: [{ gridLines: { display: false }, barPercentage: 0.6 }]
+                }
+            }
+        });
+    },
+
+    veVPNgay: function (dtPhong, dtSV) {
+        var nhom = {};
+        var lay = function (k) { if (!nhom[k]) nhom[k] = { cb: 0, sv: 0 }; return nhom[k]; };
+        dtPhong.forEach(function (e) { if (e.SOVIPHAM > 0) lay(e.NGAYTHI || '?').cb += e.SOVIPHAM; });
+        dtSV.forEach(function (e) { lay(e.NGAYTHI || '?').sv++; });
+        var khoa = function (s) { var p = (s || '').split('/'); return p.length === 3 ? p[2] + p[1] + p[0] : s; };
+        var ngay = Object.keys(nhom).sort(function (a, b) { return khoa(a) < khoa(b) ? -1 : 1; });
+        var o = function (ten, mau, k) { return { label: ten, backgroundColor: mau, borderWidth: 0, data: ngay.map(function (d) { return nhom[d][k]; }) }; };
+        this.ve('vpngay', 'cvTK_VPNgay', ngay.length > 0, {
+            type: 'bar',
+            data: { labels: ngay.map(function (s) { return s.length === 10 ? s.substring(0, 5) : s; }), datasets: [o('Vi phạm CBCT', '#f97316', 'cb'), o('Sinh viên vi phạm', '#dc2626', 'sv')] },
+            options: {
+                legend: { position: 'bottom' },
+                tooltips: { mode: 'index', intersect: false, callbacks: { title: function (it) { return 'Ngày ' + ngay[it[0].index]; } } },
+                scales: {
+                    xAxes: [{ gridLines: { display: false }, barPercentage: 0.8, categoryPercentage: 0.6 }],
+                    yAxes: [{ ticks: { beginAtZero: true, callback: function (v) { return Math.floor(v) === v ? v : ''; } }, gridLines: { color: '#eef1f5', zeroLineColor: '#e4e8ef' } }]
+                }
+            }
         });
     },
 
@@ -208,7 +283,7 @@ GSThongKe.prototype = {
     genPhong: function (dt) {
         var iBT = 0, iChon = 0, iTL = 0, iCB = 0;
         var html = dt.map(function (e, i) {
-            if (e.SOBATTHUONG > 0 || e.SOVIPHAM > 0) iBT++;
+            if (e.SOBATTHUONG > 0 || e.SOVIPHAM > 0 || e.SOVIPHAMSV > 0) iBT++;
             iChon += e.SOSVKHAOSAT || 0; iTL += e.SOSVDATRALOI || 0;
             if (e.CANHBAO == 1) iCB++;
             return '<tr' + (e.CANHBAO == 1 ? ' class="gs-canhbao"' : '') + '><td class="so">' + (i + 1) + '</td>'
@@ -217,11 +292,12 @@ GSThongKe.prototype = {
                 + '<td class="so">' + (e.SOBIENBAN || 0) + '</td>'
                 + '<td>' + (e.SOBATTHUONG > 0 ? '<span class="gs-nhan n-do">' + GSThi.esc(e.TINHTRANGPHONG) + '</span>' : GSThi.esc(e.TINHTRANGPHONG || '')) + '</td>'
                 + '<td>' + GSThi.esc(e.VIPHAMCBCT || '') + '</td>'
+                + '<td>' + GSThi.esc(e.VIPHAMSV || '') + '</td>'
                 + '<td class="so">' + (e.SOSVKHAOSAT || 0) + '</td><td class="so">' + (e.SOSVDATRALOI || 0) + '</td>'
                 + '<td class="so">' + (e.SOSVBAOBATTHUONG > 0 ? '<span class="gs-nhan n-do">' + e.SOSVBAOBATTHUONG + '</span>' : (e.SOSVBAOBATTHUONG || 0)) + '</td>'
                 + '<td class="so">' + (e.DIEMTBDANHGIA != null ? e.DIEMTBDANHGIA : '') + '</td></tr>';
         }).join('');
-        $("#tblTK_Phong tbody").html(html || '<tr><td colspan="13"><div class="gs-trong" style="border:0"><i class="fa fa-bar-chart"></i><b>Chưa có dữ liệu giám sát</b>Chọn đợt thi hoặc khoảng ngày rồi bấm Thống kê.</div></td></tr>');
+        $("#tblTK_Phong tbody").html(html || '<tr><td colspan="14"><div class="gs-trong" style="border:0"><i class="fa fa-bar-chart"></i><b>Chưa có dữ liệu giám sát</b>Chọn đợt thi hoặc khoảng ngày rồi bấm Thống kê.</div></td></tr>');
         $("#lblTK_Phong").text(dt.length);
         $("#lblTK_BatThuong").text(iBT);
         $("#lblTK_KhaoSat").text(iTL + '/' + iChon);

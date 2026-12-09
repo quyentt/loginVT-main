@@ -2,7 +2,7 @@
     <div class="gs-dau">
         <div>
             <h2>Thống kê giám sát thi</h2>
-            <p>Tổng hợp biên bản giám sát, vi phạm của cán bộ coi thi và kết quả khảo sát sinh viên theo đợt / khoảng ngày.</p>
+            <p>Tổng hợp biên bản giám sát, vi phạm của cán bộ coi thi, sinh viên vi phạm quy chế và kết quả khảo sát sinh viên theo đợt / khoảng ngày.</p>
         </div>
         <div class="gs-dau-phai">
             <div class="gs-menu-boc">
@@ -11,6 +11,7 @@
                     <button type="button" role="menuitem" data-chon="all"><i class="fa fa-files-o"></i><span><b>Báo cáo tổng hợp</b><small>Tất cả bảng trong một file</small></span></button>
                     <button type="button" role="menuitem" data-chon="tblTK_Phong"><i class="fa fa-table"></i><span><b>Chi tiết theo phòng thi</b><small>Mỗi phòng một dòng</small></span></button>
                     <button type="button" role="menuitem" data-chon="tblTK_ViPham"><i class="fa fa-user-times"></i><span><b>Cán bộ coi thi vi phạm</b></span></button>
+                    <button type="button" role="menuitem" data-chon="tblTK_ViPhamSV"><i class="fa fa-user-secret"></i><span><b>Sinh viên vi phạm quy chế</b><small>Mỗi lượt vi phạm một dòng</small></span></button>
                     <button type="button" role="menuitem" data-chon="tblTK_CauHoi"><i class="fa fa-comments-o"></i><span><b>Kết quả khảo sát sinh viên</b></span></button>
                     <button type="button" role="menuitem" data-chon="tblTK_TinhTrang"><i class="fa fa-clipboard"></i><span><b>Tình trạng phòng thi</b></span></button>
                 </div>
@@ -45,6 +46,8 @@
             <div><div class="gs-kpi-so" id="lblTK_BatThuong">0</div><div class="gs-kpi-ten">Phòng bất thường</div></div></div>
         <div class="gs-kpi-o"><div class="gs-kpi-icon mau-cam"><i class="fa fa-user-times"></i></div>
             <div><div class="gs-kpi-so" id="lblTK_ViPham">0</div><div class="gs-kpi-ten">Lượt vi phạm CBCT</div></div></div>
+        <div class="gs-kpi-o"><div class="gs-kpi-icon mau-do"><i class="fa fa-user-secret"></i></div>
+            <div><div class="gs-kpi-so" id="lblTK_ViPhamSV">0</div><div class="gs-kpi-ten">Lượt SV vi phạm <span class="gs-mo" id="lblTK_SoSVVP"></span></div></div></div>
         <div class="gs-kpi-o"><div class="gs-kpi-icon mau-luc"><i class="fa fa-check-circle"></i></div>
             <div style="flex:1"><div class="gs-kpi-so" id="lblTK_KhaoSat">0/0</div><div class="gs-kpi-ten">SV trả lời / được chọn</div>
                 <div class="gs-kpi-thanh"><div id="barTK_KhaoSat" style="width:0;background:#15803d"></div></div></div></div>
@@ -68,6 +71,14 @@
         <div class="gs-hop gs-bd">
             <div class="gs-hop-dau"><h3><i class="fa fa-user-times"></i> Vi phạm của cán bộ coi thi theo loại</h3><span class="gs-bd-phu">Số lượt</span></div>
             <div class="gs-bd-khung"><canvas id="cvTK_ViPham" aria-label="Biểu đồ vi phạm cán bộ coi thi" role="img"></canvas><div class="gs-bd-trong"><i class="fa fa-check-circle"></i>Không có vi phạm</div></div>
+        </div>
+        <div class="gs-hop gs-bd">
+            <div class="gs-hop-dau"><h3><i class="fa fa-user-secret"></i> Sinh viên vi phạm quy chế theo loại</h3><span class="gs-bd-phu">Số lượt</span></div>
+            <div class="gs-bd-khung"><canvas id="cvTK_ViPhamSV" aria-label="Biểu đồ sinh viên vi phạm theo loại" role="img"></canvas><div class="gs-bd-trong"><i class="fa fa-check-circle"></i>Không có sinh viên vi phạm</div></div>
+        </div>
+        <div class="gs-hop gs-bd">
+            <div class="gs-hop-dau"><h3><i class="fa fa-line-chart"></i> Vi phạm theo ngày thi</h3><span class="gs-bd-phu">Số lượt CBCT / SV</span></div>
+            <div class="gs-bd-khung"><canvas id="cvTK_VPNgay" aria-label="Biểu đồ vi phạm theo ngày" role="img"></canvas><div class="gs-bd-trong"><i class="fa fa-check-circle"></i>Không có vi phạm</div></div>
         </div>
     </div>
 
@@ -103,16 +114,26 @@
     </div>
 
     <div class="gs-hop">
+        <div class="gs-hop-dau"><h3><i class="fa fa-user-secret"></i> Sinh viên vi phạm quy chế</h3><span class="gs-bd-phu" id="lblTK_ViPhamSVPhu"></span></div>
+        <div class="gs-bang-boc" style="max-height:520px">
+            <table id="tblTK_ViPhamSV" class="gs-bang" data-tieude="Sinh viên vi phạm quy chế">
+                <thead><tr><th class="so" style="width:50px">#</th><th>Mã SV</th><th>Họ tên</th><th>Loại vi phạm</th><th>Mô tả</th><th>Ngày</th><th>Ca</th><th>Phòng</th><th>Học phần</th><th>Người lập biên bản</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="gs-hop">
         <div class="gs-hop-dau">
             <h3><i class="fa fa-table"></i> Chi tiết theo phòng thi</h3>
-            <span class="gs-ghichu"><span class="o"></span> Cần xem lại: SV báo bất thường nhưng biên bản ghi bình thường hoặc chưa có biên bản</span>
+            <span class="gs-ghichu"><span class="o"></span> Cần xem lại: SV báo bất thường nhưng biên bản ghi bình thường (không có vi phạm) hoặc chưa có biên bản</span>
         </div>
         <div class="gs-bang-boc" style="max-height:620px">
             <table id="tblTK_Phong" class="gs-bang" data-tieude="Chi tiết theo phòng thi">
                 <thead>
                     <tr>
                         <th class="so">#</th><th>Ngày</th><th>Ca</th><th>Phòng</th><th>Học phần</th><th>CBCT</th>
-                        <th class="so">Biên bản</th><th>Tình trạng</th><th>Vi phạm CBCT</th>
+                        <th class="so">Biên bản</th><th>Tình trạng</th><th>Vi phạm CBCT</th><th>SV vi phạm</th>
                         <th class="so">SV chọn</th><th class="so">Đã TL</th><th class="so">SV báo BT</th><th class="so">Điểm TB</th>
                     </tr>
                 </thead>
@@ -122,8 +143,8 @@
     </div>
 </section>
 
-<script src="modules/giamsat/script/giamsatchung.js?v=1.0.1.11"></script>
-<script src="modules/giamsat/script/thongkegiamsat.js?v=1.0.1.1"></script>
+<script src="modules/giamsat/script/giamsatchung.js?v=1.0.1.12"></script>
+<script src="modules/giamsat/script/thongkegiamsat.js?v=1.0.1.2"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['GSThongKe'] = new GSThongKe();
