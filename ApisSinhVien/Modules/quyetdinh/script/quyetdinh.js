@@ -213,11 +213,15 @@ QuyetDinh.prototype = {
                         row += '<td style="text-align: center"><a title="Xóa dòng" class="deleteRowButton" id="' + strKetQua_Id + '" href="javascript:void(0)">Xóa dòng</a></td>';
                         row += '</tr>';
                         $("#tblCauHinhThongTin tbody").append(row);
-                        me.genComBo_HocKy("dropThoiGian" + strKetQua_Id, aData.DAOTAO_THOIGIANDAOTAO_ID);
+                        // dong moi tu lay "Hoc ky cho tat ca hoc phan" neu da chon
+                        me.genComBo_HocKy("dropThoiGian" + strKetQua_Id, aData.DAOTAO_THOIGIANDAOTAO_ID || $("#dropThoiGianTatCa").val() || "");
                     })
                 }
             });
             edu.extend.getList_HocPhan("SEARCH");
+        });
+        $("#btnApDungHocKyTatCa").click(function () {
+            me.apDungHocKyTatCa();
         });
         //$("#btnThemDongMoi").click(function () {
         //    var id = edu.util.randomString(30, "");
@@ -881,6 +885,26 @@ QuyetDinh.prototype = {
         me.cbGenCombo_ThoiGianDaoTao_input(data);
         me.dtHocKy = data;
         me.genComBo_HocKy('dropHocKyFull', '');
+        if ($("#dropThoiGianTatCa").length) me.genComBo_HocKy('dropThoiGianTatCa', '');
+    },
+    /*------------------------------------------
+    --Discription: Gán 1 học kỳ cho mọi dòng học phần chưa lưu (UTT 2026-12-09)
+    -------------------------------------------*/
+    apDungHocKyTatCa: function () {
+        var strHocKy = $("#dropThoiGianTatCa").val();
+        if (!strHocKy) {
+            edu.system.alert("Vui lòng chọn học kỳ trước khi áp dụng!");
+            return;
+        }
+        var arrDrop = $("#tblCauHinhThongTin tbody select[id^='dropThoiGian']");
+        if (!arrDrop.length) {
+            edu.system.alert("Chưa có dòng học phần mới nào. Bấm \"Thêm mới\" để chọn học phần (dòng thêm sau sẽ tự lấy học kỳ này).");
+            return;
+        }
+        arrDrop.each(function () {
+            $(this).val(strHocKy).trigger("change");
+        });
+        edu.system.alert("Đã gán học kỳ cho " + arrDrop.length + " dòng học phần. Bấm Lưu để lưu quyết định.");
     },
     cbGenCombo_ThoiGianDaoTao_input: function (data) {
         var me = this;

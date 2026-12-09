@@ -492,6 +492,14 @@
                                 <span class="badge bg-blue">Học phần</span>
                             </p>
                         </div>
+                        <div class="row aps-qd-hockytatca" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:4px 0 8px 0;">
+                            <label for="dropThoiGianTatCa" style="margin:0; font-weight:600; white-space:nowrap;">Học kỳ cho tất cả học phần</label>
+                            <div style="flex:1 1 220px; min-width:200px; max-width:320px;">
+                                <select id="dropThoiGianTatCa" class="select-opt" style="width:100% !important"></select>
+                            </div>
+                            <a class="btn btn-soft-primary" id="btnApDungHocKyTatCa" title="Gán học kỳ đã chọn cho mọi dòng học phần chưa lưu"><i class="fa fa-check mr-0"></i> Áp dụng</a>
+                            <small class="text-muted" style="flex-basis:100%;">Chọn học kỳ rồi bấm Áp dụng: mọi dòng học phần mới thêm (chưa lưu) đều nhận học kỳ này; dòng thêm sau cũng tự lấy học kỳ này. Vẫn sửa từng dòng được.</small>
+                        </div>
                         <div class="row aps-form-table">
                             <table id="tblCauHinhThongTin" class="table table-hover table-bordered tblCauHinhThongTin mb-10 table-noborder">
                                 <thead>
