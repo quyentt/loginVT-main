@@ -331,3 +331,5 @@
 .gs-modal .gs-bb-xem { background: #e5e7eb; padding: 18px; }
 .gs-modal .gs-bb-xem iframe { display: block; width: 100%; height: calc(100vh - 230px); min-height: 480px; border: 0; background: transparent; }
 .gs-modal .gs-bb-nut-xem { color: #1e40af !important; border-color: #c7d2fe !important; background: #eef2ff !important; }
+
+.gs-goiy-loc { margin-top: 10px; padding: 10px 14px; border-radius: 10px; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; font-size: 13px; line-height: 1.5; }

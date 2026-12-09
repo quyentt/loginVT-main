@@ -151,10 +151,10 @@ GSThongKe.prototype = {
         var me = this;
         var strTu = $.trim($("#txtTK_TuNgay").val()), strDen = $.trim($("#txtTK_DenNgay").val());
         if (!GSThi.ngayHopLe(strTu) || !GSThi.ngayHopLe(strDen)) { edu.system.alert("Ngày phải có dạng dd/mm/yyyy."); return; }
-        if (!$("#dropTK_DotThi").val() && !strTu) { edu.system.alert("Vui lòng chọn đợt thi hoặc từ ngày."); return; }
+        // "Tat ca dot thi" + khong chon ngay = lay toan bo bien ban (gui moc ngay som de qua kiem tra cua package)
         var objLoc = {
             'strThi_DotThi_Id': $("#dropTK_DotThi").val(),
-            'strTuNgay': strTu,
+            'strTuNgay': (!$("#dropTK_DotThi").val() && !strTu) ? '01/01/2000' : strTu,
             'strDenNgay': strDen
         };
         GSThi.goi('LayThongKeGiamSat', objLoc, function (ds) {
@@ -167,8 +167,21 @@ GSThongKe.prototype = {
             me.veCauHoi(ds.rsCauHoi || []);
             me.veViPham(ds.rsViPham || []);
             me.dtPhong = ds.rsPhong || [];
+            me.goiYLoc(me.dtPhong.length);
             me.getViPhamSV(objLoc);
         });
+    },
+
+    goiYLoc: function (iSo) {
+        var z = $("#zoneTK_GoiY");
+        if (iSo > 0) { z.hide(); return; }
+        var strDot = $("#dropTK_DotThi").val() ? $("#dropTK_DotThi option:selected").text() : '';
+        var strTu = $.trim($("#txtTK_TuNgay").val()), strDen = $.trim($("#txtTK_DenNgay").val());
+        var s = [];
+        if (strDot) s.push('đợt <b>' + GSThi.esc(strDot) + '</b>');
+        if (strTu || strDen) s.push('thời gian <b>' + GSThi.esc((strTu || '…') + ' – ' + (strDen || '…')) + '</b>');
+        z.html('<i class="fa fa-info-circle"></i> Không có biên bản giám sát / khảo sát nào ' + (s.length ? 'trong ' + s.join(', ') : 'trên hệ thống')
+            + '. Biên bản được tính theo <b>đợt thi của phòng thi</b> — thử chọn <b>-- Tất cả đợt thi --</b> và để trống ngày để xem toàn bộ.').show();
     },
 
     getViPhamSV: function (objLoc) {
