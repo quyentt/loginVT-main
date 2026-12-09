@@ -524,10 +524,13 @@ GSPhongThi.prototype = {
             return '<table class="bang"><thead><tr>' + cot.map(function (c) { return '<th' + (c[1] ? ' style="width:' + c[1] + '"' : '') + '>' + c[0] + '</th>'; }).join('') + '</tr></thead><tbody>'
                 + dong.map(function (d) { return '<tr>' + d.map(function (x, i) { return '<td' + (i === 0 ? ' class="giua"' : '') + '>' + x + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
         };
-        var ky = [{ c: 'CÁN BỘ GIÁM SÁT', t: b.CANBOGIAMSAT_TEN || b.CANBOGIAMSAT_TAIKHOAN || '' }];
+        // Ten that cua can bo giam sat; tai khoan chua khai ho ten (ten = ma tai khoan) thi de trong cho ky tay
+        var tenGS = $.trim(b.CANBOGIAMSAT_TEN || '');
+        if (tenGS === $.trim(b.CANBOGIAMSAT_TAIKHOAN || '')) tenGS = '';
+        var ky = [{ c: 'CÁN BỘ GIÁM SÁT', t: tenGS }];
         (me.dtCBCT || []).slice(0, 2).forEach(function (c, i) { ky.push({ c: 'CÁN BỘ COI THI ' + (i + 1), t: c.HOTEN || '' }); });
         var htmlKy = '<table class="ky"><tr>' + ky.map(function (k) {
-            return '<td style="width:' + Math.floor(100 / ky.length) + '%"><b>' + k.c + '</b><br/><i>(Ký, ghi rõ họ tên)</i><div class="cho-ky"></div><b>' + e(k.t) + '</b></td>';
+            return '<td style="width:' + Math.floor(100 / ky.length) + '%"><b>' + k.c + '</b><br/><i>(Ký, ghi rõ họ tên)</i><div class="cho-ky"></div>' + (k.t ? '<b>' + e(k.t) + '</b>' : '<span class="cham">……………………………</span>') + '</td>';
         }).join('') + '</tr></table>';
         var body = ''
             + '<table class="dau"><tr>'
@@ -537,7 +540,7 @@ GSPhongThi.prototype = {
             + '</tr></table>'
             + '<h1>BIÊN BẢN GIÁM SÁT PHÒNG THI</h1>'
             + '<div class="phu">' + o(tt.TENDOTTHI) + '</div>'
-            + '<p>Vào lúc <b>' + (gio || '……') + '</b> ngày <b>' + ngay + '/' + thang + '/' + nam + '</b>, cán bộ giám sát <b>' + o(b.CANBOGIAMSAT_TEN || b.CANBOGIAMSAT_TAIKHOAN) + '</b> đã tiến hành giám sát phòng thi với các thông tin sau:</p>'
+            + '<p>Vào lúc <b>' + (gio || '……') + '</b> ngày <b>' + ngay + '/' + thang + '/' + nam + '</b>, cán bộ giám sát <b>' + o(tenGS) + '</b> đã tiến hành giám sát phòng thi với các thông tin sau:</p>'
             + '<h2>I. THÔNG TIN PHÒNG THI</h2>'
             + '<table class="tt2">'
             + '<tr><td class="k">Học phần:</td><td colspan="3"><b>' + o(tt.TENHOCPHAN) + '</b>' + (tt.MAHOCPHAN ? ' (' + e(tt.MAHOCPHAN) + ')' : '') + '</td></tr>'
