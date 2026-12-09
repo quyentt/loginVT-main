@@ -7,7 +7,7 @@ var GSThi = GSThi || {};
 
 // Nap CSS dung chung (the <link> trong fragment khong duoc framework them tien to thu muc ung dung)
 (function () {
-    var v = '1.0.1.18';
+    var v = '1.0.1.19';
     if (document.getElementById('gsThiCss_' + v.replace(/\./g, ''))) return;
     $('link[id^="gsThiCss_"]').remove();
     $('<link rel="stylesheet" id="gsThiCss_' + v.replace(/\./g, '') + '" href="ApisGiamSatThi/modules/giamsat/css/giamsat.css?v=' + v + '" />').appendTo('head');
@@ -50,7 +50,50 @@ GSThi.A = {
     Sua_Thi_GiamSat_KS_CauHoi: 'TP_GiamSatThi_MH/EjQgHhUpKB4GKCAsEiA1HgoSHgIgNAkuKAPP',
     DoiThuTu_Thi_GiamSat_KS_CauHoi: 'TP_GiamSatThi_MH/BS4oFSk0FTQeFSkoHgYoICwSIDUeChIeAiA0CS4o',
     Xoa_Thi_GiamSat_KS_CauHoi: 'TP_GiamSatThi_MH/GS4gHhUpKB4GKCAsEiA1HgoSHgIgNAkuKAPP',
-    Luu_CauHinhKhaoSat: 'TP_GiamSatThi_MH/DTQ0HgIgNAkoLykKKSAuEiA1'
+    Luu_CauHinhKhaoSat: 'TP_GiamSatThi_MH/DTQ0HgIgNAkoLykKKSAuEiA1',
+    LayTTQuyenGiamSat: 'TP_GiamSatThi_MH/DSA4FRUQNDgkLwYoICwSIDUP',
+    LayDSPhanCongGiamSat: 'TP_GiamSatThi_MH/DSA4BRIRKSAvAi4vJgYoICwSIDUP',
+    TimCanBo_GiamSat: 'TP_GiamSatThi_MH/FSgsAiAvAy4eBiggLBIgNQPP',
+    Them_Thi_GiamSat_PhanCong: 'TP_GiamSatThi_MH/FSkkLB4VKSgeBiggLBIgNR4RKSAvAi4vJgPP',
+    Xoa_Thi_GiamSat_PhanCong: 'TP_GiamSatThi_MH/GS4gHhUpKB4GKCAsEiA1HhEpIC8CLi8m'
+};
+
+/*------------------------------------------
+--Discription: Quyen 2 cap (PKG_THI_GIAMSAT.LayTTQuyenGiamSat)
+--  LAQUANLY = 1: can bo phong khao thi (moi dot, phan cong, mau phieu)
+--  LAQUANLY = 0: can bo duoc phan cong theo dot (SODOT, DSDOTTHI)
+-------------------------------------------*/
+GSThi.quyen = null;
+GSThi._choQuyen = null; // nap lai moi lan mo trang (file nay chay lai khi nap fragment)
+GSThi.layQuyen = function (cb) {
+    if (GSThi.quyen) { if (typeof cb === "function") cb(GSThi.quyen); return; }
+    if (GSThi._choQuyen) { GSThi._choQuyen.push(cb); return; }
+    GSThi._choQuyen = [cb];
+    var xong = function (q) {
+        GSThi.quyen = q;
+        var a = GSThi._choQuyen || []; GSThi._choQuyen = null;
+        a.forEach(function (f) { if (typeof f === "function") f(q); });
+    };
+    GSThi.goi('LayTTQuyenGiamSat', {}, function (dt) {
+        var r = (Array.isArray(dt) ? dt[0] : dt) || {};
+        xong({ laQuanLy: r.LAQUANLY == 1, soDot: parseInt(r.SODOT, 10) || 0, dsDot: r.DSDOTTHI || '' });
+    }, function () {
+        // API chua co ham (chua cap nhat) -> giu nhu cu, khong chan
+        xong({ laQuanLy: true, soDot: 0, dsDot: '', loi: true });
+    });
+};
+
+// Dai thong bao pham vi cho can bo khong phai phong khao thi (chen vao dau trang)
+GSThi.hienPhamVi = function (strTrang_Id) {
+    GSThi.layQuyen(function (q) {
+        var $t = $("#" + strTrang_Id);
+        $t.find(".gs-phamvi").remove();
+        if (q.laQuanLy) return;
+        var html = q.soDot
+            ? '<i class="fa fa-user-circle-o"></i><div><b>Bạn được phân công giám sát ' + q.soDot + ' đợt thi</b><span>' + GSThi.esc(q.dsDot) + '</span><small>Danh sách và thống kê chỉ gồm các đợt này.</small></div>'
+            : '<i class="fa fa-lock"></i><div><b>Bạn chưa được phân công giám sát đợt thi nào</b><small>Liên hệ phòng khảo thí để được phân công.</small></div>';
+        $('<div class="gs-phamvi' + (q.soDot ? '' : ' trong') + '" role="status"></div>').html(html).insertAfter($t.children(".gs-dau").first());
+    });
 };
 
 /*------------------------------------------
@@ -114,7 +157,15 @@ GSThi.loi = function (s) {
         'Vui long nhap noi dung cau hoi': 'Vui lòng nhập nội dung câu hỏi.',
         'Loai cau hoi khong HOP LE': 'Loại câu hỏi không hợp lệ.',
         'Mau phieu khong ton tai': 'Mẫu phiếu không tồn tại.',
-        'Du lieu khong ton tai': 'Dữ liệu không tồn tại (có thể đã bị xóa).'
+        'Du lieu khong ton tai': 'Dữ liệu không tồn tại (có thể đã bị xóa).',
+        'Ban khong duoc phan cong giam sat dot thi cua phong nay': 'Bạn không được phân công giám sát đợt thi của phòng này.',
+        'Chi can bo phong khao thi duoc sua mau phieu / cau hinh': 'Chỉ cán bộ phòng khảo thí được sửa mẫu phiếu / cấu hình khảo sát.',
+        'Chi can bo phong khao thi duoc phan cong giam sat': 'Chỉ cán bộ phòng khảo thí được phân công giám sát.',
+        'Chi can bo phong khao thi duoc xem phan cong giam sat': 'Chỉ cán bộ phòng khảo thí được xem phân công giám sát.',
+        'Chi can bo phong khao thi duoc xoa phan cong giam sat': 'Chỉ cán bộ phòng khảo thí được xóa phân công.',
+        'Khong the tu xoa quyen phong khao thi cua chinh minh': 'Không thể tự xóa quyền phòng khảo thí của chính mình.',
+        'Chua chon can bo': 'Chưa chọn cán bộ.',
+        'Chua chon dot thi': 'Chưa chọn đợt thi.'
     };
     if (map[s]) return map[s];
     var m = /^Mau da dung cho (\d+) phieu khao sat/.exec(s || '');

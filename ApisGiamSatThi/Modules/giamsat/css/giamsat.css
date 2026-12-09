@@ -412,3 +412,25 @@
 .gs-modal .gs-chk { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #374151; font-size: 13.5px; cursor: pointer; margin: 0; }
 .gs-trang label.gs-chk, .gs-modal label.gs-chk { display: inline-flex !important; align-items: flex-start; gap: 8px; line-height: 1.4; margin: 0; }
 .gs-trang label.gs-chk input, .gs-modal label.gs-chk input { flex: 0 0 17px; width: 17px !important; height: 17px !important; min-height: 0 !important; padding: 0 !important; margin: 1px 0 0 !important; float: none; position: static; }
+/* Phan cong giam sat + dai pham vi (2 cap quyen) */
+.gs-trang .gs-phamvi { display: flex; gap: 12px; align-items: flex-start; background: #f5f8ff; border: 1px solid #cfdcfa; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; color: #1e3a8a; }
+.gs-trang .gs-phamvi > i { font-size: 20px; margin-top: 2px; color: #2457d6; }
+.gs-trang .gs-phamvi b { display: block; font-size: 14px; }
+.gs-trang .gs-phamvi span { display: block; font-size: 13px; color: #374151; margin-top: 2px; }
+.gs-trang .gs-phamvi small { display: block; font-size: 12px; color: #6b7280; margin-top: 2px; }
+.gs-trang .gs-phamvi.trong { background: #fff8f0; border-color: #f5d3b0; color: #9a3412; }
+.gs-trang .gs-phamvi.trong > i { color: #c2560c; }
+.gs-modal .gs-pc-kq { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; max-height: 240px; overflow: auto; margin-bottom: 10px; }
+.gs-modal .gs-pc-cb { display: flex; align-items: center; gap: 10px; text-align: left; border: 1.5px solid #e4e8ef; background: #fff; border-radius: 10px; padding: 7px 10px; cursor: pointer; min-height: 44px; }
+.gs-modal .gs-pc-cb:hover { border-color: #c9d3e3; background: #fafbfd; }
+.gs-modal .gs-pc-cb span:nth-child(2) { flex: 1; min-width: 0; }
+.gs-modal .gs-pc-cb b { display: block; font-size: 13.5px; color: #1f2937; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gs-modal .gs-pc-cb small { display: block; font-size: 12px; color: #6b7280; }
+.gs-modal .gs-pc-cb > i { color: transparent; }
+.gs-modal .gs-pc-cb.on { border-color: #2457d6; background: #f5f8ff; }
+.gs-modal .gs-pc-cb.on > i { color: #2457d6; }
+.gs-modal .gs-pc-av { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%; background: #eaf0fd; color: #2457d6; font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; }
+.gs-modal .gs-pc-chon-ten { font-size: 12.5px; color: #6b7280; margin: 4px 0 6px; }
+.gs-modal .gs-nhan-hang { display: flex; gap: 6px; flex-wrap: wrap; }
+.gs-modal .gs-pc-bo { border: 0; background: transparent; color: inherit; padding: 0 0 0 4px; cursor: pointer; line-height: 1; }
+.gs-modal .gs-pc-bo:hover { color: #c62828; }

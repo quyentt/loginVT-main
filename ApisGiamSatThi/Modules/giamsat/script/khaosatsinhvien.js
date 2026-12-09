@@ -17,6 +17,12 @@ GSKhaoSat.prototype = {
         -------------------------------------------*/
         if (edu.system.pickerdate) edu.system.pickerdate();
         $("#zoneKS_TrangTab").delegate("button", "click", function () { me.chuyenTab(this.getAttribute("data-tab")); });
+        // Can bo giam sat theo dot: khong sua mau phieu / cau hinh bao cao (chi phong khao thi)
+        GSThi.hienPhamVi("gsKhaoSat");
+        GSThi.layQuyen(function (q) {
+            if (q.laQuanLy) return;
+            $('#zoneKS_TrangTab button[data-tab="mau"], #zoneKS_TrangTab button[data-tab="bc"]').remove();
+        });
 
         // 1. Chon SV
         $("#txtKS_NgayThi").val(GSThi.homNay());

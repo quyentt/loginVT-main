@@ -1,0 +1,127 @@
+<section class="content gs-trang" id="gsPhanCong">
+    <div class="gs-dau">
+        <div>
+            <h2>Phân công giám sát thi</h2>
+            <p>Phòng khảo thí quyết định ai được giám sát đợt thi nào. Cán bộ được phân công chỉ thấy, ghi biên bản và thống kê các đợt thi của mình.</p>
+        </div>
+        <div class="gs-dau-phai">
+            <button id="btnPC_Them" type="button" class="gs-nut gs-nut-chinh"><i class="fa fa-user-plus"></i> Phân công</button>
+        </div>
+    </div>
+
+    <div id="zonePC_KhongQuyen" style="display:none">
+        <div class="gs-trong"><i class="fa fa-lock"></i><b>Chỉ cán bộ phòng khảo thí được phân công giám sát</b>Bạn đang được phân công giám sát các đợt thi dưới đây. Liên hệ phòng khảo thí nếu cần thêm đợt.<div id="zonePC_DotCuaToi" class="gs-nhan-hang" style="justify-content:center;margin-top:12px"></div></div>
+    </div>
+
+    <div id="zonePC_Chinh" style="display:none">
+        <div class="gs-hop">
+            <div class="gs-loc" style="--gs-cot:5">
+                <div class="gs-o gs-o-rong" style="grid-column:span 2">
+                    <label for="dropPC_DotThi">Đợt thi</label>
+                    <select id="dropPC_DotThi" class="form-control"></select>
+                </div>
+                <div class="gs-o">
+                    <label for="dropPC_Loai">Cấp độ</label>
+                    <select id="dropPC_Loai" class="form-control">
+                        <option value="">Tất cả</option>
+                        <option value="1">Cán bộ phòng khảo thí</option>
+                        <option value="2">Cán bộ giám sát theo đợt</option>
+                    </select>
+                </div>
+                <div class="gs-o gs-o-tim">
+                    <label for="txtPC_TuKhoa">Tìm</label>
+                    <i class="fa fa-search"></i><input id="txtPC_TuKhoa" class="form-control" placeholder="Tài khoản, họ tên" autocomplete="off" />
+                </div>
+                <div class="gs-o">
+                    <button id="btnPC_Xem" type="button" class="gs-nut gs-nut-chinh gs-nut-full"><i class="fa fa-search"></i> Xem</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="gs-kpi">
+            <div class="gs-kpi-o"><div class="gs-kpi-icon mau-chinh"><i class="fa fa-shield"></i></div>
+                <div><div class="gs-kpi-so" id="lblPC_SoQL">0</div><div class="gs-kpi-ten">Cán bộ phòng khảo thí</div></div></div>
+            <div class="gs-kpi-o"><div class="gs-kpi-icon mau-luc"><i class="fa fa-users"></i></div>
+                <div><div class="gs-kpi-so" id="lblPC_SoCB">0</div><div class="gs-kpi-ten">Cán bộ giám sát theo đợt</div></div></div>
+            <div class="gs-kpi-o"><div class="gs-kpi-icon mau-cam"><i class="fa fa-calendar-check-o"></i></div>
+                <div><div class="gs-kpi-so" id="lblPC_SoDot">0</div><div class="gs-kpi-ten">Đợt thi đã phân công</div></div></div>
+        </div>
+
+        <div class="gs-hop">
+            <div class="gs-hop-dau">
+                <h3><i class="fa fa-list"></i> Danh sách phân công</h3>
+                <div class="d-flex" style="gap:8px;flex-wrap:wrap">
+                    <button id="btnPC_XoaChon" type="button" class="gs-nut gs-nut-xoa gs-nut-nho" disabled><i class="fa fa-trash-o"></i> Xóa đã chọn</button>
+                    <button id="btnPC_Excel" type="button" class="gs-nut gs-nut-phu gs-nut-nho"><i class="fa fa-file-excel-o" style="color:#15803d"></i> Xuất Excel</button>
+                </div>
+            </div>
+            <div class="gs-bang-boc">
+                <table id="tblPC" class="gs-bang">
+                    <thead>
+                        <tr>
+                            <th class="gs-khongxuat" style="width:40px"><label class="gs-chk"><input type="checkbox" id="chkPC_Tat" aria-label="Chọn tất cả" /></label></th>
+                            <th class="so" style="width:46px">#</th>
+                            <th>Cán bộ</th>
+                            <th>Cấp độ</th>
+                            <th>Đợt thi</th>
+                            <th class="so">Biên bản đã lập</th>
+                            <th>Ghi chú</th>
+                            <th>Người phân công</th>
+                            <th class="phai gs-khongxuat"></th>
+                        </tr>
+                    </thead>
+                    <tbody><tr><td colspan="9"><div class="gs-trong" style="border:0"><i class="fa fa-spinner fa-spin"></i><b>Đang tải…</b></div></td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Popup phan cong -->
+<div class="modal fade gs-modal" id="modalPC" tabindex="-1" role="dialog" aria-labelledby="lblPC_TieuDe">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+        <div class="modal-content">
+            <div class="gs-mh"><div class="gs-mh-trai"><div class="gs-mh-icon"><i class="fa fa-user-plus"></i></div>
+                <div style="min-width:0"><div class="gs-mh-ten" id="lblPC_TieuDe">Phân công giám sát</div></div></div>
+                <button type="button" class="gs-mh-dong" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Đóng"><i class="fa fa-times"></i></button></div>
+            <div class="modal-body">
+                <div class="gs-o" style="margin-bottom:14px">
+                    <label>Cấp độ</label>
+                    <div class="gs-loai" id="zonePC_Loai" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+                        <label class="on"><input type="radio" name="rdPC_Loai" value="2" checked /><span>Cán bộ giám sát theo đợt<small>Giám sát phòng thi và thống kê các đợt được chọn</small></span></label>
+                        <label><input type="radio" name="rdPC_Loai" value="1" /><span>Cán bộ phòng khảo thí<small>Toàn quyền: mọi đợt thi, phân công, mẫu phiếu khảo sát</small></span></label>
+                    </div>
+                </div>
+                <div class="gs-o" id="zonePC_ChonDot" style="margin-bottom:14px">
+                    <label for="dropPC_MDotThi">Đợt thi <span class="gs-batbuoc">*</span></label>
+                    <select id="dropPC_MDotThi" class="form-control" multiple="multiple"></select>
+                </div>
+                <div class="gs-o gs-o-tim" style="margin-bottom:8px">
+                    <label for="txtPC_TimCB">Cán bộ <span class="gs-batbuoc">*</span></label>
+                    <i class="fa fa-search"></i><input id="txtPC_TimCB" class="form-control" placeholder="Gõ tài khoản hoặc họ tên cán bộ (ít nhất 2 ký tự)…" autocomplete="off" />
+                </div>
+                <div id="zonePC_KetQuaCB" class="gs-pc-kq"></div>
+                <div class="gs-pc-chon-ten">Đã chọn <b id="lblPC_SoChon">0</b> cán bộ</div>
+                <div id="zonePC_DaChon" class="gs-nhan-hang"></div>
+                <div class="gs-o" style="margin-top:14px">
+                    <label for="txtPC_GhiChu">Ghi chú</label>
+                    <input id="txtPC_GhiChu" class="form-control" maxlength="1000" autocomplete="off" />
+                </div>
+            </div>
+            <div class="gs-chan">
+                <button type="button" class="gs-nut gs-nut-phu" data-dismiss="modal" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="gs-nut gs-nut-chinh" id="btnPC_Luu"><i class="fa fa-check"></i> Lưu phân công</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="modules/giamsat/script/giamsatchung.js?v=1.0.1.19"></script>
+<script src="modules/giamsat/script/phanconggiamsat.js?v=1.0.0.2"></script>
+<script type="text/javascript">
+    var main_doc = {};
+    main_doc['GSPhanCong'] = new GSPhanCong();
+    $(document).ready(function () {
+        main_doc.GSPhanCong.init();
+    });
+</script>

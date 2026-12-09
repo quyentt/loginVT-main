@@ -22,6 +22,7 @@ GSPhongThi.prototype = {
         -------------------------------------------*/
         if (edu.system.pickerdate) edu.system.pickerdate();
         $("#txtGS_NgayThi").val(GSThi.homNay());
+        GSThi.hienPhamVi("gsPhongThi");
         GSThi.loadDotThi("dropGS_DotThi", function () { me.loadCaThi(); me.getList_Phong(); });
         edu.system.loadToCombo_DanhMucDuLieu("THI.GIAMSAT.TINHTRANGPHONG", "", "", function (dt) {
             me.dtTinhTrang = GSThi.xepThuTu(dt);

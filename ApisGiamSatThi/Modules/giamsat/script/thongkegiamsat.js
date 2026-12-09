@@ -11,6 +11,7 @@ GSThongKe.prototype = {
         --Discription: Initial system
         -------------------------------------------*/
         if (edu.system.pickerdate) edu.system.pickerdate();
+        GSThi.hienPhamVi("gsThongKe");
         GSThi.loadDotThi("dropTK_DotThi", function (dt) {
             var dang = (dt || []).find(function (x) { return x.DANGDIENRA == 1; });
             if (dang) { $("#dropTK_DotThi").val(dang.ID); me.getThongKe(); }
