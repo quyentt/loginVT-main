@@ -2,7 +2,13 @@
     <div class="gs-dau">
         <div>
             <h2>Giám sát phòng thi</h2>
-            <p>Chọn phòng để ghi tình trạng phòng thi và vi phạm của cán bộ coi thi.</p>
+            <p>Chọn phòng để ghi biên bản giám sát và chọn sinh viên trả lời khảo sát — mọi việc của một phòng thi ở cùng một chỗ.</p>
+            <ol class="gs-quytrinh" aria-label="Quy trình giám sát thi">
+                <li><b>1</b> Ghi biên bản phòng thi</li>
+                <li><b>2</b> Chọn sinh viên khảo sát</li>
+                <li><b>3</b> Sinh viên trả lời trên cổng SV</li>
+                <li><b>4</b> Xem thống kê</li>
+            </ol>
         </div>
         <div class="gs-dau-phai">
             <button type="button" class="gs-nut gs-nut-phu" id="btnGS_LamMoi" title="Tải lại danh sách"><i class="fa fa-refresh"></i> Làm mới</button>
@@ -32,10 +38,18 @@
                 <button id="btnGS_TimKiem" type="button" class="gs-nut gs-nut-chinh gs-nut-full"><i class="fa fa-search"></i> Xem phòng thi</button>
             </div>
         </div>
-        <div class="gs-nhanh" id="zoneGS_NgayNhanh">
-            <button type="button" data-lech="-1">Hôm qua</button>
-            <button type="button" data-lech="0" class="on">Hôm nay</button>
-            <button type="button" data-lech="1">Ngày mai</button>
+        <div class="d-flex align-items-center justify-content-between" style="gap:10px;flex-wrap:wrap;margin-top:12px">
+            <div class="gs-nhanh" id="zoneGS_NgayNhanh" style="margin:0">
+                <button type="button" data-lech="-1">Hôm qua</button>
+                <button type="button" data-lech="0" class="on">Hôm nay</button>
+                <button type="button" data-lech="1">Ngày mai</button>
+            </div>
+            <div class="gs-ks-nhanh">
+                <label for="txtGS_SoKS"><i class="fa fa-random"></i> Khảo sát</label>
+                <input id="txtGS_SoKS" class="form-control" inputmode="numeric" value="3" aria-label="Số sinh viên khảo sát mỗi phòng" />
+                <span class="gs-mo">SV / phòng</span>
+                <button id="btnGS_ChonKS" type="button" class="gs-nut gs-nut-phu"><i class="fa fa-random"></i> Chọn ngẫu nhiên cho các phòng đang lọc</button>
+            </div>
         </div>
     </div>
 
@@ -59,6 +73,13 @@
         <div class="gs-kpi-o">
             <div class="gs-kpi-icon mau-cam"><i class="fa fa-user-times"></i></div>
             <div style="flex:1"><div class="gs-kpi-so" id="lblGS_ViPham">0</div><div class="gs-kpi-ten">Lượt CBCT vi phạm</div></div>
+        </div>
+        <div class="gs-kpi-o">
+            <div class="gs-kpi-icon mau-chinh"><i class="fa fa-comments-o"></i></div>
+            <div style="flex:1">
+                <div class="gs-kpi-so" id="lblGS_KhaoSat">0/0</div><div class="gs-kpi-ten">SV khảo sát đã trả lời / được chọn</div>
+                <div class="gs-kpi-thanh"><div id="barGS_KhaoSat" style="width:0;background:#2457d6"></div></div>
+            </div>
         </div>
     </div>
 
@@ -93,6 +114,12 @@
                     <div class="gs-tt" id="zoneGSPhong_ThongTin"></div>
                 </div>
 
+                <div class="gs-ptab" id="zoneGSPhong_Tab" role="tablist" aria-label="Công việc của phòng thi">
+                    <button type="button" class="on" data-tab="bb" role="tab"><span class="gs-ptab-so">1</span> Biên bản giám sát <b id="lblGSPhong_TabBB">0</b></button>
+                    <button type="button" data-tab="ks" role="tab"><span class="gs-ptab-so">2</span> Khảo sát sinh viên <b id="lblGSPhong_TabKS">0</b></button>
+                </div>
+
+                <div id="paneGSPhong_BB">
                 <div class="gs-khoi gs-khoi-form">
                     <div class="gs-khoi-ten"><i class="fa fa-pencil-square-o"></i> <span id="lblGSPhong_FormTieuDe">Ghi biên bản giám sát</span></div>
 
@@ -144,11 +171,43 @@
                     <div class="gs-khoi-ten"><i class="fa fa-history"></i> Biên bản đã ghi <span class="gs-dem-bb" id="lblGSPhong_SoBB"></span></div>
                     <div id="zoneGSPhong_BienBan"></div>
                 </div>
+                </div>
+
+                <div id="paneGSPhong_KS" style="display:none">
+                    <div class="gs-ks-tom">
+                        <div><span id="lblGSPKS_SoSV">0</span><small>SV trong phòng</small></div>
+                        <div class="cam"><span id="lblGSPKS_SoChon">0</span><small>Được chọn khảo sát</small></div>
+                        <div class="luc"><span id="lblGSPKS_SoTL">0</span><small>Đã trả lời</small></div>
+                    </div>
+                    <div class="gs-ks-goiy"><i class="fa fa-info-circle"></i> Sinh viên được chọn sẽ phải trả lời phiếu khảo sát về buổi thi khi đăng nhập cổng sinh viên sau ca thi. Câu trả lời được đối chiếu với biên bản ở màn Thống kê.</div>
+                    <div class="gs-ks-loc">
+                        <div class="gs-o gs-o-tim" style="flex:1;min-width:200px"><i class="fa fa-search"></i><input type="text" id="txtGSPKS_Tim" class="form-control" placeholder="Tìm mã hoặc tên sinh viên (không cần dấu)…" autocomplete="off" /></div>
+                        <div class="gs-tab" id="zoneGSPKS_Tab" role="tablist">
+                            <button type="button" class="on" data-loc="">Tất cả <b id="lblGSPKS_TabTat">0</b></button>
+                            <button type="button" data-loc="1">Đã chọn <b id="lblGSPKS_TabChon">0</b></button>
+                            <button type="button" data-loc="0">Chưa chọn <b id="lblGSPKS_TabChua">0</b></button>
+                        </div>
+                    </div>
+                    <div class="gs-khoi" style="margin-bottom:0;padding:0;overflow:hidden">
+                        <table id="tblGSPKS_SV" class="gs-bang">
+                            <thead>
+                                <tr><th style="width:44px">#</th><th>Sinh viên</th><th>Khảo sát</th><th style="text-align:center">Câu bất thường</th><th style="text-align:right">Thao tác</th></tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
             <div class="gs-chan">
-                <button type="button" class="gs-nut gs-nut-phu" id="btnGSPhong_Huy" style="display:none">Hủy sửa</button>
+                <div class="gs-ks-nhanh gs-chi-ks" style="margin-right:auto;display:none">
+                    <span class="gs-mo">Chọn ngẫu nhiên đủ</span>
+                    <input id="txtGSPKS_SoLuong" class="form-control" inputmode="numeric" value="3" aria-label="Số sinh viên khảo sát của phòng" />
+                    <span class="gs-mo">SV</span>
+                </div>
+                <button type="button" class="gs-nut gs-nut-phu gs-chi-bb" id="btnGSPhong_Huy" style="display:none">Hủy sửa</button>
                 <button type="button" class="gs-nut gs-nut-phu" data-dismiss="modal" data-bs-dismiss="modal">Đóng</button>
-                <button type="button" class="gs-nut gs-nut-chinh" id="btnGSPhong_Luu"><i class="fa fa-save"></i> <span id="lblGSPhong_NutLuu">Lưu biên bản</span></button>
+                <button type="button" class="gs-nut gs-nut-chinh gs-chi-ks" id="btnGSPKS_Chon" style="display:none"><i class="fa fa-random"></i> Chọn ngẫu nhiên</button>
+                <button type="button" class="gs-nut gs-nut-chinh gs-chi-bb" id="btnGSPhong_Luu"><i class="fa fa-save"></i> <span id="lblGSPhong_NutLuu">Lưu biên bản</span></button>
             </div>
         </div>
     </div>
@@ -178,8 +237,8 @@
     </div>
 </div>
 
-<script src="modules/giamsat/script/giamsatchung.js?v=1.0.1.14"></script>
-<script src="modules/giamsat/script/giamsatphongthi.js?v=1.0.1.6"></script>
+<script src="modules/giamsat/script/giamsatchung.js?v=1.0.1.15"></script>
+<script src="modules/giamsat/script/giamsatphongthi.js?v=1.0.1.7"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['GSPhongThi'] = new GSPhongThi();

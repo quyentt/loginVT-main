@@ -333,3 +333,23 @@
 .gs-modal .gs-bb-nut-xem { color: #1e40af !important; border-color: #c7d2fe !important; background: #eef2ff !important; }
 
 .gs-goiy-loc { margin-top: 10px; padding: 10px 14px; border-radius: 10px; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; font-size: 13px; line-height: 1.5; }
+
+/* ---- Quy trinh + tab trong popup phong ---- */
+.gs-trang .gs-quytrinh { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 4px; margin: 10px 0 0; padding: 0; }
+.gs-trang .gs-quytrinh li { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: #4b5563; background: #fff; border: 1px solid #e4e8ef; border-radius: 999px; padding: 4px 12px 4px 4px; }
+.gs-trang .gs-quytrinh li b { width: 20px; height: 20px; border-radius: 50%; background: #eef3ff; color: #2457d6; display: inline-flex; align-items: center; justify-content: center; font-size: 11.5px; }
+.gs-trang .gs-quytrinh li + li::before { content: ""; display: none; }
+.gs-ks-nhanh { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.gs-ks-nhanh label { margin: 0; font-weight: 600; font-size: 13px; color: #374151; }
+#main-content-wrapper .gs-ks-nhanh input.form-control, .gs-ks-nhanh input.form-control { width: 58px; height: 38px; text-align: center; border: 1px solid #e4e8ef !important; border-radius: 10px; padding: 0 6px !important; box-shadow: none; }
+.gs-ks-nhanh input.form-control:focus { border-color: #2457d6 !important; box-shadow: 0 0 0 3px rgba(36,87,214,.15) !important; outline: none; }
+.gs-modal .gs-ptab { display: flex; gap: 6px; background: #e9edf3; border-radius: 12px; padding: 4px; margin-bottom: 14px; position: sticky; top: -16px; z-index: 5; }
+.gs-modal .gs-ptab button { flex: 1; border: 0; background: transparent; color: #4b5563; font-weight: 600; font-size: 14px; padding: 9px 12px; border-radius: 9px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; justify-content: center; min-height: 42px; }
+.gs-modal .gs-ptab button b { font-weight: 700; font-size: 11.5px; background: rgba(0,0,0,.07); border-radius: 999px; padding: 1px 8px; }
+.gs-modal .gs-ptab button.on { background: #fff; color: #1e40af; box-shadow: 0 1px 3px rgba(16,24,40,.12); }
+.gs-modal .gs-ptab button.on b { background: #eef3ff; color: #2457d6; }
+.gs-modal .gs-ptab-so { width: 22px; height: 22px; border-radius: 50%; background: rgba(0,0,0,.06); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+.gs-modal .gs-ptab button.on .gs-ptab-so { background: #2457d6; color: #fff; }
+.gs-modal .gs-ptab button:focus-visible { outline: 2px solid #2457d6; outline-offset: 1px; }
+.gs-modal .gs-ks-goiy { background: #f2f6ff; border: 1px solid #dbe5fb; color: #1e3a8a; border-radius: 10px; padding: 9px 12px; font-size: 13px; line-height: 1.5; margin-bottom: 12px; }
+@media (max-width: 640px) { .gs-modal .gs-ptab button { font-size: 13px; padding: 8px 6px; } .gs-modal .gs-ptab-so { display: none; } }
