@@ -47,7 +47,7 @@ systemroot.prototype = {
     dtChucNang: [],
     pathChucNang: '',
     // Cổng Help: {functionId} = ID chức năng; v=1 = giao diện cũ (bản _v2 gửi v=2). Để rỗng = giữ nút "?" cũ
-    strHelpUrl: 'https://help.api-apis.com/mo?ma={functionId}&v=1',
+    strHelpUrl: 'https://help.api-apis.com/mo?ma={functionId}&code={functionCode}&vaitro={roleCode}&v=1', // ID chức năng khác nhau giữa các trường → gửi thêm mã chức năng + mã vai trò đang đăng nhập
     tokenJWT: '',
     flag_alert: false,
     iSoLuong: 0,
@@ -6823,7 +6823,7 @@ systemroot.prototype = {
             }
         }
         if (me.strHelpUrl) {
-            me.pathChucNang += '<a id="btnCongHelp" href="' + me.strHelpUrl.replace('{functionId}', encodeURIComponent(data[0].ID)) + '" target="_blank" rel="noopener" title="Hướng dẫn sử dụng" style="float:right; cursor: pointer; margin-left: 10px"><i class="fa fa-question-circle fa-customer"></i></a>';
+            me.pathChucNang += '<a id="btnCongHelp" href="' + me.strHelpUrl.replace('{functionId}', encodeURIComponent(data[0].ID)).replace('{functionCode}', encodeURIComponent(data[0].MACHUCNANG || '')).replace('{roleCode}', encodeURIComponent(((me.dtUngDung || []).filter(function (e) { return e.ID === me.appId; })[0] || {}).MAVAITRO || '')) + '" target="_blank" rel="noopener" title="Hướng dẫn sử dụng" style="float:right; cursor: pointer; margin-left: 10px"><i class="fa fa-question-circle fa-customer"></i></a>';
         }
         else if (!edu.util.checkValue(data[0].DUONGDANHUONGDANSUDUNG)) {
             me.pathChucNang += '<a style="float:right; cursor: pointer" data-toggle="popover" data-placement="left" title="Help" data-content="intro.user"><i class="fa fa-question-circle fa-customer"></i></a>';
