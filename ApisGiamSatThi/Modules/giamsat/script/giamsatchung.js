@@ -7,7 +7,7 @@ var GSThi = GSThi || {};
 
 // Nap CSS dung chung (the <link> trong fragment khong duoc framework them tien to thu muc ung dung)
 (function () {
-    var v = '1.0.1.3';
+    var v = '1.0.1.6';
     if (document.getElementById('gsThiCss_' + v.replace(/\./g, ''))) return;
     $('link[id^="gsThiCss_"]').remove();
     $('<link rel="stylesheet" id="gsThiCss_' + v.replace(/\./g, '') + '" href="ApisGiamSatThi/modules/giamsat/css/giamsat.css?v=' + v + '" />').appendTo('head');
@@ -137,12 +137,61 @@ GSThi.genOpt = function (strSelect_Id, data, strId, fnText, strTitle) {
 /*------------------------------------------
 --Discription: Combo dot thi / ca thi
 -------------------------------------------*/
+GSThi.boDau = function (s) {
+    return (s || '').toString().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+};
+
 GSThi.loadDotThi = function (strSelect_Id, cb, strTitle) {
+    var $sel = $("#" + strSelect_Id);
     GSThi.goi('LayDSDotThi', {}, function (dt) {
-        GSThi.genOpt(strSelect_Id, dt, 'ID', function (e) {
-            return (e.DANGDIENRA == 1 ? '● ' : '') + e.TENDOTTHI + (e.NGAYBATDAU ? ' (' + e.NGAYBATDAU + ' - ' + (e.NGAYKETTHUC || '') + ')' : '');
-        }, strTitle === undefined ? '-- Tất cả đợt thi --' : strTitle);
+        dt = dt || [];
+        var html = '<option value="">' + GSThi.esc(strTitle === undefined ? '-- Tất cả đợt thi --' : strTitle) + '</option>';
+        dt.forEach(function (e) {
+            html += '<option value="' + GSThi.esc(e.ID) + '" data-dang="' + (e.DANGDIENRA == 1 ? 1 : 0) + '" data-ngay="'
+                + GSThi.esc(e.NGAYBATDAU ? e.NGAYBATDAU + ' – ' + (e.NGAYKETTHUC || '') : '') + '">' + GSThi.esc(e.TENDOTTHI) + '</option>';
+        });
+        $sel.html(html);
+        GSThi.chonTimKiem($sel, 'Gõ tên đợt thi để tìm (không cần dấu)…');
         if (typeof cb === "function") cb(dt);
+        $sel.trigger('change.select2');
+    });
+};
+
+/*------------------------------------------
+--Discription: Select2 co o tim kiem (khong dau), dong co ngay + nhan dang dien ra
+-------------------------------------------*/
+GSThi.chonTimKiem = function ($sel, strGoiY) {
+    if (!$.fn.select2) return;
+    if ($sel.hasClass('select2-hidden-accessible')) $sel.select2('destroy');
+    var fnDong = function (o, bChon) {
+        if (!o.id) return $('<span class="gs-s2-trong">' + GSThi.esc(o.text) + '</span>');
+        var $o = $(o.element), dang = $o.attr('data-dang') == 1, ngay = $o.attr('data-ngay') || '';
+        if (bChon) return $('<span class="gs-s2-chon">' + (dang ? '<i class="gs-s2-cham"></i>' : '') + GSThi.esc(o.text) + '</span>');
+        return $('<div class="gs-s2-dong"><div class="gs-s2-ten">' + GSThi.esc(o.text) + '</div><div class="gs-s2-phu">'
+            + (ngay ? '<span><i class="fa fa-calendar-o"></i> ' + GSThi.esc(ngay) + '</span>' : '')
+            + (dang ? '<span class="gs-s2-nhan">Đang diễn ra</span>' : '') + '</div></div>');
+    };
+    $sel.select2({
+        width: '100%',
+        dropdownParent: $sel.closest('.modal-content').length ? $sel.closest('.modal-content') : $(document.body),
+        language: { noResults: function () { return 'Không tìm thấy đợt thi phù hợp'; }, searching: function () { return 'Đang tìm…'; } },
+        templateResult: function (o) { return fnDong(o, false); },
+        templateSelection: function (o) { return fnDong(o, true); },
+        matcher: function (params, o) {
+            var q = GSThi.boDau($.trim(params.term || ''));
+            if (!q) return o;
+            var s = GSThi.boDau(o.text + ' ' + ($(o.element).attr('data-ngay') || ''));
+            return q.split(/\s+/).every(function (w) { return s.indexOf(w) >= 0; }) ? o : null;
+        }
+    });
+    $sel.off('select2:open.gs').on('select2:open.gs', function () {
+        setTimeout(function () {
+            var s2 = $sel.data('select2');
+            if (s2 && s2.$dropdown) s2.$dropdown.find('.select2-dropdown').addClass('gs-s2-dd');
+            var $o = $('.select2-container--open .select2-search__field');
+            $o.attr('placeholder', strGoiY || 'Tìm…');
+            if ($o[0]) $o[0].focus();
+        }, 0);
     });
 };
 
