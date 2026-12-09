@@ -7,7 +7,7 @@ var GSThi = GSThi || {};
 
 // Nap CSS dung chung (the <link> trong fragment khong duoc framework them tien to thu muc ung dung)
 (function () {
-    var v = '1.0.1.12';
+    var v = '1.0.1.13';
     if (document.getElementById('gsThiCss_' + v.replace(/\./g, ''))) return;
     $('link[id^="gsThiCss_"]').remove();
     $('<link rel="stylesheet" id="gsThiCss_' + v.replace(/\./g, '') + '" href="ApisGiamSatThi/modules/giamsat/css/giamsat.css?v=' + v + '" />').appendTo('head');
@@ -199,6 +199,11 @@ GSThi.chonTimKiem = function ($sel, strGoiY) {
         }, 0);
     });
 };
+
+// Thong tin dau bien ban (UTT)
+GSThi.tenTruong = 'TRƯỜNG ĐẠI HỌC CÔNG NGHỆ GIAO THÔNG VẬN TẢI';
+GSThi.tenDonVi = 'BAN GIÁM SÁT THI';
+GSThi.diaDanh = 'Hà Nội';
 
 GSThi.xepThuTu = function (dt) {
     // danh muc: xep theo HESO2 (thu tu), "Khac" (ma KHAC) luon cuoi

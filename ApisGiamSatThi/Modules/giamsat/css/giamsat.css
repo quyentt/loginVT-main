@@ -324,3 +324,10 @@
 .gs-modal .gs-bb li.sv { background: #fef2f2; color: #7f1d1d; }
 .gs-modal .gs-bb li.sv .gs-avatar { width: 26px; height: 26px; font-size: 10.5px; flex: 0 0 26px; background: #fee2e2; color: #b91c1c; }
 @media (max-width: 768px) { .gs-modal .gs-vpsv-dong { grid-template-columns: 1fr; } }
+
+/* ---- Xem biên bản (A4) ---- */
+#modalGSBB { z-index: 1070; }
+#modalGSBB .modal-dialog { max-width: 980px; }
+.gs-modal .gs-bb-xem { background: #e5e7eb; padding: 18px; }
+.gs-modal .gs-bb-xem iframe { display: block; width: 100%; height: calc(100vh - 230px); min-height: 480px; border: 0; background: transparent; }
+.gs-modal .gs-bb-nut-xem { color: #1e40af !important; border-color: #c7d2fe !important; background: #eef2ff !important; }

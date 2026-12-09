@@ -154,8 +154,32 @@
     </div>
 </div>
 
-<script src="modules/giamsat/script/giamsatchung.js?v=1.0.1.12"></script>
-<script src="modules/giamsat/script/giamsatphongthi.js?v=1.0.1.3"></script>
+<div class="modal fade gs-modal" id="modalGSBB" tabindex="-1" role="dialog" aria-labelledby="lblGSBB_TieuDe">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="gs-mh">
+                <div class="gs-mh-trai">
+                    <div class="gs-mh-icon"><i class="fa fa-file-pdf-o"></i></div>
+                    <div style="min-width:0">
+                        <div class="gs-mh-ten" id="lblGSBB_TieuDe">Biên bản giám sát phòng thi</div>
+                        <div class="gs-mh-chip" id="zoneGSBB_Chip"></div>
+                    </div>
+                </div>
+                <button type="button" class="gs-mh-dong" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Đóng" title="Đóng"><i class="fa fa-times"></i></button>
+            </div>
+            <div class="gs-bb-xem"><iframe id="ifrGSBB" title="Xem trước biên bản"></iframe></div>
+            <div class="gs-chan">
+                <span class="gs-mo" style="margin-right:auto;font-size:12.5px"><i class="fa fa-info-circle"></i> Chọn "In / Lưu PDF" rồi chọn máy in <b>Lưu dưới dạng PDF</b> để xuất file PDF.</span>
+                <button type="button" class="gs-nut gs-nut-phu" data-dismiss="modal" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="gs-nut gs-nut-phu" id="btnGSBB_Word"><i class="fa fa-file-word-o" style="color:#1d4ed8"></i> Tải Word</button>
+                <button type="button" class="gs-nut gs-nut-chinh" id="btnGSBB_In"><i class="fa fa-print"></i> In / Lưu PDF</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="modules/giamsat/script/giamsatchung.js?v=1.0.1.13"></script>
+<script src="modules/giamsat/script/giamsatphongthi.js?v=1.0.1.5"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['GSPhongThi'] = new GSPhongThi();
