@@ -260,3 +260,28 @@
     .gs-modal .gs-mh-ten { font-size: 17px; }
     .gs-modal .gs-buoc-so { display: none; }
 }
+
+/* ---- Popup khao sat SV theo phong ---- */
+.gs-modal .gs-ks-tom { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.gs-modal .gs-ks-tom > div { border: 1px solid #e4e8ef; border-radius: 12px; padding: 10px 14px; background: #fafbfd; }
+.gs-modal .gs-ks-tom span { display: block; font-size: 22px; font-weight: 700; color: #1f2937; line-height: 1.2; }
+.gs-modal .gs-ks-tom small { color: #6b7280; font-size: 12.5px; }
+.gs-modal .gs-ks-tom .cam span { color: #c2560c; }
+.gs-modal .gs-ks-tom .luc span { color: #15803d; }
+.gs-modal .gs-ks-loc { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.gs-modal .gs-o-tim { position: relative; }
+.gs-modal .gs-o-tim i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #9aa3af; pointer-events: none; }
+#main-content-wrapper .gs-modal .gs-o-tim input.form-control, .gs-modal .gs-o-tim input.form-control { height: 40px; padding-left: 36px !important; border: 1px solid #e4e8ef !important; border-radius: 10px; box-shadow: none; }
+.gs-modal .gs-o-tim input.form-control:focus { border-color: #2457d6 !important; box-shadow: 0 0 0 3px rgba(36,87,214,.15) !important; outline: none; }
+.gs-modal .gs-tab { display: inline-flex; background: #e9edf3; border-radius: 12px; padding: 4px; gap: 2px; }
+.gs-modal .gs-tab button { border: 0; background: transparent; color: #4b5563; font-weight: 600; font-size: 13px; padding: 7px 12px; border-radius: 9px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.gs-modal .gs-tab button b { font-weight: 700; font-size: 11.5px; background: rgba(0,0,0,.07); border-radius: 999px; padding: 1px 7px; }
+.gs-modal .gs-tab button.on { background: #fff; color: #1f2937; box-shadow: 0 1px 3px rgba(16,24,40,.12); }
+.gs-modal .gs-sv { display: flex; align-items: center; gap: 10px; }
+.gs-modal .gs-sv b { display: block; font-weight: 600; font-size: 13.5px; line-height: 1.25; }
+.gs-modal .gs-sv small { display: block; color: #6b7280; font-size: 12px; }
+.gs-modal .gs-nut-chon { background: #fff; color: #2457d6; border-color: #c9d6f5; }
+.gs-modal .gs-nut-chon:hover { background: #eef3ff; }
+.gs-modal tr.gs-dong-chon td { background: #fffaf3; }
+.gs-modal tr.gs-dong-chon .gs-avatar { background: #fff2e6; color: #c2560c; }
+@media (max-width: 640px) { .gs-modal .gs-ks-tom span { font-size: 18px; } .gs-modal .gs-chan > .gs-mo { display: none; } }

@@ -29,6 +29,12 @@ GSKhaoSat.prototype = {
         $("#tblKS_Phong").delegate("tbody tr[data-id]", "click", function () { me.moPhong(this.getAttribute("data-id")); });
         $("#btnGSKS_ChonPhong").click(function () { me.chonNgauNhien(me.strPhong_Id); });
         $("#tblGSKS_SV").delegate(".btnXoaKS", "click", function () { me.delete_KhaoSat(this.getAttribute("data-id")); });
+        $("#tblGSKS_SV").delegate(".btnChonKS", "click", function () { me.save_ChonTay(this.getAttribute("data-sv"), this); });
+        $("#txtGSKS_Tim").on("input", function () { me.genTable_SV(); });
+        $("#zoneGSKS_Tab").delegate("button", "click", function () {
+            $("#zoneGSKS_Tab button").removeClass("on"); $(this).addClass("on");
+            me.strLocSV = this.getAttribute("data-loc"); me.genTable_SV();
+        });
         $("#modalGSKS").on("hidden.bs.modal", function () { me.getList_Phong(); });
     },
 
@@ -111,27 +117,71 @@ GSKhaoSat.prototype = {
         });
     },
 
+    dtSV: [],
+    strLocSV: '',
+
     moPhong: function (strId) {
         var e = this.dtPhong.find(function (x) { return x.ID == strId; }) || {};
         this.strPhong_Id = strId;
+        this.dtSV = [];
+        this.strLocSV = '';
+        $("#txtGSKS_Tim").val('');
+        $("#zoneGSKS_Tab button").removeClass("on").first().addClass("on");
         $("#lblGSKS_TieuDe").text('Phòng ' + (e.TENPHONGHOC || ''));
-        $("#lblGSKS_Phu").text((e.NGAYTHI || '') + ' · ' + (e.TENCATHI || '') + ' (' + (e.THOIGIAN || '') + ') · ' + (e.TENHOCPHAN || ''));
-        $("#tblGSKS_SV tbody").html('');
+        var chip = '';
+        if (e.NGAYTHI) chip += '<span><i class="fa fa-calendar-o"></i>' + GSThi.esc(e.NGAYTHI) + '</span>';
+        if (e.TENCATHI) chip += '<span><i class="fa fa-th-list"></i>' + GSThi.esc(e.TENCATHI) + '</span>';
+        if (e.THOIGIAN) chip += '<span><i class="fa fa-clock-o"></i>' + GSThi.esc(e.THOIGIAN) + '</span>';
+        if (e.TENHOCPHAN) chip += '<span><i class="fa fa-book"></i>' + GSThi.esc(e.TENHOCPHAN) + '</span>';
+        $("#zoneGSKS_Chip").html(chip);
+        $("#tblGSKS_SV tbody").html('<tr><td colspan="5" class="gs-mo" style="text-align:center;padding:28px"><i class="fa fa-spinner fa-spin"></i> Đang tải danh sách sinh viên…</td></tr>');
         $("#modalGSKS").modal("show");
         this.getList_SV();
     },
 
     getList_SV: function () {
+        var me = this;
         GSThi.goi('LayDSKhaoSat_SV_TheoPhong', { 'strThi_DanhSachThi_Id': this.strPhong_Id }, function (dt) {
-            var html = '';
-            (dt || []).forEach(function (e, i) {
-                html += '<tr><td class="gs-mo">' + (i + 1) + '</td><td><b>' + GSThi.esc(e.MASINHVIEN) + '</b></td><td>' + GSThi.esc(e.HOTEN) + '</td>'
-                    + '<td>' + (e.TRANGTHAI == 1 ? '<span class="gs-nhan n-luc">Đã trả lời</span> <span style="color:#6b7280;font-size:12px">' + GSThi.esc(e.NGAYTRALOI_HIENTHI || '') + '</span>' : '<span class="gs-nhan n-xam">Chưa trả lời</span>') + '</td>'
-                    + '<td style="text-align:center">' + (e.SOCAUBATTHUONG > 0 ? '<span class="gs-nhan n-do">' + e.SOCAUBATTHUONG + '</span>' : (e.TRANGTHAI == 1 ? '0' : '')) + '</td>'
-                    + '<td style="text-align:right">' + (e.TRANGTHAI == 1 ? '' : '<button type="button" class="gs-nut gs-nut-xoa gs-nut-nho btnXoaKS" data-id="' + e.ID + '" title="Bỏ chọn"><i class="fa fa-trash-o"></i> Bỏ chọn</button>') + '</td></tr>';
-            });
-            $("#tblGSKS_SV tbody").html(html || '<tr><td colspan="6"><div class="gs-trong-nho"><i class="fa fa-user-o"></i> Chưa chọn sinh viên nào. Bấm "Chọn bổ sung cho phòng này".</div></td></tr>');
+            me.dtSV = dt || [];
+            me.genTable_SV();
         });
+    },
+
+    genTable_SV: function () {
+        var me = this, dt = me.dtSV;
+        var iChon = 0, iTL = 0;
+        dt.forEach(function (e) { if (e.DACHON == 1) { iChon++; if (e.TRANGTHAI == 1) iTL++; } });
+        $("#lblGSKS_SoSV, #lblGSKS_TabTat").text(dt.length);
+        $("#lblGSKS_SoChon, #lblGSKS_TabChon").text(iChon);
+        $("#lblGSKS_TabChua").text(dt.length - iChon);
+        $("#lblGSKS_SoTL").text(iTL + (iChon ? '/' + iChon : ''));
+        var q = GSThi.boDau($.trim($("#txtGSKS_Tim").val() || ''));
+        var html = '', n = 0;
+        dt.forEach(function (e) {
+            if (me.strLocSV !== '' && String(e.DACHON) !== me.strLocSV) return;
+            if (q && GSThi.boDau((e.MASINHVIEN || '') + ' ' + (e.HOTEN || '')).indexOf(q) < 0) return;
+            n++;
+            var chon = e.DACHON == 1, tl = e.TRANGTHAI == 1;
+            var tt = !chon ? '<span class="gs-mo">—</span>'
+                : (tl ? '<span class="gs-nhan n-luc"><i class="fa fa-check"></i> Đã trả lời</span>' + (e.NGAYTRALOI_HIENTHI ? '<div class="gs-mo" style="font-size:11.5px;margin-top:2px">' + GSThi.esc(e.NGAYTRALOI_HIENTHI) + '</div>' : '')
+                    : '<span class="gs-nhan n-cam">Chờ trả lời</span>');
+            var nut = !chon ? '<button type="button" class="gs-nut gs-nut-nho gs-nut-chon btnChonKS" data-sv="' + GSThi.esc(e.QLSV_NGUOIHOC_ID) + '"><i class="fa fa-plus"></i> Chọn</button>'
+                : (tl ? '<span class="gs-mo" style="font-size:12px">Đã khóa</span>' : '<button type="button" class="gs-nut gs-nut-xoa gs-nut-nho btnXoaKS" data-id="' + GSThi.esc(e.ID) + '"><i class="fa fa-times"></i> Bỏ chọn</button>');
+            html += '<tr' + (chon ? ' class="gs-dong-chon"' : '') + '><td class="gs-mo">' + n + '</td>'
+                + '<td><div class="gs-sv"><span class="gs-avatar">' + GSThi.esc(GSThi.vietTat(e.HOTEN || '')) + '</span><span><b>' + GSThi.esc(e.HOTEN || '') + '</b><small>' + GSThi.esc(e.MASINHVIEN || '') + '</small></span></div></td>'
+                + '<td>' + tt + '</td>'
+                + '<td style="text-align:center">' + (e.SOCAUBATTHUONG > 0 ? '<span class="gs-nhan n-do">' + e.SOCAUBATTHUONG + '</span>' : (tl ? '0' : '')) + '</td>'
+                + '<td style="text-align:right;white-space:nowrap">' + nut + '</td></tr>';
+        });
+        var trong = dt.length ? '<i class="fa fa-search"></i> Không có sinh viên khớp bộ lọc.' : '<i class="fa fa-user-o"></i> Phòng thi chưa có danh sách sinh viên.';
+        $("#tblGSKS_SV tbody").html(html || '<tr><td colspan="5"><div class="gs-trong-nho">' + trong + '</div></td></tr>');
+    },
+
+    save_ChonTay: function (strSV, btn) {
+        var me = this;
+        $(btn).prop("disabled", true).html('<i class="fa fa-spinner fa-spin"></i>');
+        GSThi.goi('Them_Thi_GiamSat_KhaoSat_SV', { 'strThi_DanhSachThi_Id': me.strPhong_Id, 'strQLSV_NguoiHoc_Id': strSV }, function () { me.getList_SV(); },
+            function (strLoi) { edu.system.alert(GSThi.loi(strLoi), "w"); me.getList_SV(); });
     },
 
     delete_KhaoSat: function (strId) {

@@ -7,7 +7,7 @@ var GSThi = GSThi || {};
 
 // Nap CSS dung chung (the <link> trong fragment khong duoc framework them tien to thu muc ung dung)
 (function () {
-    var v = '1.0.1.7';
+    var v = '1.0.1.8';
     if (document.getElementById('gsThiCss_' + v.replace(/\./g, ''))) return;
     $('link[id^="gsThiCss_"]').remove();
     $('<link rel="stylesheet" id="gsThiCss_' + v.replace(/\./g, '') + '" href="ApisGiamSatThi/modules/giamsat/css/giamsat.css?v=' + v + '" />').appendTo('head');
@@ -28,6 +28,7 @@ GSThi.A = {
     Them_Thi_GiamSat_ViPhamCBCT: 'TP_GiamSatThi_MH/FSkkLB4VKSgeBiggLBIgNR4XKBEpICwCAwIV',
     Xoa_Thi_GiamSat_ViPhamCBCT: 'TP_GiamSatThi_MH/GS4gHhUpKB4GKCAsEiA1HhcoESkgLAIDAhUP',
     ChonNgauNhien_KhaoSat_SV: 'TP_GiamSatThi_MH/AikuLw8mIDQPKSgkLx4KKSAuEiA1HhIX',
+    Them_Thi_GiamSat_KhaoSat_SV: 'TP_GiamSatThi_MH/FSkkLB4VKSgeBiggLBIgNR4KKSAuEiA1HhIX',
     Xoa_Thi_GiamSat_KhaoSat_SV: 'TP_GiamSatThi_MH/GS4gHhUpKB4GKCAsEiA1HgopIC4SIDUeEhcP',
     TraLoi_KhaoSat_CauHoi: 'TP_GiamSatThi_MH/FTMgDS4oHgopIC4SIDUeAiA0CS4o',
     HoanThanh_KhaoSat: 'TP_GiamSatThi_MH/CS4gLxUpIC8pHgopIC4SIDUP'

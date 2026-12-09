@@ -78,33 +78,43 @@
 <div class="modal fade gs-modal" id="modalGSKS" tabindex="-1" role="dialog" aria-labelledby="lblGSKS_TieuDe">
     <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
         <div class="modal-content">
-            <div class="modal-header">
-                <div>
-                    <h5 class="modal-title" id="lblGSKS_TieuDe">Sinh viên được chọn khảo sát</h5>
-                    <div class="gs-modal-phu" id="lblGSKS_Phu"></div>
-                </div>
-                <button type="button" class="close btn-close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Đóng"><span aria-hidden="true"></span></button>
-            </div>
+            <div class="gs-mh"><div class="gs-mh-trai"><div class="gs-mh-icon"><i class="fa fa-users"></i></div>
+                <div style="min-width:0"><div class="gs-mh-ten" id="lblGSKS_TieuDe">Sinh viên khảo sát</div><div class="gs-mh-chip" id="zoneGSKS_Chip"></div></div></div>
+                <button type="button" class="gs-mh-dong" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Đóng"><i class="fa fa-times"></i></button></div>
             <div class="modal-body">
+                <div class="gs-ks-tom">
+                    <div><span id="lblGSKS_SoSV">0</span><small>SV trong phòng</small></div>
+                    <div class="cam"><span id="lblGSKS_SoChon">0</span><small>Được chọn khảo sát</small></div>
+                    <div class="luc"><span id="lblGSKS_SoTL">0</span><small>Đã trả lời</small></div>
+                </div>
+                <div class="gs-ks-loc">
+                    <div class="gs-o gs-o-tim" style="flex:1;min-width:200px"><i class="fa fa-search"></i><input type="text" id="txtGSKS_Tim" class="form-control" placeholder="Tìm mã hoặc tên sinh viên (không cần dấu)…" autocomplete="off" /></div>
+                    <div class="gs-tab" id="zoneGSKS_Tab" role="tablist">
+                        <button type="button" class="on" data-loc="">Tất cả <b id="lblGSKS_TabTat">0</b></button>
+                        <button type="button" data-loc="1">Đã chọn <b id="lblGSKS_TabChon">0</b></button>
+                        <button type="button" data-loc="0">Chưa chọn <b id="lblGSKS_TabChua">0</b></button>
+                    </div>
+                </div>
                 <div class="gs-khoi" style="margin-bottom:0;padding:0;overflow:hidden">
                     <table id="tblGSKS_SV" class="gs-bang">
                         <thead>
-                            <tr><th style="width:44px">#</th><th>Mã SV</th><th>Họ tên</th><th>Trạng thái</th><th style="text-align:center">Câu bất thường</th><th></th></tr>
+                            <tr><th style="width:44px">#</th><th>Sinh viên</th><th>Khảo sát</th><th style="text-align:center">Câu bất thường</th><th style="text-align:right">Thao tác</th></tr>
                         </thead>
                         <tbody></tbody>
                     </table>
                 </div>
             </div>
             <div class="gs-chan">
+                <span class="gs-mo" style="margin-right:auto;font-size:12.5px"><i class="fa fa-info-circle"></i> Bấm "Chọn" ở từng SV, hoặc chọn ngẫu nhiên theo ô "Số SV / phòng".</span>
                 <button type="button" class="gs-nut gs-nut-phu" data-dismiss="modal" data-bs-dismiss="modal">Đóng</button>
-                <button type="button" class="gs-nut gs-nut-chinh" id="btnGSKS_ChonPhong"><i class="fa fa-random"></i> Chọn bổ sung cho phòng này</button>
+                <button type="button" class="gs-nut gs-nut-chinh" id="btnGSKS_ChonPhong"><i class="fa fa-random"></i> Chọn ngẫu nhiên bổ sung</button>
             </div>
         </div>
     </div>
 </div>
 
-<script src="modules/giamsat/script/giamsatchung.js?v=1.0.1.7"></script>
-<script src="modules/giamsat/script/khaosatsinhvien.js?v=1.0.1.0"></script>
+<script src="modules/giamsat/script/giamsatchung.js?v=1.0.1.8"></script>
+<script src="modules/giamsat/script/khaosatsinhvien.js?v=1.0.1.1"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['GSKhaoSat'] = new GSKhaoSat();
