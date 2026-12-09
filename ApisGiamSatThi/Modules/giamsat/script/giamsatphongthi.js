@@ -9,6 +9,8 @@ GSPhongThi.prototype = {
     dtTinhTrang: [],
     dtLoaiViPham: [],
     dtCBCT: [],
+    dtSVPhong: [],
+    dtLoaiViPhamSV: [],
     strPhong_Id: '',
     strBienBan_Id: '',
     strLoc: '',
@@ -25,7 +27,8 @@ GSPhongThi.prototype = {
             me.dtTinhTrang = dt || [];
             me.genTinhTrang();
         });
-        edu.system.loadToCombo_DanhMucDuLieu("THI.GIAMSAT.VIPHAMCBCT", "", "", function (dt) { me.dtLoaiViPham = dt || []; });
+        edu.system.loadToCombo_DanhMucDuLieu("THI.GIAMSAT.VIPHAMCBCT", "", "", function (dt) { me.dtLoaiViPham = GSThi.xepThuTu(dt); });
+        edu.system.loadToCombo_DanhMucDuLieu("THI.GIAMSAT.VIPHAMSV", "", "", function (dt) { me.dtLoaiViPhamSV = GSThi.xepThuTu(dt); });
 
         $("#dropGS_DotThi").change(function () { me.loadCaThi(); });
         $("#txtGS_NgayThi").change(function () { me.danhDauNgayNhanh(); me.loadCaThi(); });
@@ -49,9 +52,17 @@ GSPhongThi.prototype = {
         $("#zoneGS_DSPhong").delegate(".gs-the", "keypress", function (e) {
             if (e.which === 13 || e.which === 32) { e.preventDefault(); me.moPhong(this.getAttribute("data-id")); }
         });
-        $("#zoneGSPhong_TinhTrang").delegate("input", "change", function () { me.danhDauTinhTrang(); });
+        $("#zoneGSPhong_TinhTrang").delegate("input", "change", function () { me.bNguoiDungChon = true; me.danhDauTinhTrang(); me.bNguoiDungChon = false; });
         $("#btnGSPhong_ThemVP").click(function () { me.themDongViPham(); });
         $("#zoneGSPhong_ViPham").delegate(".btnXoaDongVP", "click", function () { $(this).closest(".gs-vp-dong").remove(); });
+        $("#btnGSPhong_ThemSV").click(function () { me.themDongSV(); });
+        $("#zoneGSPhong_ViPhamSV").delegate(".btnXoaDongSV", "click", function () {
+            var $d = $(this).closest(".gs-vpsv-dong");
+            var $s = $d.find(".gs-vpsv-sv");
+            if ($s.hasClass("select2-hidden-accessible")) $s.select2("destroy");
+            $d.remove();
+        });
+        $("#zoneGSPhong_BienBan").delegate(".btnXoaVPSV", "click", function () { me.delete_ViPhamSV(this.getAttribute("data-id")); });
         $("#btnGSPhong_Luu").click(function () { me.save_BienBan(); });
         $("#btnGSPhong_Huy").click(function () { me.rewrite(); });
         $("#zoneGSPhong_BienBan").delegate(".btnSuaBB", "click", function () { me.suaBienBan(this.getAttribute("data-id")); });
@@ -186,6 +197,12 @@ GSPhongThi.prototype = {
         $("#zoneGSPhong_TinhTrang label").each(function () { $(this).toggleClass("on", $(this).find("input")[0].checked); });
         var bad = $("#zoneGSPhong_TinhTrang label.on.bad").length > 0;
         $("#lblGSPhong_GhiChuGoiY").text(bad ? '(nên mô tả rõ bất thường)' : '(không bắt buộc)').css('color', bad ? '#c2560c' : '');
+        var strTT = this.getTinhTrang();
+        var objTT = (this.dtTinhTrang || []).find(function (x) { return x.ID == strTT; }) || {};
+        var bSV = objTT.MA == 'SVVIPHAM';
+        $("#zoneGSPhong_BuocSV").toggleClass("nhac", bSV);
+        $("#lblGSPhong_SVGoiY").text(bSV ? '(chọn sinh viên vi phạm)' : '(nếu có)');
+        if (bSV && this.bNguoiDungChon && !$("#zoneGSPhong_ViPhamSV .gs-vpsv-dong").length) this.themDongSV();
     },
 
     /*------------------------------------------
@@ -228,16 +245,39 @@ GSPhongThi.prototype = {
                         + (c.TAIKHOAN ? '<small>' + GSThi.esc(c.TAIKHOAN) + '</small>' : '') + '</span></span>';
                 }).join('') + '</div>' : '<span style="color:#c62828">Chưa phân cán bộ coi thi</span>')
                 + '</div></div>');
-            me.genList_BienBan(ds.rsBienBan || [], ds.rsViPham || []);
+            me.dtBB_Tam = ds.rsBienBan || [];
+            me.dtVP_Tam = ds.rsViPham || [];
+            me.genList_BienBan(me.dtBB_Tam, me.dtVP_Tam, me.dtVPSV || []);
+            me.getList_ViPhamSV();
+        });
+        me.getList_SVPhong();
+    },
+
+    getList_SVPhong: function () {
+        var me = this, strPhong = me.strPhong_Id;
+        me.dtSVPhong = [];
+        GSThi.goi('LayDSKhaoSat_SV_TheoPhong', { 'strThi_DanhSachThi_Id': strPhong }, function (dt) {
+            if (strPhong != me.strPhong_Id) return;
+            me.dtSVPhong = (dt || []).filter(function (e) { return e.QLSV_NGUOIHOC_ID; });
         });
     },
 
-    genList_BienBan: function (dtBB, dtVP) {
+    getList_ViPhamSV: function () {
+        var me = this, strPhong = me.strPhong_Id;
+        GSThi.goi('LayDSViPhamSV_TheoPhong', { 'strThi_DanhSachThi_Id': strPhong }, function (dt) {
+            if (strPhong != me.strPhong_Id) return;
+            me.dtVPSV = dt || [];
+            me.genList_BienBan(me.dtBB_Tam || [], me.dtVP_Tam || [], me.dtVPSV);
+        }, function () { me.dtVPSV = []; });
+    },
+
+    genList_BienBan: function (dtBB, dtVP, dtSV) {
         var me = this;
         me.dtBienBan = dtBB;
         var html = '';
         dtBB.forEach(function (b) {
             var vps = dtVP.filter(function (v) { return v.THI_GIAMSAT_BIENBAN_ID == b.ID; });
+            var svs = (dtSV || []).filter(function (v) { return v.THI_GIAMSAT_BIENBAN_ID == b.ID; });
             var laCuaToi = b.CANBOGIAMSAT_ID == edu.system.userId;
             html += '<div class="gs-bb"><div class="gs-bb-dau"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
                 + '<span class="gs-nhan ' + (b.BINHTHUONG == 1 ? 'n-luc' : 'n-do') + '">' + GSThi.esc(b.TINHTRANGPHONG_TEN) + '</span>'
@@ -251,6 +291,11 @@ GSPhongThi.prototype = {
                 + (vps.length ? '<ul>' + vps.map(function (v) {
                     return '<li><i class="fa fa-exclamation-circle"></i><span style="flex:1"><b>' + GSThi.esc(v.CANBOCOITHI_TEN) + '</b> — ' + GSThi.esc(v.LOAIVIPHAM_TEN) + (v.MOTA ? ': ' + GSThi.esc(v.MOTA) : '') + '</span>'
                         + (laCuaToi ? '<a class="btnXoaVP" role="button" style="color:#c62828;cursor:pointer" data-id="' + v.ID + '" title="Xóa vi phạm"><i class="fa fa-times"></i></a>' : '') + '</li>';
+                }).join('') + '</ul>' : '')
+                + (svs.length ? '<ul>' + svs.map(function (v) {
+                    return '<li class="sv"><span class="gs-avatar">' + GSThi.esc(GSThi.vietTat(v.HOTEN)) + '</span><span style="flex:1"><b>' + GSThi.esc(v.HOTEN || '') + '</b>'
+                        + (v.MASINHVIEN ? ' <span class="gs-mo">(' + GSThi.esc(v.MASINHVIEN) + ')</span>' : '') + ' — ' + GSThi.esc(v.LOAIVIPHAM_TEN || '') + (v.MOTA ? ': ' + GSThi.esc(v.MOTA) : '') + '</span>'
+                        + (laCuaToi ? '<a class="btnXoaVPSV" role="button" style="color:#c62828;cursor:pointer" data-id="' + v.ID + '" title="Xóa sinh viên vi phạm"><i class="fa fa-times"></i></a>' : '') + '</li>';
                 }).join('') + '</ul>' : '')
                 + '</div>';
         });
@@ -276,15 +321,62 @@ GSPhongThi.prototype = {
             + '<button type="button" class="gs-nut gs-nut-xoa btnXoaDongVP" title="Bỏ dòng" aria-label="Bỏ dòng"><i class="fa fa-times"></i></button></div>');
     },
 
+    themDongSV: function () {
+        var me = this;
+        if (!me.dtSVPhong.length) { edu.system.alert("Chưa tải được danh sách sinh viên của phòng (hoặc phòng chưa có sinh viên)."); return; }
+        var optSV = '<option value=""></option>' + me.dtSVPhong.map(function (s) {
+            return '<option value="' + GSThi.esc(s.QLSV_NGUOIHOC_ID) + '" data-ma="' + GSThi.esc(s.MASINHVIEN || '') + '">' + GSThi.esc(s.HOTEN || '') + '</option>';
+        }).join('');
+        var optVP = '<option value="">-- Loại vi phạm --</option>' + me.dtLoaiViPhamSV.map(function (c) { return '<option value="' + GSThi.esc(c.ID) + '">' + GSThi.esc(c.TEN) + '</option>'; }).join('');
+        var $d = $('<div class="gs-vpsv-dong">'
+            + '<select class="form-control gs-vpsv-sv" aria-label="Sinh viên">' + optSV + '</select>'
+            + '<select class="form-control gs-vpsv-loai" aria-label="Loại vi phạm">' + optVP + '</select>'
+            + '<input class="form-control gs-vpsv-mota" placeholder="Mô tả (không bắt buộc)" aria-label="Mô tả" />'
+            + '<button type="button" class="gs-nut gs-nut-xoa btnXoaDongSV" title="Bỏ dòng" aria-label="Bỏ dòng"><i class="fa fa-times"></i></button></div>');
+        $("#zoneGSPhong_ViPhamSV").append($d);
+        var $s = $d.find(".gs-vpsv-sv");
+        if ($.fn.select2) {
+            var fn = function (o, bChon) {
+                if (!o.id) return $('<span class="gs-mo">' + (bChon ? 'Chọn sinh viên…' : '') + '</span>');
+                var ma = $(o.element).attr('data-ma') || '';
+                if (bChon) return $('<span>' + GSThi.esc(o.text) + (ma ? ' <span class="gs-mo">(' + GSThi.esc(ma) + ')</span>' : '') + '</span>');
+                return $('<div class="gs-sv-opt"><span class="gs-avatar">' + GSThi.esc(GSThi.vietTat(o.text)) + '</span><span><b>' + GSThi.esc(o.text) + '</b><small>' + GSThi.esc(ma) + '</small></span></div>');
+            };
+            $s.select2({
+                width: '100%',
+                placeholder: 'Chọn sinh viên…',
+                dropdownParent: $("#modalGSPhong .modal-content"),
+                language: { noResults: function () { return 'Không tìm thấy sinh viên'; } },
+                templateResult: function (o) { return fn(o, false); },
+                templateSelection: function (o) { return fn(o, true); },
+                matcher: function (params, o) {
+                    var q = GSThi.boDau($.trim(params.term || ''));
+                    if (!q || !o.id) return q ? null : o;
+                    var s = GSThi.boDau(o.text + ' ' + ($(o.element).attr('data-ma') || ''));
+                    return q.split(/\s+/).every(function (w) { return s.indexOf(w) >= 0; }) ? o : null;
+                }
+            });
+            $s.on('select2:open', function () {
+                setTimeout(function () { $('.select2-container--open .select2-search__field').attr('placeholder', 'Gõ tên hoặc mã sinh viên…').focus(); }, 0);
+            });
+        }
+    },
+
     rewrite: function () {
         this.strBienBan_Id = '';
         this.setTinhTrang('');
         $("#txtGSPhong_SoSV").val('');
         $("#txtGSPhong_GhiChu").val('');
         $("#zoneGSPhong_ViPham").html('');
+        this.xoaDongSV();
         $("#lblGSPhong_FormTieuDe").text('Ghi biên bản giám sát');
         $("#lblGSPhong_NutLuu").text('Lưu biên bản');
         $("#btnGSPhong_Huy").hide();
+    },
+
+    xoaDongSV: function () {
+        $("#zoneGSPhong_ViPhamSV .gs-vpsv-sv.select2-hidden-accessible").select2("destroy");
+        $("#zoneGSPhong_ViPhamSV").html('');
     },
 
     suaBienBan: function (strId) {
@@ -295,6 +387,7 @@ GSPhongThi.prototype = {
         $("#txtGSPhong_SoSV").val(b.SOSVCOMAT == null ? '' : b.SOSVCOMAT);
         $("#txtGSPhong_GhiChu").val(b.GHICHU || '');
         $("#zoneGSPhong_ViPham").html('');
+        this.xoaDongSV();
         $("#lblGSPhong_FormTieuDe").text('Sửa biên bản (có thể thêm vi phạm)');
         $("#lblGSPhong_NutLuu").text('Cập nhật');
         $("#btnGSPhong_Huy").show();
@@ -318,7 +411,26 @@ GSPhongThi.prototype = {
             arrVP.push({ cb: cb, loai: loai, mota: $.trim($(this).find(".gs-vp-mota").val()) });
         });
         if (bThieu) { edu.system.alert("Mỗi dòng vi phạm cần chọn đủ cán bộ coi thi và loại vi phạm."); return; }
+        var arrSV = [], bThieuSV = false, bTrung = false, daCo = {};
+        $("#zoneGSPhong_ViPhamSV .gs-vpsv-dong").each(function () {
+            var sv = $(this).find(".gs-vpsv-sv").val(), loai = $(this).find(".gs-vpsv-loai").val();
+            if (!sv && !loai) return;
+            if (!sv || !loai) { bThieuSV = true; return; }
+            if (daCo[sv + '|' + loai]) { bTrung = true; return; }
+            daCo[sv + '|' + loai] = 1;
+            arrSV.push({ sv: sv, loai: loai, mota: $.trim($(this).find(".gs-vpsv-mota").val()) });
+        });
+        if (bThieuSV) { edu.system.alert("Mỗi dòng sinh viên vi phạm cần chọn đủ sinh viên và loại vi phạm."); return; }
+        if (bTrung) { edu.system.alert("Có sinh viên bị ghi trùng cùng một loại vi phạm."); return; }
         var objTT = me.dtTinhTrang.find(function (x) { return x.ID == strTT; }) || {};
+        if (objTT.HESO1 == 1 && arrSV.length) {
+            edu.system.alert("Có sinh viên vi phạm nhưng tình trạng đang chọn là \"" + objTT.TEN + "\". Vui lòng chọn \"Có sinh viên vi phạm quy chế\" hoặc tình trạng phù hợp.");
+            return;
+        }
+        if (objTT.MA == 'SVVIPHAM' && !arrSV.length && !me.strBienBan_Id) {
+            edu.system.alert("Tình trạng \"" + objTT.TEN + "\": vui lòng chọn ít nhất một sinh viên vi phạm ở bước 4.");
+            return;
+        }
         if (objTT.HESO1 == 1 && arrVP.length) {
             edu.system.alert("Có vi phạm CBCT nhưng tình trạng đang chọn là \"" + objTT.TEN + "\". Vui lòng chọn lại tình trạng phù hợp.");
             return;
@@ -331,12 +443,12 @@ GSPhongThi.prototype = {
             'strMinhChung': ''
         };
         var xong = function (strBB_Id) {
-            me.save_ViPham(strBB_Id, arrVP, 0, function () {
+            me.save_ViPham(strBB_Id, arrVP, 0, function () { me.save_ViPhamSV(strBB_Id, arrSV, 0, function () {
                 $btn.prop("disabled", false);
                 edu.system.alert(me.strBienBan_Id ? "Cập nhật biên bản thành công!" : "Lưu biên bản thành công!");
                 me.rewrite();
                 me.getDetail_Phong();
-            });
+            }); });
         };
         var loi = function (err) { $btn.prop("disabled", false); edu.system.alert(GSThi.loi(err), "w"); };
         if (me.strBienBan_Id) {
@@ -359,6 +471,26 @@ GSPhongThi.prototype = {
             'strMoTa': arrVP[i].mota
         }, function () { me.save_ViPham(strBB_Id, arrVP, i + 1, cb); },
             function (err) { edu.system.alert(GSThi.loi(err), "w"); me.save_ViPham(strBB_Id, arrVP, i + 1, cb); });
+    },
+
+    save_ViPhamSV: function (strBB_Id, arrSV, i, cb) {
+        var me = this;
+        if (i >= arrSV.length) { cb(); return; }
+        GSThi.goi('Them_Thi_GiamSat_ViPhamSV', {
+            'strThi_GiamSat_BienBan_Id': strBB_Id,
+            'strQLSV_NguoiHoc_Id': arrSV[i].sv,
+            'strLoaiViPham_Id': arrSV[i].loai,
+            'strMoTa': arrSV[i].mota
+        }, function () { me.save_ViPhamSV(strBB_Id, arrSV, i + 1, cb); },
+            function (err) { edu.system.alert(GSThi.loi(err), "w"); me.save_ViPhamSV(strBB_Id, arrSV, i + 1, cb); });
+    },
+
+    delete_ViPhamSV: function (strId) {
+        var me = this;
+        edu.system.confirm("Xóa sinh viên vi phạm này khỏi biên bản?");
+        $("#btnYes").off("click").click(function () {
+            GSThi.goi('Xoa_Thi_GiamSat_ViPhamSV', { 'strId': strId }, function () { me.getDetail_Phong(); });
+        });
     },
 
     delete_BienBan: function (strId) {

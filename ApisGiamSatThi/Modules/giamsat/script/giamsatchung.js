@@ -7,7 +7,7 @@ var GSThi = GSThi || {};
 
 // Nap CSS dung chung (the <link> trong fragment khong duoc framework them tien to thu muc ung dung)
 (function () {
-    var v = '1.0.1.9';
+    var v = '1.0.1.11';
     if (document.getElementById('gsThiCss_' + v.replace(/\./g, ''))) return;
     $('link[id^="gsThiCss_"]').remove();
     $('<link rel="stylesheet" id="gsThiCss_' + v.replace(/\./g, '') + '" href="ApisGiamSatThi/modules/giamsat/css/giamsat.css?v=' + v + '" />').appendTo('head');
@@ -27,6 +27,9 @@ GSThi.A = {
     Xoa_Thi_GiamSat_BienBan: 'TP_GiamSatThi_MH/GS4gHhUpKB4GKCAsEiA1HgMoJC8DIC8P',
     Them_Thi_GiamSat_ViPhamCBCT: 'TP_GiamSatThi_MH/FSkkLB4VKSgeBiggLBIgNR4XKBEpICwCAwIV',
     Xoa_Thi_GiamSat_ViPhamCBCT: 'TP_GiamSatThi_MH/GS4gHhUpKB4GKCAsEiA1HhcoESkgLAIDAhUP',
+    LayDSViPhamSV_TheoPhong: 'TP_GiamSatThi_MH/DSA4BRIXKBEpICwSFx4VKSQuESkuLyYP',
+    Them_Thi_GiamSat_ViPhamSV: 'TP_GiamSatThi_MH/FSkkLB4VKSgeBiggLBIgNR4XKBEpICwSFwPP',
+    Xoa_Thi_GiamSat_ViPhamSV: 'TP_GiamSatThi_MH/GS4gHhUpKB4GKCAsEiA1HhcoESkgLBIX',
     ChonNgauNhien_KhaoSat_SV: 'TP_GiamSatThi_MH/AikuLw8mIDQPKSgkLx4KKSAuEiA1HhIX',
     Them_Thi_GiamSat_KhaoSat_SV: 'TP_GiamSatThi_MH/FSkkLB4VKSgeBiggLBIgNR4KKSAuEiA1HhIX',
     Xoa_Thi_GiamSat_KhaoSat_SV: 'TP_GiamSatThi_MH/GS4gHhUpKB4GKCAsEiA1HgopIC4SIDUeEhcP',
@@ -193,6 +196,15 @@ GSThi.chonTimKiem = function ($sel, strGoiY) {
             $o.attr('placeholder', strGoiY || 'Tìm…');
             if ($o[0]) $o[0].focus();
         }, 0);
+    });
+};
+
+GSThi.xepThuTu = function (dt) {
+    // danh muc: xep theo HESO2 (thu tu), "Khac" (ma KHAC) luon cuoi
+    return (dt || []).slice().sort(function (x, y) {
+        var kx = x.MA == 'KHAC' ? 1 : 0, ky = y.MA == 'KHAC' ? 1 : 0;
+        if (kx != ky) return kx - ky;
+        return (parseFloat(x.HESO2) || 999) - (parseFloat(y.HESO2) || 999);
     });
 };
 
