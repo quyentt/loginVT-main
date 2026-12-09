@@ -268,6 +268,29 @@
                     <div class="aps-img pt10 pb15"><img src="Upload/images/img-kehoach_2.svg"></div>
                 </div>
             </div>
+            <!-- 3. Tinh hinh su dung hoc phan (chi xem; hocphan_sudung.js) -->
+            <div class="row aps-form mb-20" id="zone_HocPhan_SuDung" style="display:none;margin-left:0;margin-right:0">
+                <div class="row aps-lable-name">
+                    <p class="group-group-title-name mb-0 border-0">
+                        <span class="badge bg-blue" style="color:#198754 !important;">Tình hình sử dụng học phần</span>
+                        <span class="hpsd-sub" id="lblHPSD_Dem" style="margin-left:8px"></span>
+                    </p>
+                </div>
+                <div class="hpsd-stats" id="hpsdStats"></div>
+                <div class="hpsd-toolbar">
+                    <button type="button" class="hpsd-tab on" data-chedo="NGANH"><i class="fa fa-sitemap"></i> Theo ngành / chuyên ngành</button>
+                    <button type="button" class="hpsd-tab" data-chedo="HOCKY"><i class="fa fa-calendar-days"></i> Theo học kỳ</button>
+                    <select id="dropHPSD_Khoa"><option value="">-- Chọn khóa --</option></select>
+                    <select id="dropHPSD_NamHoc" style="display:none"><option value="">-- Chọn năm học --</option></select>
+                    <select id="dropHPSD_He"><option value="">-- Chọn hệ đào tạo --</option></select>
+                    <input type="text" id="txtHPSD_TuKhoa" placeholder="Tìm ngành, chuyên ngành, CTĐT (không cần dấu)">
+                    <a class="btn btn-success" id="btnHPSD_Excel"><i class="fa fa-file-excel"></i> Xuất Excel</a>
+                </div>
+                <div class="hpsd-bang">
+                    <table id="tblHPSD" class="table table-hover table-bordered table-noborder"></table>
+                </div>
+                <div class="hpsd-note"><i class="fa fa-circle-info"></i> Bấm "x kỳ · y lớp" hoặc "Xem lớp" để xem danh sách lớp học phần (mã lớp, giảng viên, sĩ số).</div>
+            </div>
             <div class="box-footer" style="display:none !important;">
                 <div class="pull-right">
                     <a class="btn btn-default btnClose" href="#" title="Close">
@@ -281,11 +304,14 @@
     </div>
 </section>
 <!-- page script -->
-<script src="modules/noidungdaotao/script/hocphan.js?v=1.0.0.1"></script>
+<script src="modules/noidungdaotao/script/hocphan_sudung.js?v=1.0.0.2"></script>
+<script src="modules/noidungdaotao/script/hocphan.js?v=1.0.0.2"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['HocPhan'] = new HocPhan();
+    main_doc['HocPhanSuDung'] = new HocPhanSuDung();
     $(document).ready(function () {
+        main_doc.HocPhanSuDung.init();
         main_doc.HocPhan.init();
     });
 </script>

@@ -38,6 +38,7 @@ HocPhan.prototype = {
             me.rewrite();
             console.log(1);
             me.toggle_form();
+            if (main_doc.HocPhanSuDung) main_doc.HocPhanSuDung.an();
         });
         $(".btnClose").click(function () {
             me.toggle_notify();
@@ -68,6 +69,10 @@ HocPhan.prototype = {
                 me.strHocPhan_Id = strId;
                 me.getDetail_HocPhan(strId, constant.setting.ACTION.EDIT);
                 me.getList_HocPhan_PhanBo();
+                if (main_doc.HocPhanSuDung) {
+                    var rowHP = (me.dtHocPhan || []).find ? (me.dtHocPhan || []).find(function (x) { return x.ID === strId; }) : null;
+                    main_doc.HocPhanSuDung.mo(strId, rowHP ? ((rowHP.MA ? rowHP.MA + " - " : "") + (rowHP.TEN || "")) : "");
+                }
                 edu.util.setOne_BgRow(strId, "tblHocPhan");
             }
             else {
@@ -636,6 +641,7 @@ HocPhan.prototype = {
     genTable_HocPhan: function (data, iPager) {
         var me = main_doc.HocPhan;
         $("#lblHocPhan_Tong").html(iPager);
+        me.dtHocPhan = data;
         var jsonForm = {
             strTable_Id: "tblHocPhan",
             aaData: data,
@@ -674,7 +680,9 @@ HocPhan.prototype = {
                     "mDataProp": "THUOCBOMON_TEN"
                 },
                 {
-                    "mDataProp": "HOCPHANSUDUNGTRONGCTDT"
+                    "mRender": function (nRow, aData) {
+                        return main_doc.HocPhanSuDung ? main_doc.HocPhanSuDung.oTomTat(aData) : edu.util.returnEmpty(aData.HOCPHANSUDUNGTRONGCTDT);
+                    }
                 },
                 {
                     "mDataProp": "DAOTAO_MONHOC_TEN"
@@ -698,6 +706,8 @@ HocPhan.prototype = {
             ]
         };
         edu.system.loadToTable_data(jsonForm);
+        // Tinh hinh su dung hoc phan: nap nhan tom tat cho cac dong dang hien (hocphan_sudung.js)
+        if (main_doc.HocPhanSuDung) main_doc.HocPhanSuDung.napTomTat(data);
 
         /*III. Callback*/
     },
