@@ -98,7 +98,7 @@ SoLienLac.prototype = {
             e.preventDefault();
             me.xuatExcelTab($(this).closest(".tab-pane"));
         });
-        me.xoaDuLieu("Chọn lớp và học kỳ để xem sổ liên lạc.");
+        me.xoaDuLieu("Chọn lớp và học kỳ để xem sổ lên lớp.");
         me.hienThongTin();
     },
 
@@ -295,6 +295,7 @@ SoLienLac.prototype = {
         if (b.HOCKY) strKy = b.HOCKY;
         if (b.NAMHOC_HIENTHI) strNamHoc = b.NAMHOC_HIENTHI;
         me.hk = { ky: strKy, nam: strNamHoc };
+        me.datMeta("tabTheoDoiHocTap", { "Học kỳ": strKy, "Năm học": strNamHoc });
         $("#lblBiaLot_HocKy, #lblTheLot_HocKy").html(me.esc(strKy));
         $("#lblBiaLot_NamHoc, #lblTheLot_NamHoc").html(me.esc(strNamHoc));
 
@@ -351,7 +352,7 @@ SoLienLac.prototype = {
         if (!me.coLopHocKy()) {
             me.getList_HocPhan();
             me.hienThongTin();
-            me.xoaDuLieu("Chọn lớp và học kỳ để xem sổ liên lạc.");
+            me.xoaDuLieu("Chọn lớp và học kỳ để xem sổ lên lớp.");
             return;
         }
         me.xoaDuLieu("Đang tải dữ liệu...");
@@ -388,7 +389,7 @@ SoLienLac.prototype = {
         var tham = { strDaoTao_HocPhan_Id: strHP };
         var strTenHP = strHP ? me.textCombo("dropSearch_HocPhan").replace(/^\S+\s-\s/, "") : "Tất cả học phần";
         var strGV = me.tenNhaGiao(strHP);
-        me.datMeta("tabTheoDoiHocTap", { "MÔN HỌC": strTenHP, "Nhà giáo": strGV });
+        me.datMeta("tabTheoDoiHocTap", { "MÔN HỌC": strTenHP, "Nhà giáo": strGV, "Học kỳ": me.hk ? me.hk.ky : "", "Năm học": me.hk ? me.hk.nam : "" });
         me.datMeta("tabNoiDungGiangDay", { "MH/MĐ": strTenHP });
         me.datMeta("tabBangDiem", { "MÔN HỌC": strTenHP, "Nhà giáo": strGV });
         me.hienKy("tabNoiDungGiangDay", strGV);
@@ -434,7 +435,7 @@ SoLienLac.prototype = {
         if (!arrLHP.length) {
             // Không có danh sách lớp học phần: gộp theo lớp / học phần như cũ
             var strTenHP = strHP ? me.textCombo("dropSearch_HocPhan").replace(/^\S+\s-\s/, "") : "Tất cả học phần";
-            me.datMeta("tabTheoDoiHocTap", { "MÔN HỌC": strTenHP, "Nhà giáo": me.tenNhaGiao(strHP) });
+            me.datMeta("tabTheoDoiHocTap", { "MÔN HỌC": strTenHP, "Nhà giáo": me.tenNhaGiao(strHP), "Học kỳ": me.hk ? me.hk.ky : "", "Năm học": me.hk ? me.hk.nam : "" });
             me.thongBaoBang("tblTheoDoiHocTap", "Đang tải dữ liệu...");
             me.goi(me.ACT.THEODOI, { strDaoTao_HocPhan_Id: strHP, strTKB_LopMonHoc_Id: strLHP }).then(function (d) {
                 if (iLan === me.iLanTai && strLHP === edu.util.getValById('dropSearch_LopHocPhan')) me.datChipTheoDoi([me.genTable_TheoDoi(d, !!(strHP || strLHP), null)], !!(strHP || strLHP));
@@ -477,7 +478,7 @@ SoLienLac.prototype = {
     },
     datMetaTrang: function ($t, aLHP) {
         var me = this;
-        var o = { "MÔN HỌC": aLHP.TENHOCPHAN || "", "Lớp": aLHP.MALOP || "", "Nhà giáo": me.tenNhaGiao(aLHP.DAOTAO_HOCPHAN_ID) };
+        var o = { "MÔN HỌC": aLHP.TENHOCPHAN || "", "Lớp": aLHP.MALOP || "", "Nhà giáo": me.tenNhaGiao(aLHP.DAOTAO_HOCPHAN_ID), "Học kỳ": me.hk ? me.hk.ky : "", "Năm học": me.hk ? me.hk.nam : "" };
         $t.find(".sll-meta span").each(function () {
             var $b = $(this).children("b.sll-gt");
             if (!$b.length) return;
@@ -534,7 +535,7 @@ SoLienLac.prototype = {
             $c.find(".sll-an-khi-in, .btn, script").remove();
             strBody += $c[0].outerHTML;
         });
-        var strTieuDe = $.trim($tab.find(".sll-tieude").first().text()) || "Sổ liên lạc";
+        var strTieuDe = $.trim($tab.find(".sll-tieude").first().text()) || "Sổ lên lớp";
         var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + me.esc(strTieuDe) + '</title>' + strCss +
             '</head><body><div class="aps-solenlop"><div class="sll-san">' + strBody + '</div></div></body></html>';
 
