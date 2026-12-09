@@ -73,7 +73,7 @@ GSPhongThi.prototype = {
         $("#zoneGSPhong_BienBan").delegate(".btnSuaBB", "click", function () { me.suaBienBan(this.getAttribute("data-id")); });
         $("#zoneGSPhong_BienBan").delegate(".btnXoaBB", "click", function () { me.delete_BienBan(this.getAttribute("data-id")); });
         $("#zoneGSPhong_BienBan").delegate(".btnXoaVP", "click", function () { me.delete_ViPham(this.getAttribute("data-id")); });
-        $("#modalGSPhong").on("hidden.bs.modal", function () { me.getList_Phong(); });
+        $("#modalGSPhong").on("hidden.bs.modal", function (e) { if (e.target === this) me.getList_Phong(true); });
         // Khao sat SV ngay trong popup phong
         $("#zoneGSPhong_Tab").delegate("button", "click", function () { me.chuyenTab(this.getAttribute("data-tab")); });
         $("#txtGSPKS_Tim").on("input", function () { me.genTable_KS(); });
@@ -103,12 +103,13 @@ GSPhongThi.prototype = {
     /*------------------------------------------
     --Discription: Danh sach phong thi
     -------------------------------------------*/
-    getList_Phong: function () {
+    getList_Phong: function (bAm) {
         var me = this;
         var strNgay = $.trim($("#txtGS_NgayThi").val());
         if (!GSThi.ngayHopLe(strNgay)) { edu.system.alert("Ngày thi phải có dạng dd/mm/yyyy."); return; }
         if (!strNgay && !$("#dropGS_DotThi").val()) { edu.system.alert("Vui lòng chọn đợt thi hoặc ngày thi."); return; }
-        $("#zoneGS_DSPhong").html('<div class="gs-luoi">' + new Array(7).join('<div class="gs-xuong"></div>') + '</div>');
+        // bAm = tai lai ngam (vd dong popup phong) -> khong hien khung cho, giu nguyen danh sach dang xem
+        if (!bAm) $("#zoneGS_DSPhong").html('<div class="gs-luoi">' + new Array(7).join('<div class="gs-xuong"></div>') + '</div>');
         GSThi.goi('LayDSPhongThi', {
             'strThi_DotThi_Id': $("#dropGS_DotThi").val(),
             'strNgayThi': strNgay,
@@ -353,8 +354,7 @@ GSPhongThi.prototype = {
 
     delete_KS: function (strId) {
         var me = this;
-        edu.system.confirm("Bỏ chọn sinh viên này khỏi khảo sát?");
-        $("#btnYes").off("click").click(function () {
+        GSThi.xacNhan("Bỏ chọn sinh viên này khỏi khảo sát?", function () {
             GSThi.goi('Xoa_Thi_GiamSat_KhaoSat_SV', { 'strId': strId }, function () { me.getList_SVPhong(); });
         });
     },
@@ -376,8 +376,7 @@ GSPhongThi.prototype = {
         var strXN = strPhong_Id ? "Chọn ngẫu nhiên bổ sung cho đủ " + strSL + " sinh viên khảo sát của phòng này?"
             : "Chọn ngẫu nhiên " + strSL + " sinh viên khảo sát cho mỗi phòng thi ngày " + strNgay + ($("#dropGS_CaThi").val() ? " (" + $("#dropGS_CaThi option:selected").text() + ")" : " (tất cả ca)")
               + "? Phòng đã đủ số sinh viên sẽ được giữ nguyên.";
-        edu.system.confirm(strXN);
-        $("#btnYes").off("click").click(function () {
+        GSThi.xacNhan(strXN, function () {
             GSThi.goi('ChonNgauNhien_KhaoSat_SV', loc, function () {
                 edu.system.alert("Đã chọn sinh viên khảo sát.");
                 if (strPhong_Id) me.getList_SVPhong(); else me.getList_Phong();
@@ -614,8 +613,7 @@ GSPhongThi.prototype = {
 
     delete_ViPhamSV: function (strId) {
         var me = this;
-        edu.system.confirm("Xóa sinh viên vi phạm này khỏi biên bản?");
-        $("#btnYes").off("click").click(function () {
+        GSThi.xacNhan("Xóa sinh viên vi phạm này khỏi biên bản?", function () {
             GSThi.goi('Xoa_Thi_GiamSat_ViPhamSV', { 'strId': strId }, function () { me.getDetail_Phong(); });
         });
     },
@@ -753,8 +751,7 @@ GSPhongThi.prototype = {
 
     delete_BienBan: function (strId) {
         var me = this;
-        edu.system.confirm("Xóa biên bản này (kèm các vi phạm đã ghi)?");
-        $("#btnYes").off("click").click(function () {
+        GSThi.xacNhan("Xóa biên bản này (kèm các vi phạm đã ghi)?", function () {
             GSThi.goi('Xoa_Thi_GiamSat_BienBan', { 'strId': strId }, function () {
                 edu.system.alert("Đã xóa biên bản.");
                 if (me.strBienBan_Id == strId) me.rewrite();
@@ -765,8 +762,7 @@ GSPhongThi.prototype = {
 
     delete_ViPham: function (strId) {
         var me = this;
-        edu.system.confirm("Xóa vi phạm này?");
-        $("#btnYes").off("click").click(function () {
+        GSThi.xacNhan("Xóa vi phạm này?", function () {
             GSThi.goi('Xoa_Thi_GiamSat_ViPhamCBCT', { 'strId': strId }, function () { me.getDetail_Phong(); });
         });
     }

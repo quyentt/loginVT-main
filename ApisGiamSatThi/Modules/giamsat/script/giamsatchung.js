@@ -7,7 +7,7 @@ var GSThi = GSThi || {};
 
 // Nap CSS dung chung (the <link> trong fragment khong duoc framework them tien to thu muc ung dung)
 (function () {
-    var v = '1.0.1.15';
+    var v = '1.0.1.16';
     if (document.getElementById('gsThiCss_' + v.replace(/\./g, ''))) return;
     $('link[id^="gsThiCss_"]').remove();
     $('<link rel="stylesheet" id="gsThiCss_' + v.replace(/\./g, '') + '" href="ApisGiamSatThi/modules/giamsat/css/giamsat.css?v=' + v + '" />').appendTo('head');
@@ -204,6 +204,21 @@ GSThi.chonTimKiem = function ($sel, strGoiY) {
 GSThi.tenTruong = 'TRƯỜNG ĐẠI HỌC CÔNG NGHỆ GIAO THÔNG VẬN TẢI';
 GSThi.tenDonVi = 'BAN GIÁM SÁT THI';
 GSThi.diaDanh = 'Hà Nội';
+
+// Hop xac nhan: dong hop roi moi chay fn (tranh bam Dong y nhieu lan, thong bao bi chen vao hop cu)
+GSThi.xacNhan = function (strNoiDung, fn) {
+    edu.system.confirm(strNoiDung);
+    $("#btnYes").off("click").one("click", function () {
+        $("#btnYes").prop("disabled", true).hide();
+        var $m = $("#myModalAlert");
+        var chay = function () {
+            if ($(".modal.show, .modal.in").length) $("body").addClass("modal-open");
+            fn();
+        };
+        if ($m.length && ($m.hasClass("show") || $m.hasClass("in"))) { $m.one("hidden.bs.modal", function () { setTimeout(chay, 0); }); $m.modal("hide"); }
+        else chay();
+    });
+};
 
 GSThi.xepThuTu = function (dt) {
     // danh muc: xep theo HESO2 (thu tu), "Khac" (ma KHAC) luon cuoi

@@ -43,7 +43,7 @@ GSKhaoSat.prototype = {
             $("#zoneGSKS_Tab button").removeClass("on"); $(this).addClass("on");
             me.strLocSV = this.getAttribute("data-loc"); me.genTable_SV();
         });
-        $("#modalGSKS").on("hidden.bs.modal", function () { me.getList_Phong(); });
+        $("#modalGSKS").on("hidden.bs.modal", function (e) { if (e.target === this) me.getList_Phong(); });
     },
 
     loadCaThi: function () {
@@ -116,8 +116,7 @@ GSKhaoSat.prototype = {
         loc.dSoLuong = parseInt(strSL, 10);
         var strXN = strPhong_Id ? "Chọn bổ sung cho đủ " + strSL + " SV của phòng này?"
             : "Chọn ngẫu nhiên " + strSL + " SV cho mỗi phòng thi ngày " + loc.strNgayThi + ($("#dropKS_CaThi").val() ? " (ca đang chọn)" : " (tất cả ca)") + "?";
-        edu.system.confirm(strXN);
-        $("#btnYes").off("click").click(function () {
+        GSThi.xacNhan(strXN, function () {
             GSThi.goi('ChonNgauNhien_KhaoSat_SV', loc, function () {
                 edu.system.alert("Đã chọn sinh viên khảo sát.");
                 if (strPhong_Id) me.getList_SV(); else me.getList_Phong();
@@ -194,8 +193,7 @@ GSKhaoSat.prototype = {
 
     delete_KhaoSat: function (strId) {
         var me = this;
-        edu.system.confirm("Bỏ chọn sinh viên này khỏi khảo sát?");
-        $("#btnYes").off("click").click(function () {
+        GSThi.xacNhan("Bỏ chọn sinh viên này khỏi khảo sát?", function () {
             GSThi.goi('Xoa_Thi_GiamSat_KhaoSat_SV', { 'strId': strId }, function () { me.getList_SV(); });
         });
     }
