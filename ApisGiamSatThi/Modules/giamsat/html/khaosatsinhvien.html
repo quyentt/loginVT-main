@@ -1,59 +1,72 @@
-<style>
-    #gsKhaoSat#gsKhaoSat { --gs-vien: #e3e6ea; --gs-xam: #5f6368; }
-    #gsKhaoSat .gs-loc { background: #fff; border: 1px solid var(--gs-vien); border-radius: 12px; padding: 14px 16px 6px; margin-bottom: 14px; }
-    #gsKhaoSat .gs-loc label { font-size: 13px; color: var(--gs-xam); font-weight: 600; margin-bottom: 4px; display: block; }
-    #gsKhaoSat .gs-loc .form-control { min-height: 40px; }
-    #gsKhaoSat .gs-goiy { background: #e8f0fe; color: #174ea6; border-radius: 10px; padding: 10px 14px; font-size: 13.5px; margin-bottom: 14px; }
-    #gsKhaoSat .gs-hop { background: #fff; border: 1px solid var(--gs-vien); border-radius: 12px; padding: 14px 16px; }
-    #gsKhaoSat .gs-hop h3 { font-size: 16px; font-weight: 700; margin: 0 0 10px; }
-    #gsKhaoSat table th { background: #f8f9fb; font-size: 13px; white-space: nowrap; }
-    #gsKhaoSat table td { font-size: 13.5px; vertical-align: middle; }
-    #gsKhaoSat .gs-tiendo { height: 8px; background: #eceff1; border-radius: 6px; overflow: hidden; min-width: 80px; }
-    #gsKhaoSat .gs-tiendo > div { height: 100%; background: #188038; }
-    #modalGSKS .modal-dialog { max-width: 720px; }
-</style>
-<section class="content" id="gsKhaoSat">
-    <div class="gs-goiy"><i class="fa fa-info-circle"></i> Hệ thống chọn ngẫu nhiên N sinh viên của mỗi phòng thi đang lọc. Sau khi ca thi kết thúc, sinh viên được chọn phải trả lời phiếu khảo sát trên cổng sinh viên / app thì mới dùng tiếp được. Chọn lại chỉ bổ sung cho đủ N, không chọn trùng.</div>
-    <div class="gs-loc">
-        <div class="row">
-            <div class="col-md-3 col-sm-6 mb-2">
+<section class="content gs-trang" id="gsKhaoSat">
+    <div class="gs-dau">
+        <div>
+            <h2>Khảo sát sinh viên phòng thi</h2>
+            <p>Chọn ngẫu nhiên sinh viên mỗi phòng; sau khi ca thi kết thúc, sinh viên được chọn phải trả lời phiếu thì mới dùng tiếp hệ thống.</p>
+        </div>
+    </div>
+
+    <div class="gs-hop">
+        <div class="gs-loc" style="--gs-cot:6">
+            <div class="gs-o gs-o-rong" style="grid-column:span 2">
                 <label for="dropKS_DotThi">Đợt thi</label>
                 <select id="dropKS_DotThi" class="form-control"></select>
             </div>
-            <div class="col-md-2 col-sm-6 mb-2">
+            <div class="gs-o">
                 <label for="txtKS_NgayThi">Ngày thi</label>
-                <input id="txtKS_NgayThi" class="form-control input-datepicker" placeholder="dd/mm/yyyy" />
+                <input id="txtKS_NgayThi" class="form-control input-datepicker" placeholder="dd/mm/yyyy" autocomplete="off" />
             </div>
-            <div class="col-md-2 col-sm-6 mb-2">
+            <div class="gs-o">
                 <label for="dropKS_CaThi">Ca thi</label>
-                <select id="dropKS_CaThi" class="form-control"></select>
+                <select id="dropKS_CaThi" class="form-control"><option value="">-- Tất cả ca thi --</option></select>
             </div>
-            <div class="col-md-2 col-sm-6 mb-2">
+            <div class="gs-o">
                 <label for="txtKS_SoLuong">Số SV / phòng</label>
                 <input id="txtKS_SoLuong" class="form-control" inputmode="numeric" value="3" />
             </div>
-            <div class="col-md-3 col-sm-12 mb-2 d-flex align-items-end" style="gap:8px">
-                <button id="btnKS_Xem" class="btn btn-default" style="min-height:40px"><i class="fa fa-search"></i> Xem</button>
-                <button id="btnKS_Chon" class="btn btn-primary flex-fill" style="min-height:40px"><i class="fa fa-random"></i> Chọn ngẫu nhiên</button>
+            <div class="gs-o">
+                <button id="btnKS_Xem" type="button" class="gs-nut gs-nut-phu gs-nut-full"><i class="fa fa-search"></i> Xem</button>
             </div>
         </div>
+        <div class="d-flex align-items-center justify-content-between" style="gap:10px;flex-wrap:wrap;margin-top:12px">
+            <div class="gs-nhanh" id="zoneKS_NgayNhanh" style="margin:0">
+                <button type="button" data-lech="-1">Hôm qua</button>
+                <button type="button" data-lech="0" class="on">Hôm nay</button>
+                <button type="button" data-lech="1">Ngày mai</button>
+            </div>
+            <button id="btnKS_Chon" type="button" class="gs-nut gs-nut-chinh"><i class="fa fa-random"></i> Chọn ngẫu nhiên cho các phòng đang lọc</button>
+        </div>
     </div>
+
+    <div class="gs-kpi">
+        <div class="gs-kpi-o"><div class="gs-kpi-icon mau-chinh"><i class="fa fa-th-large"></i></div>
+            <div><div class="gs-kpi-so" id="lblKS_Tong">0</div><div class="gs-kpi-ten">Phòng thi</div></div></div>
+        <div class="gs-kpi-o"><div class="gs-kpi-icon mau-cam"><i class="fa fa-random"></i></div>
+            <div><div class="gs-kpi-so" id="lblKS_DaChonPhong">0</div><div class="gs-kpi-ten">Phòng đã chọn SV</div></div></div>
+        <div class="gs-kpi-o"><div class="gs-kpi-icon mau-xam"><i class="fa fa-users"></i></div>
+            <div><div class="gs-kpi-so" id="lblKS_SVChon">0</div><div class="gs-kpi-ten">SV được chọn</div></div></div>
+        <div class="gs-kpi-o"><div class="gs-kpi-icon mau-luc"><i class="fa fa-check-circle"></i></div>
+            <div style="flex:1"><div class="gs-kpi-so" id="lblKS_SVTL">0</div><div class="gs-kpi-ten">SV đã trả lời</div>
+                <div class="gs-kpi-thanh"><div id="barKS_TL" style="width:0;background:#15803d"></div></div></div></div>
+    </div>
+
     <div class="gs-hop">
-        <h3>Phòng thi <span class="badge bg-light-blue" id="lblKS_Tong">0</span>
-            <small class="text-muted" id="lblKS_TongKS"></small></h3>
-        <div class="table-responsive">
-            <table id="tblKS_Phong" class="table table-hover table-bordered">
+        <div class="gs-hop-dau">
+            <h3><i class="fa fa-list-ul"></i> Danh sách phòng thi</h3>
+            <span class="gs-goi-y">Bấm vào một phòng để xem hoặc chọn bổ sung sinh viên</span>
+        </div>
+        <div class="gs-bang-boc">
+            <table id="tblKS_Phong" class="gs-bang">
                 <thead>
                     <tr>
-                        <th class="td-center">Stt</th>
-                        <th>Ngày / ca</th>
+                        <th class="so" style="width:50px">#</th>
+                        <th>Ca thi</th>
                         <th>Phòng</th>
                         <th>Học phần</th>
-                        <th class="td-center">Số SV</th>
-                        <th class="td-center">SV được chọn</th>
-                        <th class="td-center">Đã trả lời</th>
-                        <th>Tiến độ</th>
-                        <th class="td-center"></th>
+                        <th class="so">Số SV</th>
+                        <th class="so">Được chọn</th>
+                        <th style="width:180px">Đã trả lời</th>
+                        <th class="phai"></th>
                     </tr>
                 </thead>
                 <tbody></tbody>
@@ -62,32 +75,36 @@
     </div>
 </section>
 
-<div class="modal fade" id="modalGSKS" tabindex="-1" role="dialog" aria-labelledby="lblGSKS_TieuDe">
-    <div class="modal-dialog modal-dialog-scrollable" role="document">
+<div class="modal fade gs-modal" id="modalGSKS" tabindex="-1" role="dialog" aria-labelledby="lblGSKS_TieuDe">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="lblGSKS_TieuDe">Sinh viên được chọn khảo sát</h5>
+                <div>
+                    <h5 class="modal-title" id="lblGSKS_TieuDe">Sinh viên được chọn khảo sát</h5>
+                    <div class="gs-modal-phu" id="lblGSKS_Phu"></div>
+                </div>
                 <button type="button" class="close btn-close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Đóng"><span aria-hidden="true"></span></button>
             </div>
             <div class="modal-body">
-                <div class="mb-2 d-flex" style="gap:8px">
-                    <button class="btn btn-primary btn-sm" id="btnGSKS_ChonPhong"><i class="fa fa-random"></i> Chọn bổ sung cho phòng này</button>
-                </div>
-                <div class="table-responsive">
-                    <table id="tblGSKS_SV" class="table table-bordered">
+                <div class="gs-khoi" style="margin-bottom:0;padding:0;overflow:hidden">
+                    <table id="tblGSKS_SV" class="gs-bang">
                         <thead>
-                            <tr><th class="td-center">Stt</th><th>Mã SV</th><th>Họ tên</th><th>Trạng thái</th><th class="td-center">Câu bất thường</th><th></th></tr>
+                            <tr><th style="width:44px">#</th><th>Mã SV</th><th>Họ tên</th><th>Trạng thái</th><th style="text-align:center">Câu bất thường</th><th></th></tr>
                         </thead>
                         <tbody></tbody>
                     </table>
                 </div>
             </div>
+            <div class="gs-chan">
+                <button type="button" class="gs-nut gs-nut-phu" data-dismiss="modal" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="gs-nut gs-nut-chinh" id="btnGSKS_ChonPhong"><i class="fa fa-random"></i> Chọn bổ sung cho phòng này</button>
+            </div>
         </div>
     </div>
 </div>
 
-<script src="modules/giamsat/script/giamsatchung.js?v=1.0.0.1"></script>
-<script src="modules/giamsat/script/khaosatsinhvien.js?v=1.0.0.1"></script>
+<script src="modules/giamsat/script/giamsatchung.js?v=1.0.1.3"></script>
+<script src="modules/giamsat/script/khaosatsinhvien.js?v=1.0.1.0"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['GSKhaoSat'] = new GSKhaoSat();

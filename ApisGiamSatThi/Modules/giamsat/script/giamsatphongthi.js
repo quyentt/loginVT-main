@@ -11,6 +11,7 @@ GSPhongThi.prototype = {
     dtCBCT: [],
     strPhong_Id: '',
     strBienBan_Id: '',
+    strLoc: '',
 
     init: function () {
         var me = this;
@@ -22,20 +23,33 @@ GSPhongThi.prototype = {
         GSThi.loadDotThi("dropGS_DotThi", function () { me.loadCaThi(); me.getList_Phong(); });
         edu.system.loadToCombo_DanhMucDuLieu("THI.GIAMSAT.TINHTRANGPHONG", "", "", function (dt) {
             me.dtTinhTrang = dt || [];
-            GSThi.genOpt("dropGSPhong_TinhTrang", me.dtTinhTrang, 'ID', function (e) { return e.TEN; }, '-- Chọn tình trạng --');
+            me.genTinhTrang();
         });
         edu.system.loadToCombo_DanhMucDuLieu("THI.GIAMSAT.VIPHAMCBCT", "", "", function (dt) { me.dtLoaiViPham = dt || []; });
 
         $("#dropGS_DotThi").change(function () { me.loadCaThi(); });
-        $("#txtGS_NgayThi").change(function () { me.loadCaThi(); });
-        $("#btnGS_TimKiem").click(function () { me.getList_Phong(); });
+        $("#txtGS_NgayThi").change(function () { me.danhDauNgayNhanh(); me.loadCaThi(); });
+        $("#btnGS_TimKiem, #btnGS_LamMoi").click(function () { me.getList_Phong(); });
         $("#txtGS_TuKhoa").keypress(function (e) {
             if (e.which === 13) { e.preventDefault(); me.getList_Phong(); }
         });
+        $("#zoneGS_NgayNhanh").delegate("button", "click", function () {
+            $("#txtGS_NgayThi").val(GSThi.ngayLech(parseInt(this.getAttribute("data-lech"), 10)));
+            me.danhDauNgayNhanh();
+            me.loadCaThi();
+            me.getList_Phong();
+        });
+        $("#zoneGS_Tab").delegate("button", "click", function () {
+            $("#zoneGS_Tab button").removeClass("on");
+            $(this).addClass("on");
+            me.strLoc = this.getAttribute("data-loc");
+            me.genList_Phong(me.dtPhong);
+        });
         $("#zoneGS_DSPhong").delegate(".gs-the", "click", function () { me.moPhong(this.getAttribute("data-id")); });
         $("#zoneGS_DSPhong").delegate(".gs-the", "keypress", function (e) {
-            if (e.which === 13) me.moPhong(this.getAttribute("data-id"));
+            if (e.which === 13 || e.which === 32) { e.preventDefault(); me.moPhong(this.getAttribute("data-id")); }
         });
+        $("#zoneGSPhong_TinhTrang").delegate("input", "change", function () { me.danhDauTinhTrang(); });
         $("#btnGSPhong_ThemVP").click(function () { me.themDongViPham(); });
         $("#zoneGSPhong_ViPham").delegate(".btnXoaDongVP", "click", function () { $(this).closest(".gs-vp-dong").remove(); });
         $("#btnGSPhong_Luu").click(function () { me.save_BienBan(); });
@@ -52,6 +66,13 @@ GSPhongThi.prototype = {
         GSThi.loadCaThi("dropGS_CaThi", $("#dropGS_DotThi").val(), strNgay);
     },
 
+    danhDauNgayNhanh: function () {
+        var strNgay = $("#txtGS_NgayThi").val();
+        $("#zoneGS_NgayNhanh button").each(function () {
+            $(this).toggleClass("on", GSThi.ngayLech(parseInt(this.getAttribute("data-lech"), 10)) === strNgay);
+        });
+    },
+
     /*------------------------------------------
     --Discription: Danh sach phong thi
     -------------------------------------------*/
@@ -60,7 +81,7 @@ GSPhongThi.prototype = {
         var strNgay = $.trim($("#txtGS_NgayThi").val());
         if (!GSThi.ngayHopLe(strNgay)) { edu.system.alert("Ngày thi phải có dạng dd/mm/yyyy."); return; }
         if (!strNgay && !$("#dropGS_DotThi").val()) { edu.system.alert("Vui lòng chọn đợt thi hoặc ngày thi."); return; }
-        $("#zoneGS_DSPhong").html('<div class="gs-trong"><i class="fa fa-spinner fa-spin"></i> Đang tải...</div>');
+        $("#zoneGS_DSPhong").html('<div class="gs-luoi">' + new Array(7).join('<div class="gs-xuong"></div>') + '</div>');
         GSThi.goi('LayDSPhongThi', {
             'strThi_DotThi_Id': $("#dropGS_DotThi").val(),
             'strNgayThi': strNgay,
@@ -70,35 +91,92 @@ GSPhongThi.prototype = {
             me.dtPhong = dt || [];
             me.genList_Phong(me.dtPhong);
         }, function (err) {
-            $("#zoneGS_DSPhong").html('<div class="gs-trong">' + GSThi.esc(GSThi.loi(err)) + '</div>');
+            $("#zoneGS_DSPhong").html(GSThi.trong('fa-exclamation-circle', 'Không tải được danh sách', GSThi.loi(err)));
         });
     },
 
+    trangThai: function (e) {
+        if (!(e.SOBIENBAN > 0)) return 'chua';
+        return (e.BINHTHUONG == 1 && !(e.SOVIPHAM > 0)) ? 'ok' : 'bad';
+    },
+
     genList_Phong: function (dt) {
-        var html = '', iDaGS = 0, iBatThuong = 0, iVP = 0;
-        dt.forEach(function (e) {
-            var cls = '', nhan = '';
-            if (e.SOBIENBAN > 0) {
-                iDaGS++;
-                if (e.BINHTHUONG == 1 && !(e.SOVIPHAM > 0)) { cls = 'gs-binhthuong'; nhan = '<span class="gs-nhan luc">' + GSThi.esc(e.TINHTRANGPHONG) + '</span>'; }
-                else { cls = 'gs-batthuong'; iBatThuong++; nhan = '<span class="gs-nhan do">' + GSThi.esc(e.TINHTRANGPHONG) + '</span>'; }
-            }
-            else nhan = '<span class="gs-nhan xam">Chưa giám sát</span>';
-            if (e.SOVIPHAM > 0) { iVP += e.SOVIPHAM; nhan += '<span class="gs-nhan cam">' + e.SOVIPHAM + ' vi phạm CBCT</span>'; }
-            if (e.SOSVKHAOSAT > 0) nhan += '<span class="gs-nhan xam">KS ' + e.SOSVDATRALOI + '/' + e.SOSVKHAOSAT + '</span>';
-            html += '<div class="gs-the ' + cls + '" tabindex="0" role="button" data-id="' + GSThi.esc(e.ID) + '">'
-                + '<h4>' + GSThi.esc(e.TENPHONGHOC || e.MAPHONGHOC || '(Chưa xếp phòng)') + (e.TENTOANHA ? ' <small class="text-muted">· ' + GSThi.esc(e.TENTOANHA) + '</small>' : '') + '</h4>'
-                + '<div class="gs-dong"><i class="fa fa-clock-o"></i> ' + GSThi.esc(e.NGAYTHI) + ' · ' + GSThi.esc(e.TENCATHI || '') + ' (' + GSThi.esc(e.THOIGIAN) + ')</div>'
-                + '<div class="gs-dong"><i class="fa fa-book"></i> ' + GSThi.esc(e.TENHOCPHAN || '') + (e.MAHOCPHAN ? ' (' + GSThi.esc(e.MAHOCPHAN) + ')' : '') + '</div>'
-                + '<div class="gs-dong"><i class="fa fa-user"></i> ' + (e.CANBOCOITHI ? GSThi.esc(e.CANBOCOITHI) : '<span class="text-danger">Chưa có CBCT</span>') + '</div>'
-                + '<div class="gs-dong"><i class="fa fa-users"></i> ' + (e.SOSV || 0) + ' sinh viên</div>'
-                + nhan + '</div>';
-        });
-        $("#zoneGS_DSPhong").html(html || '<div class="gs-trong">Không có phòng thi phù hợp.</div>');
+        var me = this;
+        var dem = { chua: 0, ok: 0, bad: 0 }, iVP = 0;
+        dt.forEach(function (e) { dem[me.trangThai(e)]++; iVP += e.SOVIPHAM || 0; });
+        var iDaGS = dem.ok + dem.bad;
         $("#lblGS_TongPhong").text(dt.length);
         $("#lblGS_DaGiamSat").text(iDaGS);
-        $("#lblGS_BatThuong").text(iBatThuong);
+        $("#lblGS_PhanTram").text(dt.length ? '/ ' + dt.length : '');
+        $("#barGS_DaGiamSat").css("width", (dt.length ? Math.round(100 * iDaGS / dt.length) : 0) + '%');
+        $("#lblGS_BatThuong").text(dem.bad);
         $("#lblGS_ViPham").text(iVP);
+        $("#tabGS_TatCa").text(dt.length); $("#tabGS_Chua").text(dem.chua); $("#tabGS_OK").text(dem.ok); $("#tabGS_Bad").text(dem.bad);
+
+        var ds = dt.filter(function (e) { return !me.strLoc || me.trangThai(e) === me.strLoc; });
+        if (!dt.length) { $("#zoneGS_DSPhong").html(GSThi.trong('fa-calendar-o', 'Không có phòng thi', 'Thử chọn ngày khác hoặc bỏ bớt điều kiện lọc.')); return; }
+        if (!ds.length) { $("#zoneGS_DSPhong").html(GSThi.trong('fa-filter', 'Không có phòng nào ở trạng thái này', '')); return; }
+
+        // Nhom theo ngay + ca
+        var nhom = [], map = {};
+        ds.forEach(function (e) {
+            var k = (e.NGAYTHI || '') + '|' + (e.TENCATHI || '') + '|' + (e.THOIGIAN || '');
+            if (!map[k]) { map[k] = { ngay: e.NGAYTHI, ca: e.TENCATHI, gio: e.THOIGIAN, ds: [] }; nhom.push(map[k]); }
+            map[k].ds.push(e);
+        });
+        var nhieuNgay = nhom.some(function (g) { return g.ngay !== nhom[0].ngay; });
+        var html = '';
+        nhom.forEach(function (g) {
+            var xong = g.ds.filter(function (e) { return me.trangThai(e) !== 'chua'; }).length;
+            html += '<div class="gs-nhom"><div class="gs-nhom-dau">'
+                + '<span class="gs-ca">' + (nhieuNgay ? GSThi.esc(g.ngay) + ' · ' : '') + GSThi.esc(g.ca || 'Ca thi') + '</span>'
+                + (g.gio ? '<span class="gs-gio"><i class="fa fa-clock-o"></i> ' + GSThi.esc(g.gio) + '</span>' : '')
+                + '<span class="gs-dem">' + g.ds.length + ' phòng · đã giám sát ' + xong + '</span><hr /></div>'
+                + '<div class="gs-luoi">' + g.ds.map(function (e) { return me.genThe(e); }).join('') + '</div></div>';
+        });
+        $("#zoneGS_DSPhong").html(html);
+    },
+
+    genThe: function (e) {
+        var tt = this.trangThai(e);
+        var nhan = tt === 'chua' ? '<span class="gs-nhan n-xam">Chưa giám sát</span>'
+            : '<span class="gs-nhan ' + (tt === 'ok' ? 'n-luc' : 'n-do') + '">' + GSThi.esc(e.TINHTRANGPHONG || (tt === 'ok' ? 'Bình thường' : 'Bất thường')) + '</span>';
+        var phu = [];
+        if (e.SOVIPHAM > 0) phu.push('<span class="gs-nhan n-cam">' + e.SOVIPHAM + ' vi phạm CBCT</span>');
+        if (e.SOSVKHAOSAT > 0) phu.push('<span class="gs-nhan n-chinh">Khảo sát ' + (e.SOSVDATRALOI || 0) + '/' + e.SOSVKHAOSAT + '</span>');
+        var arrCB = (e.CANBOCOITHI || '').split(',').map(function (s) { return $.trim(s); }).filter(Boolean);
+        var cbct = arrCB.length ? arrCB.map(function (s) {
+            return '<div class="gs-nguoi"><span class="gs-avatar">' + GSThi.esc(GSThi.vietTat(s)) + '</span><span>' + GSThi.esc(s) + '</span></div>';
+        }).join('') : '<div class="gs-nguoi" style="color:#c62828"><span class="gs-avatar" style="background:#fdecec;color:#c62828">!</span><span>Chưa phân cán bộ coi thi</span></div>';
+        return '<div class="gs-the tt-' + (tt === 'ok' ? 'binhthuong' : tt === 'bad' ? 'batthuong' : 'chua') + '" tabindex="0" role="button" data-id="' + GSThi.esc(e.ID) + '" aria-label="Phòng ' + GSThi.esc(e.TENPHONGHOC || '') + '">'
+            + '<div class="gs-the-dau"><div><div class="gs-phong">' + GSThi.esc(e.TENPHONGHOC || e.MAPHONGHOC || '(Chưa xếp phòng)') + '</div>'
+            + (e.TENTOANHA ? '<div class="gs-toanha"><i class="fa fa-building-o"></i> ' + GSThi.esc(e.TENTOANHA) + '</div>' : '') + '</div>' + nhan + '</div>'
+            + '<div class="gs-hocphan">' + GSThi.esc(e.TENHOCPHAN || '') + (e.MAHOCPHAN ? ' <span class="gs-ma">· ' + GSThi.esc(e.MAHOCPHAN) + '</span>' : '') + '</div>'
+            + '<div class="gs-cbct">' + cbct + '</div>'
+            + (phu.length ? '<div class="gs-nhan-hang">' + phu.join('') + '</div>' : '')
+            + '<div class="gs-the-cuoi"><span class="gs-sv"><i class="fa fa-users"></i> ' + (e.SOSV || 0) + ' sinh viên</span>'
+            + '<span class="gs-hanhdong">' + (tt === 'chua' ? 'Ghi biên bản' : 'Xem biên bản') + ' <i class="fa fa-arrow-right"></i></span></div></div>';
+    },
+
+    /*------------------------------------------
+    --Discription: Tinh trang phong (o chon)
+    -------------------------------------------*/
+    genTinhTrang: function () {
+        var html = this.dtTinhTrang.map(function (e) {
+            return '<label class="' + (e.HESO1 == 1 ? 'ok' : 'bad') + '"><input type="radio" name="gsTinhTrang" value="' + GSThi.esc(e.ID) + '" /> ' + GSThi.esc(e.TEN) + '</label>';
+        }).join('');
+        $("#zoneGSPhong_TinhTrang").html(html || '<div class="gs-trong-nho">Chưa khai báo danh mục THI.GIAMSAT.TINHTRANGPHONG.</div>');
+    },
+
+    getTinhTrang: function () { return $("#zoneGSPhong_TinhTrang input:checked").val() || ''; },
+
+    setTinhTrang: function (strId) {
+        $("#zoneGSPhong_TinhTrang input").each(function () { this.checked = this.value === strId; });
+        this.danhDauTinhTrang();
+    },
+
+    danhDauTinhTrang: function () {
+        $("#zoneGSPhong_TinhTrang label").each(function () { $(this).toggleClass("on", $(this).find("input")[0].checked); });
     },
 
     /*------------------------------------------
@@ -108,8 +186,9 @@ GSPhongThi.prototype = {
         var me = this;
         me.strPhong_Id = strId;
         me.rewrite();
-        $("#zoneGSPhong_ThongTin").html('<i class="fa fa-spinner fa-spin"></i> Đang tải...');
+        $("#zoneGSPhong_ThongTin").html('<div class="gs-trong-nho"><i class="fa fa-spinner fa-spin"></i> Đang tải…</div>');
         $("#zoneGSPhong_BienBan").html('');
+        $("#lblGSPhong_Phu").text('');
         $("#modalGSPhong").modal("show");
         me.getDetail_Phong();
     },
@@ -119,12 +198,17 @@ GSPhongThi.prototype = {
         GSThi.goi('LayTTPhongThi', { 'strThi_DanhSachThi_Id': me.strPhong_Id }, function (ds) {
             var tt = (ds.rsThongTin || [])[0] || {};
             me.dtCBCT = ds.rsCanBoCoiThi || [];
+            var o = function (k, v) { return '<div><div class="k">' + k + '</div><div class="v">' + (v || '<span class="gs-mo">—</span>') + '</div></div>'; };
             $("#lblGSPhong_TieuDe").text('Phòng ' + (tt.TENPHONGHOC || tt.MAPHONGHOC || ''));
+            $("#lblGSPhong_Phu").text((tt.NGAYTHI || '') + ' · ' + (tt.TENCATHI || '') + (tt.THOIGIAN ? ' (' + tt.THOIGIAN + ')' : ''));
             $("#zoneGSPhong_ThongTin").html(
-                '<div><b>' + GSThi.esc(tt.TENHOCPHAN || '') + '</b> ' + (tt.MAHOCPHAN ? '(' + GSThi.esc(tt.MAHOCPHAN) + ')' : '') + '</div>'
-                + '<div><i class="fa fa-clock-o"></i> ' + GSThi.esc(tt.NGAYTHI) + ' · ' + GSThi.esc(tt.TENCATHI || '') + ' (' + GSThi.esc(tt.THOIGIAN) + ') · ' + GSThi.esc(tt.TENDOTTHI || '') + '</div>'
-                + '<div><i class="fa fa-map-marker"></i> ' + GSThi.esc(tt.TENPHONGHOC || '') + (tt.TENTOANHA ? ' – ' + GSThi.esc(tt.TENTOANHA) : '') + ' · ' + (tt.SOSV || 0) + ' SV · Mã DS: ' + GSThi.esc(tt.MADANHSACHTHI || '') + '</div>'
-                + '<div><i class="fa fa-user"></i> CBCT: ' + (me.dtCBCT.length ? me.dtCBCT.map(function (c) { return GSThi.esc(c.HOTEN) + (c.TAIKHOAN ? ' <span class="text-muted">(' + GSThi.esc(c.TAIKHOAN) + ')</span>' : ''); }).join(', ') : '<span class="text-danger">Chưa có</span>') + '</div>');
+                o('Học phần', GSThi.esc(tt.TENHOCPHAN || '') + (tt.MAHOCPHAN ? ' <span class="gs-mo">(' + GSThi.esc(tt.MAHOCPHAN) + ')</span>' : ''))
+                + o('Đợt thi', GSThi.esc(tt.TENDOTTHI || ''))
+                + o('Phòng / tòa nhà', GSThi.esc(tt.TENPHONGHOC || '') + (tt.TENTOANHA ? ' – ' + GSThi.esc(tt.TENTOANHA) : ''))
+                + o('Số sinh viên · Mã DS', (tt.SOSV || 0) + ' SV' + (tt.MADANHSACHTHI ? ' · ' + GSThi.esc(tt.MADANHSACHTHI) : ''))
+                + '<div style="grid-column:1/-1"><div class="k">Cán bộ coi thi</div><div class="v">'
+                + (me.dtCBCT.length ? me.dtCBCT.map(function (c) { return GSThi.esc(c.HOTEN) + (c.TAIKHOAN ? ' <span class="gs-mo" style="font-weight:400">(' + GSThi.esc(c.TAIKHOAN) + ')</span>' : ''); }).join(', ') : '<span class="text-danger">Chưa phân</span>')
+                + '</div></div>');
             me.genList_BienBan(ds.rsBienBan || [], ds.rsViPham || []);
         });
     },
@@ -136,27 +220,28 @@ GSPhongThi.prototype = {
         dtBB.forEach(function (b) {
             var vps = dtVP.filter(function (v) { return v.THI_GIAMSAT_BIENBAN_ID == b.ID; });
             var laCuaToi = b.CANBOGIAMSAT_ID == edu.system.userId;
-            html += '<div class="gs-bb"><div class="gs-bb-dau"><div>'
-                + '<span class="gs-nhan ' + (b.BINHTHUONG == 1 ? 'luc' : 'do') + '" style="margin-top:0">' + GSThi.esc(b.TINHTRANGPHONG_TEN) + '</span> '
-                + '<span class="text-muted">' + GSThi.esc(me.hienThiGio(b.THOIDIEMGIAMSAT)) + ' · ' + GSThi.esc(b.CANBOGIAMSAT_TEN || b.CANBOGIAMSAT_TAIKHOAN || '') + '</span></div>'
-                + (laCuaToi ? '<div><a class="btn btn-default btn-xs btnSuaBB" data-id="' + b.ID + '"><i class="fa fa-pencil"></i> Sửa</a> '
-                    + '<a class="btn btn-default btn-xs btnXoaBB" data-id="' + b.ID + '"><i class="fa fa-trash"></i> Xóa</a></div>' : '')
+            html += '<div class="gs-bb"><div class="gs-bb-dau"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
+                + '<span class="gs-nhan ' + (b.BINHTHUONG == 1 ? 'n-luc' : 'n-do') + '">' + GSThi.esc(b.TINHTRANGPHONG_TEN) + '</span>'
+                + '<span class="gs-bb-meta"><i class="fa fa-clock-o"></i> ' + GSThi.esc(me.hienThiGio(b.THOIDIEMGIAMSAT)) + ' · <i class="fa fa-user-o"></i> ' + GSThi.esc(b.CANBOGIAMSAT_TEN || b.CANBOGIAMSAT_TAIKHOAN || '') + '</span></div>'
+                + (laCuaToi ? '<div style="display:flex;gap:6px"><button type="button" class="gs-nut gs-nut-phu gs-nut-nho btnSuaBB" data-id="' + b.ID + '"><i class="fa fa-pencil"></i> Sửa</button>'
+                    + '<button type="button" class="gs-nut gs-nut-xoa gs-nut-nho btnXoaBB" data-id="' + b.ID + '"><i class="fa fa-trash-o"></i> Xóa</button></div>' : '')
                 + '</div>'
-                + (b.SOSVCOMAT != null ? '<div>Số SV có mặt: <b>' + b.SOSVCOMAT + '</b></div>' : '')
-                + (b.GHICHU ? '<div>Ghi chú: ' + GSThi.esc(b.GHICHU) + '</div>' : '')
+                + ((b.SOSVCOMAT != null || b.GHICHU) ? '<div style="margin-top:8px;color:#374151">'
+                    + (b.SOSVCOMAT != null ? 'Có mặt: <b>' + b.SOSVCOMAT + '</b> SV' : '') + (b.SOSVCOMAT != null && b.GHICHU ? ' · ' : '')
+                    + (b.GHICHU ? GSThi.esc(b.GHICHU) : '') + '</div>' : '')
                 + (vps.length ? '<ul>' + vps.map(function (v) {
-                    return '<li><b>' + GSThi.esc(v.CANBOCOITHI_TEN) + '</b>: ' + GSThi.esc(v.LOAIVIPHAM_TEN) + (v.MOTA ? ' – ' + GSThi.esc(v.MOTA) : '')
-                        + (laCuaToi ? ' <a class="btnXoaVP text-danger" role="button" data-id="' + v.ID + '" title="Xóa vi phạm"><i class="fa fa-times"></i></a>' : '') + '</li>';
+                    return '<li><i class="fa fa-exclamation-circle"></i><span style="flex:1"><b>' + GSThi.esc(v.CANBOCOITHI_TEN) + '</b> — ' + GSThi.esc(v.LOAIVIPHAM_TEN) + (v.MOTA ? ': ' + GSThi.esc(v.MOTA) : '') + '</span>'
+                        + (laCuaToi ? '<a class="btnXoaVP" role="button" style="color:#c62828;cursor:pointer" data-id="' + v.ID + '" title="Xóa vi phạm"><i class="fa fa-times"></i></a>' : '') + '</li>';
                 }).join('') + '</ul>' : '')
                 + '</div>';
         });
-        $("#zoneGSPhong_BienBan").html(html || '<div class="text-muted">Chưa có biên bản nào.</div>');
+        $("#zoneGSPhong_BienBan").html(html || '<div class="gs-trong-nho"><i class="fa fa-file-text-o"></i> Chưa có biên bản nào cho phòng này.</div>');
     },
 
     hienThiGio: function (s) {
         // yyyymmddhh24miss -> dd/mm/yyyy hh:mi
         if (!s || s.length < 12) return s || '';
-        return s.substr(6, 2) + '/' + s.substr(4, 2) + '/' + s.substr(0, 4) + ' ' + s.substr(8, 2) + ':' + s.substr(10, 2);
+        return s.substr(8, 2) + ':' + s.substr(10, 2) + ' ' + s.substr(6, 2) + '/' + s.substr(4, 2) + '/' + s.substr(0, 4);
     },
 
     themDongViPham: function () {
@@ -168,12 +253,12 @@ GSPhongThi.prototype = {
             + '<select class="form-control gs-vp-cb" aria-label="Cán bộ coi thi">' + optCB + '</select>'
             + '<select class="form-control gs-vp-loai" aria-label="Loại vi phạm">' + optVP + '</select>'
             + '<input class="form-control gs-vp-mota" placeholder="Mô tả (không bắt buộc)" aria-label="Mô tả" />'
-            + '<button type="button" class="btn btn-default btnXoaDongVP" title="Bỏ dòng"><i class="fa fa-times"></i></button></div>');
+            + '<button type="button" class="gs-nut gs-nut-xoa btnXoaDongVP" title="Bỏ dòng" aria-label="Bỏ dòng"><i class="fa fa-times"></i></button></div>');
     },
 
     rewrite: function () {
         this.strBienBan_Id = '';
-        $("#dropGSPhong_TinhTrang").val('');
+        this.setTinhTrang('');
         $("#txtGSPhong_SoSV").val('');
         $("#txtGSPhong_GhiChu").val('');
         $("#zoneGSPhong_ViPham").html('');
@@ -186,14 +271,14 @@ GSPhongThi.prototype = {
         var b = (this.dtBienBan || []).find(function (x) { return x.ID == strId; });
         if (!b) return;
         this.strBienBan_Id = strId;
-        $("#dropGSPhong_TinhTrang").val(b.TINHTRANGPHONG_ID);
+        this.setTinhTrang(b.TINHTRANGPHONG_ID);
         $("#txtGSPhong_SoSV").val(b.SOSVCOMAT == null ? '' : b.SOSVCOMAT);
         $("#txtGSPhong_GhiChu").val(b.GHICHU || '');
         $("#zoneGSPhong_ViPham").html('');
         $("#lblGSPhong_FormTieuDe").text('Sửa biên bản (có thể thêm vi phạm)');
         $("#lblGSPhong_NutLuu").text('Cập nhật');
         $("#btnGSPhong_Huy").show();
-        document.getElementById("lblGSPhong_FormTieuDe").scrollIntoView({ behavior: 'smooth' });
+        document.getElementById("lblGSPhong_FormTieuDe").scrollIntoView({ behavior: 'smooth', block: 'center' });
     },
 
     /*------------------------------------------
@@ -201,7 +286,7 @@ GSPhongThi.prototype = {
     -------------------------------------------*/
     save_BienBan: function () {
         var me = this;
-        var strTT = $("#dropGSPhong_TinhTrang").val();
+        var strTT = me.getTinhTrang();
         var strSoSV = $.trim($("#txtGSPhong_SoSV").val());
         if (!strTT) { edu.system.alert("Vui lòng chọn tình trạng phòng thi."); return; }
         if (strSoSV && !/^\d+$/.test(strSoSV)) { edu.system.alert("Số SV có mặt phải là số."); return; }

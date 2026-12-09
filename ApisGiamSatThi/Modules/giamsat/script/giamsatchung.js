@@ -5,6 +5,14 @@
 ----------------------------------------------*/
 var GSThi = GSThi || {};
 
+// Nap CSS dung chung (the <link> trong fragment khong duoc framework them tien to thu muc ung dung)
+(function () {
+    var v = '1.0.1.3';
+    if (document.getElementById('gsThiCss_' + v.replace(/\./g, ''))) return;
+    $('link[id^="gsThiCss_"]').remove();
+    $('<link rel="stylesheet" id="gsThiCss_' + v.replace(/\./g, '') + '" href="ApisGiamSatThi/modules/giamsat/css/giamsat.css?v=' + v + '" />').appendTo('head');
+})();
+
 GSThi.A = {
     LayDSDotThi: 'TP_GiamSatThi_MH/DSA4BRIFLjUVKSgP',
     LayDSCaThi: 'TP_GiamSatThi_MH/DSA4BRICIBUpKAPP',
@@ -28,6 +36,17 @@ GSThi.A = {
 /*------------------------------------------
 --Discription: Goi API (_MH All Post). cb(data.Data, data); cbErr(message) neu co
 -------------------------------------------*/
+// API nhieu ref cursor tra key dang rsXxxOUTRefCur -> them key rsXxx
+GSThi.chuanHoa = function (d) {
+    if (d && typeof d === 'object' && !Array.isArray(d)) {
+        Object.keys(d).forEach(function (k) {
+            var m = k.match(/^(.*?)(OUT)?RefCur$/i);
+            if (m && m[1] && d[m[1]] === undefined) d[m[1]] = d[k];
+        });
+    }
+    return d;
+};
+
 GSThi.goi = function (strFunc, objData, cb, cbErr) {
     var obj = $.extend({
         'action': GSThi.A[strFunc],
@@ -38,7 +57,7 @@ GSThi.goi = function (strFunc, objData, cb, cbErr) {
     edu.system.makeRequest({
         success: function (data) {
             if (data.Success) {
-                if (typeof cb === "function") cb(data.Data, data);
+                if (typeof cb === "function") cb(GSThi.chuanHoa(data.Data), data);
             }
             else if (typeof cbErr === "function") {
                 cbErr(data.Message);
@@ -85,6 +104,22 @@ GSThi.esc = function (s) {
 GSThi.homNay = function () {
     var d = new Date();
     return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear();
+};
+
+GSThi.ngayLech = function (n) {
+    var d = new Date(); d.setDate(d.getDate() + (n || 0));
+    return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear();
+};
+
+// Chu cai dau ten (avatar): "Nguyen Thi Thom" -> "TT"
+GSThi.vietTat = function (s) {
+    var a = $.trim(s || '').split(/\s+/);
+    if (!a[0]) return '?';
+    return ((a.length > 1 ? a[a.length - 2].charAt(0) : '') + a[a.length - 1].charAt(0)).toUpperCase();
+};
+
+GSThi.trong = function (strIcon, strTieuDe, strMoTa) {
+    return '<div class="gs-trong"><i class="fa ' + strIcon + '"></i><b>' + GSThi.esc(strTieuDe) + '</b>' + GSThi.esc(strMoTa || '') + '</div>';
 };
 
 GSThi.ngayHopLe = function (s) {

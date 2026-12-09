@@ -41,10 +41,10 @@ GSThongKe.prototype = {
     genTinhTrang: function (dt) {
         var max = Math.max.apply(null, dt.map(function (e) { return e.SOLUONG; }).concat([1]));
         var html = dt.map(function (e) {
-            return '<tr><td>' + GSThi.esc(e.TEN) + '</td><td class="td-center">' + e.SOLUONG + '</td>'
-                + '<td class="gs-khongxuat"><div class="gs-thanh ' + (e.BINHTHUONG == 1 ? 'luc' : 'do') + '" style="width:' + Math.round(100 * e.SOLUONG / max) + '%"></div></td></tr>';
+            return '<tr><td>' + GSThi.esc(e.TEN) + '</td><td class="so">' + e.SOLUONG + '</td>'
+                + '<td class="gs-khongxuat"><div class="gs-thanh-ngang ' + (e.BINHTHUONG == 1 ? 'luc' : 'do') + '" style="width:' + Math.round(100 * e.SOLUONG / max) + '%"></div></td></tr>';
         }).join('');
-        $("#tblTK_TinhTrang tbody").html(html || '<tr><td colspan="3" class="text-center text-muted">Chưa có biên bản.</td></tr>');
+        $("#tblTK_TinhTrang tbody").html(html || '<tr><td colspan="3"><div class="gs-trong-nho">Chưa có biên bản.</div></td></tr>');
     },
 
     genCauHoi: function (dt) {
@@ -52,27 +52,27 @@ GSThongKe.prototype = {
             var co = '', khong = '';
             if (e.LOAICAUHOI == 1) {
                 var tong = (e.SOCO || 0) + (e.SOKHONG || 0);
-                var pt = function (x) { return tong ? ' <span class="text-muted">(' + Math.round(100 * x / tong) + '%)</span>' : ''; };
+                var pt = function (x) { return tong ? ' <span class="gs-mo">(' + Math.round(100 * x / tong) + '%)</span>' : ''; };
                 co = (e.SOCO || 0) + pt(e.SOCO || 0);
                 khong = (e.SOKHONG || 0) + pt(e.SOKHONG || 0);
-                if (e.BATTHUONGKHICO == 1 && e.SOCO > 0) co = '<b class="text-danger">' + co + '</b>';
+                if (e.BATTHUONGKHICO == 1 && e.SOCO > 0) co = '<b style="color:#c62828">' + co + '</b>';
             }
-            return '<tr><td>' + GSThi.esc(e.TEN) + '</td><td class="td-center">' + (e.SOTRALOI || 0) + '</td>'
-                + '<td class="td-center">' + co + '</td><td class="td-center">' + khong + '</td>'
-                + '<td class="td-center">' + (e.LOAICAUHOI == 2 && e.DIEMTB != null ? e.DIEMTB + '/5' : '') + '</td>'
-                + '<td class="td-center">' + (e.LOAICAUHOI == 3 ? (e.SOYKIEN || 0) : '') + '</td></tr>';
+            return '<tr><td>' + GSThi.esc(e.TEN) + '</td><td class="so">' + (e.SOTRALOI || 0) + '</td>'
+                + '<td class="so">' + co + '</td><td class="so">' + khong + '</td>'
+                + '<td class="so">' + (e.LOAICAUHOI == 2 && e.DIEMTB != null ? e.DIEMTB + '/5' : '') + '</td>'
+                + '<td class="so">' + (e.LOAICAUHOI == 3 ? (e.SOYKIEN || 0) : '') + '</td></tr>';
         }).join('');
-        $("#tblTK_CauHoi tbody").html(html || '<tr><td colspan="6" class="text-center text-muted">Chưa có câu hỏi.</td></tr>');
+        $("#tblTK_CauHoi tbody").html(html || '<tr><td colspan="6"><div class="gs-trong-nho">Chưa có câu hỏi.</div></td></tr>');
     },
 
     genViPham: function (dt) {
         var tong = 0;
         var html = dt.map(function (e, i) {
             tong += e.SOLAN || 0;
-            return '<tr><td class="td-center">' + (i + 1) + '</td><td>' + GSThi.esc(e.CANBOCOITHI_TEN) + '</td><td>' + GSThi.esc(e.TAIKHOAN) + '</td>'
-                + '<td>' + GSThi.esc(e.LOAIVIPHAM_TEN) + '</td><td class="td-center">' + e.SOLAN + '</td><td>' + GSThi.esc(e.NOIVIPHAM) + '</td></tr>';
+            return '<tr><td class="so">' + (i + 1) + '</td><td>' + GSThi.esc(e.CANBOCOITHI_TEN) + '</td><td>' + GSThi.esc(e.TAIKHOAN) + '</td>'
+                + '<td>' + GSThi.esc(e.LOAIVIPHAM_TEN) + '</td><td class="so"><span class="gs-nhan n-cam">' + e.SOLAN + '</span></td><td>' + GSThi.esc(e.NOIVIPHAM) + '</td></tr>';
         }).join('');
-        $("#tblTK_ViPham tbody").html(html || '<tr><td colspan="6" class="text-center text-muted">Không có vi phạm.</td></tr>');
+        $("#tblTK_ViPham tbody").html(html || '<tr><td colspan="6"><div class="gs-trong-nho"><i class="fa fa-check"></i> Không có vi phạm.</div></td></tr>');
         $("#lblTK_ViPham").text(tong);
     },
 
@@ -82,20 +82,21 @@ GSThongKe.prototype = {
             if (e.SOBATTHUONG > 0 || e.SOVIPHAM > 0) iBT++;
             iChon += e.SOSVKHAOSAT || 0; iTL += e.SOSVDATRALOI || 0;
             if (e.CANHBAO == 1) iCB++;
-            return '<tr' + (e.CANHBAO == 1 ? ' class="gs-canhbao"' : '') + '><td class="td-center">' + (i + 1) + '</td>'
+            return '<tr' + (e.CANHBAO == 1 ? ' class="gs-canhbao"' : '') + '><td class="so">' + (i + 1) + '</td>'
                 + '<td>' + GSThi.esc(e.NGAYTHI) + '</td><td>' + GSThi.esc(e.TENCATHI || '') + '</td><td>' + GSThi.esc(e.TENPHONGHOC || '') + '</td>'
                 + '<td>' + GSThi.esc(e.TENHOCPHAN || '') + '</td><td>' + GSThi.esc(e.CANBOCOITHI || '') + '</td>'
-                + '<td class="td-center">' + (e.SOBIENBAN || 0) + '</td>'
-                + '<td>' + (e.SOBATTHUONG > 0 ? '<span class="text-danger">' + GSThi.esc(e.TINHTRANGPHONG) + '</span>' : GSThi.esc(e.TINHTRANGPHONG || '')) + '</td>'
+                + '<td class="so">' + (e.SOBIENBAN || 0) + '</td>'
+                + '<td>' + (e.SOBATTHUONG > 0 ? '<span class="gs-nhan n-do">' + GSThi.esc(e.TINHTRANGPHONG) + '</span>' : GSThi.esc(e.TINHTRANGPHONG || '')) + '</td>'
                 + '<td>' + GSThi.esc(e.VIPHAMCBCT || '') + '</td>'
-                + '<td class="td-center">' + (e.SOSVKHAOSAT || 0) + '</td><td class="td-center">' + (e.SOSVDATRALOI || 0) + '</td>'
-                + '<td class="td-center">' + (e.SOSVBAOBATTHUONG > 0 ? '<b class="text-danger">' + e.SOSVBAOBATTHUONG + '</b>' : (e.SOSVBAOBATTHUONG || 0)) + '</td>'
-                + '<td class="td-center">' + (e.DIEMTBDANHGIA != null ? e.DIEMTBDANHGIA : '') + '</td></tr>';
+                + '<td class="so">' + (e.SOSVKHAOSAT || 0) + '</td><td class="so">' + (e.SOSVDATRALOI || 0) + '</td>'
+                + '<td class="so">' + (e.SOSVBAOBATTHUONG > 0 ? '<span class="gs-nhan n-do">' + e.SOSVBAOBATTHUONG + '</span>' : (e.SOSVBAOBATTHUONG || 0)) + '</td>'
+                + '<td class="so">' + (e.DIEMTBDANHGIA != null ? e.DIEMTBDANHGIA : '') + '</td></tr>';
         }).join('');
-        $("#tblTK_Phong tbody").html(html || '<tr><td colspan="13" class="text-center text-muted">Chưa có dữ liệu giám sát.</td></tr>');
+        $("#tblTK_Phong tbody").html(html || '<tr><td colspan="13"><div class="gs-trong" style="border:0"><i class="fa fa-bar-chart"></i><b>Chưa có dữ liệu giám sát</b>Chọn đợt thi hoặc khoảng ngày rồi bấm Thống kê.</div></td></tr>');
         $("#lblTK_Phong").text(dt.length);
         $("#lblTK_BatThuong").text(iBT);
         $("#lblTK_KhaoSat").text(iTL + '/' + iChon);
+        $("#barTK_KhaoSat").css("width", (iChon ? Math.round(100 * iTL / iChon) : 0) + '%');
         $("#lblTK_CanhBao").text(iCB);
     }
 };

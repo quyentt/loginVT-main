@@ -1,92 +1,91 @@
-<style>
-    #gsThongKe#gsThongKe { --gs-vien: #e3e6ea; --gs-xam: #5f6368; }
-    #gsThongKe .gs-loc { background: #fff; border: 1px solid var(--gs-vien); border-radius: 12px; padding: 14px 16px 6px; margin-bottom: 14px; }
-    #gsThongKe .gs-loc label { font-size: 13px; color: var(--gs-xam); font-weight: 600; margin-bottom: 4px; display: block; }
-    #gsThongKe .gs-loc .form-control { min-height: 40px; }
-    #gsThongKe .gs-kpi { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    #gsThongKe .gs-kpi > div { background: #fff; border: 1px solid var(--gs-vien); border-radius: 12px; padding: 12px 14px; }
-    #gsThongKe .gs-kpi b { display: block; font-size: 24px; line-height: 1.2; }
-    #gsThongKe .gs-kpi span { font-size: 13px; color: var(--gs-xam); }
-    #gsThongKe .gs-hai { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
-    #gsThongKe .gs-hop { background: #fff; border: 1px solid var(--gs-vien); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
-    #gsThongKe .gs-hop h3 { font-size: 15px; font-weight: 700; margin: 0 0 10px; }
-    #gsThongKe table th { background: #f8f9fb; font-size: 13px; white-space: nowrap; }
-    #gsThongKe table td { font-size: 13.5px; vertical-align: middle; }
-    #gsThongKe .gs-thanh { height: 10px; border-radius: 6px; background: #1d6fd6; min-width: 2px; }
-    #gsThongKe .gs-thanh.do { background: #d93025; }
-    #gsThongKe .gs-thanh.luc { background: #188038; }
-    #gsThongKe tr.gs-canhbao td { background: #fff4e5 !important; }
-    #gsThongKe .gs-ghichu { font-size: 12.5px; color: var(--gs-xam); }
-    @media (max-width: 900px) { #gsThongKe .gs-hai { grid-template-columns: 1fr; } }
-</style>
-<section class="content" id="gsThongKe">
-    <div class="gs-loc">
-        <div class="row">
-            <div class="col-md-4 col-sm-6 mb-2">
+<section class="content gs-trang" id="gsThongKe">
+    <div class="gs-dau">
+        <div>
+            <h2>Thống kê giám sát thi</h2>
+            <p>Tổng hợp biên bản giám sát, vi phạm của cán bộ coi thi và kết quả khảo sát sinh viên theo đợt / khoảng ngày.</p>
+        </div>
+        <div class="gs-dau-phai">
+            <button id="btnTK_Excel" type="button" class="gs-nut gs-nut-phu"><i class="fa fa-file-excel-o"></i> Xuất Excel</button>
+        </div>
+    </div>
+
+    <div class="gs-hop">
+        <div class="gs-loc" style="--gs-cot:5">
+            <div class="gs-o gs-o-rong" style="grid-column:span 2">
                 <label for="dropTK_DotThi">Đợt thi</label>
                 <select id="dropTK_DotThi" class="form-control"></select>
             </div>
-            <div class="col-md-2 col-sm-6 mb-2">
+            <div class="gs-o">
                 <label for="txtTK_TuNgay">Từ ngày</label>
-                <input id="txtTK_TuNgay" class="form-control input-datepicker" placeholder="dd/mm/yyyy" />
+                <input id="txtTK_TuNgay" class="form-control input-datepicker" placeholder="dd/mm/yyyy" autocomplete="off" />
             </div>
-            <div class="col-md-2 col-sm-6 mb-2">
+            <div class="gs-o">
                 <label for="txtTK_DenNgay">Đến ngày</label>
-                <input id="txtTK_DenNgay" class="form-control input-datepicker" placeholder="dd/mm/yyyy" />
+                <input id="txtTK_DenNgay" class="form-control input-datepicker" placeholder="dd/mm/yyyy" autocomplete="off" />
             </div>
-            <div class="col-md-4 col-sm-6 mb-2 d-flex align-items-end" style="gap:8px">
-                <button id="btnTK_Xem" class="btn btn-primary flex-fill" style="min-height:40px"><i class="fa fa-bar-chart"></i> Thống kê</button>
-                <button id="btnTK_Excel" class="btn btn-default" style="min-height:40px"><i class="fa fa-file-excel-o"></i> Xuất Excel</button>
+            <div class="gs-o">
+                <button id="btnTK_Xem" type="button" class="gs-nut gs-nut-chinh gs-nut-full"><i class="fa fa-bar-chart"></i> Thống kê</button>
             </div>
         </div>
     </div>
 
     <div class="gs-kpi">
-        <div><b id="lblTK_Phong">0</b><span>Phòng có giám sát / khảo sát</span></div>
-        <div><b id="lblTK_BatThuong" style="color:#d93025">0</b><span>Phòng có biên bản bất thường</span></div>
-        <div><b id="lblTK_ViPham" style="color:#e8710a">0</b><span>Lượt vi phạm CBCT</span></div>
-        <div><b id="lblTK_KhaoSat" style="color:#188038">0/0</b><span>SV đã trả lời / được chọn</span></div>
-        <div><b id="lblTK_CanhBao" style="color:#b06000">0</b><span>Phòng cần xem lại</span></div>
+        <div class="gs-kpi-o"><div class="gs-kpi-icon mau-chinh"><i class="fa fa-th-large"></i></div>
+            <div><div class="gs-kpi-so" id="lblTK_Phong">0</div><div class="gs-kpi-ten">Phòng có giám sát / khảo sát</div></div></div>
+        <div class="gs-kpi-o"><div class="gs-kpi-icon mau-do"><i class="fa fa-exclamation-triangle"></i></div>
+            <div><div class="gs-kpi-so" id="lblTK_BatThuong">0</div><div class="gs-kpi-ten">Phòng bất thường</div></div></div>
+        <div class="gs-kpi-o"><div class="gs-kpi-icon mau-cam"><i class="fa fa-user-times"></i></div>
+            <div><div class="gs-kpi-so" id="lblTK_ViPham">0</div><div class="gs-kpi-ten">Lượt vi phạm CBCT</div></div></div>
+        <div class="gs-kpi-o"><div class="gs-kpi-icon mau-luc"><i class="fa fa-check-circle"></i></div>
+            <div style="flex:1"><div class="gs-kpi-so" id="lblTK_KhaoSat">0/0</div><div class="gs-kpi-ten">SV trả lời / được chọn</div>
+                <div class="gs-kpi-thanh"><div id="barTK_KhaoSat" style="width:0;background:#15803d"></div></div></div></div>
+        <div class="gs-kpi-o"><div class="gs-kpi-icon mau-cam"><i class="fa fa-flag"></i></div>
+            <div><div class="gs-kpi-so" id="lblTK_CanhBao">0</div><div class="gs-kpi-ten">Phòng cần xem lại</div></div></div>
     </div>
 
-    <div class="gs-hai">
+    <div class="gs-luoi-2">
         <div class="gs-hop">
-            <h3>Tình trạng phòng thi (theo biên bản)</h3>
-            <table id="tblTK_TinhTrang" class="table table-bordered" data-tieude="Tình trạng phòng thi">
-                <thead><tr><th>Tình trạng</th><th class="td-center">Số biên bản</th><th class="gs-khongxuat" style="width:40%"></th></tr></thead>
-                <tbody></tbody>
-            </table>
+            <div class="gs-hop-dau"><h3><i class="fa fa-clipboard"></i> Tình trạng phòng thi (theo biên bản)</h3></div>
+            <div class="gs-bang-boc">
+                <table id="tblTK_TinhTrang" class="gs-bang" data-tieude="Tình trạng phòng thi">
+                    <thead><tr><th>Tình trạng</th><th class="so" style="width:110px">Số biên bản</th><th class="gs-khongxuat" style="width:42%"></th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
         </div>
         <div class="gs-hop">
-            <h3>Kết quả khảo sát sinh viên</h3>
-            <table id="tblTK_CauHoi" class="table table-bordered" data-tieude="Kết quả khảo sát sinh viên">
-                <thead><tr><th>Câu hỏi</th><th class="td-center">Trả lời</th><th class="td-center">Có</th><th class="td-center">Không</th><th class="td-center">Điểm TB</th><th class="td-center">Ý kiến</th></tr></thead>
+            <div class="gs-hop-dau"><h3><i class="fa fa-comments-o"></i> Kết quả khảo sát sinh viên</h3></div>
+            <div class="gs-bang-boc">
+                <table id="tblTK_CauHoi" class="gs-bang" data-tieude="Kết quả khảo sát sinh viên">
+                    <thead><tr><th>Câu hỏi</th><th class="so">Trả lời</th><th class="so">Có</th><th class="so">Không</th><th class="so">Điểm TB</th><th class="so">Ý kiến</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="gs-hop">
+        <div class="gs-hop-dau"><h3><i class="fa fa-user-times"></i> Cán bộ coi thi vi phạm</h3></div>
+        <div class="gs-bang-boc">
+            <table id="tblTK_ViPham" class="gs-bang" data-tieude="Cán bộ coi thi vi phạm">
+                <thead><tr><th class="so" style="width:50px">#</th><th>Cán bộ coi thi</th><th>Tài khoản</th><th>Loại vi phạm</th><th class="so">Số lần</th><th>Ngày / phòng</th></tr></thead>
                 <tbody></tbody>
             </table>
         </div>
     </div>
 
     <div class="gs-hop">
-        <h3>Cán bộ coi thi vi phạm</h3>
-        <div class="table-responsive">
-            <table id="tblTK_ViPham" class="table table-bordered" data-tieude="Cán bộ coi thi vi phạm">
-                <thead><tr><th class="td-center">Stt</th><th>Cán bộ coi thi</th><th>Tài khoản</th><th>Loại vi phạm</th><th class="td-center">Số lần</th><th>Ngày / phòng</th></tr></thead>
-                <tbody></tbody>
-            </table>
+        <div class="gs-hop-dau">
+            <h3><i class="fa fa-table"></i> Chi tiết theo phòng thi</h3>
+            <span class="gs-ghichu"><span class="o"></span> Cần xem lại: SV báo bất thường nhưng biên bản ghi bình thường hoặc chưa có biên bản</span>
         </div>
-    </div>
-
-    <div class="gs-hop">
-        <h3>Chi tiết theo phòng thi</h3>
-        <div class="gs-ghichu mb-2"><span style="display:inline-block;width:12px;height:12px;background:#fff4e5;border:1px solid #f0c27b;vertical-align:middle"></span>
-            Cần xem lại: sinh viên báo dấu hiệu bất thường nhưng biên bản giám sát ghi bình thường (hoặc chưa có biên bản).</div>
-        <div class="table-responsive">
-            <table id="tblTK_Phong" class="table table-bordered" data-tieude="Chi tiết theo phòng thi">
+        <div class="gs-bang-boc" style="max-height:620px">
+            <table id="tblTK_Phong" class="gs-bang" data-tieude="Chi tiết theo phòng thi">
                 <thead>
                     <tr>
-                        <th class="td-center">Stt</th><th>Ngày</th><th>Ca</th><th>Phòng</th><th>Học phần</th><th>CBCT</th>
-                        <th class="td-center">Biên bản</th><th>Tình trạng</th><th>Vi phạm CBCT</th>
-                        <th class="td-center">SV chọn</th><th class="td-center">Đã trả lời</th><th class="td-center">SV báo bất thường</th><th class="td-center">Điểm TB</th>
+                        <th class="so">#</th><th>Ngày</th><th>Ca</th><th>Phòng</th><th>Học phần</th><th>CBCT</th>
+                        <th class="so">Biên bản</th><th>Tình trạng</th><th>Vi phạm CBCT</th>
+                        <th class="so">SV chọn</th><th class="so">Đã TL</th><th class="so">SV báo BT</th><th class="so">Điểm TB</th>
                     </tr>
                 </thead>
                 <tbody></tbody>
@@ -95,8 +94,8 @@
     </div>
 </section>
 
-<script src="modules/giamsat/script/giamsatchung.js?v=1.0.0.1"></script>
-<script src="modules/giamsat/script/thongkegiamsat.js?v=1.0.0.1"></script>
+<script src="modules/giamsat/script/giamsatchung.js?v=1.0.1.3"></script>
+<script src="modules/giamsat/script/thongkegiamsat.js?v=1.0.1.0"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['GSThongKe'] = new GSThongKe();
