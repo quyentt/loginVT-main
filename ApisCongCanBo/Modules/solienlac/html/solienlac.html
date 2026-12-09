@@ -480,7 +480,7 @@
     </div>
 </div>
 <div class="box-content aps-solenlop aps-student-list aps-admissions pt-0 pl20 pr20 pb-0">
-    <!-- ============ Bộ lọc: hệ, khóa, ngành, lớp, học kỳ, học phần ============ -->
+    <!-- ============ Bộ lọc: hệ, khóa, ngành, lớp, năm học, học kỳ, đợt, học phần ============ -->
     <div class="box box-solid box-shadow box-header aps-filter-sv aps-admissions-lable pd0 mb-15 sll-an-khi-in">
         <div class="box box-solid box-search-ff">
             <div class="tiepnhandauvao-filter-box box-search-main pt-0">
@@ -531,12 +531,34 @@
                         </div>
                     </div>
                     <div class="item item-select">
+                        <div class="label">Năm học</div>
+                        <div class="form-item d-flex form-add-info flex-grow-1">
+                            <div class="input-group no-icon">
+                                <i class="fal fa-angle-down"></i>
+                                <select id="dropSearch_NamHoc" class="form-select select-opt">
+                                    <option value="">Chọn năm học</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item item-select">
                         <div class="label">Học kỳ</div>
                         <div class="form-item d-flex form-add-info flex-grow-1">
                             <div class="input-group no-icon">
                                 <i class="fal fa-angle-down"></i>
-                                <select id="dropSearch_HocKy" class="form-select select-opt">
+                                <select id="dropSearch_KyHoc" class="form-select select-opt">
                                     <option value="">Chọn học kỳ</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item item-select">
+                        <div class="label">Đợt</div>
+                        <div class="form-item d-flex form-add-info flex-grow-1">
+                            <div class="input-group no-icon">
+                                <i class="fal fa-angle-down"></i>
+                                <select id="dropSearch_HocKy" class="form-select select-opt">
+                                    <option value="">Chọn đợt</option>
                                 </select>
                             </div>
                         </div>
@@ -1084,7 +1106,7 @@
         </div>
     </div>
 </div>
-<script src="modules/solienlac/script/solienlac.js?v=1.0.0.10"></script>
+<script src="modules/solienlac/script/solienlac.js?v=1.0.0.11"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['SoLienLac'] = new SoLienLac();
