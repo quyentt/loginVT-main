@@ -688,13 +688,35 @@ LichGiangNhieuPhong.prototype = {
     thamSoTinhTrang: function () {
         return this.laDangLamViec() ? '' : ($("#dropSearch_TinhTrang").val() || '');
     },
-    locTinhTrang: function (arr) {
-        if (!this.laDangLamViec()) return arr;
-        var strId = $("#dropSearch_TinhTrang").val();
-        return arr.filter(function (cb) {
-            var t = cb.TINHTRANGNHANSU_ID;
-            return !t || t === strId;
+    // Sắp xếp danh sách giảng viên theo thứ tự A, B, C chuẩn tiếng Việt: Tên → Họ đệm → Mã số
+    sapXepCanBo: function (arr) {
+        if (!Array.isArray(arr) || arr.length <= 1) return arr || [];
+        var cmp = (typeof Intl !== 'undefined' && Intl.Collator)
+            ? new Intl.Collator('vi', { sensitivity: 'base', numeric: true }).compare
+            : function (a, b) { return a.localeCompare(b, 'vi'); };
+        var layTen = function (cb) {
+            var ten = (cb.TEN || '').trim();
+            if (ten) return ten;
+            var full = ((cb.HODEM || '') + ' ' + (cb.TENGIANGVIEN || '')).trim();
+            var parts = full.split(/\s+/);
+            return parts[parts.length - 1] || '';
+        };
+        return arr.slice().sort(function (a, b) {
+            return cmp(layTen(a), layTen(b))
+                || cmp((a.HODEM || '').trim(), (b.HODEM || '').trim())
+                || cmp((a.MASO || '').trim(), (b.MASO || '').trim());
         });
+    },
+    locTinhTrang: function (arr) {
+        var kq = arr || [];
+        if (this.laDangLamViec()) {
+            var strId = $("#dropSearch_TinhTrang").val();
+            kq = kq.filter(function (cb) {
+                var t = cb.TINHTRANGNHANSU_ID;
+                return !t || t === strId;
+            });
+        }
+        return this.sapXepCanBo(kq);
     },
 
     getList_CanBo: function (callback) {
