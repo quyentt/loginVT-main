@@ -4,7 +4,7 @@
 --            + AICREATE_PQDL_HIENTHI.LayDSNguoiDungTheoId; danh mục chức năng (để biết phân hệ đã khai "CN_QT_PQ" chưa)
 --Phụ thuộc: pqcommon.js, pqb.js
 --Ghi chú  : Bật / tạm dừng lọc chỉ người phân quyền toàn trường làm được (-20126).
---           "Giao người phân quyền đầu tiên" cần KhoiTaoQuanTri (PKG_CORE_QUANTRI_04) — chưa có trên API nên tắt.
+--           "Giao người phân quyền đầu tiên" = PKG_CORE_QUANTRI_04.KhoiTaoQuanTri (chỉ khi phân hệ đã khai và chưa có ai).
 ----------------------------------------------*/
 function ApDungPhanHe() { };
 ApDungPhanHe.prototype = {
@@ -33,6 +33,13 @@ ApDungPhanHe.prototype = {
         });
         $('#zoneADP_ChuaKhai').on('click', '#btnADP_Khai', function () { me.khai(); });
         $('#btnADP_Ok').click(function () { me.bat(); });
+        me.pickerGD = PQ.pickerNguoiDung({ txt: 'txtADP_GD_TimND', btn: 'btnADP_GD_TimND', drop: 'dropADP_GD_NguoiDung', hint: 'hintADP_GD_ND', notify: 'notifyADP_GD' });
+        $('#btnADP_GiaoDau').click(function () {
+            me.pickerGD.reset();
+            $('#lblADP_GD_PhanHe').text(me.tenPH());
+            $('#myModalADP_GD').modal('show');
+        });
+        $('#btnADP_GD_Ok').click(function () { me.giaoDau(); });
         PQ.attachExport({ table: 'tblADP_CN', title: 'CHỨC NĂNG ÁP DỤNG PHÂN QUYỀN DỮ LIỆU', fileName: 'ChucNangApDung', omit: ['Xử lý'],
             filters: [[{ label: 'Phân hệ', id: 'dropADP_PhanHe' }]] });
     },
@@ -106,10 +113,12 @@ ApDungPhanHe.prototype = {
     taiQT: function () {
         var me = this, id = me.strPH;
         $('#tblADP_QT tbody').html(PQB.dangTai(7));
+        $('#btnADP_GiaoDau').hide(); $('#lblADP_GiaoDau').text('');
         PQB.goi(PQB.API.NGUOI_QT, { 'strUngDung_Id': id }, function (dt) {
             if (id !== me.strPH) return;
             var nguoi = [], cap = [];
             $.each(dt, function (i, r) { nguoi.push(PQ.g(r, 'NGUOIDUNG_ID'), PQ.g(r, 'NGUOI_CAP_ID')); cap.push([PQ.g(r, 'LOAIDOITUONG_MA'), PQ.g(r, 'DOITUONG_ID')]); });
+            me.veNutGiaoDau(dt.length);
             PQB.napTenDoiTuong(cap, function () {
                 PQB.napTenND(nguoi, function () {
                     var h = '';
@@ -125,7 +134,11 @@ ApDungPhanHe.prototype = {
                     $('#tblADP_QT tbody').html(h || PQB.dongTrong(7, 'Phân hệ chưa có người phân quyền nào.'));
                 });
             });
-        }, function (s) { $('#tblADP_QT tbody').html(PQB.dongTrong(7, PQ.esc(s))); });
+        }, function (s) {
+            if (id !== me.strPH) return;
+            if (me.daKhai()) { $('#btnADP_GiaoDau').hide(); $('#lblADP_GiaoDau').text(''); } else me.veNutGiaoDau(0);
+            $('#tblADP_QT tbody').html(PQB.dongTrong(7, PQ.esc(s)));
+        });
     },
 
     moBat: function (cid, bat) {
@@ -151,6 +164,23 @@ ApDungPhanHe.prototype = {
             PQ.alertSauKhiDongModal('myModalADP', me.dong.BAT ? 'Đã áp dụng lọc dữ liệu cho chức năng.' : 'Đã tạm dừng lọc dữ liệu.');
             me.taiCN(); me.taiTongQuan();
         }, cb);
+    },
+
+    veNutGiaoDau: function (soQT) {
+        var khai = this.daKhai();
+        $('#btnADP_GiaoDau').toggle(khai && soQT === 0);
+        $('#lblADP_GiaoDau').text(!khai ? 'Cần khai “Phân quyền dữ liệu” cho phân hệ trước.'
+            : (soQT === 0 ? 'Phân hệ chưa có người phân quyền — chọn người đầu tiên (thường là trưởng phòng / chuyên viên phụ trách).'
+                : 'Phân hệ đã có người phân quyền; giao thêm ở màn Người quản trị phân quyền.'));
+    },
+
+    giaoDau: function () {
+        var me = this, nd = $('#dropADP_GD_NguoiDung').val();
+        if (!nd) { edu.system.alertOnModal({ type: 'w', content: 'Vui lòng chọn người nhận.', prePos: '#notifyADP_GD' }); return; }
+        PQB.goi(PQB.API.KHOITAO_QT, { 'strNguoiNhan_Id': nd, 'strUngDung_Id': me.strPH }, function () {
+            PQ.alertSauKhiDongModal('myModalADP_GD', 'Đã giao người phân quyền đầu tiên cho phân hệ.');
+            me.taiQT(); me.taiTongQuan();
+        }, function (s) { edu.system.alertOnModal({ type: 'w', content: s, prePos: '#notifyADP_GD' }); });
     },
 
     khai: function () {

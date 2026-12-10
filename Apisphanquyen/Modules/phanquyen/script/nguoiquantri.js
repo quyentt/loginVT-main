@@ -204,8 +204,9 @@ NguoiQuanTri.prototype = {
         if (tu && den && PQ.parseNgay(tu) > PQ.parseNgay(den)) { me.canhBao('Từ ngày không được sau đến ngày.'); return; }
         if (!lyDo) { me.canhBao('Vui lòng nhập lý do.'); return; }
         var dong = ['GAN', 'NGUOIDUNG', nd, me.strCNQT, loai, id, me.hl, PQB.iso(tu), PQB.iso(den), '', '', ''].join('|');
-        PQB.goi(PQB.API.LUU, { 'strDsDong': dong, 'strLyDo': lyDo }, function () {
-            PQ.alertSauKhiDongModal('myModalNQT', me.hl === 'DENY' ? 'Đã chặn bớt phạm vi quản trị.' : 'Đã giao quyền quản trị.');
+        PQB.goi(PQB.API.LUU, { 'strDsDong': dong, 'strLyDo': lyDo }, function (dt, data) {
+            $('#myModalNQT').modal('hide');
+            PQB.toastHoanTac(PQB.out(data, 0), me.hl === 'DENY' ? 'Đã chặn bớt phạm vi quản trị.' : 'Đã giao quyền quản trị.', function () { me.tai(); });
             me.tai();
         }, function (s) { me.canhBao(s); });
     },
@@ -222,8 +223,9 @@ NguoiQuanTri.prototype = {
         $('#btnYes').off('click.pqb').on('click.pqb', function () {
             var lyDo = $.trim($('#txtNQT_LyDoThu').val());
             if (!lyDo) { setTimeout(function () { $('#btnYes').show(); $('#txtNQT_LyDoThu').focus(); }, 0); if (!$('#lblNQT_LyDoThu').length) $('#txtNQT_LyDoThu').after('<div id="lblNQT_LyDoThu" style="color:#b91c1c;margin-top:4px">Vui lòng nhập lý do.</div>'); return; }
-            PQB.goi(PQB.API.LUU, { 'strDsDong': 'THUHOI|NGUOIDUNG|' + strNguon, 'strLyDo': lyDo }, function () {
-                PQB.baoOk(deny ? 'Đã bỏ chặn.' : 'Đã thu hồi quyền quản trị.');
+            PQB.goi(PQB.API.LUU, { 'strDsDong': 'THUHOI|NGUOIDUNG|' + strNguon, 'strLyDo': lyDo }, function (dt, data) {
+                $('#myModalAlert').modal('hide');
+                PQB.toastHoanTac(PQB.out(data, 0), deny ? 'Đã bỏ chặn.' : 'Đã thu hồi quyền quản trị.', function () { me.tai(); });
                 me.tai();
             });
         });

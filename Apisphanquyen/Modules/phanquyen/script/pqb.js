@@ -25,6 +25,9 @@ var PQB = {
         KHOA: { action: 'CMS_QuanTri05_MH/CikuIA8mNC4oBTQvJgPP', func: 'PKG_CORE_QUANTRI_05.KhoaNguoiDung' },
         MOKHOA: { action: 'CMS_QuanTri05_MH/DC4KKS4gDyY0LigFNC8m', func: 'PKG_CORE_QUANTRI_05.MoKhoaNguoiDung' },
         GAN_VT: { action: 'CMS_QuanTri05_MH/BiAvFyAoFTMuFSkkLgwgNAPP', func: 'PKG_CORE_QUANTRI_05.GanVaiTroTheoMau' },
+        HOANTAC: { action: 'CMS_QuanTri05_MH/CS4gLxUgIhUpIC4VICIP', func: 'PKG_CORE_QUANTRI_04.HoanTacThaoTac' },
+        GIAHAN: { action: 'CMS_QuanTri05_MH/BiggCSAvEDQ4JC8P', func: 'PKG_CORE_QUANTRI_04.GiaHanQuyen' },
+        KHOITAO_QT: { action: 'CMS_QuanTri05_MH/CikuKBUgLhA0IC8VMygP', func: 'PKG_CORE_QUANTRI_04.KhoiTaoQuanTri' },
         KHAI_QT: { action: 'CMS_QuanTri05_MH/CikgKAIpNCIPIC8mEDQgLxUzKAPP', func: 'PKG_CORE_QUANTRI_05.KhaiChucNangQuanTri' },
         TEN_ND: { action: 'CMS_AICreate_PQDLHienThi_MH/DSA4BRIPJjQuKAU0LyYVKSQuCCUP', func: 'AICREATE_PQDL_HIENTHI.LayDSNguoiDungTheoId' }
     },
@@ -251,6 +254,31 @@ var PQB = {
         $("#btnYes").off("click.pqb").on("click.pqb", function () { fnCo(); });
     },
     baoOk: function (s) { edu.system.alert(s); },
+
+    // Hoàn tác đúng một lần lưu (mã thao tác của LuuNhieuDong). Dòng đã bị sửa sau đó giữ nguyên.
+    hoanTac: function (strMa, fnSau) {
+        if (!strMa) return;
+        PQB.hoi('Hoàn tác lần lưu này? Các dòng quyền của lần lưu sẽ được gỡ / trả lại như trước; dòng nào đã bị sửa sau đó thì giữ nguyên.', function () {
+            PQB.goi(PQB.API.HOANTAC, { 'strMaThaoTac': strMa }, function () {
+                $('#pqbToast').remove();
+                PQB.baoOk('Đã hoàn tác lần lưu.');
+                if (fnSau) fnSau();
+            });
+        });
+    },
+
+    // Thông báo nhỏ góc dưới sau khi lưu, có nút Hoàn tác (tự ẩn sau 20 giây)
+    toastHoanTac: function (strMa, strNoiDung, fnSau) {
+        $('#pqbToast').remove();
+        var $t = $('<div id="pqbToast" style="position:fixed;right:24px;bottom:24px;z-index:2000;max-width:420px;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:#0f172a;color:#fff;box-shadow:0 12px 30px -10px rgba(15,23,42,.5);font-size:13.5px">'
+            + '<i class="fa fa-check-circle" style="color:#4ade80;font-size:18px"></i><span style="flex:1">' + PQ.esc(strNoiDung) + '</span>'
+            + (strMa ? '<a href="javascript:void(0)" class="pqb-toast-undo" style="color:#93c5fd;font-weight:700;white-space:nowrap">Hoàn tác</a>' : '')
+            + '<a href="javascript:void(0)" class="pqb-toast-x" style="color:#94a3b8">&times;</a></div>');
+        $('body').append($t);
+        $t.on('click', '.pqb-toast-undo', function () { PQB.hoanTac(strMa, fnSau); });
+        $t.on('click', '.pqb-toast-x', function () { $t.remove(); });
+        setTimeout(function () { $t.fadeOut(400, function () { $t.remove(); }); }, 20000);
+    },
     baoLoi: function (s) { edu.system.afterComfirm({ title: "", content: PQ.esc(s), code: "w" }); },
 
     // CSS riêng của bản B (bổ sung cho khối style chung của module)

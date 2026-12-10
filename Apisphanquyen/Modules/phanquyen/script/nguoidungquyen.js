@@ -418,7 +418,7 @@ NguoiDungQuyen.prototype = {
                 var so = PQB.out(data, 1);
                 me.xoa = {}; me.them = [];
                 $('#txtNDQ_LyDo').val('');
-                PQB.baoOk('Đã lưu ' + (so || dong.length) + ' dòng thay đổi. Có thể xem lại ở màn Nhật ký phân quyền.');
+                PQB.toastHoanTac(PQB.out(data, 0), 'Đã lưu ' + (so || dong.length) + ' dòng thay đổi cho ' + me.strNDNhan + '.', function () { me.tai(); });
                 me.tai();
             });
         });

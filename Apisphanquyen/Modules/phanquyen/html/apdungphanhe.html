@@ -26,8 +26,8 @@
                         </div>
                         <div data-pane="qt" style="display:none">
                             <div class="pq-toolbar" style="margin-bottom:10px">
-                                <a class="btn btn-default" id="btnADP_GiaoDau" href="javascript:void(0)" disabled="disabled" title="Chưa có hàm giao người phân quyền đầu tiên trên API — cần bổ sung"><i class="fa fa-user-plus"></i> Giao người phân quyền đầu tiên</a>
-                                <small class="pq-sub">Chưa dùng được: cần bổ sung API “Khởi tạo quản trị”.</small>
+                                <a class="btn btn-primary" id="btnADP_GiaoDau" href="javascript:void(0)" style="display:none"><i class="fa fa-user-plus"></i> Giao người phân quyền đầu tiên</a>
+                                <small class="pq-sub" id="lblADP_GiaoDau"></small>
                             </div>
                             <div class="scroll-table-x">
                                 <table id="tblADP_QT" class="table table-hover table-bordered pq-table">
@@ -42,6 +42,39 @@
         </div>
     </div>
 </section>
+
+<div class="modal fade pq-modal" id="myModalADP_GD" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span></button>
+                <h3 class="box-title"><i class="fa fa-user-plus"></i> Giao người phân quyền đầu tiên</h3>
+            </div>
+            <div class="modal-body aps-add-new">
+                <div class="pq-note"><i class="fa fa-info-circle"></i><span>Người được chọn có quyền <b>phân quyền dữ liệu toàn trường</b> cho phân hệ <b id="lblADP_GD_PhanHe"></b>. Chỉ làm được một lần khi phân hệ chưa có ai; sau đó người này giao tiếp cho người khác ở màn <b>Người quản trị phân quyền</b>.</span></div>
+                <div class="row aps-form">
+                    <div class="row aps-form-item">
+                        <div class="col-sm-3 aps-form-lable"><label style="font-weight: normal">Người nhận<span class="pq-req">*</span></label></div>
+                        <div class="col-sm-9 aps-form-input">
+                            <div class="pq-picker">
+                                <input type="text" id="txtADP_GD_TimND" class="form-control" placeholder="Gõ tên / tài khoản rồi bấm Tìm (hoặc Enter)" />
+                                <a class="btn btn-default" id="btnADP_GD_TimND" href="javascript:void(0)"><i class="fa fa-search"></i> Tìm</a>
+                            </div>
+                            <select id="dropADP_GD_NguoiDung" class="select-opt"><option value="">-- Chọn người dùng --</option></select>
+                            <small class="pqb-hint" id="hintADP_GD_ND"></small>
+                        </div>
+                        <div class="clear"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="notifyADP_GD"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times-circle-o"></i> Hủy</button>
+                <a class="btn btn-primary" id="btnADP_GD_Ok" href="javascript:void(0)"><i class="fa fa-check-circle"></i> Giao quyền</a>
+            </div>
+        </div>
+    </div>
+</div>
 
 <div class="modal fade pq-modal" id="myModalADP" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -226,8 +259,8 @@
 </script>
 <!-- page script -->
 <script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.13"></script>
-<script src="modules/phanquyen/script/pqb.js?v=1.0.0.3"></script>
-<script src="modules/phanquyen/script/apdungphanhe.js?v=1.0.0.1"></script>
+<script src="modules/phanquyen/script/pqb.js?v=1.0.0.4"></script>
+<script src="modules/phanquyen/script/apdungphanhe.js?v=1.0.0.2"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['ApDungPhanHe'] = new ApDungPhanHe();

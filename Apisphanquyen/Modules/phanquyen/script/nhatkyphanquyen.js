@@ -3,7 +3,7 @@
 --Hàm gọi  : PKG_CORE_QUANTRI_05.LayDSNhatKy (mặc định 7 ngày gần nhất; chỉ dòng người xem quản trị được)
 --            + AICREATE_PQDL_HIENTHI.LayDSNguoiDungTheoId (tên người làm / người nhận)
 --Phụ thuộc: pqcommon.js, pqb.js
---Ghi chú  : Gộp theo mã thao tác (1 lần bấm Lưu = 1 lượt); mỗi dòng con viết thành câu. Hoàn tác chưa có API ghi (PKG_CORE_QUANTRI_04) → nút tắt.
+--Ghi chú  : Gộp theo mã thao tác (1 lần bấm Lưu = 1 lượt); mỗi dòng con viết thành câu. Hoàn tác = PKG_CORE_QUANTRI_04.HoanTacThaoTac (theo mã thao tác).
 ----------------------------------------------*/
 function NhatKyPhanQuyen() { };
 NhatKyPhanQuyen.prototype = {
@@ -14,6 +14,7 @@ NhatKyPhanQuyen.prototype = {
     init: function () {
         var me = this;
         PQB.css();
+        $('#tblNKP').on('click', '[data-hoantac]', function () { PQB.hoanTac($(this).attr('data-hoantac'), function () { me.xem(); }); });
         me.pickerND = PQ.pickerNguoiDung({ txt: 'txtNKP_TimND', btn: 'btnNKP_TimND', drop: 'dropNKP_NguoiDung', hint: 'hintNKP_ND' });
         me.pickerND.reset();
         $('#dropNKP_NguoiDung option:first').text('-- Mọi người --');
@@ -91,6 +92,13 @@ NhatKyPhanQuyen.prototype = {
             + (PQ.isTrue(PQ.g(r, 'DA_HOANTAC')) ? ' <span class="pqb-tag pqb-tag-warn">Đã hoàn tác</span>' : '');
     },
 
+    nutHoanTac: function (n) {
+        if (!n.K || n.K.charAt(0) === '#') return '';
+        var daHet = $.grep(n.DS, function (r) { return !PQ.isTrue(PQ.g(r, 'DA_HOANTAC')); }).length === 0;
+        if (daHet) return '<span class="pq-sub">Đã hoàn tác</span>';
+        return '<a class="btn pqb-btn" href="javascript:void(0)" data-hoantac="' + PQ.esc(n.K) + '" title="Gỡ đúng lần lưu này"><i class="fa fa-undo"></i> Hoàn tác</a>';
+    },
+
     ve: function (dt) {
         var me = this, nhom = [], idx = {};
         $.each(dt, function (i, r) {
@@ -107,7 +115,7 @@ NhatKyPhanQuyen.prototype = {
                 + '<td class="pqb-left">' + PQB.tenNDHtml(n.NG) + '</td><td class="pqb-left">' + cau
                 + (n.DS.length > 1 ? '<div class="pq-sub">' + n.DS.length + ' dòng trong một lần lưu</div>' : '') + '</td>'
                 + '<td class="pqb-left">' + PQ.esc(n.LD) + '</td>'
-                + '<td class="td-center"><a class="btn pqb-btn" href="javascript:void(0)" disabled="disabled" title="Chưa có API hoàn tác — cần bổ sung">Hoàn tác</a></td></tr>';
+                + '<td class="td-center">' + me.nutHoanTac(n) + '</td></tr>';
             $.each(n.DS, function (j, r) { me.dsXuat.push(r); });
         });
         $('#tblNKP tbody').html(h || PQB.dongTrong(6, 'Không có thay đổi nào trong khoảng thời gian này.'));

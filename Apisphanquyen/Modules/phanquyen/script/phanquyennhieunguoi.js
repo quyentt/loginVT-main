@@ -224,7 +224,7 @@ PhanQuyenNhieuNguoi.prototype = {
             $('#btnPQN_Luu').addClass('disabled');
             PQB.goi(PQB.API.LUU, { 'strDsDong': dong.join('\n'), 'strLyDo': lyDo }, function (dt, data) {
                 $('#btnPQN_Luu').removeClass('disabled');
-                PQB.baoOk('Đã lưu ' + (PQB.out(data, 1) || dong.length) + ' dòng quyền. Mã thao tác: ' + (PQB.out(data, 0) || '—') + ' (xem ở Nhật ký phân quyền).');
+                PQB.toastHoanTac(PQB.out(data, 0), 'Đã lưu ' + (PQB.out(data, 1) || dong.length) + ' dòng quyền (xem lại ở Nhật ký phân quyền).');
                 me.nguoi = []; me.dt = []; me.veNguoi(); me.veDT(); $('#txtPQN_LyDo').val('');
             }, function (s) {
                 $('#btnPQN_Luu').removeClass('disabled');
