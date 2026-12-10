@@ -924,3 +924,17 @@ var PQ = {
         }).observe($goc[0], { childList: true, subtree: true });
     });
 })();
+
+/*-------------------------------------------
+--2026-12-10: chữ bảng gọn lại. edu.tableView (tự gắn ở Đông Á) phóng tiêu đề cột IN HOA đậm 800 lên 13,5px
+--→ dày, sát nhau, cột tên bị ép xuống dòng. Giữ tiêu đề 12px đậm 700; cột tên (td.pqb-left) rộng tối thiểu 150px.
+--(--tv-th-font đặt inline trên bảng → khai báo !important ở stylesheet thắng; :not(#pqx) để thắng CSS trong từng trang)
+-------------------------------------------*/
+(function () {
+    if (document.getElementById('pqFontCss')) return;
+    $('head').append('<style id="pqFontCss">' + [
+        '.aps-phanquyen table.tv-on{--tv-th-font:12px !important}',
+        'html body.skin-blue #main-content-wrapper .aps-phanquyen table.pq-table:not(#pqx) > thead > tr > th{font-size:12px !important;font-weight:700 !important;letter-spacing:.03em !important;color:#475569 !important;line-height:1.35 !important}',
+        'html body.skin-blue #main-content-wrapper .aps-phanquyen table.pq-table:not(#pqx) td.pqb-left{min-width:150px}'
+    ].join('\n') + '</style>');
+})();
