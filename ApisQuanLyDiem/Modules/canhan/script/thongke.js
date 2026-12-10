@@ -63,11 +63,17 @@ thongke.prototype = {
             "dropSearch_Lop_QD", "dropSearch_LoaiXet", "dropSearch_KeHoachXet", "dropSearch_QuyHocBong",
             "txtSearch_SoTCTuSo", "txtSearch_SoTCDenSo", "txtSearch_LanHoc", "txtSearch_LanThi",
             "txtSearch_DiemTB_Tu", "txtSearch_DiemTB_Den", "txtSearch_DiemTBTL_Tu", "txtSearch_DiemTBTL_Den"
+        ],
+        "TK_HOCPHANTYLEKHONGDAT": [ // BC09. Học phần theo tỷ lệ thi không đạt
+            "dropSearch_Lop_QD", "dropSearch_LoaiXet", "dropSearch_KeHoachXet", "dropSearch_QuyHocBong",
+            "txtSearch_SoTCTuSo", "txtSearch_SoTCDenSo", "txtSearch_LanHoc", "txtSearch_LanThi",
+            "txtSearch_DiemTB_Tu", "txtSearch_DiemTB_Den", "txtSearch_DiemTBTL_Tu", "txtSearch_DiemTBTL_Den"
         ]
     },
     /* Ô lọc chỉ hiện với một số mẫu: mã mẫu -> danh sách id ô lọc (mặc định ẩn) */
     dtChiHienTheoMau_TK: {
-        "TK_KETQUATHIVONGDAU": ["dropSearch_BoMon_TK", "dropSearch_HocPhan_TK", "txtSearch_LopHocPhan_TK"]
+        "TK_KETQUATHIVONGDAU": ["dropSearch_BoMon_TK", "dropSearch_HocPhan_TK", "txtSearch_LopHocPhan_TK"],
+        "TK_HOCPHANTYLEKHONGDAT": ["dropSearch_BoMon_TK", "dropSearch_HocPhan_TK", "txtSearch_LopHocPhan_TK"]
     },
     dtBoMon_TK: null,
 
