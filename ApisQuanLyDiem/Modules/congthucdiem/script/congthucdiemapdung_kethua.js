@@ -15,6 +15,7 @@ CongThucDiemKeThuaHP.prototype = {
         KETHUA: ["D_AICreate_KeThuaCTDHP_MH/CiQVKTQgAi4vJhUpNCIFKCQsCREP", "AICREATE_DIEM_CHUNG.KeThuaCongThucDiemHP"]
     },
     dtDS: [],
+    dtNguon: [],
     chon: {},
     strNguon: "",
     strHPNguon: "",
@@ -59,6 +60,9 @@ CongThucDiemKeThuaHP.prototype = {
             me.capNhatDem();
         });
         $("#ktctd_btnKeThua").on("click", function () { me.keThua(); });
+        $("#ktctd_xnHuy, #ktctd_xnDong").on("click", function () { $("#ktctd_XacNhan").hide(); });
+        $("#ktctd_xnDongY").on("click", function () { me.thucHien(); });
+        $("#ktctd_xnGhiDe").on("change", function () { me.capNhatXacNhan(); });
     },
 
     /* ---------- tiện ích ---------- */
@@ -119,7 +123,11 @@ CongThucDiemKeThuaHP.prototype = {
         $("#ktctd_lblHPNguon").text(ids.length ? (ids.length + " học phần đang tích") : "tất cả học phần đã khai công thức");
         $("#ktctd_TuKhoa").val("");
         $("#ktctd_KetQua").hide().html("");
+        $("#ktctd_XacNhan").hide();
+        me.dtNguon = [];
+        me.veNguon(null);
         me.veBang();
+        me.napNguon();
         $("#myModal_KeThuaCTDHP").modal("show");
         me.datRong("#ktctd_Khoa", "Tất cả khóa");
         me.datRong("#ktctd_ChuongTrinh", "Tất cả chương trình");
@@ -137,6 +145,41 @@ CongThucDiemKeThuaHP.prototype = {
                 me.napBoLoc("HOCPHAN", "#ktctd_HocPhan", "Tất cả học phần");
             });
         });
+    },
+
+    /* ---------- thông tin nguồn ---------- */
+    napNguon: function () {
+        var me = this;
+        return me.goi(me.ACT.BOLOC, $.extend(me.thamSoNguon(), {
+            strLoai: "NGUON", strDaoTao_HeDaoTao_Id: "", strDaoTao_KhoaDaoTao_Id: "", strDaoTao_ToChucCT_Id: ""
+        })).then(function (ds) {
+            me.dtNguon = ds || [];
+            me.veNguon(me.dtNguon);
+        }).catch(function (er) {
+            $("#ktctd_Nguon").html('<div class="ktctd-phu">Không tải được thông tin nguồn: ' + me.e(er.message) + '</div>');
+        });
+    },
+    veNguon: function (ds) {
+        var me = this, $z = $("#ktctd_Nguon");
+        if (ds === null) { $z.html('<div class="ktctd-phu"><i class="fa fa-spinner fa-spin"></i> Đang tải công thức nguồn…</div>'); return; }
+        if (!ds.length) { $z.html('<div class="ktctd-canh">Chương trình nguồn chưa có công thức điểm áp dụng cho học phần đã chọn — không có gì để kế thừa.</div>'); return; }
+        var r0 = ds[0];
+        var soHP = {}; ds.forEach(function (r) { soHP[r.DAOTAO_HOCPHAN_ID] = 1; });
+        var h = '<div class="ktctd-nguon-dau"><span class="ktctd-nhan">NGUỒN</span>' +
+            '<span><b>Hệ:</b> ' + me.e(r0.TENHEDAOTAO) + '</span><span><b>Khóa:</b> ' + me.e(r0.TENKHOA) + '</span>' +
+            '<span><b>Ngành:</b> ' + me.e(r0.NGANH_TEN || "—") + '</span><span><b>Chương trình:</b> ' + me.e(r0.TENCHUONGTRINH) + '</span>' +
+            '<span class="ktctd-phu">' + Object.keys(soHP).length + ' học phần · ' + ds.length + ' công thức</span></div>' +
+            '<div class="ktctd-nguon-bang"><table class="table table-bordered table-condensed"><thead><tr>' +
+            '<th style="width:40px" class="td-center">Stt</th><th>Học phần nguồn</th><th class="td-center">Học kỳ</th><th>Công thức</th><th>Thành phần · cách tổng hợp</th>' +
+            '</tr></thead><tbody>';
+        ds.forEach(function (r, i) {
+            h += '<tr><td class="td-center">' + (i + 1) + '</td>' +
+                '<td><b>' + me.e(r.DAOTAO_HOCPHAN_MA) + '</b> - ' + me.e(r.DAOTAO_HOCPHAN_TEN) + (r.HOCTRINH ? ' <span class="ktctd-phu">(' + me.e(r.HOCTRINH) + ' TC)</span>' : '') + '</td>' +
+                '<td class="td-center">' + me.e(r.HOCKY ? r.THOIGIAN : "Mọi học kỳ") + '</td>' +
+                '<td><span class="ktctd-ct">' + me.e(r.XAUCONGTHUC) + '</span>' + (r.DIEM_CONGTHUCDIEM_TEN && r.DIEM_CONGTHUCDIEM_TEN != r.XAUCONGTHUC ? ' <span class="ktctd-phu">' + me.e(r.DIEM_CONGTHUCDIEM_TEN) + '</span>' : '') + '</td>' +
+                '<td class="ktctd-phu">' + me.e(r.DIEM_THANHPHANDIEM_TEN) + ' · ' + (r.TONGHOPKHIDUDIEMTHANHPHAN == 1 ? 'đủ điểm TP' : 'có điểm bất kỳ') + ' · tối thiểu ' + me.e(r.SOTHANHPHANDIEMTOITHIEU || 0) + ' TP</td></tr>';
+        });
+        $z.html(h + '</tbody></table></div>');
     },
 
     napBoLoc: function (loai, sel, tieuDe) {
@@ -169,7 +212,7 @@ CongThucDiemKeThuaHP.prototype = {
         var he = $("#ktctd_He").val();
         if (!he) { edu.system.alert("Chọn hệ đào tạo của chương trình đích trước khi lọc."); return Promise.resolve(); }
         me.chon = {};
-        $("#ktctd_tbl tbody").html('<tr><td colspan="9" class="ktctd-trong"><i class="fa fa-spinner fa-spin"></i> Đang tải…</td></tr>');
+        $("#ktctd_tbl tbody").html('<tr><td colspan="10" class="ktctd-trong"><i class="fa fa-spinner fa-spin"></i> Đang tải…</td></tr>');
         return me.goi(me.ACT.DS, $.extend(me.thamSoNguon(), {
             strDaoTao_HeDaoTao_Id: he,
             strDaoTao_KhoaDaoTao_Id: $("#ktctd_Khoa").val() || "",
@@ -198,7 +241,7 @@ CongThucDiemKeThuaHP.prototype = {
         var $tb = $("#ktctd_tbl tbody");
         $("#ktctd_chkAll").prop("checked", false);
         if (!ds.length) {
-            $tb.html('<tr><td colspan="9" class="ktctd-trong"><i class="fa fa-filter"></i> Chọn hệ, khóa, chương trình, học phần đích rồi bấm <b>Lọc</b>. Chỉ hiện chương trình có cùng học phần với chương trình nguồn.</td></tr>');
+            $tb.html('<tr><td colspan="10" class="ktctd-trong"><i class="fa fa-filter"></i> Chọn hệ, khóa, chương trình, học phần đích rồi bấm <b>Lọc</b>. Chỉ hiện chương trình có cùng học phần với chương trình nguồn.</td></tr>');
             me.capNhatDem();
             return;
         }
@@ -213,11 +256,11 @@ CongThucDiemKeThuaHP.prototype = {
             h += '<tr class="' + (chon ? 'ktctd-row-chon' : '') + (tt.ok ? '' : ' ktctd-row-mo') + '">' +
                 '<td class="td-center"><input type="checkbox" class="ktctd-chk" data-id="' + me.e(r.ID) + '"' + (chon ? ' checked' : '') + (tt.ok ? '' : ' disabled') + '></td>' +
                 '<td class="td-center">' + (i + 1) + '</td>' +
-                '<td>' + me.e(r.TENHEDAOTAO) + '<div class="ktctd-phu">' + me.e(r.TENKHOA) + '</div></td>' +
-                '<td>' + me.e(r.TENCHUONGTRINH) + '</td>' +
-                '<td><b>' + me.e(r.DAOTAO_HOCPHAN_MA) + '</b><div class="ktctd-phu">' + me.e(r.DAOTAO_HOCPHAN_TEN) + (r.HOCTRINH ? ' (' + me.e(r.HOCTRINH) + ' TC)' : '') + '</div></td>' +
-                '<td class="td-center">' + me.e(r.HOCKY ? r.THOIGIAN : "") + '</td>' +
-                '<td><span class="ktctd-ct">' + me.e(r.XAUCONGTHUC) + '</span>' + (r.DIEM_CONGTHUCDIEM_TEN && r.DIEM_CONGTHUCDIEM_TEN != r.XAUCONGTHUC ? '<div class="ktctd-phu">' + me.e(r.DIEM_CONGTHUCDIEM_TEN) + '</div>' : '') + '<div class="ktctd-phu">' + me.e(r.DIEM_THANHPHANDIEM_TEN) + ' · ' + (r.TONGHOPKHIDUDIEMTHANHPHAN == 1 ? 'đủ điểm TP' : 'có điểm bất kỳ') + ' · tối thiểu ' + me.e(r.SOTHANHPHANDIEMTOITHIEU || 0) + ' TP</div></td>' +
+                '<td class="ktctd-cot-nguon"><b>' + me.e(r.DAOTAO_HOCPHAN_MA) + '</b><div class="ktctd-phu">' + me.e(r.DAOTAO_HOCPHAN_TEN) + (r.HOCTRINH ? ' (' + me.e(r.HOCTRINH) + ' TC)' : '') + '</div></td>' +
+                '<td class="td-center ktctd-cot-nguon">' + me.e(r.HOCKY ? r.THOIGIAN : "Mọi HK") + '</td>' +
+                '<td class="ktctd-cot-nguon"><span class="ktctd-ct">' + me.e(r.XAUCONGTHUC) + '</span>' + (r.DIEM_CONGTHUCDIEM_TEN && r.DIEM_CONGTHUCDIEM_TEN != r.XAUCONGTHUC ? '<div class="ktctd-phu">' + me.e(r.DIEM_CONGTHUCDIEM_TEN) + '</div>' : '') + '<div class="ktctd-phu">' + me.e(r.DIEM_THANHPHANDIEM_TEN) + ' · ' + (r.TONGHOPKHIDUDIEMTHANHPHAN == 1 ? 'đủ điểm TP' : 'có điểm bất kỳ') + ' · tối thiểu ' + me.e(r.SOTHANHPHANDIEMTOITHIEU || 0) + ' TP</div></td>' +
+                '<td class="ktctd-ngan">' + me.e(r.TENHEDAOTAO) + '<div class="ktctd-phu">' + me.e(r.TENKHOA) + '</div></td>' +
+                '<td>' + me.e(r.TENCHUONGTRINH) + '<div class="ktctd-phu">Ngành: ' + me.e(r.NGANH_TEN || "—") + '</div></td>' +
                 '<td>' + dich + '</td>' +
                 '<td><span class="ktctd-tt ' + tt.cls + '">' + tt.txt + '</span></td>' +
                 '</tr>';
@@ -236,29 +279,62 @@ CongThucDiemKeThuaHP.prototype = {
     /* ---------- kế thừa ---------- */
     keThua: function () {
         var me = this;
-        var ids = Object.keys(me.chon);
-        if (!ids.length) { edu.system.alert("Vui lòng chọn dòng cần kế thừa."); return; }
-        var khac = (me.dtDS || []).filter(function (r) { return me.chon[r.ID] && r.TRANGTHAI == "KHAC"; });
-        var ghiDe = "0";
-        if (khac.length) {
-            var vd = khac.slice(0, 8).map(function (r) {
-                return "- " + r.TENCHUONGTRINH + " / " + r.DAOTAO_HOCPHAN_MA + " (" + r.THOIGIAN + "): " + r.DICH_XAUCONGTHUC + "  →  " + r.XAUCONGTHUC;
-            }).join("\n");
-            if (!confirm("Có " + khac.length + " dòng đích ĐÃ CÓ công thức khác cùng học kỳ:\n" + vd + (khac.length > 8 ? "\n…" : "") +
-                "\n\nĐồng ý ghi đè các dòng này bằng công thức của chương trình nguồn?")) return;
-            ghiDe = "1";
-        } else if (!confirm("Kế thừa " + ids.length + " dòng công thức điểm từ chương trình " + me.tenCT() + " sang các chương trình đã chọn?")) {
-            return;
-        }
-        var $btn = $("#ktctd_btnKeThua").prop("disabled", true);
+        var dong = (me.dtDS || []).filter(function (r) { return me.chon[r.ID]; });
+        if (!dong.length) { edu.system.alert("Vui lòng chọn dòng cần kế thừa."); return; }
+        me.dongXN = dong;
+        var r0 = me.dtNguon[0] || {};
+        var soCT = {}; dong.forEach(function (r) { soCT[r.DAOTAO_TOCHUCCHUONGTRINH_ID] = 1; });
+        var khac = dong.filter(function (r) { return r.TRANGTHAI == "KHAC"; }).length;
+        $("#ktctd_xnTom").html(
+            '<div><b>Từ chương trình nguồn:</b> ' + me.e(r0.TENCHUONGTRINH || me.tenCT()) + (r0.TENKHOA ? ' · ' + me.e(r0.TENHEDAOTAO) + ' · ' + me.e(r0.TENKHOA) + ' · Ngành ' + me.e(r0.NGANH_TEN || "—") : '') + '</div>' +
+            '<div>Sẽ kế thừa <b>' + dong.length + '</b> công thức sang <b>' + Object.keys(soCT).length + '</b> chương trình đích' +
+            (khac ? ', trong đó <b class="ktctd-chu-vang">' + khac + '</b> dòng đích đã có công thức khác cùng học kỳ.' : '.') + '</div>');
+        $("#ktctd_xnGhiDeKhung").toggle(khac > 0);
+        $("#ktctd_xnGhiDe").prop("checked", true);
+        var h = "";
+        dong.forEach(function (r, i) {
+            h += '<tr data-tt="' + r.TRANGTHAI + '"><td class="td-center">' + (i + 1) + '</td>' +
+                '<td>' + me.e(r.TENHEDAOTAO) + '</td><td>' + me.e(r.TENKHOA) + '</td>' +
+                '<td>' + me.e(r.NGANH_TEN || "—") + '</td><td>' + me.e(r.TENCHUONGTRINH) + '</td>' +
+                '<td><b>' + me.e(r.DAOTAO_HOCPHAN_MA) + '</b> - ' + me.e(r.DAOTAO_HOCPHAN_TEN) + '</td>' +
+                '<td class="td-center">' + me.e(r.HOCKY ? r.THOIGIAN : "Mọi HK") + '</td>' +
+                '<td><span class="ktctd-ct">' + me.e(r.XAUCONGTHUC) + '</span></td>' +
+                '<td>' + (r.DICH_ID ? '<span class="ktctd-ct ktctd-ct-khac">' + me.e(r.DICH_XAUCONGTHUC) + '</span>' : '<span class="ktctd-phu">Chưa có</span>') + '</td>' +
+                '<td class="ktctd-xn-hd"></td></tr>';
+        });
+        $("#ktctd_xnBang tbody").html(h);
+        me.capNhatXacNhan();
+        $("#ktctd_XacNhan").show();
+    },
+
+    capNhatXacNhan: function () {
+        var ghiDe = $("#ktctd_xnGhiDe").is(":checked");
+        var soLam = 0;
+        $("#ktctd_xnBang tbody tr").each(function () {
+            var tt = $(this).data("tt"), $hd = $(this).find(".ktctd-xn-hd");
+            if (tt == "KHAC") {
+                $hd.html(ghiDe ? '<span class="ktctd-tt ktctd-tt-vang">Ghi đè</span>' : '<span class="ktctd-tt ktctd-tt-xam">Bỏ qua</span>');
+                $(this).toggleClass("ktctd-row-mo", !ghiDe);
+                if (ghiDe) soLam++;
+            } else { $hd.html('<span class="ktctd-tt ktctd-tt-xanh">Thêm mới</span>'); soLam++; }
+        });
+        $("#ktctd_xnDongY").prop("disabled", soLam == 0).find("span").text("Đồng ý, thực hiện kế thừa (" + soLam + ")");
+    },
+
+    thucHien: function () {
+        var me = this;
+        var ids = (me.dongXN || []).map(function (r) { return r.ID; });
+        var ghiDe = $("#ktctd_xnGhiDe").is(":checked") ? "1" : "0";
+        var $btn = $("#ktctd_xnDongY").prop("disabled", true);
         $btn.find("i").attr("class", "fa fa-spinner fa-spin");
         me.goi(me.ACT.KETHUA, { strCapKeThua: ids.join(","), strGhiDe: ghiDe }).then(function (kq) {
+            $("#ktctd_XacNhan").hide();
             me.chon = {};
             return me.loc().then(function () { me.hienKetQua(kq || []); });
         }).catch(function (er) {
             edu.system.alert("Kế thừa không thành công: " + er.message, "w");
         }).then(function () {
-            $btn.find("i").attr("class", "fa fa-arrows");
+            $btn.prop("disabled", false).find("i").attr("class", "fa fa-check");
             me.capNhatDem();
         });
     },
@@ -293,6 +369,7 @@ CongThucDiemKeThuaHP.prototype = {
             '<h4 class="modal-title"><i class="fa fa-arrows"></i> Kế thừa công thức điểm học phần sang chương trình khác</h4>' +
             '<div class="ktctd-dich">Từ chương trình: <b id="ktctd_lblCT"></b> · <span id="ktctd_lblHPNguon"></span></div></div>' +
             '<div class="modal-body">' +
+            '<div id="ktctd_Nguon" class="ktctd-nguon"></div>' +
             '<div class="ktctd-loc">' +
             '<div class="ktctd-o"><label>Hệ đào tạo</label><select id="ktctd_He" class="select-opt"></select></div>' +
             '<div class="ktctd-o"><label>Khóa đào tạo</label><select id="ktctd_Khoa" class="select-opt"></select></div>' +
@@ -304,15 +381,29 @@ CongThucDiemKeThuaHP.prototype = {
             '<div id="ktctd_KetQua" class="ktctd-kq" style="display:none"></div>' +
             '<div class="ktctd-bang-khung"><table id="ktctd_tbl" class="table table-hover table-bordered"><thead><tr>' +
             '<th class="td-center" style="width:34px"><input type="checkbox" id="ktctd_chkAll" title="Chọn tất cả dòng kế thừa được"></th>' +
-            '<th class="td-center" style="width:44px">Stt</th><th>Hệ / Khóa</th><th>Chương trình đích</th><th>Học phần</th><th class="td-center">Học kỳ</th>' +
-            '<th>Công thức kế thừa (nguồn)</th><th>Công thức đích đã có</th><th>Trạng thái</th>' +
+            '<th class="td-center" style="width:44px">Stt</th>' +
+            '<th class="ktctd-cot-nguon">Học phần nguồn</th><th class="td-center ktctd-cot-nguon">Học kỳ</th><th class="ktctd-cot-nguon">Công thức nguồn (sẽ kế thừa)</th>' +
+            '<th>Hệ / Khóa đích</th><th>Chương trình / Ngành đích</th><th>Công thức đích cùng học kỳ</th><th>Trạng thái</th>' +
             '</tr></thead><tbody></tbody></table></div>' +
             '</div>' +
             '<div class="modal-footer ktctd-footer">' +
             '<span id="ktctd_lblDem" class="ktctd-dem"></span>' +
             '<button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times-circle"></i> Đóng</button>' +
             '<button type="button" id="ktctd_btnKeThua" class="btn btn-success" disabled><i class="fa fa-arrows"></i> <span>Kế thừa</span></button>' +
-            '</div></div></div></div>';
+            '</div>' +
+            '<div id="ktctd_XacNhan" class="ktctd-xn" style="display:none"><div class="ktctd-xn-hop">' +
+            '<div class="ktctd-xn-dau"><h4><i class="fa fa-question-circle"></i> Xác nhận kế thừa công thức điểm</h4><a href="javascript:void(0)" id="ktctd_xnDong" class="ktctd-xn-x" title="Đóng">&times;</a></div>' +
+            '<div class="ktctd-xn-than"><div id="ktctd_xnTom" class="ktctd-xn-tom"></div>' +
+            '<label id="ktctd_xnGhiDeKhung" class="ktctd-canh"><input type="checkbox" id="ktctd_xnGhiDe" checked> Ghi đè các dòng đích đã có công thức khác cùng học kỳ (bỏ tích = giữ nguyên công thức đích, bỏ qua các dòng này)</label>' +
+            '<div class="ktctd-bang-khung ktctd-xn-bang"><table id="ktctd_xnBang" class="table table-bordered table-condensed"><thead><tr>' +
+            '<th class="td-center">Stt</th><th>Hệ</th><th>Khóa</th><th>Ngành</th><th>Chương trình đích</th><th>Học phần</th><th class="td-center">Học kỳ</th>' +
+            '<th>Công thức nguồn sẽ kế thừa</th><th>Công thức đích hiện có</th><th>Thực hiện</th>' +
+            '</tr></thead><tbody></tbody></table></div>' +
+            '<div class="ktctd-xn-hoi">Bạn có chắc chắn thực hiện kế thừa không?</div></div>' +
+            '<div class="ktctd-xn-chan"><button type="button" class="btn btn-default" id="ktctd_xnHuy"><i class="fa fa-times-circle"></i> Hủy</button>' +
+            '<button type="button" class="btn btn-success" id="ktctd_xnDongY"><i class="fa fa-check"></i> <span>Đồng ý, thực hiện kế thừa</span></button></div>' +
+            '</div></div>' +
+            '</div></div></div>';
         $("body").append(h);
         $("#myModal_KeThuaCTDHP select.select-opt").select2({ dropdownParent: $("#myModal_KeThuaCTDHP"), width: "100%" });
     },
@@ -350,6 +441,31 @@ CongThucDiemKeThuaHP.prototype = {
             '#myModal_KeThuaCTDHP .ktctd-kq-bang{margin:8px 0 0;background:#fff;font-size:12px}' +
             '#myModal_KeThuaCTDHP .ktctd-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}' +
             '#myModal_KeThuaCTDHP .ktctd-dem{color:#475569;font-size:13px;margin-right:auto}' +
+            '#myModal_KeThuaCTDHP .modal-content{position:relative}' +
+            '#myModal_KeThuaCTDHP .ktctd-nguon{border:1px solid #bfdbfe;background:#eff6ff;border-radius:8px;padding:10px 12px;margin-bottom:12px}' +
+            '#myModal_KeThuaCTDHP .ktctd-nguon-dau{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13px;margin-bottom:8px}' +
+            '#myModal_KeThuaCTDHP .ktctd-nhan{background:#2563eb;color:#fff;border-radius:4px;padding:1px 8px;font-size:11px;font-weight:700;letter-spacing:.5px}' +
+            '#myModal_KeThuaCTDHP .ktctd-nguon-bang{max-height:170px;overflow:auto;background:#fff;border-radius:6px}' +
+            '#myModal_KeThuaCTDHP .ktctd-nguon-bang table{margin:0;font-size:12px}' +
+            '#myModal_KeThuaCTDHP .ktctd-nguon-bang thead th{position:sticky;top:0;background:#dbeafe;z-index:1}' +
+            '#myModal_KeThuaCTDHP #ktctd_tbl th.ktctd-cot-nguon{background:#dbeafe}' +
+            '#myModal_KeThuaCTDHP #ktctd_tbl td.ktctd-cot-nguon{background:#f8fbff}' +
+            '#myModal_KeThuaCTDHP .ktctd-canh{display:block;font-weight:normal;background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:6px;padding:8px 10px;margin:8px 0;font-size:13px}' +
+            '#myModal_KeThuaCTDHP .ktctd-canh input{margin-right:6px}' +
+            '#myModal_KeThuaCTDHP .ktctd-chu-vang{color:#b45309}' +
+            '#myModal_KeThuaCTDHP .ktctd-xn{position:absolute;inset:0;background:rgba(15,23,42,.45);z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;border-radius:6px}' +
+            '#myModal_KeThuaCTDHP .ktctd-xn-hop{background:#fff;border-radius:8px;box-shadow:0 20px 40px rgba(0,0,0,.25);width:100%;max-width:1250px;max-height:100%;display:flex;flex-direction:column}' +
+            '#myModal_KeThuaCTDHP .ktctd-xn-dau{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #e5e7eb}' +
+            '#myModal_KeThuaCTDHP .ktctd-xn-dau h4{margin:0;font-weight:600}' +
+            '#myModal_KeThuaCTDHP .ktctd-xn-x{font-size:26px;line-height:1;color:#64748b;text-decoration:none;padding:0 4px}' +
+            '#myModal_KeThuaCTDHP .ktctd-xn-x:hover{color:#0f172a}' +
+            '#myModal_KeThuaCTDHP .ktctd-xn-than{padding:12px 16px;overflow:auto}' +
+            '#myModal_KeThuaCTDHP .ktctd-xn-tom{font-size:13px;line-height:1.7}' +
+            '#myModal_KeThuaCTDHP .ktctd-xn-bang{max-height:45vh}' +
+            '#myModal_KeThuaCTDHP .ktctd-xn-bang table{margin:0;font-size:12px}' +
+            '#myModal_KeThuaCTDHP .ktctd-xn-bang thead th{position:sticky;top:0;background:#f1f5f9;z-index:1}' +
+            '#myModal_KeThuaCTDHP .ktctd-xn-hoi{margin-top:12px;font-size:15px;font-weight:600;color:#0f172a}' +
+            '#myModal_KeThuaCTDHP .ktctd-xn-chan{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid #e5e7eb}' +
             '.aps-congthucdiemapdung #btnKeThuaKhac_CongThucDiemHP{width:100%;margin-top:8px}';
         $("<style id='ktctd-css'>" + css + "</style>").appendTo("head");
     }
