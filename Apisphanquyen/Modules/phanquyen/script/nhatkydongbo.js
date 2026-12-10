@@ -23,13 +23,13 @@ NhatKyDongBo.prototype = {
     // Tên cột response (suy đoán) — thử lần lượt, lấy cái đầu tiên có giá trị
     COT: {
         ID: ['ID'],
-        THOIGIAN: ['THOIGIAN', 'THOI_GIAN', 'THOIGIAN_BATDAU', 'BATDAU', 'NGAY_CHAY', 'NGAYCHAY', 'NGAYTAO', 'NGAY_TAO', 'TG_BATDAU'],
+        THOIGIAN: ['THOIDIEM_CHAY', 'THOIGIAN', 'THOI_GIAN', 'THOIGIAN_BATDAU', 'BATDAU', 'NGAY_CHAY', 'NGAYCHAY', 'NGAYTAO', 'NGAY_TAO', 'TG_BATDAU'],
         NGUON_LOAI: ['NGUON_LOAI'],
         NGUON_ID: ['NGUON_ID'],
         THEM: ['SO_THEM', 'SL_THEM', 'SO_DONG_THEM', 'THEM'],
         XOA: ['SO_XOA', 'SL_XOA', 'SO_DONG_XOA', 'XOA'],
         TRANGTHAI: ['TRANGTHAI', 'TRANG_THAI'],
-        CHITIET: ['CHITIET', 'CHI_TIET', 'THONGBAO', 'GHICHU', 'MOTA', 'NOIDUNG', 'LOI', 'MESSAGE']
+        CHITIET: ['CHITIET_LOI', 'CHITIET', 'CHI_TIET', 'THONGBAO', 'GHICHU', 'MOTA', 'NOIDUNG', 'LOI', 'MESSAGE']
     },
 
     dtAll: [],          // mọi lượt trong khoảng ngày, đã sắp mới → cũ

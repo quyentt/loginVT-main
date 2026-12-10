@@ -822,3 +822,105 @@ var PQ = {
         });
     }
 };
+
+/*------------------------------------------
+--Phân trang phía trình duyệt cho MỌI bảng danh sách của các màn phân quyền (bản A + bản B)
+--Tự gắn: bảng nào xuất hiện trong #main-content-wrapper (kể cả trong modal) đều có thanh phân trang dưới bảng
+--  (Hiển thị x–y / n dòng · số dòng/trang 20/50/100/200/Tất cả · « ‹ 1 2 … › »). Vẽ lại bảng thì tự phân trang lại.
+--Không gắn: bảng chọn (.pq-pick-tbl), bảng có data-nopage. Chỉ ẩn/hiện dòng — dữ liệu, STT, Xuất Excel không đổi.
+-------------------------------------------*/
+(function () {
+    if (window.PQPager) return;
+    var KEY = 'pqPageSize', SIZES = [20, 50, 100, 200, 0];
+    var sizeMacDinh = function () { var v = parseInt(localStorage.getItem(KEY), 10); return isNaN(v) ? 20 : v; };
+    var cssDaGan = false;
+    var ganCss = function () {
+        if (cssDaGan) return; cssDaGan = true;
+        $('head').append('<style id="pqPagerCss">' + [
+            '.pq-pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 4px 2px;font-size:13px;color:#475569}',
+            '.pq-pager .pq-pg-info b{color:#0f172a}',
+            '.pq-pager .pq-pg-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}',
+            '.pq-pager select{height:30px;padding:2px 6px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;font-size:13px}',
+            '.pq-pager .pq-pg-btns{display:flex;gap:4px}',
+            '.pq-pager .pq-pg-btns a{min-width:30px;height:30px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #dfe6f1;border-radius:6px;background:#fff;color:#223771;cursor:pointer;text-decoration:none;user-select:none}',
+            '.pq-pager .pq-pg-btns a:hover{background:#eef3fb}',
+            '.pq-pager .pq-pg-btns a.on{background:#223771;border-color:#223771;color:#fff;font-weight:700;cursor:default}',
+            '.pq-pager .pq-pg-btns a.off{opacity:.4;pointer-events:none}',
+            '.pq-pager .pq-pg-btns span{padding:0 4px;align-self:center}'
+        ].join('') + '</style>');
+    };
+    var dongDuLieu = function ($t) {
+        var $tr = $t.children('tbody').children('tr');
+        // 1 dòng trống/đang tải (1 ô colspan) không tính
+        if ($tr.length === 1 && $tr.children('td').length === 1 && $tr.children('td').attr('colspan')) return $();
+        return $tr;
+    };
+    function Pager($t) {
+        var me = this;
+        me.$t = $t; me.trang = 1; me.size = sizeMacDinh(); me.tong = -1;
+        var $neo = $t.parent('.table-responsive, .dataTables_wrapper, .pq-table-wrap').length ? $t.parent() : $t;
+        me.$bar = $('<div class="pq-pager" style="display:none"></div>').insertAfter($neo);
+        me.$bar.on('click', '[data-p]', function () { me.trang = +$(this).attr('data-p'); me.ve(); });
+        me.$bar.on('change', 'select', function () {
+            me.size = +$(this).val(); me.trang = 1;
+            try { localStorage.setItem(KEY, me.size); } catch (e) { }
+            me.ve();
+        });
+        var hen = null;
+        new MutationObserver(function () {
+            clearTimeout(hen); hen = setTimeout(function () { me.lamMoi(); }, 30);
+        }).observe($t[0], { childList: true, subtree: true });
+        me.lamMoi();
+    }
+    Pager.prototype.lamMoi = function () {
+        var n = dongDuLieu(this.$t).length;
+        if (n !== this.tong) { this.tong = n; this.trang = 1; }
+        this.ve();
+    };
+    Pager.prototype.ve = function () {
+        var me = this, $tr = dongDuLieu(me.$t), n = $tr.length, size = me.size || n || 1;
+        var soTrang = Math.max(1, Math.ceil(n / size));
+        if (me.trang > soTrang) me.trang = soTrang;
+        if (me.trang < 1) me.trang = 1;
+        var tu = (me.trang - 1) * size, den = Math.min(n, tu + size);
+        $tr.each(function (i) { this.style.display = (i >= tu && i < den) ? '' : 'none'; });
+        if (n <= SIZES[0]) { me.$bar.hide(); return; }
+        var b = function (p, txt, cls) { return '<a data-p="' + p + '" class="' + (cls || '') + '">' + txt + '</a>'; };
+        var h = b(1, '«', me.trang === 1 ? 'off' : '') + b(me.trang - 1, '‹', me.trang === 1 ? 'off' : '');
+        var a = Math.max(1, me.trang - 2), z = Math.min(soTrang, me.trang + 2);
+        if (a > 1) h += b(1, '1') + (a > 2 ? '<span>…</span>' : '');
+        for (var p = a; p <= z; p++) h += b(p, p, p === me.trang ? 'on' : '');
+        if (z < soTrang) h += (z < soTrang - 1 ? '<span>…</span>' : '') + b(soTrang, soTrang);
+        h += b(me.trang + 1, '›', me.trang === soTrang ? 'off' : '') + b(soTrang, '»', me.trang === soTrang ? 'off' : '');
+        var opt = $.map(SIZES, function (s) { return '<option value="' + s + '"' + (s === me.size ? ' selected' : '') + '>' + (s ? s + ' dòng/trang' : 'Tất cả') + '</option>'; }).join('');
+        me.$bar.html('<div class="pq-pg-info">Hiển thị <b>' + (tu + 1) + '–' + den + '</b> / <b>' + n.toLocaleString('vi-VN') + '</b> dòng</div>'
+            + '<div class="pq-pg-right"><select title="Số dòng mỗi trang">' + opt + '</select><div class="pq-pg-btns">' + h + '</div></div>').show();
+    };
+    var quet = function () {
+        var $goc = $('#main-content-wrapper');
+        if (!$goc.length) $goc = $('.content-wrapper');
+        $goc.find('table').each(function () {
+            var $t = $(this);
+            if ($t.data('pqPager') || $t.is('[data-nopage], .pq-pick-tbl') || !$t.children('tbody').length) return;
+            ganCss();
+            $t.data('pqPager', new Pager($t));
+        });
+    };
+    window.PQPager = { quet: quet };
+    $(function () {
+        var hen = null, $goc = $('#main-content-wrapper');
+        if (!$goc.length) $goc = $('.content-wrapper');
+        if (!$goc.length) return;
+        quet();
+        new MutationObserver(function (ms) {
+            for (var i = 0; i < ms.length; i++) {
+                for (var j = 0; j < ms[i].addedNodes.length; j++) {
+                    var nd = ms[i].addedNodes[j];
+                    if (nd.nodeType === 1 && (nd.tagName === 'TABLE' || nd.getElementsByTagName('table').length)) {
+                        clearTimeout(hen); hen = setTimeout(quet, 50); return;
+                    }
+                }
+            }
+        }).observe($goc[0], { childList: true, subtree: true });
+    });
+})();
