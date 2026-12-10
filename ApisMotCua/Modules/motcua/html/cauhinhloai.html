@@ -1,0 +1,134 @@
+<section class="content gs-trang" id="mcCauHinh">
+    <div class="gs-dau">
+        <div>
+            <h2>Cấu hình hệ thống một cửa</h2>
+            <p>Khai báo loại đề nghị (gắn với chức năng nào, cần ngữ cảnh gì), trường thông tin cần nhập, các bước xử lý và người nhận từng bước (theo người dùng / vai trò, riêng cho từng đơn vị). Bước cuối có thể tự thực hiện hành động hệ thống.</p>
+        </div>
+        <div class="gs-dau-phai">
+            <button id="btnMCH_Them" type="button" class="gs-nut gs-nut-chinh"><i class="fa fa-plus"></i> Thêm loại đề nghị</button>
+        </div>
+    </div>
+
+    <div class="mc-ch-luoi">
+        <div class="gs-hop" style="margin:0">
+            <div class="gs-o" style="margin-bottom:10px"><input id="txtMCH_Loc" class="form-control" placeholder="Lọc loại đề nghị…" aria-label="Lọc loại đề nghị" /></div>
+            <div class="mc-ch-ds" id="zoneMCH_DS"></div>
+        </div>
+
+        <div>
+            <div id="zoneMCH_Trong">
+                <div class="gs-trong"><i class="fa fa-sliders"></i><b>Chọn một loại đề nghị để cấu hình</b>Hoặc bấm "Thêm loại đề nghị" để tạo loại mới.</div>
+            </div>
+            <div id="zoneMCH_ChiTiet" style="display:none">
+                <div class="gs-hop">
+                    <div class="gs-hop-dau"><h3><i class="fa fa-file-text-o"></i> <span id="lblMCH_TieuDe">Thông tin loại đề nghị</span></h3>
+                        <div style="display:flex;gap:8px">
+                            <button id="btnMCH_Xoa" type="button" class="gs-nut gs-nut-xoa gs-nut-nho"><i class="fa fa-trash-o"></i> Xóa</button>
+                            <button id="btnMCH_Luu" type="button" class="gs-nut gs-nut-chinh gs-nut-nho"><i class="fa fa-save"></i> Lưu thông tin</button>
+                        </div></div>
+                    <div class="mc-form2">
+                        <div class="gs-o"><label for="txtMCH_Ma">Mã <span class="gs-batbuoc">*</span></label><input id="txtMCH_Ma" class="form-control" maxlength="100" placeholder="VD: XIN_SUADIEM" /></div>
+                        <div class="gs-o"><label for="txtMCH_Ten">Tên loại đề nghị <span class="gs-batbuoc">*</span></label><input id="txtMCH_Ten" class="form-control" maxlength="500" /></div>
+                        <div class="gs-o"><label for="txtMCH_Nhom">Nhóm</label><input id="txtMCH_Nhom" class="form-control" maxlength="200" placeholder="VD: Điểm, Thi, Hành chính…" /></div>
+                        <div class="gs-o"><label for="dropMCH_NguCanh">Ngữ cảnh bắt buộc</label>
+                            <select id="dropMCH_NguCanh" class="form-control">
+                                <option value="">Không — gửi từ bất kỳ đâu</option>
+                                <option value="LOPHOCPHAN">Lớp học phần (từ màn Nhập điểm)</option>
+                                <option value="DANHSACHTHI">Danh sách thi (từ màn Nhập điểm theo DST)</option>
+                            </select></div>
+                        <div class="gs-o rong"><label for="txtMCH_MaChucNang">Gắn với mã chức năng <span class="gs-mo" style="font-weight:400">(cách nhau dấu phẩy; để trống = hiện ở mọi chức năng)</span></label>
+                            <input id="txtMCH_MaChucNang" class="form-control" placeholder="VD: CCB.NhapDiem,QLD.NhapDiem" /></div>
+                        <div class="gs-o"><label for="dropMCH_HanhDong">Hành động tự động khi duyệt xong</label><select id="dropMCH_HanhDong" class="form-control"></select></div>
+                        <div class="gs-o"><label for="txtMCH_SoGio">Hạn xử lý mỗi bước (giờ)</label><input id="txtMCH_SoGio" type="number" min="0" class="form-control" placeholder="Để trống = không hạn" /></div>
+                        <div class="gs-o"><label for="dropMCH_DoiTuong">Đối tượng được gửi</label>
+                            <select id="dropMCH_DoiTuong" class="form-control">
+                                <option value="">Mọi đối tượng</option><option value="CANBO">Cán bộ</option><option value="SINHVIEN">Sinh viên</option>
+                            </select></div>
+                        <div class="gs-o"><label for="txtMCH_ThuTu">Thứ tự hiển thị</label><input id="txtMCH_ThuTu" type="number" class="form-control" /></div>
+                        <div class="gs-o rong"><label for="txtMCH_MoTa">Mô tả ngắn</label><input id="txtMCH_MoTa" class="form-control" maxlength="2000" /></div>
+                        <div class="gs-o rong"><label for="txtMCH_HuongDan">Hướng dẫn hiện cho người gửi</label><textarea id="txtMCH_HuongDan" class="form-control" rows="3" maxlength="4000"></textarea></div>
+                        <div class="gs-o rong" style="display:flex;gap:20px;flex-wrap:wrap">
+                            <label class="gs-chk-inline"><input type="checkbox" id="chkMCH_MinhChung" /> Bắt buộc đính kèm minh chứng</label>
+                            <label class="gs-chk-inline"><input type="checkbox" id="chkMCH_HieuLuc" checked /> Đang sử dụng</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="zoneMCH_Sau" style="display:none">
+                    <div class="gs-hop">
+                        <div class="gs-hop-dau"><h3><i class="fa fa-random"></i> Các bước xử lý</h3>
+                            <button id="btnMCH_ThemBuoc" type="button" class="gs-nut gs-nut-phu gs-nut-nho"><i class="fa fa-plus"></i> Thêm bước</button></div>
+                        <div class="gs-thongbao"><i class="fa fa-info-circle"></i><div>Người nhận theo <b>đơn vị</b>: nếu có dòng người nhận gắn đúng đơn vị của người gửi thì chỉ những người đó nhận; nếu không thì người nhận <b>không gắn đơn vị</b> nhận. Bước chưa có người nhận thì người có quyền cấu hình (MC.CAUHINH) xử lý thay.</div></div>
+                        <div id="zoneMCH_Buoc"></div>
+                    </div>
+                    <div class="gs-hop">
+                        <div class="gs-hop-dau"><h3><i class="fa fa-list-alt"></i> Trường thông tin người gửi nhập</h3>
+                            <button id="btnMCH_ThemTruong" type="button" class="gs-nut gs-nut-phu gs-nut-nho"><i class="fa fa-plus"></i> Thêm trường</button></div>
+                        <div class="gs-bang-boc"><table class="gs-bang" id="tblMCH_Truong">
+                            <thead><tr><th class="so">TT</th><th>Mã</th><th>Tên trường</th><th>Kiểu</th><th>Giá trị chọn / gợi ý</th><th class="so">Bắt buộc</th><th></th></tr></thead>
+                            <tbody></tbody></table></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade gs-modal" id="modalMCH_Truong" tabindex="-1" role="dialog" aria-labelledby="lblMCH_TruongTen">
+    <div class="modal-dialog modal-dialog-centered" role="document"><div class="modal-content">
+        <div class="gs-mh"><div class="gs-mh-trai"><div class="gs-mh-icon"><i class="fa fa-list-alt"></i></div><div class="gs-mh-ten" id="lblMCH_TruongTen">Trường thông tin</div></div>
+            <button type="button" class="gs-mh-dong" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Đóng"><i class="fa fa-times"></i></button></div>
+        <div class="modal-body">
+            <div class="gs-o"><label for="txtMCH_TTen">Tên trường <span class="gs-batbuoc">*</span></label><input id="txtMCH_TTen" class="form-control" maxlength="500" /></div>
+            <div class="gs-o"><label for="txtMCH_TMa">Mã (để trống tự sinh)</label><input id="txtMCH_TMa" class="form-control" maxlength="100" /></div>
+            <div class="gs-o"><label for="dropMCH_TKieu">Kiểu</label>
+                <select id="dropMCH_TKieu" class="form-control"><option value="TEXT">Một dòng chữ</option><option value="TEXTAREA">Nhiều dòng</option><option value="SO">Số</option><option value="NGAY">Ngày (dd/mm/yyyy)</option><option value="CHON">Chọn trong danh sách</option></select></div>
+            <div class="gs-o" id="zoneMCH_TChon"><label for="txtMCH_TChon">Giá trị chọn (cách nhau dấu ;)</label><input id="txtMCH_TChon" class="form-control" placeholder="VD: Nhập sai;Chấm phúc khảo;Khác" /></div>
+            <div class="gs-o"><label for="txtMCH_TGoiY">Gợi ý (placeholder)</label><input id="txtMCH_TGoiY" class="form-control" maxlength="1000" /></div>
+            <div class="gs-o"><label for="txtMCH_TThuTu">Thứ tự</label><input id="txtMCH_TThuTu" type="number" class="form-control" /></div>
+            <label class="gs-chk-inline" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="chkMCH_TBatBuoc" /> Bắt buộc nhập</label>
+        </div>
+        <div class="gs-chan"><button type="button" class="gs-nut gs-nut-phu" data-dismiss="modal" data-bs-dismiss="modal">Đóng</button>
+            <button type="button" class="gs-nut gs-nut-chinh" id="btnMCH_LuuTruong"><i class="fa fa-save"></i> Lưu</button></div>
+    </div></div>
+</div>
+
+<div class="modal fade gs-modal" id="modalMCH_Buoc" tabindex="-1" role="dialog" aria-labelledby="lblMCH_BuocTen">
+    <div class="modal-dialog modal-dialog-centered" role="document"><div class="modal-content">
+        <div class="gs-mh"><div class="gs-mh-trai"><div class="gs-mh-icon"><i class="fa fa-random"></i></div><div class="gs-mh-ten" id="lblMCH_BuocTen">Bước xử lý</div></div>
+            <button type="button" class="gs-mh-dong" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Đóng"><i class="fa fa-times"></i></button></div>
+        <div class="modal-body">
+            <div class="gs-o"><label for="txtMCH_BTen">Tên bước <span class="gs-batbuoc">*</span></label><input id="txtMCH_BTen" class="form-control" maxlength="500" placeholder="VD: Trưởng bộ môn xác nhận" /></div>
+            <div class="gs-o"><label for="txtMCH_BThuTu">Thứ tự</label><input id="txtMCH_BThuTu" type="number" class="form-control" /></div>
+            <div class="gs-o"><label for="dropMCH_BLuat">Người nhận</label>
+                <select id="dropMCH_BLuat" class="form-control"><option value="CAUHINH">Theo cấu hình (người dùng / vai trò / đơn vị)</option><option value="NGUOIGUICHON">Người gửi tự chọn người nhận</option></select></div>
+            <label class="gs-chk-inline" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="chkMCH_BTraLai" checked /> Cho phép trả lại để bổ sung</label>
+        </div>
+        <div class="gs-chan"><button type="button" class="gs-nut gs-nut-phu" data-dismiss="modal" data-bs-dismiss="modal">Đóng</button>
+            <button type="button" class="gs-nut gs-nut-chinh" id="btnMCH_LuuBuoc"><i class="fa fa-save"></i> Lưu</button></div>
+    </div></div>
+</div>
+
+<div class="modal fade gs-modal" id="modalMCH_NguoiNhan" tabindex="-1" role="dialog" aria-labelledby="lblMCH_NNTen">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document"><div class="modal-content">
+        <div class="gs-mh"><div class="gs-mh-trai"><div class="gs-mh-icon"><i class="fa fa-user-plus"></i></div><div style="min-width:0"><div class="gs-mh-ten" id="lblMCH_NNTen">Thêm người nhận</div><div class="gs-mh-phu" id="lblMCH_NNPhu"></div></div></div>
+            <button type="button" class="gs-mh-dong" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Đóng"><i class="fa fa-times"></i></button></div>
+        <div class="modal-body">
+            <div class="gs-o"><label for="dropMCH_NNDonVi">Áp dụng cho đơn vị của người gửi <span class="gs-mo" style="font-weight:400">(để trống = mọi đơn vị)</span></label><select id="dropMCH_NNDonVi" class="form-control" multiple></select></div>
+            <div class="gs-o"><label for="dropMCH_NNVaiTro">Vai trò</label><select id="dropMCH_NNVaiTro" class="form-control" multiple></select></div>
+            <div class="gs-o"><label for="txtMCH_NNTim">Người dùng cụ thể</label><input id="txtMCH_NNTim" class="form-control" placeholder="Gõ tài khoản hoặc họ tên (ít nhất 2 ký tự)…" autocomplete="off" />
+                <div id="zoneMCH_NNKQ" class="mc-nguoi-kq" style="display:none"></div><div id="zoneMCH_NNChon" class="gs-nhan-hang"></div></div>
+        </div>
+        <div class="gs-chan"><button type="button" class="gs-nut gs-nut-phu" data-dismiss="modal" data-bs-dismiss="modal">Đóng</button>
+            <button type="button" class="gs-nut gs-nut-chinh" id="btnMCH_LuuNN"><i class="fa fa-save"></i> Thêm</button></div>
+    </div></div>
+</div>
+<script src="modules/motcua/script/motcua.js?v=1.0.0.1"></script>
+<script src="modules/motcua/script/cauhinhloai.js?v=1.0.0.1"></script>
+<script type="text/javascript">
+    var main_doc = {};
+    main_doc['MCCauHinh'] = new MCCauHinh();
+    $(document).ready(function () {
+        main_doc.MCCauHinh.init();
+    });
+</script>

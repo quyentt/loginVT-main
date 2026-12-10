@@ -1,0 +1,51 @@
+<section class="content gs-trang" id="mcXuLy">
+    <div class="gs-dau">
+        <div>
+            <h2>Xử lý đề nghị</h2>
+            <p>Đề nghị gửi đến bạn theo cấu hình người nhận từng bước (trưởng bộ môn, khoa, phòng khảo thí…). Đồng ý để chuyển bước tiếp theo; bước cuối hệ thống tự thực hiện (mở quyền sửa điểm, mở nhập điểm…).</p>
+        </div>
+    </div>
+
+    <div class="gs-ttab" role="tablist" id="tabMCX">
+        <button type="button" role="tab" class="on" data-chedo="CHOTOI"><i class="fa fa-inbox"></i> Chờ tôi xử lý <span class="gs-ttab-so" id="lblMCX_DemCho">0</span></button>
+        <button type="button" role="tab" data-chedo="DAXULY"><i class="fa fa-check-square-o"></i> Tôi đã xử lý</button>
+        <button type="button" role="tab" data-chedo="TATCA"><i class="fa fa-folder-open-o"></i> Tất cả được xem</button>
+    </div>
+
+    <div class="gs-hop">
+        <div class="gs-loc" style="--gs-cot:6">
+            <div class="gs-o"><label for="dropMCX_Loai">Loại đề nghị</label><select id="dropMCX_Loai" class="form-control"></select></div>
+            <div class="gs-o"><label for="dropMCX_TrangThai">Trạng thái</label>
+                <select id="dropMCX_TrangThai" class="form-control">
+                    <option value="">Tất cả</option><option value="CHODUYET">Chờ duyệt</option><option value="TRALAI">Trả lại bổ sung</option>
+                    <option value="DADUYET">Đã duyệt - chờ thực hiện</option><option value="HOANTHANH">Hoàn thành</option>
+                    <option value="TUCHOI">Từ chối</option><option value="HUY">Đã hủy</option>
+                </select></div>
+            <div class="gs-o"><label for="txtMCX_TuNgay">Gửi từ ngày</label><input id="txtMCX_TuNgay" type="date" class="form-control" /></div>
+            <div class="gs-o"><label for="txtMCX_DenNgay">Đến ngày</label><input id="txtMCX_DenNgay" type="date" class="form-control" /></div>
+            <div class="gs-o"><label for="txtMCX_TuKhoa">Từ khóa</label><input id="txtMCX_TuKhoa" class="form-control gs-o-tim" placeholder="Số, người gửi, lớp…" /></div>
+            <div class="gs-o"><button id="btnMCX_Xem" type="button" class="gs-nut gs-nut-chinh gs-nut-full"><i class="fa fa-search"></i> Xem</button></div>
+        </div>
+    </div>
+
+    <div class="gs-hop">
+        <div class="gs-hop-dau"><h3><i class="fa fa-list-ul"></i> Danh sách <span class="gs-mo" id="lblMCX_So"></span></h3>
+            <span class="gs-ghichu"><span class="o"></span> Quá hạn xử lý</span>
+            <button id="btnMCX_Excel" type="button" class="gs-nut gs-nut-phu gs-nut-nho"><i class="fa fa-file-excel-o" style="color:#15803d"></i> Xuất Excel</button></div>
+        <div class="gs-bang-boc">
+            <table class="gs-bang" id="tblMCX">
+                <thead><tr><th>Số</th><th>Đề nghị</th><th>Người gửi</th><th>Lớp HP / DS thi</th><th>Bước hiện tại</th><th>Trạng thái</th><th>Ngày gửi</th><th>Hạn xử lý</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+<script src="modules/motcua/script/motcua.js?v=1.0.0.1"></script>
+<script src="modules/motcua/script/danhsachdenghi.js?v=1.0.0.1"></script>
+<script type="text/javascript">
+    var main_doc = {};
+    main_doc['MCDanhSach'] = new MCDanhSach({ khung: 'mcXuLy', tienTo: 'MCX', cheDo: 'CHOTOI', coNguoiGui: true });
+    $(document).ready(function () {
+        main_doc.MCDanhSach.init();
+    });
+</script>

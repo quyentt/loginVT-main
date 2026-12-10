@@ -1,0 +1,58 @@
+<section class="content gs-trang" id="mcCuaToi">
+    <div class="gs-dau">
+        <div>
+            <h2>Đề nghị của tôi</h2>
+            <p>Các đề nghị bạn đã gửi qua hệ thống một cửa: xin cấp quyền sửa điểm, mở lại nhập điểm, đề nghị khác… Theo dõi tiến độ, bổ sung khi bị trả lại.</p>
+        </div>
+        <div class="gs-dau-phai">
+            <button id="btnMCT_Gui" type="button" class="gs-nut gs-nut-chinh"><i class="fa fa-paper-plane"></i> Gửi đề nghị mới</button>
+        </div>
+    </div>
+
+    <div class="gs-kpi">
+        <div class="gs-kpi-o"><div class="gs-kpi-icon mau-chinh"><i class="fa fa-hourglass-half"></i></div>
+            <div><div class="gs-kpi-so" id="lblMCT_Dang">0</div><div class="gs-kpi-ten">Đang xử lý</div></div></div>
+        <div class="gs-kpi-o"><div class="gs-kpi-icon mau-cam"><i class="fa fa-reply"></i></div>
+            <div><div class="gs-kpi-so" id="lblMCT_TraLai">0</div><div class="gs-kpi-ten">Bị trả lại — cần bổ sung</div></div></div>
+        <div class="gs-kpi-o"><div class="gs-kpi-icon mau-luc"><i class="fa fa-check"></i></div>
+            <div><div class="gs-kpi-so" id="lblMCT_Xong">0</div><div class="gs-kpi-ten">Hoàn thành</div></div></div>
+        <div class="gs-kpi-o"><div class="gs-kpi-icon mau-do"><i class="fa fa-ban"></i></div>
+            <div><div class="gs-kpi-so" id="lblMCT_TuChoi">0</div><div class="gs-kpi-ten">Từ chối / đã hủy</div></div></div>
+    </div>
+
+    <div class="gs-hop">
+        <div class="gs-loc" style="--gs-cot:6">
+            <div class="gs-o"><label for="dropMCT_Loai">Loại đề nghị</label><select id="dropMCT_Loai" class="form-control"></select></div>
+            <div class="gs-o"><label for="dropMCT_TrangThai">Trạng thái</label>
+                <select id="dropMCT_TrangThai" class="form-control">
+                    <option value="">Tất cả</option><option value="CHODUYET">Chờ duyệt</option><option value="TRALAI">Trả lại bổ sung</option>
+                    <option value="DADUYET">Đã duyệt - chờ thực hiện</option><option value="HOANTHANH">Hoàn thành</option>
+                    <option value="TUCHOI">Từ chối</option><option value="HUY">Đã hủy</option>
+                </select></div>
+            <div class="gs-o"><label for="txtMCT_TuNgay">Gửi từ ngày</label><input id="txtMCT_TuNgay" type="date" class="form-control" /></div>
+            <div class="gs-o"><label for="txtMCT_DenNgay">Đến ngày</label><input id="txtMCT_DenNgay" type="date" class="form-control" /></div>
+            <div class="gs-o"><label for="txtMCT_TuKhoa">Từ khóa</label><input id="txtMCT_TuKhoa" class="form-control gs-o-tim" placeholder="Số, tiêu đề, lớp…" /></div>
+            <div class="gs-o"><button id="btnMCT_Xem" type="button" class="gs-nut gs-nut-chinh gs-nut-full"><i class="fa fa-search"></i> Xem</button></div>
+        </div>
+    </div>
+
+    <div class="gs-hop">
+        <div class="gs-hop-dau"><h3><i class="fa fa-list-ul"></i> Danh sách <span class="gs-mo" id="lblMCT_So"></span></h3>
+            <button id="btnMCT_Excel" type="button" class="gs-nut gs-nut-phu gs-nut-nho"><i class="fa fa-file-excel-o" style="color:#15803d"></i> Xuất Excel</button></div>
+        <div class="gs-bang-boc">
+            <table class="gs-bang" id="tblMCT">
+                <thead><tr><th>Số</th><th>Đề nghị</th><th>Lớp HP / DS thi</th><th>Bước hiện tại</th><th>Trạng thái</th><th>Ngày gửi</th><th>Hạn xử lý</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+<script src="modules/motcua/script/motcua.js?v=1.0.0.1"></script>
+<script src="modules/motcua/script/danhsachdenghi.js?v=1.0.0.1"></script>
+<script type="text/javascript">
+    var main_doc = {};
+    main_doc['MCDanhSach'] = new MCDanhSach({ khung: 'mcCuaToi', tienTo: 'MCT', cheDo: 'CUATOI' });
+    $(document).ready(function () {
+        main_doc.MCDanhSach.init();
+    });
+</script>

@@ -7978,3 +7978,20 @@ systemextend.prototype = {
         document.head.appendChild(s);
     } catch (e) { }
 })();
+
+/* [AI 2026-12-10] Hệ thống một cửa (ApisMotCua/modules/motcua/script/motcua.js): nút "Đề nghị" trên thanh đường dẫn chức năng
+   (cạnh Help) để gửi đề nghị ngay từ chức năng đang làm, kèm số đề nghị chờ xử lý. Màn hình có thể truyền ngữ cảnh qua
+   edu.motCua.datNguCanh('LOPHOCPHAN' | 'DANHSACHTHI', id, moTa). Chỉ nạp ở tên miền trong danh sách; máy chưa có API
+   CMS_MotCua_MH thì nút tự ẩn. Tắt trên 1 máy: localStorage.motcua_off = '1'. */
+(function () {
+    try {
+        var hosts = ['daotao.utt.edu.vn', 'localhost', '127.0.0.1', '192.168.1.98'];
+        if (hosts.indexOf(location.hostname) < 0) return;
+        if (localStorage.getItem('motcua_off') === '1' || window.MC) return;
+        var s = document.createElement('script');
+        s.src = 'ApisMotCua/modules/motcua/script/motcua.js?v=1.0.0.1';
+        s.async = true;
+        s.onerror = function () { };
+        document.head.appendChild(s);
+    } catch (e) { }
+})();
