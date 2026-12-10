@@ -1440,6 +1440,35 @@
         z-index: auto !important;
       }
     </style>
+    <style id="menu-moi-index">
+      /* 2026-12-10: menu trái kiểu cổng sinh viên mới (IUNEW) — giống indexi.aspx (#menu-moi-style).
+         Chỉ mục đang chọn mới nổi (nền sáng + chữ đậm + chấm cam); rê chuột chỉ nền nhạt.
+         :not(#nm) để thắng các rule cũ có #sidebar-menu + !important ở trên. */
+      html body #sidebar-menu:not(#nm) .sidebar-menu-item > a.sidebar-menu-header{display:flex !important;align-items:center !important;gap:10px !important;margin:2px 8px !important;padding:7px 10px !important;border-radius:10px !important;border:0 !important;background:transparent !important;background-color:transparent !important;color:#dbe4ff !important;font-weight:500 !important;font-size:14px !important;line-height:1.35 !important;white-space:normal !important;text-shadow:none !important;transition:background .15s,color .15s}
+      html body #sidebar-menu:not(#nm) .sidebar-menu-item > a.sidebar-menu-header > .item-icon{flex:0 0 30px !important;width:30px !important;height:30px !important;margin:0 !important;border-radius:8px !important;background:rgba(255,255,255,.08) !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;font-size:14px !important;color:#c7d2f5 !important;transition:background .15s,color .15s}
+      html body #sidebar-menu:not(#nm) .sidebar-menu-item > a.sidebar-menu-header > span{flex:1 1 auto !important;min-width:0;color:inherit !important}
+      html body #sidebar-menu:not(#nm) .sidebar-menu-item > a.sidebar-menu-header > .item-arrow-icon{margin-left:auto !important;color:#8fa0d0 !important;font-size:12px !important}
+      html body #sidebar-menu:not(#nm) .sidebar-menu-item > a.sidebar-menu-header:hover{background:rgba(255,255,255,.06) !important;background-color:rgba(255,255,255,.06) !important;color:#fff !important}
+      html body #sidebar-menu:not(#nm) .sidebar-menu-item > a.sidebar-menu-header:hover > .item-icon{color:#fff !important}
+      html body #sidebar-menu:not(#nm) .sidebar-menu-item.active > a.sidebar-menu-header,
+      html body #sidebar-menu:not(#nm) .sidebar-menu-item > a.sidebar-menu-header:not(.collapsed)[data-bs-toggle]{color:#fff !important;font-weight:700 !important}
+      html body #sidebar-menu:not(#nm) .sidebar-menu-item.active > a.sidebar-menu-header > .item-icon,
+      html body #sidebar-menu:not(#nm) .sidebar-menu-item > a.sidebar-menu-header:not(.collapsed)[data-bs-toggle] > .item-icon{background:rgba(248,132,61,.18) !important;color:#f8843d !important}
+      html body #sidebar-menu:not(#nm) .sidebar-menu-item.active > a.sidebar-menu-header:not([data-bs-toggle]){background:rgba(255,255,255,.12) !important;background-color:rgba(255,255,255,.12) !important}
+      html body #sidebar-menu:not(#nm) .sidebar-menu-item > .sidebar-menu-sub,
+      html body #sidebar-menu:not(#nm) .sidebar-menu-item > .sidebar-menu-sub.collapse,
+      html body #sidebar-menu:not(#nm) .sidebar-menu-item > .sidebar-menu-sub.show,
+      html body #sidebar-menu:not(#nm) .sidebar-menu-item > .sidebar-menu-sub.collapsing{background:transparent !important;background-color:transparent !important;margin:2px 0 6px 32px !important;padding:2px 0 !important;border:0 !important;border-left:1px solid rgba(210,221,253,.2) !important;border-radius:0 !important;box-shadow:none !important}
+      html body #sidebar-menu:not(#nm) .sidebar-menu-sub > a{position:relative !important;display:block !important;margin:1px 8px !important;padding:7px 10px 7px 14px !important;border:0 !important;border-radius:8px !important;background:transparent !important;background-color:transparent !important;color:#b8c4e6 !important;font-weight:500 !important;font-size:13.5px !important;line-height:1.35 !important;white-space:normal !important;text-shadow:none !important;transition:background .15s,color .15s}
+      html body #sidebar-menu:not(#nm) .sidebar-menu-sub > a *{color:inherit !important;text-shadow:none !important;font-weight:inherit !important}
+      html body #sidebar-menu:not(#nm) .sidebar-menu-sub > a::after{display:none !important;content:none !important}
+      html body #sidebar-menu:not(#nm) .sidebar-menu-sub > a::before{content:"" !important;display:block !important;position:absolute !important;left:-12px !important;top:50% !important;width:7px !important;height:7px !important;margin:0 !important;border:0 !important;border-radius:50% !important;transform:translateY(-50%) !important;background:rgba(210,221,253,.35) !important;background-color:rgba(210,221,253,.35) !important}
+      html body #sidebar-menu:not(#nm) .sidebar-menu-sub > a:hover{background:rgba(255,255,255,.06) !important;background-color:rgba(255,255,255,.06) !important;color:#fff !important}
+      html body #sidebar-menu:not(#nm) .sidebar-menu-sub > a.active{background:rgba(255,255,255,.12) !important;background-color:rgba(255,255,255,.12) !important;color:#fff !important;font-weight:700 !important}
+      html body #sidebar-menu:not(#nm) .sidebar-menu-sub > a.active::before{background:#f8843d !important;background-color:#f8843d !important;box-shadow:0 0 0 3px rgba(248,132,61,.22) !important}
+      html body #sidebar-menu:not(#nm) a:focus,html body #sidebar-menu:not(#nm) a:active{outline:none !important}
+      html body #sidebar-menu:not(#nm) a:focus-visible{outline:2px solid rgba(248,132,61,.7) !important;outline-offset:-2px !important}
+    </style>
   </head>
 
   <body>
