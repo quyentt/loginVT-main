@@ -18,114 +18,207 @@ thongke.prototype = {
     strSinhVien_Id: '',
     strDaoTao_LopQuanLy_Id: [],
     arrBaoCaoTK: [],
-    /* Bộ lọc ẩn theo mẫu báo cáo đang chọn: mã mẫu (MAUIMPORT_MA) -> danh sách id ô lọc */
-    dtAnLocTheoMau_TK: {
-        "TK_PHODIEMTHEOKHOA": [ // BC01. Phổ điểm môn học theo khóa
-            "dropSearch_LoaiXet", "dropSearch_KeHoachXet", "dropSearch_QuyHocBong",
-            "txtSearch_SoTCTuSo", "txtSearch_SoTCDenSo", "txtSearch_LanHoc", "txtSearch_LanThi",
-            "txtSearch_DiemTB_Tu", "txtSearch_DiemTB_Den", "txtSearch_DiemTBTL_Tu", "txtSearch_DiemTBTL_Den"
-        ],
-        "TK_CHUONGTRINHDAOTAOBC": [ // BC06. Chương trình đào tạo (lọc theo Khoa, Khóa, Chương trình)
-            "dropSearch_Lop_QD", "dropSearch_LoaiXet", "dropSearch_KeHoachXet", "dropSearch_QuyHocBong",
-            "txtSearch_SoTCTuSo", "txtSearch_SoTCDenSo", "txtSearch_LanHoc", "txtSearch_LanThi",
-            "txtSearch_DiemTB_Tu", "txtSearch_DiemTB_Den", "txtSearch_DiemTBTL_Tu", "txtSearch_DiemTBTL_Den"
-        ],
-        "GT1_ThongKeSoTCSinhVienDangKy": [ // DK01_Thống kê số TC Sinh viên đăng ký
-            "dropSearch_QuyHocBong", "txtSearch_LanHoc", "txtSearch_LanThi",
-            "txtSearch_DiemTB_Tu", "txtSearch_DiemTB_Den", "txtSearch_DiemTBTL_Tu", "txtSearch_DiemTBTL_Den"
-        ],
-        "TK_SVDANGKYKHACKHOA": [ // DK02_Thống kê số lượng sinh viên đăng ký khác khóa
-            "dropSearch_Lop_QD", "dropSearch_LoaiXet", "dropSearch_KeHoachXet", "dropSearch_QuyHocBong",
-            "txtSearch_SoTCTuSo", "txtSearch_SoTCDenSo", "txtSearch_LanHoc", "txtSearch_LanThi",
-            "txtSearch_DiemTB_Tu", "txtSearch_DiemTB_Den", "txtSearch_DiemTBTL_Tu", "txtSearch_DiemTBTL_Den"
-        ],
-        "TK_DANGKYHOCVUOT": [ // DK03_Thống kê đăng ký học vượt
-            "dropSearch_LoaiXet", "dropSearch_KeHoachXet", "dropSearch_QuyHocBong",
-            "txtSearch_SoTCTuSo", "txtSearch_SoTCDenSo", "txtSearch_LanHoc", "txtSearch_LanThi",
-            "txtSearch_DiemTB_Tu", "txtSearch_DiemTB_Den", "txtSearch_DiemTBTL_Tu", "txtSearch_DiemTBTL_Den"
-        ],
-        "TK_THONGKETOTNGHIEP": [ // TN01_Thống kê tốt nghiệp
-            "dropSearch_LoaiXet", "dropSearch_KeHoachXet", "dropSearch_QuyHocBong",
-            "txtSearch_SoTCTuSo", "txtSearch_SoTCDenSo", "txtSearch_LanHoc", "txtSearch_LanThi",
-            "txtSearch_DiemTB_Tu", "txtSearch_DiemTB_Den", "txtSearch_DiemTBTL_Tu", "txtSearch_DiemTBTL_Den"
-        ],
-        "TK_SOTCDANGKY": [ // TN02_Thống kê số tín chỉ đăng ký
-            "dropSearch_LoaiXet", "dropSearch_KeHoachXet", "dropSearch_QuyHocBong",
-            "txtSearch_SoTCTuSo", "txtSearch_SoTCDenSo", "txtSearch_LanHoc", "txtSearch_LanThi",
-            "txtSearch_DiemTB_Tu", "txtSearch_DiemTB_Den", "txtSearch_DiemTBTL_Tu", "txtSearch_DiemTBTL_Den"
-        ],
-        "TK_DANGKYNGUYENVONG": [ // DK04_Thống kê đăng ký nguyện vọng
-            "dropSearch_LoaiXet", "dropSearch_KeHoachXet", "dropSearch_QuyHocBong",
-            "txtSearch_SoTCTuSo", "txtSearch_SoTCDenSo", "txtSearch_LanHoc", "txtSearch_LanThi",
-            "txtSearch_DiemTB_Tu", "txtSearch_DiemTB_Den", "txtSearch_DiemTBTL_Tu", "txtSearch_DiemTBTL_Den"
-        ],
-        "TK_KETQUATHIVONGDAU": [ // BC08. Kết quả thi đạt vòng đầu
-            "dropSearch_Lop_QD", "dropSearch_LoaiXet", "dropSearch_KeHoachXet", "dropSearch_QuyHocBong",
-            "txtSearch_SoTCTuSo", "txtSearch_SoTCDenSo", "txtSearch_LanHoc", "txtSearch_LanThi",
-            "txtSearch_DiemTB_Tu", "txtSearch_DiemTB_Den", "txtSearch_DiemTBTL_Tu", "txtSearch_DiemTBTL_Den"
-        ],
-        "TK_HOCPHANTYLEKHONGDAT": [ // BC09. Học phần theo tỷ lệ thi không đạt
-            "dropSearch_Lop_QD", "dropSearch_LoaiXet", "dropSearch_KeHoachXet", "dropSearch_QuyHocBong",
-            "txtSearch_SoTCTuSo", "txtSearch_SoTCDenSo", "txtSearch_LanHoc", "txtSearch_LanThi",
-            "txtSearch_DiemTB_Tu", "txtSearch_DiemTB_Den", "txtSearch_DiemTBTL_Tu", "txtSearch_DiemTBTL_Den"
-        ],
-        "TK_PHODIEMHOCKY": [ // BC10. Phổ điểm theo học kỳ/ngành/Bộ môn/Khoa
-            "dropSearch_Lop_QD", "dropSearch_LoaiXet", "dropSearch_KeHoachXet", "dropSearch_QuyHocBong",
-            "txtSearch_SoTCTuSo", "txtSearch_SoTCDenSo", "txtSearch_LanHoc", "txtSearch_LanThi",
-            "txtSearch_DiemTB_Tu", "txtSearch_DiemTB_Den", "txtSearch_DiemTBTL_Tu", "txtSearch_DiemTBTL_Den"
-        ],
-        "TK_KETQUAXULYHOCVU": [ // BC11. Kết quả xử lý học vụ
-            "dropSearch_Lop_QD", "dropSearch_LoaiXet", "dropSearch_KeHoachXet", "dropSearch_QuyHocBong",
-            "txtSearch_SoTCTuSo", "txtSearch_SoTCDenSo", "txtSearch_LanHoc", "txtSearch_LanThi",
-            "txtSearch_DiemTB_Tu", "txtSearch_DiemTB_Den", "txtSearch_DiemTBTL_Tu", "txtSearch_DiemTBTL_Den"
-        ],
-        "TK_TOTNGHIEPDUNGHAN": [ // BC12. Đồ án tốt nghiệp, bảo vệ và tốt nghiệp đúng hạn
-            "dropSearch_Lop_QD", "dropSearch_LoaiXet", "dropSearch_KeHoachXet", "dropSearch_QuyHocBong",
-            "txtSearch_SoTCTuSo", "txtSearch_SoTCDenSo", "txtSearch_LanHoc", "txtSearch_LanThi",
-            "txtSearch_DiemTB_Tu", "txtSearch_DiemTB_Den", "txtSearch_DiemTBTL_Tu", "txtSearch_DiemTBTL_Den"
-        ],
-        "TK_SINHVIENCHAMTIENDO": [ // BC13. Sinh viên chậm/quá thời gian đào tạo
-            "dropSearch_Lop_QD", "dropSearch_LoaiXet", "dropSearch_KeHoachXet", "dropSearch_QuyHocBong",
-            "txtSearch_SoTCTuSo", "txtSearch_SoTCDenSo", "txtSearch_LanHoc", "txtSearch_LanThi",
-            "txtSearch_DiemTB_Tu", "txtSearch_DiemTB_Den", "txtSearch_DiemTBTL_Tu", "txtSearch_DiemTBTL_Den"
-        ],
-        "TK_TRANGTHAISINHVIEN": [ // BC14. Trạng thái sinh viên
-            "dropSearch_Lop_QD", "dropSearch_LoaiXet", "dropSearch_KeHoachXet", "dropSearch_QuyHocBong",
-            "txtSearch_SoTCTuSo", "txtSearch_SoTCDenSo", "txtSearch_LanHoc", "txtSearch_LanThi",
-            "txtSearch_DiemTB_Tu", "txtSearch_DiemTB_Den", "txtSearch_DiemTBTL_Tu", "txtSearch_DiemTBTL_Den"
-        ]
+    /* Ô lọc của màn hình: khóa -> { nhãn, các id ô (id có class item-search thì là chính khung ô) } */
+    dtLoc_TK: {
+        he: { ten: "Hệ đào tạo", id: ["dropSearch_HeDaoTao_QD"] },
+        khoa: { ten: "Khóa đào tạo", id: ["dropSearch_KhoaDaoTao_QD"] },
+        khoaql: { ten: "Khoa quản lý", id: ["dropSearch_KhoaQuanLy_QD"] },
+        ct: { ten: "Chương trình đào tạo", id: ["dropSearch_ChuongTrinh_QD"] },
+        lop: { ten: "Lớp", id: ["dropSearch_Lop_QD"] },
+        bomon: { ten: "Bộ môn", id: ["dropSearch_BoMon_TK"] },
+        hp: { ten: "Học phần", id: ["dropSearch_HocPhan_TK"] },
+        lhp: { ten: "Lớp học phần", id: ["txtSearch_LopHocPhan_TK"] },
+        loaixet: { ten: "Loại xét", id: ["dropSearch_LoaiXet"] },
+        kehoach: { ten: "Kế hoạch (đợt) xét", id: ["dropSearch_KeHoachXet"] },
+        quyhb: { ten: "Quỹ học bổng", id: ["dropSearch_QuyHocBong"] },
+        sotc: { ten: "Số TC đăng ký từ – đến", id: ["txtSearch_SoTCTuSo", "txtSearch_SoTCDenSo"] },
+        lanhoc: { ten: "Lần học", id: ["txtSearch_LanHoc"] },
+        lanthi: { ten: "Lần thi", id: ["txtSearch_LanThi"] },
+        diemtb: { ten: "Điểm TB từ – đến", id: ["txtSearch_DiemTB_Tu", "txtSearch_DiemTB_Den"] },
+        diemtbtl: { ten: "Điểm TBTL từ – đến", id: ["txtSearch_DiemTBTL_Tu", "txtSearch_DiemTBTL_Den"] },
+        phamvi: { ten: "Phạm vi tổng hợp (thời gian)", id: ["zonePhamVi_TK"] },
+        trangthai: { ten: "Trạng thái sinh viên", id: ["zoneTrangThai_TK"] }
     },
-    /* Ô lọc chỉ hiện với một số mẫu: mã mẫu -> danh sách id ô lọc (mặc định ẩn) */
-    dtChiHienTheoMau_TK: {
-        "TK_KETQUATHIVONGDAU": ["dropSearch_BoMon_TK", "dropSearch_HocPhan_TK", "txtSearch_LopHocPhan_TK"],
-        "TK_HOCPHANTYLEKHONGDAT": ["dropSearch_BoMon_TK", "dropSearch_HocPhan_TK", "txtSearch_LopHocPhan_TK"],
-        "TK_PHODIEMHOCKY": ["dropSearch_BoMon_TK", "dropSearch_HocPhan_TK", "txtSearch_LopHocPhan_TK"]
+    /* Ô lọc hiện khi chưa chọn mẫu, hoặc chọn mẫu chưa khai báo trong dtMau_TK */
+    arrLocMacDinh_TK: ["he", "khoa", "khoaql", "ct", "lop", "loaixet", "kehoach", "quyhb", "sotc", "lanhoc", "lanthi", "diemtb", "diemtbtl", "phamvi", "trangthai"],
+    /* Mẫu báo cáo (MAUIMPORT_MA): moTa = dữ liệu xuất ra; sheet = { tên sheet: [các cột Excel] }; loc = các ô lọc mẫu dùng */
+    dtMau_TK: {
+        "TK_PHODIEMTHEOKHOA": { // BC01
+            moTa: "Phổ điểm từng học phần của khóa: số sinh viên và tỷ lệ theo từng khoảng điểm hệ 10, điểm trung bình, tỷ lệ đạt / không đạt.",
+            sheet: { "": ["STT", "Mã HP", "Tên HP", "Số SV", "0–<1 … 9–10 (Số lượng, Tỷ lệ)", "Điểm TB", "% đạt", "% không đạt"] },
+            loc: ["he", "khoa", "khoaql", "ct", "lop", "bomon", "lanhoc", "lanthi", "phamvi", "trangthai"]
+        },
+        "TK_CHUONGTRINHDAOTAOBC": { // BC06
+            moTa: "Danh sách học phần trong chương trình đào tạo: khối kiến thức, bắt buộc/tự chọn, số tín chỉ, phân bổ tiết, học kỳ kế hoạch và bộ môn phụ trách.",
+            sheet: { "": ["STT", "Mã CTĐT", "Tên chương trình đào tạo", "Khóa", "Ngành/Chuyên ngành", "Khối kiến thức", "Bắt buộc/Tự chọn", "Mã học phần", "Tên học phần", "Số TC", "Số TC tính điểm", "Số TC tính học phí", "Phân bổ tiết", "Học kỳ kế hoạch", "Học kỳ dự kiến", "Thuộc tính", "Bộ môn"] },
+            loc: ["he", "khoa", "khoaql", "ct"]
+        },
+        "TK_KETQUATHIVONGDAU": { // BC08
+            moTa: "Kết quả thi lần 1 theo học phần: số sinh viên dự thi, đạt, không đạt, tỷ lệ và điểm trung bình.",
+            sheet: { "": ["STT", "Mã HP", "Tên HP", "Khoa/BM", "Dự thi lần 1", "Đạt lần 1", "Không đạt", "% đạt", "% không đạt", "Điểm TB"] },
+            loc: ["he", "khoa", "khoaql", "ct", "bomon", "hp", "lhp", "phamvi"]
+        },
+        "TK_HOCPHANTYLEKHONGDAT": { // BC09
+            moTa: "Học phần xếp theo tỷ lệ thi không đạt (cao xuống thấp), kèm số thi lại, học lại, điểm trung bình và so sánh với kỳ trước.",
+            sheet: { "": ["STT", "Mã HP", "Tên HP", "Khoa/BM", "SV dự thi", "Không đạt", "% không đạt", "Thi lại", "Học lại", "Điểm TB", "So kỳ trước"] },
+            loc: ["he", "khoa", "khoaql", "ct", "bomon", "hp", "lhp", "phamvi"]
+        },
+        "TK_PHODIEMHOCKY": { // BC10
+            moTa: "Phổ điểm học phần theo khoa / bộ môn / ngành trong học kỳ: số sinh viên theo khoảng điểm, điểm trung bình, tỷ lệ đạt.",
+            sheet: { "": ["STT", "Khoa", "Bộ môn", "Ngành", "Mã HP", "Tên HP", "Số SV", "<4", "4–<5", "5–<6,5", "6,5–<8", "8–<9", "9–10", "Điểm TB", "% đạt"] },
+            loc: ["he", "khoa", "khoaql", "ct", "bomon", "hp", "lhp", "phamvi"]
+        },
+        "TK_KETQUAXULYHOCVU": { // BC11
+            moTa: "Kết quả xử lý học vụ đã được duyệt, theo khóa – khoa – ngành: cảnh báo, buộc thôi học, thôi học, tạm ngừng, bảo lưu và tỷ lệ xử lý.",
+            sheet: { "Tổng hợp": ["STT", "Khóa", "Khoa", "Ngành", "Tổng SV", "Cảnh báo", "Buộc thôi học", "Thôi học NV", "Tạm/ngừng", "Bảo lưu", "Khác", "Tổng xử lý", "%"] },
+            loc: ["he", "khoa", "khoaql", "ct", "phamvi"]
+        },
+        "TK_TOTNGHIEPDUNGHAN": { // BC12
+            moTa: "Tiến độ cuối khóa theo khoa / ngành: đủ điều kiện và đã nhận đồ án, đủ điều kiện và đã bảo vệ, công nhận tốt nghiệp, tốt nghiệp đúng hạn (so với thời gian đào tạo tính từ quyết định nhập học).",
+            sheet: { "": ["STT", "Khoa/Ngành", "Quy mô khóa", "Đủ ĐK nhận ĐATN", "Đã nhận", "% nhận", "Đủ ĐK BV", "Đã BV", "% BV đạt", "CN tốt nghiệp", "TN đúng hạn", "% TN đúng hạn"] },
+            loc: ["he", "khoa", "khoaql", "ct", "phamvi"]
+        },
+        "TK_SINHVIENCHAMTIENDO": { // BC13
+            moTa: "Sinh viên chưa hoàn thành (đang học, tạm ngừng, nghỉ tạm thời, chưa công nhận tốt nghiệp) phân theo thời gian đã học tính đến ngày xuất: trong thời gian thiết kế, quá thời gian thiết kế, quá thời gian tối đa (2 lần).",
+            sheet: { "": ["STT", "Khóa", "Khoa", "Ngành", "SV theo dõi", "Trong TG thiết kế", "Quá TG thiết kế còn TG tối đa", "Quá TG tối đa", "% chậm"] },
+            loc: ["he", "khoa", "khoaql", "ct"]
+        },
+        "TK_TRANGTHAISINHVIEN": { // BC14
+            moTa: "Trạng thái hiện tại của sinh viên theo khoa – ngành – khóa – lớp; mỗi sinh viên tính vào đúng một cột. Phạm vi tổng hợp chỉ dùng để xét cảnh báo học vụ.",
+            sheet: { "": ["STT", "Khoa", "Ngành", "Khóa", "Lớp", "Tổng SV", "Đang học", "Tạm dừng", "Bảo lưu", "Cảnh báo", "Buộc thôi học", "Thôi học NV", "Đã TN", "Quá TG tối đa", "Khác"] },
+            loc: ["he", "khoa", "khoaql", "ct", "phamvi"]
+        },
+        "THONGKEPHODIEMMONHOC": { // DIEM01_7
+            moTa: "Phổ điểm chữ từng học phần theo khóa: số lượng và tỷ lệ mỗi mức điểm (A+, A, B+, …), tỷ lệ đạt / không đạt.",
+            sheet: { "": ["STT", "Khóa học", "Khoa/Bộ môn quản lý học phần", "Mã học phần", "Tên học phần", "Số tín chỉ", "Số sinh viên", "Mỗi mức điểm chữ (Số lượng, Tỷ lệ)"] },
+            loc: ["he", "khoa", "khoaql", "ct", "lop", "phamvi", "trangthai"]
+        },
+        "GT1_ThongKeSoTCSinhVienDangKy": { // DK01
+            moTa: "Danh sách sinh viên có tổng số tín chỉ đăng ký nằm trong khoảng Từ – Đến (để trống là không giới hạn).",
+            sheet: { "": ["STT", "Mã sinh viên", "Họ", "Tên", "Ngày sinh", "Lớp", "Ngành/chuyên ngành", "Khóa", "Số TC"] },
+            loc: ["he", "khoa", "khoaql", "ct", "lop", "sotc", "phamvi", "trangthai"]
+        },
+        "TK_SVDANGKYKHACKHOA": { // DK02
+            moTa: "Sinh viên đăng ký học phần của khóa khác: số tín chỉ tích lũy, tổng tín chỉ đăng ký và tín chỉ đăng ký cùng khóa đang chọn.",
+            sheet: { "": ["STT", "Mã sinh viên", "Họ và tên", "Lớp", "Ngành/chuyên ngành", "Khóa", "Số TC tích lũy", "Số TC đăng ký toàn bộ", "Số TC đăng ký cùng khóa đang chọn"] },
+            loc: ["he", "khoa", "khoaql", "ct", "phamvi", "trangthai"]
+        },
+        "TK_DANGKYHOCVUOT": { // DK03
+            moTa: "Sinh viên đăng ký học vượt (học phần thuộc học kỳ sau theo chương trình đào tạo): số tín chỉ học vượt và danh sách học phần.",
+            sheet: {
+                "Tổng hợp": ["STT", "Mã sinh viên", "Họ đệm", "Tên", "Lớp", "Ngành/chuyên ngành", "Khóa", "Số TC đăng ký trong kỳ", "Số TC học vượt"],
+                "Chi tiết": ["STT", "Mã sinh viên", "Họ đệm", "Tên", "Lớp", "Ngành/chuyên ngành", "Khóa", "Mã học phần", "Tên học phần", "Số TC", "Lớp học phần", "Học kỳ dự kiến (CTĐT)"]
+            },
+            loc: ["he", "khoa", "khoaql", "ct", "lop", "phamvi", "trangthai"]
+        },
+        "TK_DANGKYNGUYENVONG": { // DK04
+            moTa: "Số sinh viên đăng ký nguyện vọng theo học phần, mỗi khóa một cột.",
+            sheet: { "": ["STT", "Bộ môn", "Mã học phần", "Tên học phần", "Số TC", "Mỗi khóa một cột (số SV)"] },
+            loc: ["he", "khoa", "khoaql", "ct", "lop", "phamvi", "trangthai"]
+        },
+        "TK_SINHVIENDATHOCBONG": { // HB01
+            moTa: "Danh sách sinh viên đạt học bổng: thông tin sinh viên, đợt xét, điểm TBC, số tín chỉ đăng ký và mức học bổng.",
+            sheet: { "": ["STT", "Mã sinh viên", "Họ và tên", "Ngày sinh", "Giới tính", "CMT/CCCD", "Lớp", "Ngành", "Khóa học", "Khoa quản lý sinh viên", "Đợt xét", "Điểm TBC", "Số tín chỉ đăng ký", "Mức học bổng"] },
+            loc: ["he", "khoa", "khoaql", "ct", "lop", "quyhb", "phamvi", "trangthai"]
+        },
+        "TK_THONGKETOTNGHIEP": { // TN01
+            moTa: "Thống kê tốt nghiệp: số sinh viên nhận đồ án, đủ điều kiện bảo vệ, tốt nghiệp, tốt nghiệp đúng hạn và tỷ lệ; tổng hợp theo khóa, theo ngành, theo lớp.",
+            sheet: {
+                "Theo khóa": ["STT", "Khóa", "Số SV", "Nhận ĐATN", "Tỷ lệ ĐATN", "Đủ ĐK BVTN", "Tỷ lệ BVTN", "Tốt nghiệp", "Tỷ lệ tốt nghiệp", "TN đúng hạn", "Tỷ lệ TN đúng hạn"],
+                "Theo ngành": ["STT", "Khóa", "Ngành", "Chuyên ngành / CTĐT", "Số SV", "… (như Theo khóa)"],
+                "Theo lớp": ["STT", "Khóa", "Ngành", "Lớp", "Số SV", "… (như Theo khóa)"]
+            },
+            loc: ["he", "khoa", "khoaql", "ct", "lop", "phamvi", "trangthai"]
+        },
+        "TK_SOTCDANGKY": { // TN02
+            moTa: "Số tín chỉ đăng ký: số sinh viên có đăng ký, tổng / bình quân / thấp nhất / cao nhất; tổng hợp theo khóa, theo ngành và chi tiết từng sinh viên.",
+            sheet: {
+                "Theo khóa": ["STT", "Khóa", "Số SV", "Số SV có đăng ký", "Tổng số TC đăng ký", "TC bình quân / SV đăng ký", "TC thấp nhất", "TC cao nhất"],
+                "Theo ngành": ["STT", "Khóa", "Ngành", "Chuyên ngành / CTĐT", "… (như Theo khóa)"],
+                "Chi tiết": ["STT", "Mã sinh viên", "Họ đệm", "Tên", "Lớp", "Khóa", "Ngành", "Chuyên ngành / CTĐT", "Số học phần đăng ký", "Số TC đăng ký"]
+            },
+            loc: ["he", "khoa", "khoaql", "ct", "lop", "phamvi", "trangthai"]
+        },
+        "TK_SINHVIENTOTNGHIEP": {
+            moTa: "Danh sách sinh viên đạt xét tốt nghiệp theo kế hoạch (đợt) xét.",
+            sheet: { "": ["STT", "Mã sinh viên", "Họ và tên", "Ngày sinh", "Giới tính", "CMT/CCCD", "Lớp", "Ngành", "Khóa học", "Khoa quản lý sinh viên", "Đợt xét", "Điểm TBC Tích lũy", "Điểm TBC", "Số tín chỉ tích lũy"] },
+            loc: ["he", "khoa", "khoaql", "ct", "lop", "loaixet", "kehoach", "phamvi", "trangthai"]
+        },
+        "TK_SINHVIENDATBAOVETOTNGHIEP": {
+            moTa: "Danh sách sinh viên đạt xét bảo vệ tốt nghiệp theo kế hoạch (đợt) xét.",
+            sheet: { "": ["STT", "Mã sinh viên", "Họ và tên", "Ngày sinh", "Giới tính", "CMT/CCCD", "Lớp", "Ngành", "Khóa học", "Khoa quản lý sinh viên", "Đợt xét", "Điểm TBC Tích lũy", "Điểm TBC", "Số tín chỉ tích lũy"] },
+            loc: ["he", "khoa", "khoaql", "ct", "lop", "loaixet", "kehoach", "phamvi", "trangthai"]
+        },
+        "TK_SINHVIENDATDOANTOTNGHIEP": {
+            moTa: "Danh sách sinh viên đạt xét làm đồ án tốt nghiệp theo kế hoạch (đợt) xét.",
+            sheet: { "": ["STT", "Mã sinh viên", "Họ và tên", "Ngày sinh", "Giới tính", "CMT/CCCD", "Lớp", "Ngành", "Khóa học", "Khoa quản lý sinh viên", "Đợt xét", "Điểm TBC Tích lũy", "Điểm TBC", "Số tín chỉ tích lũy"] },
+            loc: ["he", "khoa", "khoaql", "ct", "lop", "loaixet", "kehoach", "phamvi", "trangthai"]
+        },
+        "TK_DIEMTBCVATBCTICHLUY": {
+            moTa: "Điểm trung bình chung và điểm trung bình chung tích lũy của từng sinh viên theo học kỳ / năm học, lọc theo khoảng điểm.",
+            sheet: { "": ["STT", "Mã SV", "Họ tên", "Khóa", "Lớp", "Khoa", "Ngành", "HK/Năm", "TC đăng ký", "TC đạt", "ĐTBC hệ 10", "ĐTBC hệ 4", "ĐTBC TL hệ 10", "ĐTBC TL hệ 4", "Xếp loại", "Trạng thái"] },
+            loc: ["he", "khoa", "khoaql", "ct", "lop", "diemtb", "diemtbtl", "phamvi", "trangthai"]
+        }
     },
     dtBoMon_TK: null,
 
-    /* Hiện lại mọi ô lọc từng bị ẩn, rồi ẩn (và xóa giá trị) các ô không dùng cho mẫu strMa */
-    anLocTheoMau_TK: function (strMa) {
+    /* Khung (item-search) của một id ô lọc */
+    khungLoc_TK: function (id) {
+        var $o = $("#" + id);
+        return $o.hasClass("item-search") ? $o : $o.closest(".item-search");
+    },
+    /* Xóa giá trị ô lọc bị ẩn để không gửi nhầm điều kiện lên báo cáo */
+    xoaGiaTriLoc_TK: function (khoa) {
         var me = this;
-        var arrAn = me.dtAnLocTheoMau_TK[strMa] || [];
-        for (var x in me.dtAnLocTheoMau_TK) {
-            me.dtAnLocTheoMau_TK[x].forEach(function (id) {
-                $("#" + id).closest(".item-search").show();
-            });
+        if (khoa === "trangthai") return;
+        if (khoa === "phamvi") {
+            $("#dropPhanViTongHop").val("").trigger("change.select2");
+            me.strPhamViMa = "";
+            $(".zonePhamVi").hide();
+            return;
         }
-        var arrHien = me.dtChiHienTheoMau_TK[strMa] || [];
-        for (var y in me.dtChiHienTheoMau_TK) {
-            me.dtChiHienTheoMau_TK[y].forEach(function (id) {
-                if (arrHien.indexOf(id) < 0 && arrAn.indexOf(id) < 0) arrAn.push(id);
-            });
-        }
-        arrAn.forEach(function (id) {
+        me.dtLoc_TK[khoa].id.forEach(function (id) {
             var $o = $("#" + id);
             if ($o.is("select")) $o.val("").trigger("change.select2");
             else $o.val("");
-            $o.closest(".item-search").hide();
         });
-        arrHien.forEach(function (id) { $("#" + id).closest(".item-search").show(); });
-        if (arrHien.indexOf("dropSearch_BoMon_TK") >= 0) me.getList_BoMon_TK();
+    },
+    /* Chọn mẫu: chỉ hiện ô lọc mẫu đó dùng, và hiện tóm tắt dữ liệu + các cột Excel */
+    anLocTheoMau_TK: function (strMa, strTen) {
+        var me = this;
+        var cfg = strMa ? me.dtMau_TK[strMa] : null;
+        var arrHien = cfg ? cfg.loc : me.arrLocMacDinh_TK;
+        for (var k in me.dtLoc_TK) {
+            var bHien = arrHien.indexOf(k) >= 0;
+            if (!bHien) me.xoaGiaTriLoc_TK(k);
+            me.dtLoc_TK[k].id.forEach(function (id) { me.khungLoc_TK(id).toggle(bHien); });
+        }
+        if (arrHien.indexOf("bomon") >= 0) me.getList_BoMon_TK();
+        me.genMoTaMau_TK(strMa, strTen, cfg);
+    },
+    genMoTaMau_TK: function (strMa, strTen, cfg) {
+        var me = this;
+        var $z = $("#zoneMoTaMau_TK");
+        if (!strMa) { $z.hide().empty(); return; }
+        var esc = function (s) { return $("<div>").text(s).html(); };
+        var html = '<div class="tk-mota-head"><i class="fa fa-file-excel-o"></i> ' + esc(strTen || strMa) + '</div>';
+        if (!cfg) {
+            html += '<p class="tk-mota-text">Mẫu này chưa có mô tả. Các ô lọc hiển thị đầy đủ.</p>';
+            $z.html(html).show();
+            return;
+        }
+        html += '<div class="tk-mota-row"><span class="tk-mota-lbl">Dữ liệu xuất ra</span><span class="tk-mota-text">' + esc(cfg.moTa) + '</span></div>';
+        var arrSheet = Object.keys(cfg.sheet);
+        arrSheet.forEach(function (s) {
+            var lbl = arrSheet.length > 1 || s ? 'Cột Excel – sheet "' + esc(s) + '"' : "Các cột trong file Excel";
+            html += '<div class="tk-mota-row"><span class="tk-mota-lbl">' + lbl + '</span><span class="tk-mota-chips">'
+                + cfg.sheet[s].map(function (c) { return '<span class="tk-chip">' + esc(c) + '</span>'; }).join("")
+                + '</span></div>';
+        });
+        html += '<div class="tk-mota-row"><span class="tk-mota-lbl">Điều kiện lọc</span><span class="tk-mota-chips">'
+            + cfg.loc.map(function (k) { return '<span class="tk-chip tk-chip-loc">' + esc(me.dtLoc_TK[k].ten) + '</span>'; }).join("")
+            + '</span></div>';
+        $z.html(html).show();
     },
     /* BC08: Bộ môn (cơ cấu loại BM, lọc theo khoa quản lý nếu chọn) -> Học phần thuộc bộ môn */
     getList_BoMon_TK: function () {
@@ -440,7 +533,7 @@ thongke.prototype = {
         $("#dropBaoCao_TK").on("change", function () {
             var a = me.arrBaoCaoTK[$(this).val()];
             $("#btnSuaMau_TK").toggle(!!(a && $(a).siblings(".btnEdit_MauBaoCao").length));
-            me.anLocTheoMau_TK(a ? $(a).attr("name") : "");
+            me.anLocTheoMau_TK(a ? $(a).attr("name") : "", a ? $(a).text().replace(/\s+/g, " ").replace(/\s*-\s*$/, "").trim() : "");
         });
         $("#btnXuatBaoCao_TK").click(function (e) {
             e.preventDefault();

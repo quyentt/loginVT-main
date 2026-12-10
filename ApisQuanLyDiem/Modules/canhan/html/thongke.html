@@ -18,6 +18,61 @@
     .aps-QLdiem .tk-xuatbaocao .btn {
         white-space: nowrap;
     }
+    /* Tóm tắt mẫu báo cáo đang chọn */
+    .aps-QLdiem .tk-mota {
+        margin: 4px 0 12px;
+        padding: 12px 16px;
+        border: 1px solid #d6e4f5;
+        border-left: 4px solid #2f6fbd;
+        border-radius: 8px;
+        background: #f5f9ff;
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: #1f2d3d;
+    }
+    .aps-QLdiem .tk-mota-head {
+        font-weight: 600;
+        font-size: 14.5px;
+        color: #1d4f91;
+        margin-bottom: 8px;
+    }
+    .aps-QLdiem .tk-mota-head .fa { color: #2e7d32; margin-right: 4px; }
+    .aps-QLdiem .tk-mota-row {
+        display: flex;
+        gap: 12px;
+        padding: 4px 0;
+    }
+    .aps-QLdiem .tk-mota-lbl {
+        flex: 0 0 190px;
+        font-weight: 600;
+        color: #475569;
+    }
+    .aps-QLdiem .tk-mota-text { flex: 1 1 auto; }
+    .aps-QLdiem .tk-mota-chips {
+        flex: 1 1 auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .aps-QLdiem .tk-chip {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 12px;
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        color: #334155;
+        font-size: 12.5px;
+        white-space: nowrap;
+    }
+    .aps-QLdiem .tk-chip-loc {
+        background: #e8f1fd;
+        border-color: #9cc0ec;
+        color: #1d4f91;
+    }
+    @media (max-width: 767px) {
+        .aps-QLdiem .tk-mota-row { flex-direction: column; gap: 4px; }
+        .aps-QLdiem .tk-mota-lbl { flex-basis: auto; }
+    }
 </style>
 <section class="content aps-QLdiem">
     <div class="row aps-inbangdiem">
@@ -46,7 +101,12 @@
                                 </div>
                             </div>
                             <div class="clear"></div>
-                            <!-- Bộ tìm kiếm -->
+                            <!-- Tóm tắt mẫu đang chọn: dữ liệu, cột Excel, điều kiện lọc (thongke.js genMoTaMau_TK) -->
+                            <div class="col-sm-12">
+                                <div id="zoneMoTaMau_TK" class="tk-mota" style="display:none"></div>
+                            </div>
+                            <div class="clear"></div>
+                            <!-- Bộ tìm kiếm: ô nào hiện tùy mẫu đang chọn (thongke.js dtMau_TK) -->
                             <div class="col-sm-3 item-search">
                                 <select id="dropSearch_HeDaoTao_QD" class="select-opt" style="width:100% !important">
                                     <option id="" value=""> --Chọn hệ đào tạo--</option>
@@ -70,7 +130,7 @@
                                     <option id="" value=""> --Chọn lớp--</option>
                                 </select>
                             </div>
-                            <!-- BC08: chỉ hiện với mẫu TK_KETQUATHIVONGDAU (xem dtChiHienTheoMau_TK) -->
+                            <!-- Bộ môn / Học phần / Lớp học phần: chỉ hiện với mẫu khai báo dùng (dtMau_TK) -->
                             <div class="col-sm-3 item-search" style="display:none">
                                 <select id="dropSearch_BoMon_TK" class="select-opt" style="width:100% !important">
                                     <option id="" value=""> --Chọn bộ môn--</option>
@@ -97,16 +157,16 @@
                                         style="width:100% !important"></select>
                             </div>
                             <div class="col-sm-3 item-search">
-                                <input id="txtSearch_SoTCTuSo" class="form-control" placeholder="Số TC đăng ký(từ số)" />
+                                <input id="txtSearch_SoTCTuSo" class="form-control" placeholder="Số TC đăng ký từ" />
                             </div>
                             <div class="col-sm-3 item-search">
-                                <input id="txtSearch_SoTCDenSo" class="form-control" placeholder="Số TC đăng ký(đến số)" />
+                                <input id="txtSearch_SoTCDenSo" class="form-control" placeholder="Số TC đăng ký đến" />
                             </div>
                             <div class="col-sm-3 item-search">
-                                <input id="txtSearch_LanHoc" class="form-control" placeholder="Lần học (Để trống là lấy mọi lần học)" />
+                                <input id="txtSearch_LanHoc" class="form-control" placeholder="Lần học (trống = mọi lần)" />
                             </div>
                             <div class="col-sm-3 item-search">
-                                <input id="txtSearch_LanThi" class="form-control" placeholder="Lần thi(Để trống là lấy mọi lần thi)" />
+                                <input id="txtSearch_LanThi" class="form-control" placeholder="Lần thi (trống = mọi lần)" />
                             </div>
                             <div class="col-sm-3 item-search">
                                 <input id="txtSearch_DiemTB_Tu" class="form-control" placeholder="Điểm TB từ" />
@@ -122,7 +182,7 @@
                                 <input id="txtSearch_DiemTBTL_Den" class="form-control" placeholder="Điểm TBTL đến" />
                             </div>
                             <div class="clear"></div>
-                            <div class="col-sm-6 item-search">
+                            <div class="col-sm-6 item-search" id="zonePhamVi_TK">
                                 <div class="box-body pd0">
                                     <table class="table table-noborder" id="tblTaskBar_TongHopKetQua">
                                         <thead>
@@ -188,7 +248,7 @@
                                     <i class="fa fa-search"></i><span class="lang" key="">Tìm kiếm</span></a>
                             </div>
                             <div class="clear"></div>
-                            <div class="col-sm-12 item-search aps-choose-sv mt-15">
+                            <div class="col-sm-12 item-search aps-choose-sv mt-15" id="zoneTrangThai_TK">
                                 <div class="group-title">
                                     <p class="titleSearchContent">
                                         <i class="fa-light fa-user-graduate"></i>
