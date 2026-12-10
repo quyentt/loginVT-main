@@ -50,8 +50,8 @@ NguoiQuanTri.prototype = {
         $('#btnNQT_Giao').hide();
         if (!id) { $('#zoneNQT_Chinh').hide(); $('#zoneNQT_Trong').show(); $('#lblNQT_Count').text(''); return; }
         $('#zoneNQT_Trong').hide(); $('#zoneNQT_Chinh').show();
-        var ten = $('#dropNQT_PhanHe option:selected').text();
-        var qt = $.grep(me.dsCN, function (c) { return c.UD === ten && String(c.MA).toUpperCase() === 'CN_QT_PQ'; })[0];
+        var ten = $.trim($('#dropNQT_PhanHe option:selected').text());
+        var qt = $.grep(me.dsCN, function (c) { return $.trim(c.UD) === ten && String(c.MA).toUpperCase() === 'CN_QT_PQ'; })[0];
         me.strCNQT = qt ? qt.ID : '';
         me.toanTruong = false;
         $('#zoneNQT_Toi').html('');
@@ -86,6 +86,7 @@ NguoiQuanTri.prototype = {
     veToi: function () {
         var me = this;
         if (!me.strPH) return;
+        if (!me.strCNQT) { $('#zoneNQT_Toi').html('<div class="pqb-banner" style="border-color:#fcd34d;background:#fffbeb;color:#92400e"><i class="fa fa-info-circle"></i><span>Phân hệ này chưa được khai <b>Phân quyền dữ liệu</b> nên chưa có người quản trị. Người phụ trách cần khai ở màn <b>Áp dụng theo phân hệ</b> (chỉ định người phân quyền đầu tiên) trước.</span></div>'); return; }
         var cua = $.grep(me.dt || [], function (r) { return me.laToi(PQ.g(r, 'NGUOIDUNG_ID')); });
         var pv = me.toanTruong ? '<span class="pqb-toan"><i class="fa fa-globe"></i> Toàn trường</span> — bạn giao được quyền quản trị cho mọi phạm vi, kể cả toàn trường.'
             : (cua.length ? $.map(cua, function (r) { return (String(PQ.g(r, 'LOAI_HIEULUC')).toUpperCase() === 'DENY' ? '⊘ ' : '') + PQB.phamViHtml(PQ.g(r, 'LOAIDOITUONG_MA'), PQ.g(r, 'DOITUONG_ID')); }).join('; ')

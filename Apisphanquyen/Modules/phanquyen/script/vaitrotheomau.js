@@ -19,7 +19,9 @@ VaiTroTheoMau.prototype = {
         var me = this;
         PQB.css();
         me.pickDT = PQ.pickerDoiTuong({ drop: 'dropVTM_Loai', txt: 'txtVTM_DoiTuong' });
-        PQ.whenAll([PQB.napPhanHe, PQ.loadLoaiDoiTuong, PQB.napVaiTro], function (kq) {
+        PQ.whenAll([PQB.napPhanHe, PQ.loadLoaiDoiTuong, PQB.napVaiTro, PQ.loadChucNang], function (kq) {
+            me.udKhai = {};
+            $.each(kq[3], function (i, c) { if (String(c.MA).toUpperCase() === 'CN_QT_PQ') me.udKhai[$.trim(c.UD)] = 1; });
             PQ.loadCombo(['dropVTM_PhanHe'], kq[0], '-- Chọn phân hệ --');
             PQB.mapLoai = PQ.mapOf(kq[1], 'MA', 'TEN');
             var dsLoai = $.grep(kq[1], function (r) { return String(r.MA).toUpperCase() !== 'TOANTRUONG'; });
@@ -63,6 +65,10 @@ VaiTroTheoMau.prototype = {
         $('#zoneVTM_Trong').hide();
         PQB.goi(PQB.API.DOITUONG_QT, { 'strUngDung_Id': id, 'strLoaiDoiTuong_Ma': '' }, function (dt, data) {
             if (id !== me.strPH) return;
+            if (me.udKhai && !me.udKhai[$.trim($('#dropVTM_PhanHe option:selected').text())]) {
+                $('#zoneVTM_KhongDuoc').html('<div class="pqb-banner" style="border-color:#fcd34d;background:#fffbeb;color:#92400e"><i class="fa fa-info-circle"></i><span>Phân hệ này chưa được khai <b>Phân quyền dữ liệu</b> . Người phụ trách cần khai ở màn <b>Áp dụng theo phân hệ</b> (chỉ định người phân quyền đầu tiên) trước.</span></div>').show();
+                return;
+            }
             if (PQB.out(data, 0) !== '1') {
                 $('#zoneVTM_KhongDuoc').html('<div class="pqb-banner" style="border-color:#fcd34d;background:#fffbeb;color:#92400e"><i class="fa fa-lock"></i><span>Chỉ người phân quyền toàn trường được cấp quyền theo vai trò tự cập nhật. Bạn có thể cấp cho từng người ở màn <b>Phân quyền nhiều người</b>.</span></div>').show();
                 return;
