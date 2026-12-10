@@ -1709,7 +1709,7 @@ LopHocPhan.prototype = {
         data.forEach(e => me.dtPhanLoai.forEach(ele => me.getData_XacNhan(e, ele.ID)));
         edu.system.insertSumAfterTable("tblLopHocPhan", [6, 7, 8, 9, 17, 18]);
         data.forEach(e => {
-            if (e.TONGSOTIETGIANG != e.TONGSOTIETGIANGXACNHAN || e.TONGSOTIETGIANG != e.TONGSOTIETTKBMO) $("#tblLopHocPhan #" + e.ID).css({backgroundColor: 'yellow'})
+            if (e.TONGSOTIETGIANG != e.TONGSOTIETGIANGXACNHAN || e.TONGSOTIETGIANG != e.TONGSOTIETTKBMO) $('#tblLopHocPhan [id="' + e.ID + '"]').css({backgroundColor: 'yellow'})
         });
         me.locTimNhanh();   // [2026-12-08] bảng vẽ lại (đổi trang / tìm kiếm) thì áp lại ô tìm nhanh
         if (window.edu && edu.tableView) edu.tableView.refresh("tblLopHocPhan");   // [2026-12-07] áp lại cỡ chữ / ẩn cột / độ rộng (bảng vẽ lại cũng tự áp)
@@ -1800,7 +1800,7 @@ LopHocPhan.prototype = {
                     e._PhanLoaiLoaded = e._PhanLoaiLoaded || {};
                     e._PhanLoaiLoaded[strLoaiXacNhan_Id] = true;
                     if (dtReRult.length) {
-                        $('#lbl' + e.ID + '_' + strLoaiXacNhan_Id).html(dtReRult[0].HANHDONG_TEN);
+                        $('[id="lbl' + e.ID + '_' + strLoaiXacNhan_Id + '"]').html(dtReRult[0].HANHDONG_TEN); // view GV - Lop: nhieu dong trung ID lop
                         e._PhanLoai = e._PhanLoai || {};
                         e._PhanLoai[strLoaiXacNhan_Id] = dtReRult[0].HANHDONG_TEN;
                     }
