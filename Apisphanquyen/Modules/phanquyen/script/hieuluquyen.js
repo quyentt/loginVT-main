@@ -165,6 +165,7 @@ HieuLucQuyen.prototype = {
             me.dtShow = dt;
             $("#lblCount_HieuLuc").text(strDem);
             me.genTable_HieuLuc(dt);
+            PQ.napTenND(dt, 'NGUOIDUNG_ID', function (bCo) { if (bCo) me.genTable_HieuLuc(me.dtShow); });
         }, function (er) {
             edu.system.alert(PQ.msgLoi(er), "w");
         });

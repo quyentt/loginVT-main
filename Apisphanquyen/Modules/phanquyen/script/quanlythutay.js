@@ -136,6 +136,7 @@ QuanLyThuTay.prototype = {
                 ? me.dtAll.length + ' / ' + me.iTong + ' bản ghi'
                 : me.dtAll.length + ' bản ghi');
             me.genTable_GanThang(me.dtAll);
+            PQ.napTenND(me.dtAll, 'NGUOIDUNG_ID', function (bCo) { if (bCo) me.genTable_GanThang(me.dtAll); });
         }, function (er) {
             edu.system.alert(PQ.msgLoi(er), "w");
         });

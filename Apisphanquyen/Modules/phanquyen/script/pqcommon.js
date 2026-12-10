@@ -13,7 +13,9 @@ var PQ = {
         CHUCNANG_LAYDS: { action: 'CMS_QuanLyNguoiDung_MH/DSA4BSAvKRIgIikCKTQiDyAvJgPP', func: 'pkg_chung_quanlynguoidung.LayDanhSachChucNang' },
         UNGDUNG_LAYDS: { action: 'CMS_QuanLyNguoiDung_MH/DSA4BSAvKRIgIikULyYFNC8m', func: 'pkg_chung_quanlynguoidung.LayDanhSachUngDung' },
         VAITRO_LAYDS: { action: 'CMS_QuanLyNguoiDung_MH/DSA4BSAvKRIgIikXICgVMy4P', func: 'pkg_chung_quanlynguoidung.LayDanhSachVaiTro' },
-        NGUOIDUNG_LAYDS: { action: 'CMS_QuanLyNguoiDung_MH/DSA4BSAvKRIgIikPJjQuKAU0LyYP', func: 'pkg_chung_quanlynguoidung.LayDanhSachNguoiDung' }
+        NGUOIDUNG_LAYDS: { action: 'CMS_QuanLyNguoiDung_MH/DSA4BSAvKRIgIikPJjQuKAU0LyYP', func: 'pkg_chung_quanlynguoidung.LayDanhSachNguoiDung' },
+        // Tên/tài khoản theo danh sách ID (dùng khi hàm LayDS của màn hình chỉ trả NGUOIDUNG_ID)
+        TEN_ND: { action: 'CMS_AICreate_PQDLHienThi_MH/DSA4BRIPJjQuKAU0LyYVKSQuCCUP', func: 'AICREATE_PQDL_HIENTHI.LayDSNguoiDungTheoId' }
     },
 
     // Gọi 1 hàm BE đã mã hoá (func + iM): makeRequest tự mã hoá request, giải mã data.Data, bật/tắt overlay
@@ -286,6 +288,10 @@ var PQ = {
         };
         var ten = first(['TENDAYDU', 'NGUOIDUNG_TEN', 'TENNGUOIDUNG', 'HOTEN']);
         var tk = first(['TAIKHOAN', 'NGUOIDUNG_TAIKHOAN', 'MASO', 'NGUOIDUNG_MA']);
+        if (ten === '' && tk === '') {
+            var c = PQ.cacheTenND[$.trim(PQ.g(row, strIdKey))];
+            if (c) { ten = c.TEN; tk = c.TK; }
+        }
         return { ID: PQ.g(row, strIdKey), TEN: ten, TK: tk, CO: (ten !== '' || tk !== '') };
     },
 
@@ -364,6 +370,32 @@ var PQ = {
         return (c.UD ? '<span class="pq-sub">' + PQ.esc(c.UD) + ' › </span>' : '')
             + PQ.esc(c.TEN)
             + (c.MA ? ' <span class="pq-mono pq-sub">(' + PQ.esc(c.MA) + ')</span>' : '');
+    },
+    // Cache tên người dùng theo ID (trong phiên). napTenND(dt, 'NGUOIDUNG_ID', fn): tra tên các ID chưa có tên trong dt;
+    // fn(true) nếu vừa nạp thêm tên (màn hình vẽ lại bảng), fn(false) nếu không cần / lỗi (bảng giữ nguyên ID).
+    cacheTenND: {},
+    napTenND: function (dt, strIdKey, fnDone) {
+        var can = [], seen = {};
+        $.each(dt || [], function (i, r) {
+            var id = $.trim(PQ.g(r, strIdKey));
+            if (id && !seen[id] && !PQ.cacheTenND[id] && !PQ.nguoiDungCuaDong(r, strIdKey).CO) { seen[id] = 1; can.push(id); }
+        });
+        if (!can.length) { fnDone(false); return; }
+        var lo = [], i, con, co = false;
+        for (i = 0; i < can.length; i += 200) lo.push(can.slice(i, i + 200));
+        con = lo.length;
+        var xong = function () { if (--con === 0) fnDone(co); };
+        $.each(lo, function (j, ds) {
+            PQ.call(PQ.API.TEN_ND, { 'strNguoiThucHien_Id': edu.system.userId, 'strDsId': ds.join(',') }, function (data) {
+                if (data && data.Success) {
+                    $.each(data.Data || [], function (k, r) {
+                        var id = $.trim(PQ.g(r, 'ID'));
+                        if (id) { PQ.cacheTenND[id] = { TEN: PQ.g(r, 'TENDAYDU'), TK: PQ.g(r, 'TAIKHOAN') }; co = true; }
+                    });
+                }
+                xong();
+            }, xong);
+        });
     },
     // Ô bảng "Người dùng": "Tên (tài khoản)" nếu response có kèm; không thì hiện ID + báo console (1 lần mỗi màn hình)
     _daCanhBaoTenND: {},

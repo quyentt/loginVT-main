@@ -153,6 +153,7 @@ UyQuyenCaNhan.prototype = {
             }
             if (!strTuKhoa && !strTrangThai) me.iTong = me.dtAll.length;
             me.render_UyQuyen();
+            PQ.napTenND(me.dtAll, 'NGUOIDUNG_ID', function (bCo) { if (bCo) me.render_UyQuyen(); });
         }, function (er) {
             edu.system.alert(PQ.msgLoi(er), "w");
         });
