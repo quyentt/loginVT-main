@@ -55,6 +55,7 @@ NguoiQuanTri.prototype = {
         me.strCNQT = qt ? qt.ID : '';
         me.toanTruong = false;
         $('#zoneNQT_Toi').html('');
+        if (!me.strCNQT) { me.tai(); return; }
         PQB.goi(PQB.API.DOITUONG_QT, { 'strUngDung_Id': id, 'strLoaiDoiTuong_Ma': '' }, function (dt, data) {
             if (id !== me.strPH) return;
             me.toanTruong = PQB.out(data, 0) === '1';
