@@ -97,6 +97,7 @@ PhanQuyenNhieuNguoi.prototype = {
         if (!vt) { PQB.baoLoi('Hãy chọn một vai trò.'); return; }
         var ten = $('#dropPQN_VaiTro option:selected').text();
         PQB.goi(me.API_ND_VAITRO, { 'strVaiTro_Id': vt, 'strTuKhoa': '', 'strHanhDong_Id': '', 'pageIndex': 1, 'pageSize': 5000 }, function (dt) {
+            if (dt.length >= 5000) { PQB.baoLoi('Vai trò "' + ten + '" có hơn 5.000 người — quá lớn để cấp từng người. Hãy dùng màn "Quyền tự cập nhật theo vai trò".'); return; }
             var ds = $.map(dt, function (r) {
                 var id = PQ.g(r, 'ID'), tk = PQ.g(r, 'NAME'), hoTen = PQ.g(r, 'FULLNAME');
                 if (id) PQB.cacheND[id] = { TEN: hoTen, TK: tk, EMAIL: PQ.g(r, 'EMAIL') };

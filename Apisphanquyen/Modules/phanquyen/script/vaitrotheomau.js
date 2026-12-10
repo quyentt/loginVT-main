@@ -121,7 +121,7 @@ VaiTroTheoMau.prototype = {
         $('#lblVTM_SoNguoi').html('<i class="fa fa-spinner fa-spin"></i> Đang đếm người giữ vai trò...');
         PQB.goi(this.API_ND_VAITRO, { 'strVaiTro_Id': vt, 'strTuKhoa': '', 'strHanhDong_Id': '', 'pageIndex': 1, 'pageSize': 5000 }, function (dt) {
             if (vt !== $('#dropVTM_VaiTro').val()) return;
-            $('#lblVTM_SoNguoi').html('Hiện có <b>' + PQB.soVN(dt.length) + '</b> người giữ vai trò này.');
+            $('#lblVTM_SoNguoi').html('Hiện có <b>' + (dt.length >= 5000 ? 'hơn 5.000' : PQB.soVN(dt.length)) + '</b> người giữ vai trò này.');
         }, function () { $('#lblVTM_SoNguoi').text(''); });
     },
 
