@@ -678,6 +678,25 @@ LichGiangNhieuPhong.prototype = {
         return html;
     },
 
+    // Tình trạng nhân sự: nhiều trường (PHENIKAA ~75% hồ sơ) chưa khai TINHTRANGNHANSU_ID. Chọn "Đang làm việc / Đang công tác"
+    // thì KHÔNG truyền xuống hàm DB (hàm lọc bằng "=" sẽ bỏ hết hồ sơ trống) mà lọc ở đây: giữ người đang làm việc + người chưa khai,
+    // chỉ bỏ người có tình trạng khác (đã nghỉ, chuyển công tác...). Tình trạng khác thì lọc đúng như cũ ở DB.
+    laDangLamViec: function () {
+        var strId = $("#dropSearch_TinhTrang").val() || '';
+        return !!strId && /đang\s*(làm\s*việc|công\s*tác)/i.test($("#dropSearch_TinhTrang option:selected").text() || '');
+    },
+    thamSoTinhTrang: function () {
+        return this.laDangLamViec() ? '' : ($("#dropSearch_TinhTrang").val() || '');
+    },
+    locTinhTrang: function (arr) {
+        if (!this.laDangLamViec()) return arr;
+        var strId = $("#dropSearch_TinhTrang").val();
+        return arr.filter(function (cb) {
+            var t = cb.TINHTRANGNHANSU_ID;
+            return !t || t === strId;
+        });
+    },
+
     getList_CanBo: function (callback) {
         var me = this;
 
@@ -691,13 +710,13 @@ LichGiangNhieuPhong.prototype = {
             pageIndex: 1,
             pageSize: 1000000,
             strCoCauToChuc_Id: strDonVi_Id,
-            strTinhTrangNhanSu_Id: $("#dropSearch_TinhTrang").val() || '', // mặc định Đang làm việc
+            strTinhTrangNhanSu_Id: me.thamSoTinhTrang(), // "Đang làm việc" → gọi không lọc rồi lọc ở dưới (gồm cả hồ sơ chưa khai tình trạng)
             strNguoiThucHien_Id: '',
             dLaCanBoNgoaiTruong: -1
         };
 
         edu.system.getList_NhanSu(obj, function (data) {
-            var arr = data || [];
+            var arr = me.locTinhTrang(data || []);
             console.log("Số cán bộ từ API:", arr.length);
 
             me.dtCanBoOriginal = arr;
@@ -832,13 +851,13 @@ LichGiangNhieuPhong.prototype = {
             pageIndex: 1,
             pageSize: 1000000,
             strCoCauToChuc_Id: '',
-            strTinhTrangNhanSu_Id: $("#dropSearch_TinhTrang").val() || '',
+            strTinhTrangNhanSu_Id: me.thamSoTinhTrang(),
             strNguoiThucHien_Id: '',
             dLaCanBoNgoaiTruong: -1
         };
 
         edu.system.getList_NhanSu(obj, function (data) {
-            var arr = data || [];
+            var arr = me.locTinhTrang(data || []);
             console.log("Tổng số cán bộ dropdown:", arr.length);
             me.dtCanBoList = arr;
             me.renderCanBoDropdown(arr);
@@ -1053,13 +1072,13 @@ LichGiangNhieuPhong.prototype = {
             pageIndex: 1,
             pageSize: 1000000,
             strCoCauToChuc_Id: donViId || '',
-            strTinhTrangNhanSu_Id: $("#dropSearch_TinhTrang").val() || '',
+            strTinhTrangNhanSu_Id: me.thamSoTinhTrang(),
             strNguoiThucHien_Id: '',
             dLaCanBoNgoaiTruong: -1
         };
 
         edu.system.getList_NhanSu(obj, function (data) {
-            var arr = data || [];
+            var arr = me.locTinhTrang(data || []);
             console.log("Số cán bộ theo đơn vị:", arr.length);
             me.dtCanBoList = arr;
             me.renderCanBoDropdown(arr);
