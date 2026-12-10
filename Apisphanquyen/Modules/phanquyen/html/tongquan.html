@@ -226,7 +226,7 @@
         var $ = jQuery;
         $(document).off('click.pqnav').on('click.pqnav', '.pq-card[data-pq-file]', function () {
             var f = $(this).attr('data-pq-file');
-            var $a = $('#menu_vertical a[onclick*="/' + f + '"]').first();
+            var $a = $('#menu_vertical, #sidebar-menu').find('a[onclick*="/phanquyen/html/' + f + '"]').first();
             if ($a.length) { $a[0].click(); }
             else if (window.console) { console.warn('[phanquyen] Không thấy mục menu cho ' + f); }
         });

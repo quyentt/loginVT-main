@@ -238,7 +238,9 @@ var PQB = {
     },
     // Mở màn khác của module bằng cách bấm mục menu tương ứng (như thẻ ở Tổng quan bản A)
     moManHinh: function (strFile) {
-        var $a = $('#menu_vertical a[onclick*="/' + strFile + '"]').first();
+        // menu nằm ở #menu_vertical (indexi.aspx) hoặc #sidebar-menu (index.aspx) — tìm mọi mục menu trỏ tới file
+        var $a = $('#menu_vertical, #sidebar-menu').find('a[onclick*="/phanquyen/html/' + strFile + '"]').first();
+        if (!$a.length) $a = $('a[onclick*="/phanquyen/html/' + strFile + '"]').first();
         if ($a.length) $a[0].click();
         else PQB.baoLoi('Bạn chưa được gán chức năng này (không thấy trong menu).');
     },
