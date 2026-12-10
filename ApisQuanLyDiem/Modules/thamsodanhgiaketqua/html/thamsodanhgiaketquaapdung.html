@@ -142,6 +142,7 @@
                                                     <input type="text" id="txtSearch_HocPhan_TuKhoa"
                                                         class="form-control" placeholder="Nhập từ khóa tìm kiếm">
                                                 </div>
+                                                <a class="btn btn-primary" id="btnKeThuaKhac_ThamSoDGHP" href="javascript:void(0)" title="Kế thừa tham số đánh giá của chương trình đang chọn sang các chương trình khác (lọc hệ, khóa, chương trình, học phần)"><i class="fa fa-arrows"></i> Kế thừa sang chương trình khác</a>
                                             </div>
                                         </div>
                                         <div class="box box-solid aps-list-choose-ct pd15">
@@ -567,11 +568,14 @@
 
 <!-- page script -->
 <script src="modules/thamsodanhgiaketqua/script/thamsodanhgiaketquaapdung.js?v=1.0.0.1"></script>
+<script src="modules/thamsodanhgiaketqua/script/thamsodanhgiaketquaapdung_kethua.js?v=1.0.0.1"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['ThamSoDanhGiaKetQuaApDung'] = new ThamSoDanhGiaKetQuaApDung();
+    main_doc['ThamSoDGKeThuaHP'] = new ThamSoDGKeThuaHP();
     $(document).ready(function () {
         main_doc.ThamSoDanhGiaKetQuaApDung.init();
+        main_doc.ThamSoDGKeThuaHP.init();
     });
 </script>
 <!-- FIX 2026-08-26: Select2 trong modal — re-init voi dropdownParent = modal
