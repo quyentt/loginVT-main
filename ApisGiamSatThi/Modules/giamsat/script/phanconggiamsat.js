@@ -123,7 +123,7 @@ GSPhanCong.prototype = {
                 + '<td>' + (r.LOAI == 1 ? '<span class="gs-nhan n-chinh">Phòng khảo thí</span>' : '<span class="gs-nhan n-luc">Giám sát theo đợt</span>') + '</td>'
                 + '<td>' + (r.LOAI == 1 ? '<span class="gs-mo">Tất cả đợt thi</span>'
                     : GSThi.esc(r.TENDOTTHI) + (r.NGAYBATDAU ? '<div class="gs-mo" style="font-size:12.5px">' + GSThi.esc(r.NGAYBATDAU) + ' – ' + GSThi.esc(r.NGAYKETTHUC || '') + '</div>' : '')) + '</td>'
-                + '<td class="so">' + (r.LOAI == 1 ? '' : (parseInt(r.SOBIENBAN, 10) || 0)) + '</td>'
+                + '<td class="so">' + (parseInt(r.SOBIENBAN, 10) || 0) + '</td>'
                 + '<td>' + GSThi.esc(r.GHICHU) + '</td>'
                 + '<td>' + GSThi.esc(r.NGUOITAO_TEN) + '<div class="gs-mo" style="font-size:12.5px">' + GSThi.esc(me.ngay(r.NGAYTAO)) + '</div></td>'
                 + '<td class="phai gs-khongxuat">' + (laToiQL ? '<span class="gs-mo" style="font-size:12px">Bạn</span>'
