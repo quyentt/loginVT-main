@@ -1607,7 +1607,19 @@
         });
       })();
     </script>
-  </head>
+      <style id="loading-moi">
+      /* Hộp "Đang tải dữ liệu" kiểu mới (10/12/2026): nền mờ, vòng xoay 2 màu, thanh chạy dưới, chữ phụ — chỉ CSS, không đổi markup #overlay */
+      html body #overlay{z-index:100100 !important;background-color:#fff !important;background-image:linear-gradient(90deg,rgba(248,132,61,0),#f8843d,rgba(248,132,61,0)) !important;background-size:45% 3px !important;background-repeat:no-repeat !important;background-position:-60% 100%;padding:28px 40px 26px !important;min-width:270px !important;border-radius:16px !important;border:1px solid rgba(34,55,113,.08) !important;box-shadow:0 0 0 100vmax rgba(15,23,42,.16),0 24px 60px rgba(15,23,42,.25) !important;text-align:center !important;animation:lm-hien .18s ease-out,lm-thanh 1.4s ease-in-out infinite}
+      html body #overlay > i{display:none !important}
+      html body #overlay::before{content:"";display:block;width:46px;height:46px;margin:0 auto;border-radius:50%;background:conic-gradient(from 0deg,rgba(34,55,113,0) 0deg,rgba(34,55,113,.25) 90deg,#223771 280deg,#f8843d 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));animation:lm-quay .75s linear infinite}
+      html body #overlay h5{margin:18px 0 0 !important;font-size:15px !important;font-weight:600 !important;color:#1e293b !important;letter-spacing:.01em}
+      html body #overlay::after{content:"Vui lòng chờ trong giây lát";display:block;margin-top:4px;font-size:12.5px;color:#64748b}
+      @keyframes lm-quay{to{transform:rotate(360deg)}}
+      @keyframes lm-thanh{0%{background-position:-60% 100%}100%{background-position:160% 100%}}
+      @keyframes lm-hien{from{opacity:0}to{opacity:1}}
+      @media (prefers-reduced-motion:reduce){html body #overlay::before{animation-duration:2s}html body #overlay{animation:none}}
+    </style>
+</head>
 
   <body>
     <div id="overlay"
