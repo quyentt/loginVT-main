@@ -44,10 +44,10 @@ ApDungPhanHe.prototype = {
             filters: [[{ label: 'Phân hệ', id: 'dropADP_PhanHe' }]] });
     },
 
-    tenPH: function () { return this.strPH ? $('#dropADP_PhanHe option:selected').text() : ''; },
+    tenPH: function () { return this.strPH ? $.trim($('#dropADP_PhanHe option:selected').text()) : ''; },
     daKhai: function () {
         var ten = this.tenPH();
-        return $.grep(this.dsCN, function (c) { return c.UD === ten && String(c.MA).toUpperCase() === 'CN_QT_PQ'; }).length > 0;
+        return $.grep(this.dsCN, function (c) { return $.trim(c.UD) === ten && String(c.MA).toUpperCase() === 'CN_QT_PQ'; }).length > 0;
     },
 
     chon: function (id) {

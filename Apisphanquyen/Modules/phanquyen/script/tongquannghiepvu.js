@@ -13,8 +13,8 @@ TongQuanNghiepVu.prototype = {
         PQ.whenAll([PQB.napPhanHe, PQ.loadChucNang, PQ.loadLoaiDoiTuong], function (kq) {
             me.dsPH = kq[0];
             var co = {};
-            $.each(kq[1], function (i, c) { if (String(c.MA).toUpperCase() === 'CN_QT_PQ') co[c.UD] = 1; });
-            me.dsKhai = $.grep(kq[0], function (p) { return co[p.TEN]; });
+            $.each(kq[1], function (i, c) { if (String(c.MA).toUpperCase() === 'CN_QT_PQ') co[$.trim(c.UD)] = 1; });
+            me.dsKhai = $.grep(kq[0], function (p) { return co[$.trim(p.TEN)]; });
             PQB.mapLoai = PQ.mapOf(kq[2], 'MA', 'TEN');
             PQB.mapLoai.TOANTRUONG = 'Toàn trường';
             me.tai();

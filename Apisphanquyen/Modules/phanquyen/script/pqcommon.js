@@ -697,9 +697,16 @@ var PQ = {
     // → [{ID, TEN, MA, UD, LABEL}] đã sắp theo ứng dụng rồi tên; lỗi thì [].
     // LABEL = "Ứng dụng › Tên chức năng (mã)".
     loadChucNang: function (fnDone) {
-        var dtCn = null, mapUd = null;
+        var dtCn = null, mapUd = null, dtQt = null;
         function xong() {
-            if (dtCn === null || mapUd === null) return;
+            if (dtCn === null || mapUd === null || dtQt === null) return;
+            // Chức năng "Phân quyền dữ liệu" (CN_QT_PQ) do PKG_CORE_QUANTRI_05.KhaiChucNangQuanTri tạo có TRANGTHAI trống
+            // → không có trong danh sách dTrangThai = 1; lấy riêng (dTrangThai = -1 = mọi trạng thái) rồi gộp vào.
+            var daCo = {};
+            $.each(dtCn, function (i, r) { daCo[PQ.g(r, 'ID')] = 1; });
+            $.each(dtQt, function (i, r) {
+                if (String(PQ.g(r, 'MACHUCNANG')).toUpperCase() === 'CN_QT_PQ' && !daCo[PQ.g(r, 'ID')]) dtCn.push(r);
+            });
             var items = $.map(dtCn, function (r) {
                 var ten = PQ.g(r, 'TENCHUCNANG'), ma = PQ.g(r, 'MACHUCNANG');
                 var idUd = PQ.g(r, 'CHUNG_UNGDUNG_ID');
@@ -729,6 +736,13 @@ var PQ = {
             dtCn = [];
             xong();
         });
+        PQ.call(PQ.API.CHUCNANG_LAYDS, {
+            'strTuKhoa': 'CN_QT_PQ', 'strChung_UngDung_Id': '', 'strCHUCNANGCHA_Id': '',
+            'pageIndex': 1, 'pageSize': 1000, 'strNGUONTRUYCAP_Id': '', 'dTrangThai': -1
+        }, function (data) {
+            dtQt = (data.Success && data.Data) ? data.Data : [];
+            xong();
+        }, function () { dtQt = []; xong(); });
         PQ.call(PQ.API.UNGDUNG_LAYDS, {
             'strTuKhoa': '', 'pageIndex': 1, 'pageSize': 1000, 'dTrangThai': 1
         }, function (data) {
