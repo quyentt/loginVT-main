@@ -58,8 +58,18 @@ thongke.prototype = {
             "dropSearch_LoaiXet", "dropSearch_KeHoachXet", "dropSearch_QuyHocBong",
             "txtSearch_SoTCTuSo", "txtSearch_SoTCDenSo", "txtSearch_LanHoc", "txtSearch_LanThi",
             "txtSearch_DiemTB_Tu", "txtSearch_DiemTB_Den", "txtSearch_DiemTBTL_Tu", "txtSearch_DiemTBTL_Den"
+        ],
+        "TK_KETQUATHIVONGDAU": [ // BC08. Kết quả thi đạt vòng đầu
+            "dropSearch_Lop_QD", "dropSearch_LoaiXet", "dropSearch_KeHoachXet", "dropSearch_QuyHocBong",
+            "txtSearch_SoTCTuSo", "txtSearch_SoTCDenSo", "txtSearch_LanHoc", "txtSearch_LanThi",
+            "txtSearch_DiemTB_Tu", "txtSearch_DiemTB_Den", "txtSearch_DiemTBTL_Tu", "txtSearch_DiemTBTL_Den"
         ]
     },
+    /* Ô lọc chỉ hiện với một số mẫu: mã mẫu -> danh sách id ô lọc (mặc định ẩn) */
+    dtChiHienTheoMau_TK: {
+        "TK_KETQUATHIVONGDAU": ["dropSearch_BoMon_TK", "dropSearch_HocPhan_TK", "txtSearch_LopHocPhan_TK"]
+    },
+    dtBoMon_TK: null,
 
     /* Hiện lại mọi ô lọc từng bị ẩn, rồi ẩn (và xóa giá trị) các ô không dùng cho mẫu strMa */
     anLocTheoMau_TK: function (strMa) {
@@ -70,12 +80,82 @@ thongke.prototype = {
                 $("#" + id).closest(".item-search").show();
             });
         }
+        var arrHien = me.dtChiHienTheoMau_TK[strMa] || [];
+        for (var y in me.dtChiHienTheoMau_TK) {
+            me.dtChiHienTheoMau_TK[y].forEach(function (id) {
+                if (arrHien.indexOf(id) < 0 && arrAn.indexOf(id) < 0) arrAn.push(id);
+            });
+        }
         arrAn.forEach(function (id) {
             var $o = $("#" + id);
             if ($o.is("select")) $o.val("").trigger("change.select2");
             else $o.val("");
             $o.closest(".item-search").hide();
         });
+        arrHien.forEach(function (id) { $("#" + id).closest(".item-search").show(); });
+        if (arrHien.indexOf("dropSearch_BoMon_TK") >= 0) me.getList_BoMon_TK();
+    },
+    /* BC08: Bộ môn (cơ cấu loại BM, lọc theo khoa quản lý nếu chọn) -> Học phần thuộc bộ môn */
+    getList_BoMon_TK: function () {
+        var me = this;
+        if (me.dtBoMon_TK) { me.genCombo_BoMon_TK(); return; }
+        edu.system.getList_CoCauToChuc({ strCCTC_Loai_Id: "", strCCTC_Cha_Id: "", iTrangThai: 1 }, "", "", function (data) {
+            me.dtBoMon_TK = (data || []).filter(function (e) { return e.DAOTAO_LOAICOCAUTOCHUC_MA == "BM"; });
+            me.genCombo_BoMon_TK();
+        });
+    },
+    genCombo_BoMon_TK: function () {
+        var me = this;
+        var strKhoa = edu.util.getValCombo("dropSearch_KhoaQuanLy_QD") || "";
+        var data = (me.dtBoMon_TK || []).filter(function (e) {
+            return !strKhoa || strKhoa.split(",").indexOf(e.DAOTAO_COCAUTOCHUC_CHA_ID) >= 0;
+        });
+        edu.system.loadToCombo_data({
+            data: data,
+            renderInfor: { id: "ID", parentId: "", name: "TEN", code: "", avatar: "" },
+            renderPlace: ["dropSearch_BoMon_TK"],
+            type: "",
+            title: "Tất cả bộ môn",
+        });
+        me.getList_HocPhan_TK();
+    },
+    getList_HocPhan_TK: function () {
+        var me = this;
+        var strBoMon = edu.util.getValCombo("dropSearch_BoMon_TK") || "";
+        if (!strBoMon) {
+            edu.system.loadToCombo_data({ data: [], renderInfor: { id: "ID", parentId: "", name: "TEN", code: "MA", avatar: "" },
+                renderPlace: ["dropSearch_HocPhan_TK"], type: "", title: "Tất cả học phần (chọn bộ môn để lọc)" });
+            return;
+        }
+        var obj_list = {
+            'action': 'KHCT_HocPhan/LayDanhSach',
+            'type': 'GET',
+            'strTuKhoa': '',
+            'strDaoTao_MonHoc_Id': '',
+            'strThuocBoMon_Id': strBoMon,
+            'strThuocTinhHocPhan_Id': '',
+            'strNguoiThucHien_Id': edu.system.userId,
+            'pageIndex': 1,
+            'pageSize': 100000,
+        };
+        edu.system.makeRequest({
+            success: function (data) {
+                if (!data.Success) { edu.system.alert(obj_list.action + " : " + data.Message, "w"); return; }
+                edu.system.loadToCombo_data({
+                    data: data.Data || [],
+                    renderInfor: { id: "ID", parentId: "", name: "TEN", code: "MA", avatar: "" },
+                    renderPlace: ["dropSearch_HocPhan_TK"],
+                    type: "",
+                    title: "Tất cả học phần",
+                });
+            },
+            error: function (er) { edu.system.alert(obj_list.action + " (er): " + JSON.stringify(er), "w"); },
+            type: "GET",
+            action: obj_list.action,
+            contentType: true,
+            data: obj_list,
+            fakedb: []
+        }, false, false, false, null);
     },
 
     /* Dựng ô chọn #dropBaoCao_TK từ các mục mẫu báo cáo trong #zonebtnSVQD (ẩn) */
@@ -297,6 +377,9 @@ thongke.prototype = {
             'strDiemTBC_Den': edu.util.getValById('txtSearch_DiemTB_Den'),
             'strDiemTBCTL_Tu': edu.util.getValById('txtSearch_DiemTBTL_Tu'),
             'strDiemTBCTL_Den': edu.util.getValById('txtSearch_DiemTBTL_Den'),
+            'strBoMon_Id': edu.util.getValCombo('dropSearch_BoMon_TK'),
+            'strHocPhan_Id': edu.util.getValCombo('dropSearch_HocPhan_TK'),
+            'strLopHocPhan_TuKhoa': edu.util.getValById('txtSearch_LopHocPhan_TK'),
             'strPhanLoaiHocBong_Id': edu.util.getValById('dropSearch_QuyHocBong')
         };
 
@@ -374,7 +457,11 @@ thongke.prototype = {
             edu.system.genHTML_Progress("zoneprocessXXXX", arrChecked_Id.length);
             arrChecked_Id.forEach(e => me.save_DiemKetThuc(e));
         });
+        $('#dropSearch_BoMon_TK').on('select2:select', function () {
+            me.getList_HocPhan_TK();
+        });
         $('#dropSearch_KhoaQuanLy_QD').on('select2:select', function (e) {
+            if ($('#dropSearch_BoMon_TK').closest('.item-search').is(':visible')) me.genCombo_BoMon_TK();
             me.getList_ChuongTrinhDaoTao();
             setTimeout(function () {
                 me.getList_LopQuanLy();
