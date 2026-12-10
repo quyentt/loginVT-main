@@ -61,11 +61,12 @@ GSPhanCong.prototype = {
             $("#zonePC_Loai label").removeClass("on");
             $(this).closest("label").addClass("on");
             $("#zonePC_ChonDot").toggle(this.value === "2");
+            $("#zonePC_ToanQuyen").toggle(this.value === "1");
         });
         $("#txtPC_TimCB").on("input", function () {
             clearTimeout(me.tgTim);
             var q = $.trim(this.value);
-            if (q.length < 2) { $("#zonePC_KetQuaCB").empty(); return; }
+            if (q.length < 2) { me.veKQTrong(); return; }
             me.tgTim = setTimeout(function () { me.timCB(q); }, 300);
         });
         $("#zonePC_KetQuaCB").on("click", "button[data-id]", function () {
@@ -163,7 +164,7 @@ GSPhanCong.prototype = {
         var me = this;
         me.dsChon = {};
         $("#txtPC_TimCB, #txtPC_GhiChu").val('');
-        $("#zonePC_KetQuaCB").empty();
+        me.veKQTrong();
         $('input[name=rdPC_Loai][value=2]').prop("checked", true).trigger("change");
         me.veDaChon();
         var $d = $("#dropPC_MDotThi");
@@ -188,7 +189,7 @@ GSPhanCong.prototype = {
             if ($.trim($("#txtPC_TimCB").val()) !== q) return;
             dt = dt || [];
             var $k = $("#zonePC_KetQuaCB").empty();
-            if (!dt.length) { $k.html('<div class="gs-mo" style="padding:8px 2px;font-size:13px">Không tìm thấy cán bộ phù hợp.</div>'); return; }
+            if (!dt.length) { $k.html('<div class="gs-pc-kq-trong"><i class="fa fa-user-times"></i>Không tìm thấy cán bộ phù hợp.</div>'); return; }
             dt.forEach(function (o) {
                 $('<button type="button" class="gs-pc-cb"></button>')
                     .attr("data-id", o.ID).data("cb", o).toggleClass("on", !!me.dsChon[o.ID])
@@ -198,9 +199,14 @@ GSPhanCong.prototype = {
         });
     },
 
+    veKQTrong: function () {
+        $("#zonePC_KetQuaCB").html('<div class="gs-pc-kq-trong"><i class="fa fa-search"></i>Gõ ít nhất 2 ký tự để tìm cán bộ, bấm vào thẻ để chọn / bỏ chọn.</div>');
+    },
+
     veDaChon: function () {
         var me = this, a = Object.keys(me.dsChon);
         $("#lblPC_SoChon").text(a.length);
+        if (!a.length) { $("#zonePC_DaChon").html('<span class="gs-pc-chua">Chưa chọn cán bộ nào</span>'); return; }
         $("#zonePC_DaChon").html(a.map(function (id) {
             var o = me.dsChon[id];
             return '<span class="gs-nhan n-chinh">' + GSThi.esc(o.HOTEN) + ' (' + GSThi.esc(o.TAIKHOAN) + ')'

@@ -434,3 +434,51 @@
 .gs-modal .gs-nhan-hang { display: flex; gap: 6px; flex-wrap: wrap; }
 .gs-modal .gs-pc-bo { border: 0; background: transparent; color: inherit; padding: 0 0 0 4px; cursor: pointer; line-height: 1; }
 .gs-modal .gs-pc-bo:hover { color: #c62828; }
+
+/* Popup phan cong — rong, 2 cot (2026-12-10) */
+.gs-pc-modal .modal-xl { max-width: min(1180px, 94vw); }
+.gs-pc-modal .gs-mh-phu { font-size: 12.5px; color: rgba(255,255,255,.82); margin-top: 2px; }
+.gs-pc-modal .modal-body { padding: 20px 22px; background: #f6f8fb; }
+.gs-pc-modal .gs-pc-luoi { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 18px; align-items: start; }
+.gs-pc-modal .gs-pc-khoi { background: #fff; border: 1px solid #e4e8ef; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 16px; min-height: 100%; }
+.gs-pc-modal .gs-pc-khoi-ten { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; color: #1f2937; }
+.gs-pc-modal .gs-pc-khoi-ten > span:first-child { width: 26px; height: 26px; border-radius: 50%; background: #2457d6; color: #fff; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 26px; }
+.gs-pc-modal .gs-o { margin: 0; }
+.gs-pc-modal .gs-o > label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin: 0 0 6px; }
+.gs-pc-modal .gs-pc-loai { grid-template-columns: 1fr; gap: 10px; }
+.gs-pc-modal .gs-pc-loai label { padding: 12px 14px; align-items: flex-start; }
+.gs-pc-modal .gs-pc-loai label b { display: block; font-size: 14px; }
+.gs-pc-modal .gs-pc-loai input { width: 16px; height: 16px; flex: 0 0 16px; margin: 2px 0 0; }
+.gs-pc-modal .gs-pc-goiy { font-size: 12.5px; color: #6b7280; margin-top: 6px; display: flex; gap: 6px; align-items: flex-start; line-height: 1.45; }
+.gs-pc-modal .gs-pc-goiy i { margin-top: 2px; color: #2457d6; }
+.gs-pc-modal .gs-pc-goiy-to { background: #f5f8ff; border: 1px solid #cfdcfa; border-radius: 10px; padding: 10px 12px; color: #1e3a8a; font-size: 13px; margin: 0; }
+#main-content-wrapper .gs-pc-modal textarea.form-control, .gs-pc-modal textarea.form-control { min-height: 84px; height: auto; border: 1px solid #e4e8ef !important; border-radius: 10px; padding: 10px 12px !important; font-size: 14px; resize: vertical; box-shadow: none; }
+.gs-pc-modal textarea.form-control:focus { border-color: #2457d6 !important; box-shadow: 0 0 0 3px rgba(36,87,214,.15) !important; outline: none; }
+/* o tim can bo: icon can giua dung o nhap */
+.gs-pc-modal .gs-pc-tim { position: relative; }
+.gs-pc-modal .gs-pc-tim > i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9aa3af; pointer-events: none; font-size: 15px; z-index: 2; }
+#main-content-wrapper .gs-pc-modal .gs-pc-tim input.form-control, .gs-pc-modal .gs-pc-tim input.form-control { height: 46px; margin: 0; padding: 0 14px 0 40px !important; border: 1px solid #d5dbe5 !important; border-radius: 12px; font-size: 14.5px; box-shadow: none; }
+.gs-pc-modal .gs-pc-tim input.form-control:focus { border-color: #2457d6 !important; box-shadow: 0 0 0 3px rgba(36,87,214,.15) !important; outline: none; }
+.gs-pc-modal .gs-pc-kq { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; height: 300px; max-height: none; margin: 0; align-content: start; padding: 2px; }
+.gs-pc-modal .gs-pc-cb { min-height: 52px; padding: 8px 12px; }
+.gs-pc-modal .gs-pc-av { width: 34px; height: 34px; flex: 0 0 34px; font-size: 12.5px; }
+.gs-pc-modal .gs-pc-kq-trong { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; height: 100%; min-height: 200px; color: #9aa3af; font-size: 13.5px; text-align: center; border: 1.5px dashed #e4e8ef; border-radius: 12px; }
+.gs-pc-modal .gs-pc-kq-trong i { font-size: 26px; color: #c4cbd6; }
+.gs-pc-modal .gs-pc-chon { border-top: 1px solid #eef1f5; padding-top: 14px; }
+.gs-pc-modal .gs-pc-chon-ten { font-size: 13.5px; color: #374151; margin: 0 0 8px; }
+.gs-pc-modal .gs-pc-chon-ten i { color: #16a34a; }
+.gs-pc-modal #zonePC_DaChon { min-height: 34px; max-height: 110px; overflow: auto; }
+.gs-pc-modal .gs-pc-chua { font-size: 13px; color: #9aa3af; font-style: italic; }
+/* select2 nhieu dot trong popup */
+.gs-pc-modal .select2-container--default .select2-selection--multiple { min-height: 46px; border: 1px solid #d5dbe5 !important; border-radius: 12px; padding: 5px 8px; background: #fff; cursor: text; }
+.gs-pc-modal .select2-container--default.select2-container--focus .select2-selection--multiple,
+.gs-pc-modal .select2-container--default.select2-container--open .select2-selection--multiple { border-color: #2457d6 !important; box-shadow: 0 0 0 3px rgba(36,87,214,.15); }
+.gs-pc-modal .select2-container--default .select2-selection--multiple .select2-selection__rendered { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; }
+.gs-pc-modal .select2-container--default .select2-selection--multiple .select2-selection__choice { margin: 0; background: #eef3ff; border: 1px solid #cfdcfa; color: #1e40af; border-radius: 8px; padding: 3px 8px 3px 24px; font-size: 13px; font-weight: 600; position: relative; line-height: 1.5; max-width: 100%; white-space: normal; }
+.gs-pc-modal .select2-container--default .select2-selection--multiple .select2-selection__choice__remove { position: absolute; left: 7px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: #6b7fb8; margin: 0; padding: 0; font-weight: 700; }
+.gs-pc-modal .select2-container--default .select2-selection--multiple .select2-selection__choice__remove:hover { color: #c62828; background: transparent; }
+.gs-pc-modal .select2-container .select2-search--inline { flex: 1 1 160px; }
+.gs-pc-modal .select2-container .select2-search--inline .select2-search__field { margin: 0; height: 32px; width: 100% !important; font-size: 14px; padding: 0 4px !important; border: 0 !important; box-shadow: none !important; }
+@media (max-width: 991px) { .gs-pc-modal .gs-pc-luoi { grid-template-columns: 1fr; } .gs-pc-modal .gs-pc-kq { height: 240px; } }
+#main-content-wrapper .gs-pc-modal .select2-selection--multiple .select2-selection__rendered > li { margin: 0 !important; float: none !important; display: inline-flex !important; align-items: center; list-style: none; }
+#main-content-wrapper .gs-pc-modal .select2-selection--multiple .select2-search--inline { height: 32px; flex: 1 1 140px; }

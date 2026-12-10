@@ -78,34 +78,49 @@
 </section>
 
 <!-- Popup phan cong -->
-<div class="modal fade gs-modal" id="modalPC" tabindex="-1" role="dialog" aria-labelledby="lblPC_TieuDe">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+<div class="modal fade gs-modal gs-pc-modal" id="modalPC" tabindex="-1" role="dialog" aria-labelledby="lblPC_TieuDe">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" role="document">
         <div class="modal-content">
             <div class="gs-mh"><div class="gs-mh-trai"><div class="gs-mh-icon"><i class="fa fa-user-plus"></i></div>
-                <div style="min-width:0"><div class="gs-mh-ten" id="lblPC_TieuDe">Phân công giám sát</div></div></div>
+                <div style="min-width:0"><div class="gs-mh-ten" id="lblPC_TieuDe">Phân công cán bộ giám sát</div>
+                <div class="gs-mh-phu">Chọn cấp độ, đợt thi rồi tìm và chọn cán bộ — chọn được nhiều cán bộ, nhiều đợt cùng lúc</div></div></div>
                 <button type="button" class="gs-mh-dong" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Đóng"><i class="fa fa-times"></i></button></div>
             <div class="modal-body">
-                <div class="gs-o" style="margin-bottom:14px">
-                    <label>Cấp độ</label>
-                    <div class="gs-loai" id="zonePC_Loai" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-                        <label class="on"><input type="radio" name="rdPC_Loai" value="2" checked /><span>Cán bộ giám sát theo đợt<small>Giám sát phòng thi và thống kê các đợt được chọn</small></span></label>
-                        <label><input type="radio" name="rdPC_Loai" value="1" /><span>Cán bộ phòng khảo thí<small>Toàn quyền: mọi đợt thi, phân công, mẫu phiếu khảo sát</small></span></label>
-                    </div>
-                </div>
-                <div class="gs-o" id="zonePC_ChonDot" style="margin-bottom:14px">
-                    <label for="dropPC_MDotThi">Đợt thi <span class="gs-batbuoc">*</span></label>
-                    <select id="dropPC_MDotThi" class="form-control" multiple="multiple"></select>
-                </div>
-                <div class="gs-o gs-o-tim" style="margin-bottom:8px">
-                    <label for="txtPC_TimCB">Cán bộ <span class="gs-batbuoc">*</span></label>
-                    <i class="fa fa-search"></i><input id="txtPC_TimCB" class="form-control" placeholder="Gõ tài khoản hoặc họ tên cán bộ (ít nhất 2 ký tự)…" autocomplete="off" />
-                </div>
-                <div id="zonePC_KetQuaCB" class="gs-pc-kq"></div>
-                <div class="gs-pc-chon-ten">Đã chọn <b id="lblPC_SoChon">0</b> cán bộ</div>
-                <div id="zonePC_DaChon" class="gs-nhan-hang"></div>
-                <div class="gs-o" style="margin-top:14px">
-                    <label for="txtPC_GhiChu">Ghi chú</label>
-                    <input id="txtPC_GhiChu" class="form-control" maxlength="1000" autocomplete="off" />
+                <div class="gs-pc-luoi">
+                    <section class="gs-pc-khoi">
+                        <div class="gs-pc-khoi-ten"><span>1</span>Cấp độ &amp; đợt thi</div>
+                        <div class="gs-o">
+                            <label>Cấp độ</label>
+                            <div class="gs-loai gs-pc-loai" id="zonePC_Loai">
+                                <label class="on"><input type="radio" name="rdPC_Loai" value="2" checked /><span><b>Cán bộ giám sát theo đợt</b><small>Giám sát phòng thi và thống kê các đợt được chọn</small></span></label>
+                                <label><input type="radio" name="rdPC_Loai" value="1" /><span><b>Cán bộ phòng khảo thí</b><small>Toàn quyền: mọi đợt thi, phân công, thiết lập khảo sát</small></span></label>
+                            </div>
+                        </div>
+                        <div class="gs-o" id="zonePC_ChonDot">
+                            <label for="dropPC_MDotThi">Đợt thi <span class="gs-batbuoc">*</span></label>
+                            <select id="dropPC_MDotThi" class="form-control" multiple="multiple"></select>
+                            <div class="gs-pc-goiy"><i class="fa fa-info-circle"></i> Chọn được nhiều đợt — mỗi cán bộ sẽ được giao tất cả các đợt đã chọn.</div>
+                        </div>
+                        <div class="gs-o" id="zonePC_ToanQuyen" style="display:none">
+                            <div class="gs-pc-goiy gs-pc-goiy-to"><i class="fa fa-shield"></i> Cán bộ phòng khảo thí được làm việc với <b>tất cả đợt thi</b>, không cần chọn đợt.</div>
+                        </div>
+                        <div class="gs-o">
+                            <label for="txtPC_GhiChu">Ghi chú</label>
+                            <textarea id="txtPC_GhiChu" class="form-control" maxlength="1000" rows="3" placeholder="Ví dụ: Giám sát khu nhà A, ca sáng…"></textarea>
+                        </div>
+                    </section>
+                    <section class="gs-pc-khoi">
+                        <div class="gs-pc-khoi-ten"><span>2</span>Chọn cán bộ <span class="gs-batbuoc">*</span></div>
+                        <div class="gs-pc-tim">
+                            <i class="fa fa-search"></i>
+                            <input id="txtPC_TimCB" class="form-control" placeholder="Gõ tài khoản hoặc họ tên cán bộ (không cần dấu, ít nhất 2 ký tự)…" autocomplete="off" />
+                        </div>
+                        <div id="zonePC_KetQuaCB" class="gs-pc-kq"></div>
+                        <div class="gs-pc-chon">
+                            <div class="gs-pc-chon-ten"><i class="fa fa-check-circle"></i> Đã chọn <b id="lblPC_SoChon">0</b> cán bộ</div>
+                            <div id="zonePC_DaChon" class="gs-nhan-hang"></div>
+                        </div>
+                    </section>
                 </div>
             </div>
             <div class="gs-chan">
@@ -116,8 +131,8 @@
     </div>
 </div>
 
-<script src="modules/giamsat/script/giamsatchung.js?v=1.0.1.19"></script>
-<script src="modules/giamsat/script/phanconggiamsat.js?v=1.0.0.2"></script>
+<script src="modules/giamsat/script/giamsatchung.js?v=1.0.1.21"></script>
+<script src="modules/giamsat/script/phanconggiamsat.js?v=1.0.0.3"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['GSPhanCong'] = new GSPhanCong();
