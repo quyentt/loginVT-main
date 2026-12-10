@@ -152,6 +152,22 @@
     /* [2026-12-09] Chế độ xem Theo lớp / Theo GV - Lớp */
     #main-content-wrapper .lhp-btn-gvlop { width: 100% !important; background: #fff; color: #1d4ed8; border: 1px solid #1d4ed8; font-weight: 600; }
     #main-content-wrapper .lhp-btn-gvlop:hover, #main-content-wrapper .lhp-btn-gvlop.active { background: #1d4ed8; color: #fff; }
+    /* [2026-12-10] Sap lai: hang 1 = tieu de (trai) + [co chu/hien thi/cot] + tim nhanh (phai); hang 2 = nut xu ly (trai) + Them/Xuat Excel (phai) */
+    #main-content-wrapper .aps-lophocphan .lhp-header-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin-bottom: 14px; }
+    #main-content-wrapper .aps-lophocphan .lhp-congcu { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 12px; margin-left: auto; flex: 1 1 auto; min-width: 0; }
+    #main-content-wrapper .aps-lophocphan .lhp-congcu #lhpDisplayHost { display: flex; align-items: center; }
+    #main-content-wrapper .aps-lophocphan .lhp-congcu #lhpDisplayHost .tv-bar { margin: 0 !important; }
+    #main-content-wrapper .aps-lophocphan .lhp-congcu .lhp-timnhanh { margin-left: 0; flex: 0 1 340px; min-width: 240px; }
+    #main-content-wrapper .aps-lophocphan .aps-list-data > .box-header { display: block !important; width: 100%; }
+    #main-content-wrapper .aps-lophocphan .lhp-header-bar, #main-content-wrapper .aps-lophocphan .lhp-action-bar { width: 100%; }
+    /* hang nut = luoi o deu nhau: cot thang hang khi xuong dong, khong le loi */
+    #main-content-wrapper .aps-lophocphan .lhp-action-bar { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 0 0 12px; padding: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; }
+    #main-content-wrapper .aps-lophocphan .lhp-action-phai { display: contents; }
+    #main-content-wrapper .aps-lophocphan .lhp-action-bar .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 100%; height: 36px; margin: 0 !important; padding: 0 10px !important; font-size: 13px !important; font-weight: 500; line-height: 1 !important; border-radius: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; float: none; }
+    #main-content-wrapper .aps-lophocphan .lhp-action-bar .btn i { font-size: 13px; margin: 0; }
+    #main-content-wrapper .aps-lophocphan .lhp-action-bar .btn kbd { margin-left: 2px !important; }
+    #main-content-wrapper .aps-lophocphan .lhp-action-bar #btnLopHocPhan { background: #fff; border: 1px solid #fecaca; color: #b91c1c; }
+    #main-content-wrapper .aps-lophocphan .lhp-action-bar #btnLopHocPhan:hover { background: #fef2f2; border-color: #fca5a5; }
     #main-content-wrapper .lhp-chedo { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #e2e8f0; color: #334155; vertical-align: middle; }
     #main-content-wrapper .lhp-chedo.lhp-chedo-gv { background: #dbeafe; color: #1d4ed8; }
 </style>
@@ -253,6 +269,7 @@
                             <span id="lblCheDoXem_LopHocPhan" class="lhp-chedo">Theo lớp</span>
                         </h3>
                         <!-- [2026-12-07] Cỡ chữ / mật độ / ẩn hiện cột / kéo độ rộng cột: edu.tableView (Corei/tableview.js) tự vẽ vào đây -->
+                        <div class="lhp-congcu">
                         <div id="lhpDisplayHost"></div>
                         <!-- [2026-12-08] Tìm nhanh: gõ chữ lọc ngay các dòng đang hiển thị (không gọi lại máy chủ) - lophocphan.js ganTimNhanh -->
                         <div class="lhp-timnhanh" title="Lọc ngay trên các dòng đang hiển thị. Gõ nhiều từ cách nhau bằng dấu cách = phải khớp tất cả; không phân biệt dấu, hoa thường. Esc để xóa.">
@@ -260,6 +277,7 @@
                             <input type="text" id="txtTimNhanh_LopHocPhan" autocomplete="off" placeholder="Tìm nhanh trên dữ liệu đang hiển thị..." />
                             <a href="javascript:void(0);" id="btnXoaTimNhanh_LopHocPhan" class="lhp-timnhanh-xoa" title="Xóa (Esc)">&times;</a>
                             <span id="lblTimNhanh_LopHocPhan" class="lhp-timnhanh-dem"></span>
+                        </div>
                         </div>
                     </div>
                     <div class="lhp-action-bar">
@@ -286,11 +304,13 @@
                         <a class="btn btn-success" id="btnXacNhanKQ_TongHop" href="#" title="Đào tạo xác nhận kết quả tính khối lượng đã xong cho các lớp đã tích chọn (sau đó giảng viên mới xác nhận được)">
                             <i class="fa-solid fa-clipboard-check"></i> Xác nhận quá trình tổng hợp
                         </a>
+                        <span class="lhp-action-phai">
                         <a class="btn btn-primary btnAdd" href="#"><i class="fa fa-plus"></i> Thêm lớp cần tính</a>
                         <a class="btn btn-success" id="btnXuatExcel_LopHocPhan" href="javascript:void(0);" title="Xuất toàn bộ kết quả theo bộ lọc, chọn thêm tiêu chí trước khi xuất (Ctrl+G)" style="background:#1e8e3e;border-color:#1e8e3e;color:#fff;font-weight:500;">
                             <i class="fa-solid fa-file-excel" style="color:#fff;"></i> Xuất Excel
                             <kbd style="background:rgba(255,255,255,.22);color:#fff;border:0;padding:1px 6px;border-radius:3px;font-size:11px;margin-left:6px;">Ctrl+G</kbd>
                         </a>
+                        </span>
                     </div>
                 </div>
                 <div class="box-body pd0">
