@@ -280,11 +280,11 @@
                 <div class="hpsd-toolbar">
                     <button type="button" class="hpsd-tab on" data-chedo="NGANH"><i class="fa fa-sitemap"></i> Theo ngành / chuyên ngành</button>
                     <button type="button" class="hpsd-tab" data-chedo="HOCKY"><i class="fa fa-calendar-days"></i> Theo học kỳ</button>
-                    <select id="dropHPSD_Khoa"><option value="">-- Chọn khóa --</option></select>
-                    <select id="dropHPSD_NamHoc" style="display:none"><option value="">-- Chọn năm học --</option></select>
                     <select id="dropHPSD_He"><option value="">-- Chọn hệ đào tạo --</option></select>
+                    <select id="dropHPSD_Khoa" disabled><option value="">-- Chọn hệ trước --</option></select>
+                    <select id="dropHPSD_NamHoc" style="display:none"><option value="">-- Chọn năm học --</option></select>
                     <input type="text" id="txtHPSD_TuKhoa" placeholder="Tìm ngành, chuyên ngành, CTĐT (không cần dấu)">
-                    <button type="button" class="btn btn-primary hpsd-chi-nganh" id="btnHPSD_KeThua" disabled title="Chép phân bổ số tiết của học phần sang các CTĐT đã tích chọn"><i class="fa fa-copy"></i> Kế thừa phân bổ tiết<span class="hpsd-dem"></span></button>
+                    <button type="button" class="btn btn-primary hpsd-chi-nganh" id="btnHPSD_KeThua" disabled title="Chép phân bổ số tiết của học phần sang các CTĐT có chứa học phần (tích chọn để giới hạn)"><i class="fa fa-copy"></i> Kế thừa phân bổ tiết<span class="hpsd-dem"></span></button>
                     <a class="btn btn-success" id="btnHPSD_Excel"><i class="fa fa-file-excel"></i> Xuất Excel</a>
                 </div>
                 <div class="hpsd-bang">
@@ -305,7 +305,7 @@
     </div>
 </section>
 <!-- page script -->
-<script src="modules/noidungdaotao/script/hocphan_sudung.js?v=1.0.0.4"></script>
+<script src="modules/noidungdaotao/script/hocphan_sudung.js?v=1.0.0.5"></script>
 <script src="modules/noidungdaotao/script/hocphan.js?v=1.0.0.2"></script>
 <script type="text/javascript">
     var main_doc = {};

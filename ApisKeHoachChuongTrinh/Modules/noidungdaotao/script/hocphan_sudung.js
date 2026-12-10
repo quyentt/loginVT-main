@@ -115,8 +115,9 @@ HocPhanSuDung.prototype = {
     nhanKy: function (nam, ky, dot) {
         var n = this.so(nam);
         if (!n) return "";
-        var s = (n > 1900 ? (n + "-" + (n + 1)) : ("Năm " + n)) + " · HK" + this.e(ky);
-        if (this.so(dot) > 1) s += " · Đợt " + this.e(dot);
+        // Định dạng trường dùng: 2025_2026_1 (HK1 năm học 2025-2026), có đợt: 2025_2026_1,2
+        var s = (n > 1900 ? (n + "_" + (n + 1)) : String(n)) + "_" + this.e(ky);
+        if (this.so(dot) > 1) s += "," + this.e(dot);
         return s;
     },
     soDep: function (v) { return this.so(v).toLocaleString("vi-VN"); },
@@ -222,9 +223,8 @@ HocPhanSuDung.prototype = {
             if (v) coSo[id] = 1;
         });
         var arr = Object.keys(loai).map(function (k) { return loai[k]; });
-        // Cột động: loại có số tiết > 0 ở học phần hoặc ở bất kỳ CTĐT; không có thì hiện loại của học phần
-        var hien = arr.filter(function (x) { return coSo[x.id]; });
-        if (!hien.length) hien = arr.filter(function (x) { return x.hp; });
+        // Cột động: hiện toàn bộ loại phân bổ có ở học phần hoặc ở CTĐT
+        var hien = arr;
         hien.sort(function (a, b) {
             var ta = isNaN(a.tt) ? 9999 : a.tt, tb = isNaN(b.tt) ? 9999 : b.tt;
             return ta - tb || String(a.ten).localeCompare(b.ten, "vi");
@@ -247,14 +247,18 @@ HocPhanSuDung.prototype = {
         }).join("");
     },
     capNhatChon: function () {
-        var me = this, n = Object.keys(me.chon).length;
-        $("#btnHPSD_KeThua").prop("disabled", !n).find(".hpsd-dem").text(n ? " (" + n + ")" : "");
+        var me = this, n = Object.keys(me.chon).length, tong = me.dsHien ? me.dsHien.length : 0;
+        $("#btnHPSD_KeThua").prop("disabled", !tong).attr("title", n ? "Chép phân bổ số tiết của học phần sang " + n + " CTĐT đã tích chọn" :
+            "Chép phân bổ số tiết của học phần sang tất cả " + tong + " CTĐT có học phần đang hiện (tích chọn để giới hạn)")
+            .find(".hpsd-dem").text(n ? " (" + n + ")" : (tong ? " (tất cả " + tong + ")" : ""));
         var $ck = $("#zone_HocPhan_SuDung .hpsd-ck"), soTick = $ck.filter(":checked").length;
         $("#hpsdCkAll").prop("checked", $ck.length > 0 && soTick === $ck.length).prop("indeterminate", soTick > 0 && soTick < $ck.length);
     },
     hoiKeThua: function () {
         var me = this;
         var ids = Object.keys(me.chon);
+        var tatCa = !ids.length;
+        if (tatCa) ids = (me.dsHien || []).map(function (r) { return r.DAOTAO_TOCHUCCHUONGTRINH_ID; });
         if (!ids.length) return;
         var mapL = me.mapLoaiPB || {};
         var loaiHP = Object.keys(me.pbHocPhan).map(function (id) { return mapL[id] || { id: id, ten: id, tt: 9999 }; })
@@ -267,7 +271,7 @@ HocPhanSuDung.prototype = {
         me.dtNganh.forEach(function (r) { map[r.DAOTAO_TOCHUCCHUONGTRINH_ID] = r; });
         var dsCT = ids.map(function (id) { return map[id]; }).filter(function (r) { return !!r; });
         var pbTxt = loaiHP.map(function (l) { var v = me.pbHocPhan[l.id]; return '<span class="hpsd-tag ' + (v ? 'ok' : 'no') + '">' + me.e(l.ten) + ': ' + (me.soTiet(v) || "0") + '</span>'; }).join(" ");
-        var body = '<p>Chép phân bổ số tiết của học phần <b>' + me.e(me.strHocPhan_Ten) + '</b> sang <b>' + dsCT.length + ' CTĐT</b> đã chọn:</p>' +
+        var body = '<p>Chép phân bổ số tiết của học phần <b>' + me.e(me.strHocPhan_Ten) + '</b> sang <b>' + dsCT.length + ' CTĐT</b> ' + (tatCa ? 'có chứa học phần (theo bộ lọc đang hiện)' : 'đã chọn') + ':</p>' +
             '<p>' + pbTxt + '</p>' +
             '<p class="hpsd-sub">Loại phân bổ CTĐT chưa có thì thêm, khác số tiết thì sửa theo học phần; loại CTĐT có mà học phần không có thì giữ nguyên. Mọi thay đổi được ghi log (DAOTAO_HOCPHAN_PHANBO_LOG).</p>' +
             '<div style="max-height:260px;overflow:auto;border:1px solid #e2e8f0;border-radius:6px"><table class="table table-bordered" style="margin:0"><thead><tr><th class="td-center">STT</th><th>Chương trình đào tạo</th><th>Khóa</th><th>Hệ</th></tr></thead><tbody>' +
@@ -324,18 +328,18 @@ HocPhanSuDung.prototype = {
         var he = me.dsLoc(me.dtNganh, "DAOTAO_HEDAOTAO_ID", "TENHEDAOTAO").sort(function (a, b) { return String(a.ten).localeCompare(b.ten, "vi"); });
         $("#dropHPSD_He").html(opt(he, "-- Chọn hệ đào tạo --", giuHe));
         var heChon = $("#dropHPSD_He").val() || "";
-        var khoa = me.dsLoc(me.dtNganh.filter(function (r) { return !heChon || r.DAOTAO_HEDAOTAO_ID === heChon; }), "DAOTAO_KHOADAOTAO_ID", "TENKHOA")
+        var khoa = !heChon ? [] : me.dsLoc(me.dtNganh.filter(function (r) { return r.DAOTAO_HEDAOTAO_ID === heChon; }), "DAOTAO_KHOADAOTAO_ID", "TENKHOA")
             .sort(function (a, b) { return String(b.ten).localeCompare(a.ten, "vi"); });
         var giuKhoa = $("#dropHPSD_Khoa").val() || "";
         if (giuKhoa && !khoa.some(function (x) { return x.id === giuKhoa; })) giuKhoa = "";
-        $("#dropHPSD_Khoa").html(opt(khoa, "-- Chọn khóa --", giuKhoa)).show();
+        $("#dropHPSD_Khoa").html(opt(khoa, heChon ? "-- Chọn khóa --" : "-- Chọn hệ trước --", giuKhoa)).prop("disabled", !heChon).show();
         $(".hpsd-chi-nganh").toggle(me.strCheDo === "NGANH");
         if (me.strCheDo === "NGANH") {
             $("#dropHPSD_NamHoc").hide();
             $("#txtHPSD_TuKhoa").attr("placeholder", "Tìm ngành, chuyên ngành, CTĐT (không cần dấu)");
         } else {
             var nam = {}, arrNam = [];
-            me.dtHocKy.forEach(function (r) { var n = me.so(r.NAMHOC); if (n && !nam[n]) { nam[n] = 1; arrNam.push({ id: String(n), ten: n > 1900 ? (n + "-" + (n + 1)) : n }); } });
+            me.dtHocKy.forEach(function (r) { var n = me.so(r.NAMHOC); if (n && !nam[n]) { nam[n] = 1; arrNam.push({ id: String(n), ten: n > 1900 ? (n + "_" + (n + 1)) : n }); } });
             arrNam.sort(function (a, b) { return b.id - a.id; });
             $("#dropHPSD_NamHoc").html(opt(arrNam, "-- Chọn năm học --", $("#dropHPSD_NamHoc").val() || "")).show();
             $("#txtHPSD_TuKhoa").attr("placeholder", "Tìm ngành, chuyên ngành (không cần dấu)");
@@ -371,16 +375,16 @@ HocPhanSuDung.prototype = {
     veNganh: function () {
         var me = this;
         var ds = me.locNganh();
-        var soCot = 8 + me.dsLoaiPB.length;
+        var soCot = 7 + me.dsLoaiPB.length;
         var thPB = me.dsLoaiPB.map(function (l) { return '<th class="td-center hpsd-pb" title="' + me.e(l.ten) + '">' + me.e(l.ten) + '</th>'; }).join("");
         var h = '<thead><tr><th class="td-center" style="width:34px"><input type="checkbox" id="hpsdCkAll" title="Chọn tất cả CTĐT đang hiện"></th>' +
             '<th class="w-50px td-center">STT</th><th>Chuyên ngành · Chương trình đào tạo</th><th style="width:70px">Khóa</th><th style="width:140px">Hệ</th>' +
             '<th style="width:130px" class="td-center">Kỳ theo CTĐT</th>' + thPB +
-            '<th style="width:150px" class="td-center">Học kỳ đã mở lớp</th><th style="width:110px" class="td-center">Trạng thái</th></tr></thead><tbody>';
+            '<th style="width:110px" class="td-center">Trạng thái</th></tr></thead><tbody>';
         if (me.dsLoaiPB.length && ds.length) {
             h += '<tr class="hpsd-pbhp"><td></td><td></td><td colspan="4"><i class="fa fa-layer-group"></i> <b>Phân bổ số tiết của học phần</b> <span class="hpsd-sub">(nguồn kế thừa)</span></td>' +
                 me.dsLoaiPB.map(function (l) { return '<td class="td-center hpsd-pb"><b>' + (me.pbHocPhan.hasOwnProperty(l.id) ? (me.soTiet(me.pbHocPhan[l.id]) || "0") : "—") + '</b></td>'; }).join("") +
-                '<td></td><td></td></tr>';
+                '<td></td></tr>';
         }
         if (!ds.length) {
             h += '<tr><td colspan="' + soCot + '" class="hpsd-trong">' + (me.dtNganh.length ? "Không có CTĐT phù hợp điều kiện lọc." : "Học phần chưa được dùng trong chương trình đào tạo nào.") + '</td></tr>';
@@ -408,15 +412,14 @@ HocPhanSuDung.prototype = {
                         '<td>' + me.e(r.TENKHOA) + '</td><td>' + me.e(r.TENHEDAOTAO) + '</td>' +
                         '<td class="td-center">' + (me.nhanKy(r.NAMHOC_KEHOACH, r.HOCKY_KEHOACH, r.DOTHOC_KEHOACH) || '<span class="hpsd-sub">—</span>') + '</td>' +
                         me.oPhanBo(ctId) +
-                        '<td class="td-center">' + (lop ? '<a class="hpsd-lk hpsd-lop" data-ctdt="' + me.e(r.DAOTAO_TOCHUCCHUONGTRINH_ID) + '" data-tieude="' + tieuDe + '">' + hk + ' kỳ · ' + lop + ' lớp</a>' +
-                            '<div class="hpsd-sub">gần nhất ' + me.nhanKy(r.NAMHOC_GANNHAT, r.HOCKY_GANNHAT, r.DOTHOC_GANNHAT) + '</div>' : '<span class="hpsd-sub">—</span>') + '</td>' +
-                        '<td class="td-center">' + (lop ? '<span class="hpsd-tag ok">Đã mở lớp</span>' : '<span class="hpsd-tag no">Chưa mở lớp</span>') + '</td></tr>';
+                        '<td class="td-center">' + (lop ? '<a class="hpsd-lk hpsd-lop hpsd-tag ok" data-ctdt="' + me.e(ctId) + '" data-tieude="' + tieuDe + '" title="' + hk + ' học kỳ · ' + lop + ' lớp · gần nhất ' + me.nhanKy(r.NAMHOC_GANNHAT, r.HOCKY_GANNHAT, r.DOTHOC_GANNHAT) + ' — bấm để xem lớp">Đã mở lớp</a>' : '<span class="hpsd-tag no">Chưa mở lớp</span>') + '</td></tr>';
                 });
             });
         }
         $("#tblHPSD").html(h + '</tbody>');
         $("#lblHPSD_Dem").html(ds.length + " / " + me.dtNganh.length + " CTĐT" + (me.bPhanBoLoi ? ' · <span style="color:#b42318">không tải được phân bổ tiết</span>' : ''));
         // bỏ chọn CTĐT không còn hiện (đổi bộ lọc)
+        me.dsHien = ds;
         var hien = {};
         ds.forEach(function (r) { hien[r.DAOTAO_TOCHUCCHUONGTRINH_ID] = 1; });
         Object.keys(me.chon).forEach(function (id) { if (!hien[id]) delete me.chon[id]; });
@@ -500,13 +503,13 @@ HocPhanSuDung.prototype = {
             me.taiExcel("SuDungHocPhan_Nganh_" + me.tenFile(me.strHocPhan_Ten), tieuDe + " — theo ngành / chuyên ngành",
                 ["STT", "Mã ngành", "Ngành", "Mã chuyên ngành", "Chuyên ngành", "Mã CTĐT", "Chương trình đào tạo", "Khóa", "Hệ đào tạo", "Số tín chỉ", "Thuộc tính", "Kỳ theo CTĐT"]
                     .concat(me.dsLoaiPB.map(function (l) { return "Số tiết " + l.ten; }))
-                    .concat(["Số học kỳ đã mở lớp", "Số lớp HP", "Số SV", "Học kỳ gần nhất"]),
+                    .concat(["Trạng thái"]),
                 me.locNganh().map(function (r, i) {
                     var pb = me.pbCTDT[r.DAOTAO_TOCHUCCHUONGTRINH_ID] || {};
                     return [i + 1, me.ma(r.NGANH_MA), r.NGANH_TEN, me.ma(r.CHUYENNGANH_MA), r.CHUYENNGANH_TEN, me.ma(r.MACHUONGTRINH), r.TENCHUONGTRINH, r.TENKHOA, r.TENHEDAOTAO, r.SOTINCHI,
                         r.THUOCTINHHOCPHAN_TEN, me.nhanKy(r.NAMHOC_KEHOACH, r.HOCKY_KEHOACH, r.DOTHOC_KEHOACH)]
                         .concat(me.dsLoaiPB.map(function (l) { return pb.hasOwnProperty(l.id) && pb[l.id] !== null ? Number(pb[l.id]) : ""; }))
-                        .concat([me.so(r.SOHOCKY), me.so(r.SOLOP), me.so(r.SOSV), me.nhanKy(r.NAMHOC_GANNHAT, r.HOCKY_GANNHAT, r.DOTHOC_GANNHAT)]);
+                        .concat([me.so(r.SOLOP) ? "Đã mở lớp" : "Chưa mở lớp"]);
                 }));
         }
     },
