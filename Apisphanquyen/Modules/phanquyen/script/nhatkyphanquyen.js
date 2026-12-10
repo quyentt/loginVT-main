@@ -1,0 +1,99 @@
+/*----------------------------------------------
+--Màn hình : Nhật ký phân quyền (bản nghiệp vụ B3.4)
+--Hàm gọi  : PKG_CORE_QUANTRI_05.LayDSNhatKy (mặc định 7 ngày gần nhất; chỉ dòng người xem quản trị được)
+--            + AICREATE_PQDL_HIENTHI.LayDSNguoiDungTheoId (tên người làm / người nhận)
+--Phụ thuộc: pqcommon.js, pqb.js
+--Ghi chú  : Gộp theo mã thao tác (1 lần bấm Lưu = 1 lượt); mỗi dòng con viết thành câu. Hoàn tác chưa có API ghi (PKG_CORE_QUANTRI_04) → nút tắt.
+----------------------------------------------*/
+function NhatKyPhanQuyen() { };
+NhatKyPhanQuyen.prototype = {
+    pickerND: null,
+    mapCN: {},
+    dsXuat: [],
+
+    init: function () {
+        var me = this;
+        PQB.css();
+        me.pickerND = PQ.pickerNguoiDung({ txt: 'txtNKP_TimND', btn: 'btnNKP_TimND', drop: 'dropNKP_NguoiDung', hint: 'hintNKP_ND' });
+        me.pickerND.reset();
+        $('#dropNKP_NguoiDung option:first').text('-- Mọi người --');
+        var d = PQ.homNay(), d7 = new Date(d.getTime() - 7 * 86400000);
+        $('#txtNKP_TuNgay').val(PQ.dmyDate(d7));
+        $('#txtNKP_DenNgay').val(PQ.dmyDate(d));
+        PQ.whenAll([PQ.loadLoaiDoiTuong, PQB.napPhanHe], function (kq) {
+            PQB.mapLoai = PQ.mapOf(kq[0], 'MA', 'TEN');
+            PQB.mapLoai.TOANTRUONG = 'Toàn trường';
+            PQ.loadCombo(['dropNKP_PhanHe'], kq[1], 'Tất cả phân hệ');
+            me.xem();
+        });
+        $('#btnNKP_Xem').click(function () { me.xem(); });
+        PQ.attachExport({
+            table: 'tblNKP', title: 'NHẬT KÝ PHÂN QUYỀN DỮ LIỆU', fileName: 'NhatKyPhanQuyen', omit: ['Hoàn tác'],
+            rows: function () { return me.dsXuat; },
+            subTitles: function () { return ['Từ ngày ' + $('#txtNKP_TuNgay').val() + ' đến ngày ' + $('#txtNKP_DenNgay').val()]; },
+            filters: [[{ label: 'Phân hệ', id: 'dropNKP_PhanHe' }, { label: 'Người liên quan', id: 'dropNKP_NguoiDung' }]]
+        });
+    },
+
+    xem: function () {
+        var me = this, tu = $.trim($('#txtNKP_TuNgay').val()), den = $.trim($('#txtNKP_DenNgay').val());
+        if ((tu && !edu.util.dateValid(tu)) || (den && !edu.util.dateValid(den))) { PQB.baoLoi('Ngày phải có dạng dd/mm/yyyy.'); return; }
+        if (tu && den && PQ.parseNgay(tu) > PQ.parseNgay(den)) { PQB.baoLoi('Từ ngày không được sau đến ngày.'); return; }
+        $('#tblNKP tbody').html(PQB.dangTai(6));
+        PQB.goi(PQB.API.NHATKY, {
+            'strUngDung_Id': $('#dropNKP_PhanHe').val() || '', 'strTuNgay': tu, 'strDenNgay': den, 'strNguoi_Id': $('#dropNKP_NguoiDung').val() || ''
+        }, function (dt) {
+            var nguoi = [], cap = [];
+            $.each(dt, function (i, r) {
+                nguoi.push(PQ.g(r, 'NGUOI_THUCHIEN_ID'));
+                if (String(PQ.g(r, 'LOAI_NGUOINHAN')).toUpperCase() === 'NGUOIDUNG') nguoi.push(PQ.g(r, 'NGUOINHAN_ID'));
+                cap.push([PQ.g(r, 'LOAIDOITUONG_MA'), PQ.g(r, 'DOITUONG_ID')]);
+            });
+            PQB.napTenDoiTuong(cap, function () { PQB.napTenND(nguoi, function () { me.ve(dt); }); });
+        }, function (s) { $('#tblNKP tbody').html(PQB.dongTrong(6, PQ.esc(s))); });
+    },
+
+    cau: function (r) {
+        var thu = String(PQ.g(r, 'LOAI_THAOTAC')).toUpperCase() === 'THUHOI';
+        var nhan = String(PQ.g(r, 'LOAI_NGUOINHAN')).toUpperCase() === 'VAITRO'
+            ? 'nhóm <b>' + PQ.esc(PQ.g(r, 'NGUOINHAN_ID')) + '</b>' : '<b>' + PQB.tenNDHtml(PQ.g(r, 'NGUOINHAN_ID')) + '</b>';
+        var deny = String(PQ.g(r, 'LOAI_HIEULUC')).toUpperCase() === 'DENY';
+        var dong = thu ? (deny ? 'Bỏ chặn' : 'Thu hồi quyền') : (deny ? 'Chặn' : 'Cấp quyền');
+        var mau = thu ? '#b91c1c' : (deny ? '#b45309' : '#166534');
+        return '<span style="font-weight:700;color:' + mau + '">' + dong + '</span> ' + PQ.esc(PQB.tenHanhDong(PQ.g(r, 'HANHDONG_MA'))).toLowerCase()
+            + ' “' + PQ.esc(PQ.g(r, 'TENCHUCNANG') || 'chức năng đã xóa') + '” ' + (thu ? 'của ' : 'cho ') + nhan
+            + ' trên ' + PQB.phamViHtml(PQ.g(r, 'LOAIDOITUONG_MA'), PQ.g(r, 'DOITUONG_ID')) + PQB.dieuKienHtml(PQ.g(r, 'DIEUKIEN_BOSUNG'))
+            + (PQ.g(r, 'TUNGAY') || PQ.g(r, 'DENNGAY') ? ' <span class="pq-sub">(' + PQ.khoangNgayHtml(PQ.g(r, 'TUNGAY'), PQ.g(r, 'DENNGAY')) + ')</span>' : '')
+            + (PQ.isTrue(PQ.g(r, 'DA_HOANTAC')) ? ' <span class="pqb-tag pqb-tag-warn">Đã hoàn tác</span>' : '');
+    },
+
+    ve: function (dt) {
+        var me = this, nhom = [], idx = {};
+        $.each(dt, function (i, r) {
+            var k = PQ.g(r, 'MA_THAOTAC') || ('#' + i);
+            if (!PQ.has(idx, k)) { idx[k] = nhom.length; nhom.push({ K: k, TG: PQ.g(r, 'THOIDIEM'), NG: PQ.g(r, 'NGUOI_THUCHIEN_ID'), LD: PQ.g(r, 'LY_DO'), DS: [] }); }
+            nhom[idx[k]].DS.push(r);
+        });
+        var h = '';
+        me.dsXuat = [];
+        $.each(nhom, function (i, n) {
+            n.DS.sort(function (a, b) { return (+PQ.g(a, 'THUTU') || 0) - (+PQ.g(b, 'THUTU') || 0); });
+            var cau = $.map(n.DS, function (r) { return '<div class="pqb-sentence">• ' + me.cau(r) + '</div>'; }).join('');
+            h += '<tr><td class="td-center">' + (i + 1) + '</td><td class="td-center" style="white-space:nowrap">' + PQ.esc(PQ.dmyHms(n.TG)) + '</td>'
+                + '<td class="pqb-left">' + PQB.tenNDHtml(n.NG) + '</td><td class="pqb-left">' + cau
+                + (n.DS.length > 1 ? '<div class="pq-sub">' + n.DS.length + ' dòng trong một lần lưu</div>' : '') + '</td>'
+                + '<td class="pqb-left">' + PQ.esc(n.LD) + '</td>'
+                + '<td class="td-center"><a class="btn pqb-btn" href="javascript:void(0)" disabled="disabled" title="Chưa có API hoàn tác — cần bổ sung">Hoàn tác</a></td></tr>';
+            $.each(n.DS, function (j, r) { me.dsXuat.push(r); });
+        });
+        $('#tblNKP tbody').html(h || PQB.dongTrong(6, 'Không có thay đổi nào trong khoảng thời gian này.'));
+        $('#lblNKP_Count').text(nhom.length ? PQB.soVN(nhom.length) + ' lượt · ' + PQB.soVN(dt.length) + ' dòng' : '');
+        PQB.bangXuat('tblNKP', me.dsXuat, [
+            function (r) { return PQ.dmyHms(PQ.g(r, 'THOIDIEM')); },
+            function (r) { return PQB.tenND(PQ.g(r, 'NGUOI_THUCHIEN_ID')); },
+            function (r) { return me.cau(r); },
+            function (r) { return PQ.g(r, 'LY_DO'); },
+            function () { return ''; }
+        ]);
+    }
+};
