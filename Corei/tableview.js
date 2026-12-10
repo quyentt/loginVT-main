@@ -29,7 +29,7 @@
     if (!window.edu) window.edu = {};
     if (window.edu.tableView && window.edu.tableView.__ver) return;
 
-    var VER = "1.2.1";
+    var VER = "1.2.2";
     var DENS = [
         { v: "compact", t: "Siêu gọn", py: 3, px: 4, lh: 1.25 },
         { v: "normal", t: "Gọn", py: 6, px: 6, lh: 1.35 },
@@ -435,6 +435,19 @@
         anchor.parentNode.insertBefore(host, anchor);
         return host;
     }
+    // v1.2.2: bảng nằm trong khối đang ẩn (vd 2 bảng chi tiết display:none của Lớp học phần ĐKH) thì giấu luôn thanh của nó,
+    // vì thanh đặt NGOÀI khối ẩn nên trước đây vẫn hiện -> 3 thanh chồng nhau. Bảng hiện lại thì thanh hiện lại.
+    function autoSyncVis() {
+        for (var id in instances) {
+            var it = instances[id];
+            if (!it || !it.opts || !it.opts.__auto || !it.bar) continue;
+            var host = it.bar.parentNode;
+            if (!host || !host.classList || !host.classList.contains("tv-auto-host")) continue;
+            var show = !!(it.table && it.table.isConnected && it.table.getClientRects().length);
+            var want = show ? "" : "none";
+            if (host.style.display !== want) host.style.display = want;
+        }
+    }
     function autoScan() {
         autoTimer = null;
         if (!autoOpts) return;
@@ -450,11 +463,12 @@
                 var sig = t.tHead.rows.length + ":" + t.tHead.innerHTML.length;
                 if (t._tvSig === sig) continue;                              // đã xét, chưa đủ cột
                 if (leafCount(t) < autoOpts.minCols) { t._tvSig = sig; continue; }
-                var o = { host: autoHost(t), lock: ["stt"] };
+                var o = { host: autoHost(t), lock: ["stt"], __auto: true };
                 for (var k in autoOpts) if (k !== "minCols" && k !== "root") o[k] = autoOpts[k];
                 window.edu.tableView.attach(t, o);
             } catch (e) { if (window.console) console.log("tableView.auto " + t.id + ": " + e); }
         }
+    autoSyncVis();
     }
 
     window.edu.tableView = {
@@ -486,6 +500,7 @@
                 if (!autoTimer) autoTimer = setTimeout(autoScan, 300);
             }).observe(document.body, { childList: true, subtree: true });
             autoScan();
+            setInterval(autoSyncVis, 500);
         }
     };
 })();
