@@ -17,9 +17,8 @@ NhatKyPhanQuyen.prototype = {
         me.pickerND = PQ.pickerNguoiDung({ txt: 'txtNKP_TimND', btn: 'btnNKP_TimND', drop: 'dropNKP_NguoiDung', hint: 'hintNKP_ND' });
         me.pickerND.reset();
         $('#dropNKP_NguoiDung option:first').text('-- Mọi người --');
-        var d = PQ.homNay(), d7 = new Date(d.getTime() - 7 * 86400000);
-        $('#txtNKP_TuNgay').val(PQ.dmyDate(d7));
-        $('#txtNKP_DenNgay').val(PQ.dmyDate(d));
+        $('#dropNKP_NguoiDung').trigger('change.select2');
+        me.datKhoangNgay('7');
         PQ.whenAll([PQ.loadLoaiDoiTuong, PQB.napPhanHe], function (kq) {
             PQB.mapLoai = PQ.mapOf(kq[0], 'MA', 'TEN');
             PQB.mapLoai.TOANTRUONG = 'Toàn trường';
@@ -27,12 +26,37 @@ NhatKyPhanQuyen.prototype = {
             me.xem();
         });
         $('#btnNKP_Xem').click(function () { me.xem(); });
+        $('#nkpQuickRange').on('click', '.nkp-qbtn', function () {
+            me.datKhoangNgay($(this).data('range'));
+            me.xem();
+        });
+        $('#txtNKP_TuNgay, #txtNKP_DenNgay').on('change', function () {
+            $('#nkpQuickRange .nkp-qbtn').removeClass('active');
+        });
+        $('#btnNKP_Reset').click(function () {
+            me.datKhoangNgay('7');
+            $('#dropNKP_PhanHe').val('').trigger('change');
+            me.pickerND.reset();
+            $('#dropNKP_NguoiDung option:first').text('-- Mọi người --');
+            $('#dropNKP_NguoiDung').trigger('change.select2');
+            me.xem();
+        });
         PQ.attachExport({
             table: 'tblNKP', title: 'NHẬT KÝ PHÂN QUYỀN DỮ LIỆU', fileName: 'NhatKyPhanQuyen', omit: ['Hoàn tác'],
             rows: function () { return me.dsXuat; },
             subTitles: function () { return ['Từ ngày ' + $('#txtNKP_TuNgay').val() + ' đến ngày ' + $('#txtNKP_DenNgay').val()]; },
             filters: [[{ label: 'Phân hệ', id: 'dropNKP_PhanHe' }, { label: 'Người liên quan', id: 'dropNKP_NguoiDung' }]]
         });
+    },
+
+    datKhoangNgay: function (kieu) {
+        var d = PQ.homNay(), tu;
+        if (kieu === 'month') tu = new Date(d.getFullYear(), d.getMonth(), 1);
+        else tu = new Date(d.getTime() - (Number(kieu) || 7) * 86400000);
+        $('#txtNKP_TuNgay').val(PQ.dmyDate(tu));
+        $('#txtNKP_DenNgay').val(PQ.dmyDate(d));
+        $('#nkpQuickRange .nkp-qbtn').removeClass('active')
+            .filter('[data-range="' + kieu + '"]').addClass('active');
     },
 
     xem: function () {
