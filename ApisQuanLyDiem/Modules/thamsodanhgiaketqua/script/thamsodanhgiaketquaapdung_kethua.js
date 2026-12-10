@@ -131,6 +131,11 @@ ThamSoDGKeThuaHP.prototype = {
         return '<span class="kttsd-dg">' + me.e(dgMa || dgTen || "—") + '</span> <span class="kttsd-ct' + (khac ? ' kttsd-ct-khac' : '') + '">' + me.e(xau) + '</span>' +
             (moTa ? '<div class="kttsd-phu">' + me.e(moTa) + '</div>' : '');
     },
+    // Học phần đích khác mã học phần nguồn (nguồn 1 học phần, ô Học phần chọn học phần khác)
+    hpDich: function (r) {
+        if (!r.DICH_HOCPHAN_ID || r.DICH_HOCPHAN_ID == r.DAOTAO_HOCPHAN_ID) return "";
+        return '<div class="kttsd-hpdich"><i class="fa fa-long-arrow-right"></i> Sang HP đích: <b>' + this.e(r.DICH_HOCPHAN_MA) + '</b> - ' + this.e(r.DICH_HOCPHAN_TEN) + '</div>';
+    },
     thamSoNguon: function () {
         return { strDaoTao_ToChucCT_Nguon_Id: this.strNguon, strDaoTao_HocPhan_Nguon_Ids: this.strHPNguon };
     },
@@ -230,7 +235,8 @@ ThamSoDGKeThuaHP.prototype = {
             var h = '<option value="">' + me.e(tieuDe) + '</option>';
             (ds || []).forEach(function (r) {
                 var ma = (r.MA && r.MA != r.ID) ? r.MA + " - " : "";
-                h += '<option value="' + me.e(r.ID) + '">' + me.e(ma + (r.TEN || "")) + ' (' + (r.SOLUONG || 0) + ' ' + donVi + ')</option>';
+                var laNguon = loai == "HOCPHAN" && me.strHPNguon && r.ID == me.strHPNguon;
+                h += '<option value="' + me.e(r.ID) + '">' + me.e(ma + (r.TEN || "")) + ' (' + (r.SOLUONG || 0) + ' ' + donVi + ')' + (laNguon ? ' — HP nguồn' : '') + '</option>';
             });
             $(sel).html(h).val("").trigger("change.select2");
         }).catch(function (er) {
@@ -285,7 +291,7 @@ ThamSoDGKeThuaHP.prototype = {
             return;
         }
         if (!ds.length) {
-            $tb.html('<tr><td colspan="10" class="kttsd-trong"><i class="fa fa-filter"></i> Chọn hệ, khóa, chương trình, học phần đích rồi bấm <b>Lọc</b>. Chỉ hiện chương trình có cùng học phần với chương trình nguồn.</td></tr>');
+            $tb.html('<tr><td colspan="10" class="kttsd-trong"><i class="fa fa-filter"></i> Chọn hệ, khóa, chương trình, học phần đích rồi bấm <b>Lọc</b>. Để trống <b>Học phần</b> = kế thừa sang cùng học phần; khi nguồn chỉ có 1 học phần có thể chọn học phần khác để kế thừa sang học phần đó.</td></tr>');
             me.capNhatDem();
             return;
         }
@@ -304,7 +310,7 @@ ThamSoDGKeThuaHP.prototype = {
                 '<td class="td-center kttsd-cot-nguon">' + me.e(r.HOCKY ? r.THOIGIAN : "Mọi HK") + '</td>' +
                 '<td class="kttsd-cot-nguon">' + me.ts(r.DANHGIA_MA, r.DANHGIA_TEN, r.XAUDIEUKIEN, r.MOTA) + '</td>' +
                 '<td class="kttsd-ngan">' + me.e(r.TENHEDAOTAO) + '<div class="kttsd-phu">' + me.e(r.TENKHOA) + '</div></td>' +
-                '<td>' + me.e(r.TENCHUONGTRINH) + '<div class="kttsd-phu">Ngành: ' + me.e(r.NGANH_TEN || "—") + '</div></td>' +
+                '<td>' + me.e(r.TENCHUONGTRINH) + '<div class="kttsd-phu">Ngành: ' + me.e(r.NGANH_TEN || "—") + '</div>' + me.hpDich(r) + '</td>' +
                 '<td>' + dich + '</td>' +
                 '<td><span class="kttsd-tt ' + tt.cls + '">' + tt.txt + '</span></td>' +
                 '</tr>';
@@ -342,7 +348,7 @@ ThamSoDGKeThuaHP.prototype = {
             h += '<tr data-tt="' + r.TRANGTHAI + '"><td class="td-center">' + (i + 1) + '</td>' +
                 '<td>' + me.e(r.TENHEDAOTAO) + '</td><td>' + me.e(r.TENKHOA) + '</td>' +
                 '<td>' + me.e(r.NGANH_TEN || "—") + '</td><td>' + me.e(r.TENCHUONGTRINH) + '</td>' +
-                '<td><b>' + me.e(r.DAOTAO_HOCPHAN_MA) + '</b> - ' + me.e(r.DAOTAO_HOCPHAN_TEN) + '</td>' +
+                '<td><b>' + me.e(r.DAOTAO_HOCPHAN_MA) + '</b> - ' + me.e(r.DAOTAO_HOCPHAN_TEN) + me.hpDich(r) + '</td>' +
                 '<td class="td-center">' + me.e(r.HOCKY ? r.THOIGIAN : "Mọi HK") + '</td>' +
                 '<td>' + me.ts(r.DANHGIA_MA, r.DANHGIA_TEN, r.XAUDIEUKIEN, r.MOTA) + '</td>' +
                 '<td>' + (r.DICH_ID ? me.ts(r.DANHGIA_MA, r.DANHGIA_TEN, r.DICH_XAUDIEUKIEN, r.DICH_MOTA, true) : '<span class="kttsd-phu">Chưa có</span>') + '</td>' +
@@ -508,6 +514,7 @@ ThamSoDGKeThuaHP.prototype = {
             '#myModal_KeThuaTSDGHP .kttsd-canh{display:block;font-weight:normal;background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:6px;padding:8px 10px;margin:8px 0;font-size:13px}' +
             '#myModal_KeThuaTSDGHP .kttsd-canh input{margin-right:6px}' +
             '#myModal_KeThuaTSDGHP .kttsd-chu-vang{color:#b45309}' +
+            '#myModal_KeThuaTSDGHP .kttsd-hpdich{margin-top:3px;font-size:12px;color:#b45309;background:#fff7ed;border-radius:4px;padding:2px 6px;display:inline-block}' +
             '#myModal_KeThuaTSDGHP .kttsd-xn{position:absolute;inset:0;background:rgba(15,23,42,.45);z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;border-radius:6px}' +
             '#myModal_KeThuaTSDGHP .kttsd-xn-hop{background:#fff;border-radius:8px;box-shadow:0 20px 40px rgba(0,0,0,.25);width:100%;max-width:1250px;max-height:100%;display:flex;flex-direction:column}' +
             '#myModal_KeThuaTSDGHP .kttsd-xn-dau{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #e5e7eb}' +
