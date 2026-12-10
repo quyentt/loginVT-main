@@ -24,6 +24,7 @@ var PQB = {
         BATLOC: { action: 'CMS_QuanTri05_MH/AyA1DS4iAik0Ig8gLyYP', func: 'PKG_CORE_QUANTRI_05.BatLocChucNang' },
         KHOA: { action: 'CMS_QuanTri05_MH/CikuIA8mNC4oBTQvJgPP', func: 'PKG_CORE_QUANTRI_05.KhoaNguoiDung' },
         MOKHOA: { action: 'CMS_QuanTri05_MH/DC4KKS4gDyY0LigFNC8m', func: 'PKG_CORE_QUANTRI_05.MoKhoaNguoiDung' },
+        GAN_VT: { action: 'CMS_QuanTri05_MH/BiAvFyAoFTMuFSkkLgwgNAPP', func: 'PKG_CORE_QUANTRI_05.GanVaiTroTheoMau' },
         KHAI_QT: { action: 'CMS_QuanTri05_MH/CikgKAIpNCIPIC8mEDQgLxUzKAPP', func: 'PKG_CORE_QUANTRI_05.KhaiChucNangQuanTri' },
         TEN_ND: { action: 'CMS_AICreate_PQDLHienThi_MH/DSA4BRIPJjQuKAU0LyYVKSQuCCUP', func: 'AICREATE_PQDL_HIENTHI.LayDSNguoiDungTheoId' }
     },
@@ -211,6 +212,35 @@ var PQB = {
     // (kể cả cột thao tác, trả '' — cột đó bị bỏ theo tiêu đề trong omit)
     bangXuat: function (strTable, rows, arrRender) {
         PQ.bang[strTable] = { aaData: rows, aoColumns: $.map(arrRender, function (f) { return [{ mRender: function (i, r) { return f(r) || ''; } }]; }) };
+    },
+
+    // Vai trò hệ thống → [{ID, TEN}] sắp theo tên (cần ID để lấy người trong vai trò / gán quyền theo vai trò)
+    napVaiTro: function (fnDone) {
+        PQ.call(PQ.API.VAITRO_LAYDS, { 'strLoaiVaiTro_Id': '', 'strTuKhoa': '', 'pageIndex': 1, 'pageSize': 5000, 'dTrangThai': 1, 'strChung_VaiTro_Cha_Id': '' }, function (data) {
+            var dt = (data.Success && data.Data) ? data.Data : [];
+            var ds = $.map(dt, function (r) { return { ID: PQ.g(r, 'ID'), TEN: PQ.g(r, 'TENVAITRO') || PQ.g(r, 'MAVAITRO') }; });
+            ds.sort(function (a, b) { return String(a.TEN).localeCompare(String(b.TEN), 'vi'); });
+            fnDone(ds);
+        }, function () { fnDone([]); });
+    },
+    // 1 dòng nhật ký (LayDSNhatKy) → câu tiếng Việt; cần napTenND / napTenDoiTuong trước
+    cauNhatKy: function (r) {
+        var thu = String(PQ.g(r, 'LOAI_THAOTAC')).toUpperCase() === 'THUHOI';
+        var nhan = String(PQ.g(r, 'LOAI_NGUOINHAN')).toUpperCase() === 'VAITRO'
+            ? 'nhóm <b>' + PQ.esc(PQ.g(r, 'NGUOINHAN_ID')) + '</b>' : '<b>' + PQB.tenNDHtml(PQ.g(r, 'NGUOINHAN_ID')) + '</b>';
+        var deny = String(PQ.g(r, 'LOAI_HIEULUC')).toUpperCase() === 'DENY';
+        var dong = thu ? (deny ? 'Bỏ chặn' : 'Thu hồi quyền') : (deny ? 'Chặn' : 'Cấp quyền');
+        var mau = thu ? '#b91c1c' : (deny ? '#b45309' : '#166534');
+        return '<span style="font-weight:700;color:' + mau + '">' + dong + '</span> ' + (PQ.g(r, 'HANHDONG_MA') ? PQ.esc(PQB.tenHanhDong(PQ.g(r, 'HANHDONG_MA'))).toLowerCase() + ' ' : '')
+            + '“' + PQ.esc(PQ.g(r, 'TENCHUCNANG') || 'chức năng đã xóa') + '” ' + (thu ? 'của ' : 'cho ') + nhan
+            + ' trên ' + PQB.phamViHtml(PQ.g(r, 'LOAIDOITUONG_MA'), PQ.g(r, 'DOITUONG_ID'))
+            + (PQ.isTrue(PQ.g(r, 'DA_HOANTAC')) ? ' <span class="pqb-tag pqb-tag-warn">Đã hoàn tác</span>' : '');
+    },
+    // Mở màn khác của module bằng cách bấm mục menu tương ứng (như thẻ ở Tổng quan bản A)
+    moManHinh: function (strFile) {
+        var $a = $('#menu_vertical a[onclick*="/' + strFile + '"]').first();
+        if ($a.length) $a[0].click();
+        else PQB.baoLoi('Bạn chưa được gán chức năng này (không thấy trong menu).');
     },
 
     // Hộp xác nhận chuẩn của hệ thống; fnCo chạy khi bấm Có
