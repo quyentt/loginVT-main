@@ -1469,6 +1469,144 @@
       html body #sidebar-menu:not(#nm) a:focus,html body #sidebar-menu:not(#nm) a:active{outline:none !important}
       html body #sidebar-menu:not(#nm) a:focus-visible{outline:2px solid rgba(248,132,61,.7) !important;outline-offset:-2px !important}
     </style>
+    <style id="trangchu-moi-css">
+      /* Trang chủ — bổ sung 10/12/2026: tên vai trò đầu menu, gợi ý khi chưa chọn vai trò, thẻ đang chọn, tên mục 1 dòng, nút hỗ trợ gọn */
+      html body .left-sidebar .tc-vaitro{display:flex;align-items:center;gap:10px;margin:10px 8px 6px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(210,221,253,.14);color:#fff}
+      html body .left-sidebar .tc-vaitro[hidden]{display:none}
+      html body .left-sidebar .tc-vaitro .tc-vaitro-icon{flex:0 0 32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:rgba(248,132,61,.18);color:#f8843d;font-size:15px}
+      html body .left-sidebar .tc-vaitro .tc-vaitro-chu{min-width:0;flex:1}
+      html body .left-sidebar .tc-vaitro small{display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#8fa0d0;line-height:1.2}
+      html body .left-sidebar .tc-vaitro b{display:block;font-size:14px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      html body .left-sidebar .tc-goiy{margin:14px 12px;padding:14px;border-radius:12px;border:1px dashed rgba(210,221,253,.28);color:#c7d2f5;font-size:13px;line-height:1.5}
+      html body .left-sidebar .tc-goiy[hidden]{display:none}
+      html body .left-sidebar .tc-goiy > i{display:block;font-size:20px;color:#f8843d;margin-bottom:6px}
+      html body .left-sidebar .tc-goiy h4{margin:14px 0 6px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#8fa0d0}
+      html body .left-sidebar .tc-goiy button{display:flex;align-items:center;gap:8px;width:100%;margin:2px 0;padding:7px 8px;border:0;border-radius:8px;background:transparent;color:#dbe4ff;font-size:13px;text-align:left;cursor:pointer}
+      html body .left-sidebar .tc-goiy button:hover{background:rgba(255,255,255,.08);color:#fff}
+      html body .left-sidebar .tc-goiy button i{color:#8fa0d0;width:14px;text-align:center}
+      html body .left-sidebar .tc-goiy button span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      html body #sidebar-menu:not(#nm) .sidebar-menu-item > a.sidebar-menu-header > span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      html body #sidebar-menu:not(#nm) .sidebar-menu-sub a{white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
+      html body .role-card.tc-dangchon{border-color:#f8843d !important;box-shadow:0 0 0 2px rgba(248,132,61,.25),0 6px 16px rgba(15,23,42,.08) !important}
+      html body .role-card.tc-dangchon .role-card-name::after{content:"Đang dùng";display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;background:rgba(248,132,61,.14);color:#c2410c;font-size:11px;font-weight:600;vertical-align:middle}
+      html body .dashboard-content .quick-action .welcome{font-style:normal !important;color:#475569 !important;font-size:14px}
+      html body .yh-fab{width:44px;height:44px;padding:0 !important;justify-content:center;gap:0;overflow:hidden;white-space:nowrap;transition:width .2s ease,padding .2s ease,transform .15s ease}
+      html body .yh-fab span{max-width:0;opacity:0;transition:max-width .2s ease,opacity .15s ease}
+      html body .yh-fab:hover,html body .yh-fab:focus-visible{width:auto;padding:0 14px 0 12px !important;gap:8px}
+      html body .yh-fab:hover span,html body .yh-fab:focus-visible span{max-width:160px;opacity:1}
+      html body #global-search-suggestions li.tc-nhom{padding:6px 12px 2px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#64748b;cursor:default;pointer-events:none}
+    </style>
+    <script id="trangchu-moi-js">
+      (function () {
+        var KEY = 'tc_vaitro_gan_day';
+        function cho(fn) { if (window.jQuery && document.readyState !== 'loading' && document.getElementById('sidebar-menu')) fn(window.jQuery); else setTimeout(function () { cho(fn); }, 100); }
+        function boDau(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd'); }
+        function sachTen(s) { return String(s || '').replace(/(\S)\(/g, '$1 (').replace(/\s+/g, ' ').trim(); }
+        function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+        function dsVaiTro() { return (window.edu && edu.system && edu.system.dtUngDung) || []; }
+        function dsChucNang() { return (window.edu && edu.system && edu.system.dtChucNang) || []; }
+        function tenVaiTro(o) { return sachTen(o.TENUNGDUNG || o.TENVAITRO || o.MAUNGDUNG || ''); }
+        function vaiTroHienTai() {
+          var id = window.edu && edu.system && edu.system.appId;
+          if (!id) { try { id = (JSON.parse(sessionStorage.getItem('strChucNang') || '{}') || {}).appId; } catch (e) { } }
+          if (!id) return null;
+          return dsVaiTro().find(function (x) { return x.ID === id; }) || null;
+        }
+        function docGanDay() { try { return JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch (e) { return []; } }
+        function ghiGanDay(id, ten) {
+          var a = docGanDay().filter(function (x) { return x.id !== id; });
+          a.unshift({ id: id, ten: ten });
+          try { localStorage.setItem(KEY, JSON.stringify(a.slice(0, 5))); } catch (e) { }
+        }
+        function moVaiTro(id) {
+          var el = document.getElementById(id);
+          if (el && /\bungdung\b/.test(el.className)) { el.click(); return; }
+          var o = dsVaiTro().find(function (x) { return x.ID === id; });
+          if (o && o.CHOPHEPTHUVAI != 1 && edu.system.setUngDung) { ghiGanDay(o.ID, tenVaiTro(o)); edu.system.setUngDung(o); return; }
+          sessionStorage.removeItem('strChucNang_Id'); location.href = 'index.aspx';
+        }
+
+        cho(function ($) {
+          var $menu = $('#sidebar-menu');
+          if (!$menu.length) return;
+          var $tieuDe = $('<div class="tc-vaitro" hidden><span class="tc-vaitro-icon"><i class="fa fa-user-tie"></i></span><div class="tc-vaitro-chu"><small>Vai trò đang dùng</small><b></b></div></div>');
+          var $goiY = $('<div class="tc-goiy" hidden></div>');
+          $menu.before($tieuDe);
+          $menu.after($goiY);
+
+          function capNhat() {
+            // 1. "Dashboads" -> "Trang chủ"
+            $menu.find('.sidebar-menu-header > span').each(function () { if ($.trim(this.textContent) === 'Dashboads') this.textContent = 'Trang chủ'; });
+            // 5. tên mục dài: 1 dòng + hiện đủ khi rê chuột
+            $menu.find('.sidebar-menu-header > span, .sidebar-menu-sub a').each(function () {
+              var t = $.trim(this.textContent);
+              if (t && this.getAttribute('title') !== t) this.setAttribute('title', t);
+            });
+            // 6c. tên vai trò thiếu dấu cách trước ngoặc
+            $('.role-card-name').each(function () { var t = this.textContent, s = sachTen(t); if (s !== t) { this.textContent = s; this.title = s; } });
+            // 3. tên vai trò đầu menu + đánh dấu thẻ
+            var vt = vaiTroHienTai();
+            var coMenu = $menu.find('.sidebar-menu-item').length > 1;
+            if (vt && coMenu) { $tieuDe.find('b').text(tenVaiTro(vt)).attr('title', tenVaiTro(vt)); $tieuDe.prop('hidden', false); }
+            else $tieuDe.prop('hidden', true);
+            $('.role-card.tc-dangchon').filter(function () { return !vt || this.id !== vt.ID; }).removeClass('tc-dangchon');
+            if (vt) { var c = document.getElementById(vt.ID); if (c && /\brole-card\b/.test(c.className)) $(c).addClass('tc-dangchon'); }
+            // 2. gợi ý khi chưa chọn vai trò
+            if (!coMenu && $('#zonedashbroad').length) {
+              var gd = docGanDay().filter(function (x) { return document.getElementById(x.id); });
+              var html = '<i class="fa-light fa-hand-pointer"></i>Chọn một vai trò ở bên phải để hiện menu chức năng.';
+              if (gd.length) html += '<h4>Dùng gần đây</h4>' + gd.map(function (x) { return '<button type="button" data-tc-vt="' + esc(x.id) + '"><i class="fa-light fa-clock-rotate-left"></i><span>' + esc(x.ten) + '</span></button>'; }).join('');
+              if ($goiY.data('h') !== html) { $goiY.html(html).data('h', html); }
+              $goiY.prop('hidden', false);
+            } else $goiY.prop('hidden', true);
+            // 4. chữ gợi ý ô tìm kiếm đầu trang
+            $('#global-search-input').attr('placeholder', dsChucNang().length ? 'Tìm chức năng hoặc vai trò...' : 'Tìm vai trò...');
+          }
+
+          var hen = null;
+          function henCapNhat() { clearTimeout(hen); hen = setTimeout(capNhat, 120); }
+          if (window.MutationObserver) {
+            new MutationObserver(henCapNhat).observe($menu[0], { childList: true, subtree: true });
+            var z = document.getElementById('main-content-wrapper');
+            if (z) new MutationObserver(henCapNhat).observe(z, { childList: true, subtree: true });
+          }
+          setInterval(capNhat, 3000);
+          capNhat();
+
+          $(document).on('click', '.role-card.ungdung', function () { ghiGanDay(this.id, sachTen($(this).find('.role-card-name').text())); henCapNhat(); });
+          $goiY.on('click', 'button[data-tc-vt]', function () { moVaiTro($(this).attr('data-tc-vt')); });
+
+          // 4. ô tìm kiếm đầu trang tìm cả vai trò
+          var $o = $('#global-search-input'), $box = $('#global-search-suggestions');
+          if ($o.length && $box.length) {
+            $o.on('input focus', function () {
+              var kw = $.trim($o.val()); setTimeout(function () {
+                if (!kw || $.trim($o.val()) !== kw) return;
+                var k = boDau(kw);
+                var vt = dsVaiTro().filter(function (x) { return boDau(tenVaiTro(x) + ' ' + (x.MAUNGDUNG || '')).indexOf(k) >= 0; }).slice(0, dsChucNang().length ? 4 : 12);
+                var li = vt.map(function (x) { return '<li data-tc-vt="' + esc(x.ID) + '"><i class="fa-light fa-user-tie"></i><span>' + esc(tenVaiTro(x)) + '</span></li>'; }).join('');
+                if (!dsChucNang().length) {
+                  $box.html(li || '<li class="empty">Không tìm thấy vai trò phù hợp với "' + esc(kw) + '"</li>').addClass('show');
+                } else if (li) {
+                  $box.find('li.tc-nhom, li[data-tc-vt]').remove();
+                  if ($box.find('li[data-id]').length === 0) $box.empty();
+                  $box.append('<li class="tc-nhom">Vai trò</li>' + li).addClass('show');
+                }
+              }, 30);
+            });
+            $o.on('keydown', function (ev) {
+              if (ev.key !== 'Enter' || $box.find('li[data-id]').length) return;
+              var $v = $box.find('li[data-tc-vt]'); if (!$v.length) return;
+              ev.preventDefault(); var $a = $v.filter('.active'); ($a.length ? $a : $v.first()).trigger('click');
+            });
+            $box.on('click', 'li[data-tc-vt]', function () {
+              var id = $(this).attr('data-tc-vt'); $box.removeClass('show'); $o.val('');
+              moVaiTro(id);
+            });
+          }
+        });
+      })();
+    </script>
   </head>
 
   <body>
