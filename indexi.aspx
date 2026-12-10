@@ -2056,6 +2056,33 @@
           'html body.skin-blue #menu_vertical .treeview-menu > li.active > a::before, html body.skin-blue #menu_vertical .treeview-menu > li.active > a::after, html body.skin-blue #menu_vertical .treeview-menu > li.menu-open > a::before, html body.skin-blue #menu_vertical .treeview-menu > li.menu-open > a::after, html body.skin-blue #menu_vertical .treeview-menu > li > a:hover::before, html body.skin-blue #menu_vertical .treeview-menu > li > a:hover::after { background-color: #f8843d !important; }'
         ].join('\n');
         document.body.appendChild(s);
+
+        // 2026-12-10: menu kiểu cổng sinh viên mới (IUNEW) — đặt SAU reskin-final-style để thắng các rule cũ
+        var s2 = document.createElement('style');
+        s2.id = 'menu-moi-style';
+        var M = 'html body.skin-blue ul#menu_vertical.sidebar-menu';
+        s2.textContent = [
+          M + '>li>a{display:flex !important;align-items:center !important;gap:10px !important;margin:2px 8px !important;padding:7px 10px !important;border-radius:10px !important;border-left:0 !important;background:transparent !important;color:#dbe4ff !important;font-weight:500 !important;font-size:14px !important;line-height:1.35 !important;white-space:normal !important;transition:background .15s,color .15s}',
+          M + '>li>a>i.fa:first-child,' + M + '>li>a>i.fas:first-child,' + M + '>li>a>i.far:first-child{flex:0 0 30px !important;width:30px !important;height:30px !important;margin:0 !important;border-radius:8px !important;background:rgba(255,255,255,.08) !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;font-size:14px !important;color:#c7d2f5 !important;transition:background .15s,color .15s}',
+          M + '>li>a>span:not(.pull-right-container){flex:1 1 auto !important;min-width:0}',
+          M + '>li>a .pull-right-container{position:static !important;margin-left:auto !important;color:#8fa0d0 !important}',
+          M + '>li>a .pull-right-container .pull-right{position:static !important;margin:0 !important}',
+          M + '>li>a:hover{background:rgba(255,255,255,.06) !important;color:#fff !important}',
+          M + '>li>a.nm-open{background:transparent !important;color:#fff !important;font-weight:700 !important}',
+          M + '>li>a.nm-open>i.fa:first-child,' + M + '>li>a.nm-open>i.fas:first-child,' + M + '>li>a.nm-open>i.far:first-child{background:rgba(248,132,61,.18) !important;color:#f8843d !important}',
+          M + '>li:not(.treeview)>a.nm-open,' + M + '>li.treeview:not(:has(>.treeview-menu))>a.nm-open{background:rgba(255,255,255,.12) !important}',
+          M + ' .treeview-menu{background:transparent !important;background-color:transparent !important;margin:2px 0 6px 32px !important;padding:2px 0 !important;border-left:1px solid rgba(210,221,253,.2) !important;border-radius:0 !important;box-shadow:none !important}',
+          M + ' .treeview-menu>li>a{position:relative !important;display:block !important;margin:1px 8px 1px 8px !important;padding:7px 10px 7px 14px !important;border-radius:8px !important;border-left:0 !important;background:transparent !important;color:#b8c4e6 !important;font-weight:500 !important;font-size:13.5px !important;line-height:1.35 !important;white-space:normal !important;transition:background .15s,color .15s}',
+          M + ' .treeview-menu>li>a::after{display:none !important;content:none !important}',
+          M + ' .treeview-menu>li>a::before{content:"" !important;display:block !important;position:absolute !important;left:-12px !important;top:50% !important;width:7px !important;height:7px !important;margin:0 !important;border:0 !important;border-radius:50% !important;transform:translateY(-50%) !important;background:rgba(210,221,253,.35) !important;background-color:rgba(210,221,253,.35) !important}',
+          M + ' .treeview-menu>li>a:hover{background:rgba(255,255,255,.06) !important;color:#fff !important}',
+          M + ' .treeview-menu>li>a.nm-on{background:rgba(255,255,255,.12) !important;color:#fff !important;font-weight:700 !important}',
+          M + ' .treeview-menu>li>a.nm-on::before{background:#f8843d !important;background-color:#f8843d !important;box-shadow:0 0 0 3px rgba(248,132,61,.22) !important}',
+          M + ' a:focus,' + M + ' a:active{outline:none !important}',
+          M + ' a:focus-visible{outline:2px solid rgba(248,132,61,.7) !important;outline-offset:-2px !important}',
+          M + ' .treeview-menu>li>a:not(.nm-on):focus,' + M + ' .treeview-menu>li>a:not(.nm-on):focus-visible{color:#b8c4e6 !important}'
+        ].join('\n');
+        document.body.appendChild(s2);
       }
 
       // Force inline style trên menu items để win qua mọi CSS !important của
@@ -2117,25 +2144,24 @@
             el.style.setProperty(k, obj[k], 'important');
           });
         }
+        // 2026-12-10 (menu kiểu cổng SV mới): KHÔNG ép màu/nền inline nữa — chỉ gắn class trạng thái
+        // (nm-open = nhóm đang mở / mục cấp 1 đang chọn, nm-on = mục con đang chọn); giao diện nằm ở <style id="menu-moi-style">.
+        // Trước đây hover/focus và mục đang chọn cùng màu cam nên nhìn như 2 mục cùng sáng.
+        var XOA = ['background', 'background-image', 'background-color', 'color', 'border-left', 'font-weight'];
+        function xoaInline(el) { XOA.forEach(function (k) { el.style.removeProperty(k); }); }
         function apply() {
-          // Top-level items: direct child of #menu_vertical
           menu.querySelectorAll('#menu_vertical > li > a').forEach(function (a) {
             var li = a.parentElement;
-            var isActive = li.classList.contains('active') || li.classList.contains('menu-open');
-            setStyle(a, isActive ? TOP_ACTIVE : TOP_DEFAULT);
+            xoaInline(a);
+            a.classList.toggle('nm-open', li.classList.contains('active') || li.classList.contains('menu-open'));
           });
-          // Sub-items inside .treeview-menu
           menu.querySelectorAll('.treeview-menu > li > a').forEach(function (a) {
             var li = a.parentElement;
-            var isActive = li.classList.contains('active') || li.classList.contains('menu-open');
-            setStyle(a, isActive ? SUB_ACTIVE : SUB_DEFAULT);
+            xoaInline(a);
+            a.classList.toggle('nm-on', li.classList.contains('active') || li.classList.contains('menu-open'));
           });
-          // Force treeview-menu container bg (thang #f4f4f4 !important cua styles.css)
-          menu.querySelectorAll('.treeview-menu').forEach(function (ul) {
-            setStyle(ul, SUB_UL);
-          });
-          // KEY FIX: styles.css:2987 co rule .menu-open { background: #fff !important }
-          // rat broad - moi LI co .menu-open bi nen trang. Ep transparent cho tat ca LI.
+          menu.querySelectorAll('.treeview-menu').forEach(function (ul) { xoaInline(ul); });
+          // styles.css:2987 .menu-open { background: #fff !important } rất rộng → ép LI trong suốt
           menu.querySelectorAll('li').forEach(function (li) {
             li.style.setProperty('background', 'transparent', 'important');
             li.style.setProperty('background-color', 'transparent', 'important');
@@ -2145,7 +2171,12 @@
         setTimeout(apply, 300);
         setTimeout(apply, 1000);
         // Mỗi lần class li thay đổi (AdminLTE tree toggle active) hoặc DOM thay đổi
-        var mo = new MutationObserver(function () { setTimeout(apply, 30); });
+        var hen = null;
+        var mo = new MutationObserver(function (ms) {
+          for (var i = 0; i < ms.length; i++) {
+            if (ms[i].type !== 'attributes' || ms[i].target.tagName === 'LI') { clearTimeout(hen); hen = setTimeout(apply, 30); return; }
+          }
+        });
         mo.observe(menu, {
           childList: true, subtree: true,
           attributes: true, attributeFilter: ['class']
