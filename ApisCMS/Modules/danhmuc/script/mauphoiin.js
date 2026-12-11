@@ -1341,7 +1341,7 @@ MauPhoiIn.prototype = {
             }
             $("#lblSuaKT_DanhMuc").html('<div style="padding:8px 10px;border:1px solid #bfdbfe;background:#eff6ff;border-radius:6px;color:#1e3a8a">' +
                 'Sửa cả <b>' + me._dmSua.length + '</b> file phôi theo trình độ (danh mục ' + me.strDM_TrinhDo + ', cùng kích thước): ' +
-                me._dmSua.map(function (r) { return '<b>' + edu.util.returnEmpty(r.MA) + '</b>'; }).join(", ") + ' — đổi đường dẫn và tăng ?v=.</div>');
+                me._dmSua.map(function (r) { return '<b>' + edu.util.returnEmpty(r.MA) + '</b>'; }).join(", ") + '.</div>');
         });
     },
     luuSuaKichThuoc: function () {
