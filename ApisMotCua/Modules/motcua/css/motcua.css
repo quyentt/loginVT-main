@@ -588,3 +588,17 @@
 /* nut "De nghi" tren thanh duong dan chuc nang */
 #btnMC_DeNghi { float: right; cursor: pointer; margin-left: 12px; color: #2457d6; font-weight: 600; text-decoration: none; position: relative; }
 #btnMC_DeNghi .mc-dem { position: absolute; top: -8px; right: -12px; min-width: 17px; height: 17px; border-radius: 9px; background: #c62828; color: #fff; font-size: 10.5px; line-height: 17px; text-align: center; padding: 0 4px; font-weight: 700; }
+/* [2026-12-11] O Nguoi nhan dang danh sach chon + o Noi dung cao hon */
+.gs-modal .mc-nguoi-o { position: relative; }
+.gs-modal .mc-nguoi-o > input.form-control { padding-right: 40px; cursor: pointer; }
+.gs-modal .mc-nguoi-o > input.form-control:focus { cursor: text; }
+.gs-modal .mc-nguoi-mo { position: absolute; right: 6px; top: 6px; width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: #6b7280; cursor: pointer; }
+.gs-modal .mc-nguoi-mo:hover { background: #f3f6fe; color: #2457d6; }
+.gs-modal .mc-nguoi-kq { max-height: 300px; box-shadow: 0 8px 24px rgba(15,23,42,.10); }
+.gs-modal .mc-nguoi-kq button { align-items: center; }
+.gs-modal .mc-nguoi-ic { color: #94a3b8; font-size: 18px; flex: 0 0 auto; }
+.gs-modal .mc-nguoi-tt { display: flex; flex-direction: column; min-width: 0; }
+.gs-modal .mc-nguoi-tt b { font-weight: 600; color: #111827; }
+.gs-modal .mc-nguoi-tt small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gs-modal .mc-nguoi-kq .gs-trong-nho { padding: 10px 12px; color: #6b7280; font-size: 13px; }
+.gs-modal textarea.form-control.mc-noidung { min-height: 180px; resize: vertical; line-height: 1.5; }

@@ -11,7 +11,7 @@
 ----------------------------------------------*/
 var MC = window.MC || {};
 window.MC = MC;
-MC.v = '1.0.0.1';
+MC.v = '1.0.0.2';
 MC.goc = 'ApisMotCua/modules/motcua/';
 
 (function () {
@@ -234,10 +234,10 @@ MC.htmlGui = function () {
         + '<div class="gs-o" style="margin-bottom:12px"><label>Quy trình xử lý</label><ul class="mc-luong" id="zoneMC_Luong"></ul></div>'
         + '<div class="gs-o"><label for="txtMC_TieuDe">Tiêu đề</label><input id="txtMC_TieuDe" class="form-control" maxlength="300" placeholder="Để trống sẽ dùng tên loại đề nghị" /></div>'
         + '<div id="zoneMC_Truong"></div>'
-        + '<div class="gs-o"><label for="txtMC_NoiDung">Nội dung / lý do <span class="gs-batbuoc" id="lblMC_NDBatBuoc">*</span></label><textarea id="txtMC_NoiDung" class="form-control" rows="4" maxlength="4000" placeholder="Trình bày rõ đề nghị, lý do…"></textarea></div>'
+        + '<div class="gs-o"><label for="txtMC_NoiDung">Nội dung / lý do <span class="gs-batbuoc" id="lblMC_NDBatBuoc">*</span></label><textarea id="txtMC_NoiDung" class="form-control mc-noidung" rows="8" maxlength="4000" placeholder="Trình bày rõ đề nghị, lý do…"></textarea></div>'
         + '<div class="gs-o" id="zoneMC_NguoiNhan" style="display:none"><label for="txtMC_TimNguoi">Người nhận <span class="gs-batbuoc">*</span></label>'
-        + '<input id="txtMC_TimNguoi" class="form-control" placeholder="Gõ tài khoản hoặc họ tên (ít nhất 2 ký tự)…" autocomplete="off" />'
-        + '<div id="zoneMC_KQNguoi" class="mc-nguoi-kq" style="display:none"></div><div id="zoneMC_DaChonNguoi"></div></div>'
+        + '<div class="mc-nguoi-o"><input id="txtMC_TimNguoi" class="form-control" placeholder="Bấm để chọn người nhận, hoặc gõ tài khoản / họ tên để lọc…" autocomplete="off" /><button type="button" class="mc-nguoi-mo" tabindex="-1" aria-label="Mở danh sách"><i class="fa fa-chevron-down"></i></button>'
+        + '<div id="zoneMC_KQNguoi" class="mc-nguoi-kq" style="display:none"></div></div><div id="zoneMC_DaChonNguoi"></div></div>'
         + '</div>'
         + '<div class="gs-khoi" id="zoneMC_KhoiDiem" style="display:none"><div class="gs-khoi-ten"><span class="gs-buoc-so">3</span>Điểm đề nghị sửa <span style="text-transform:none;font-weight:500;color:#6b7280">— chỉ nhập ở dòng cần sửa</span></div>'
         + '<div class="gs-o"><input id="txtMC_LocDiem" class="form-control" placeholder="Lọc theo mã / tên sinh viên, thành phần…" autocomplete="off" /></div>'
@@ -332,19 +332,52 @@ MC.ganSuKienGui = function () {
         MC.chonLoai(g.dsLoai[+this.getAttribute("data-i")]);
     });
     $("#btnMC_Gui").on("click", function () { MC.guiDi(); });
-    var tg = null;
+    // [2026-12-11] O Nguoi nhan: bam vao la mo danh sach can bo (TimNguoiDung tu khoa rong), go de loc ngay;
+    // go >= 2 ky tu thi tim them tren toan bo tai khoan. Package chua tra danh sach khi tu khoa rong -> chi hien goi y go.
+    var tg = null, soLan = 0;
+    g.dsCanBo = null;
+    var dongNguoi = function (u) {
+        return '<button type="button" data-u="' + MC.esc(JSON.stringify({ ID: u.ID, TAIKHOAN: u.TAIKHOAN, HOTEN: u.HOTEN })) + '"><i class="fa fa-user-circle-o mc-nguoi-ic"></i><span class="mc-nguoi-tt"><b>' + MC.esc(u.HOTEN) + '</b><small>' + MC.esc(u.TAIKHOAN) + (u.TENDONVI ? ' · ' + MC.esc(u.TENDONVI) : (u.EMAIL ? ' · ' + MC.esc(u.EMAIL) : '')) + '</small></span></button>';
+    };
+    var veDSNguoi = function (q, dsTim) {
+        var qq = MC.boDau(q), da = {}, a = [];
+        (g.dsCanBo || []).forEach(function (u) {
+            if (!qq || MC.boDau(u.HOTEN + ' ' + u.TAIKHOAN + ' ' + (u.TENDONVI || '')).indexOf(qq) >= 0) { da[u.ID] = 1; a.push(u); }
+        });
+        (dsTim || []).forEach(function (u) { if (!da[u.ID]) { da[u.ID] = 1; a.push(u); } });
+        var h;
+        if (a.length) h = a.slice(0, 300).map(dongNguoi).join('') + (a.length > 300 ? '<div class="gs-trong-nho">Còn ' + (a.length - 300) + ' người — gõ thêm để lọc</div>' : '');
+        else if (!g.dsCanBo || !g.dsCanBo.length) h = '<div class="gs-trong-nho">' + (q.length < 2 ? 'Gõ tài khoản hoặc họ tên (ít nhất 2 ký tự) để tìm' : (dsTim ? 'Không tìm thấy' : 'Đang tìm…')) + '</div>';
+        else h = '<div class="gs-trong-nho">' + (q.length >= 2 && !dsTim ? 'Đang tìm…' : 'Không tìm thấy') + '</div>';
+        $("#zoneMC_KQNguoi").show().html(h);
+    };
+    var moDSNguoi = function () {
+        var q = $.trim($("#txtMC_TimNguoi").val());
+        if (g.dsCanBo) { veDSNguoi(q); return; }
+        $("#zoneMC_KQNguoi").show().html('<div class="gs-trong-nho">Đang tải danh sách…</div>');
+        MC.goi('TimNguoiDung', { 'strTuKhoa': '' }, function (dt) {
+            g.dsCanBo = MC.mang(dt);
+            if ($("#zoneMC_KQNguoi").is(":visible")) veDSNguoi($.trim($("#txtMC_TimNguoi").val()));
+        }, function () { g.dsCanBo = []; veDSNguoi(q); });
+    };
+    $("#txtMC_TimNguoi").on("focus click", moDSNguoi);
+    $("#zoneMC_NguoiNhan").on("click", ".mc-nguoi-mo", function () { $("#txtMC_TimNguoi").trigger("focus"); moDSNguoi(); });
     $("#txtMC_TimNguoi").on("input", function () {
         clearTimeout(tg);
-        var q = $.trim(this.value);
-        if (q.length < 2) { $("#zoneMC_KQNguoi").hide().html(''); return; }
+        var q = $.trim(this.value), lan = ++soLan;
+        veDSNguoi(q);
+        if (q.length < 2) return;
         tg = setTimeout(function () {
             MC.goi('TimNguoiDung', { 'strTuKhoa': q }, function (dt) {
-                var a = MC.mang(dt);
-                $("#zoneMC_KQNguoi").show().html(a.length ? a.map(function (u) {
-                    return '<button type="button" data-u="' + MC.esc(JSON.stringify({ ID: u.ID, TAIKHOAN: u.TAIKHOAN, HOTEN: u.HOTEN })) + '"><b>' + MC.esc(u.HOTEN) + '</b> <small>' + MC.esc(u.TAIKHOAN) + (u.EMAIL ? ' · ' + MC.esc(u.EMAIL) : '') + '</small></button>';
-                }).join('') : '<div class="gs-trong-nho">Không tìm thấy</div>');
+                if (lan === soLan) veDSNguoi(q, MC.mang(dt));
             });
         }, 300);
+    });
+    $("#txtMC_TimNguoi").on("keydown", function (e) {
+        if (e.key === 'Escape' && $("#zoneMC_KQNguoi").is(":visible")) { e.stopPropagation(); $("#zoneMC_KQNguoi").hide(); }
+    });
+    $(document).on("mousedown.mcnguoi", function (e) {
+        if (!$(e.target).closest("#zoneMC_NguoiNhan").length) $("#zoneMC_KQNguoi").hide();
     });
     $("#zoneMC_KQNguoi").on("click", "button[data-u]", function () {
         g.nguoiNhan = JSON.parse(this.getAttribute("data-u"));
