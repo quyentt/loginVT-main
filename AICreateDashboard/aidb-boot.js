@@ -3,6 +3,8 @@
    index.aspx : chọn vai trò xong (menu đã nạp, chưa mở chức năng nào, vai trò
                 không có chức năng '#dashboard' riêng) → hiện dashboard tổng quan
                 của vai trò ở vùng chính; nút "Danh sách vai trò" để quay lại.
+                Menu trái có mục "Tổng quan" ngay dưới "Trang chủ": đang mở chức năng nào
+                cũng bấm vào để quay lại dashboard (2026-12-12).
    indexi.aspx: thêm mục "Tổng quan" đầu menu trái → về index.aspx (giữ vai trò).
    Nạp từ cuối Core/systemextend.js và Corei/systemextend.js (theo tên miền).
    Tắt trên 1 máy: localStorage.aidb_off = '1' hoặc thêm ?aidb=0 vào địa chỉ.
@@ -12,7 +14,7 @@
   'use strict';
   if (window.__aidbBoot) return; window.__aidbBoot = true;
   try { if (/[?&]aidb=0/.test(location.search) || localStorage.getItem('aidb_off') === '1') return; } catch (e) { }
-  var V = '20261211c'; // tăng mỗi lần đẩy bản mới (aidb.js, aidb.css, dashboards/*.js)
+  var V = '20261212a'; // tăng mỗi lần đẩy bản mới (aidb.js, aidb.css, dashboards/*.js)
   var BASE = 'AICreateDashboard/';
   var isIndexI = /indexi\.aspx/i.test(location.pathname);
 
@@ -65,17 +67,34 @@
   window.AIDB_keyFor = function () { return keyFor(roleInfo()); };
 
   /* ---------------- index.aspx ---------------- */
+  // Ẩn / hiện lại phần đang có trong vùng chính (danh sách vai trò hoặc chức năng đang mở) khi bật dashboard
+  function anNoiDung(wrap, host) {
+    Array.prototype.forEach.call(wrap.children, function (c) {
+      if (c === host || c.getAttribute('data-aidb-an')) return;
+      c.setAttribute('data-aidb-an', c.style.display || '-'); c.style.display = 'none';
+    });
+  }
+  function hienNoiDung() {
+    var wrap = document.getElementById('main-content-wrapper'); if (!wrap) return;
+    Array.prototype.forEach.call(wrap.querySelectorAll('[data-aidb-an]'), function (c) {
+      var d = c.getAttribute('data-aidb-an'); c.removeAttribute('data-aidb-an'); c.style.display = d === '-' ? '' : d;
+    });
+  }
   function hideDash() {
     var host = document.getElementById('aidb-host'); if (host) host.style.display = 'none';
     var wrap = document.getElementById('main-content-wrapper'), list = wrap && wrap.querySelector('.dashboard-content');
-    if (list) list.style.display = '';
+    if (!list) { // đã mở chức năng (danh sách vai trò không còn) → về trang chủ như nút "Trang chủ"
+      var logo = document.querySelector('.refeshlogo'); if (logo) { logo.click(); return; }
+    }
+    hienNoiDung(); if (list) list.style.display = '';
+    danhDauMenu(false);
   }
   function showDash(ri, key) {
     var wrap = document.getElementById('main-content-wrapper'); if (!wrap) return;
-    var list = wrap.querySelector('.dashboard-content');
     var host = document.getElementById('aidb-host');
     if (!host) { host = document.createElement('div'); host.id = 'aidb-host'; wrap.insertBefore(host, wrap.firstChild); }
-    host.style.display = ''; if (list) list.style.display = 'none';
+    host.style.display = ''; anNoiDung(wrap, host);
+    danhDauMenu(true);
     host.textContent = '';
     var ld = document.createElement('div'); ld.style.cssText = 'padding:40px;text-align:center;color:#8a93a3'; ld.textContent = 'Đang mở trang tổng quan…'; host.appendChild(ld);
     ensure(key).then(function () {
@@ -83,8 +102,56 @@
       AIDB.mount(key, host, { roleId: ri.id, roleName: ri.name, onBack: hideDash });
     }).catch(function (e) {
       if (window.console) console.warn('[aidb]', e);
-      host.style.display = 'none'; if (list) list.style.display = '';
+      host.style.display = 'none'; hienNoiDung(); danhDauMenu(false);
     });
+  }
+  /* mục "Tổng quan" trong menu trái index.aspx (#sidebar-menu, dựng lại mỗi lần đổi vai trò) */
+  function coDashRieng(ri) {
+    var sys = edu.system;
+    return ri && ri.code && !REPLACE_NATIVE[ri.code] && (sys.dtChucNang || []).some(function (e) { return e && e.DUONGDANHIENTHI === '#dashboard'; });
+  }
+  function danhDauMenu(on) {
+    var it = document.getElementById('aidb-menu-tongquan'); if (!it || isIndexI) return;
+    if (on) { var m = document.getElementById('sidebar-menu'); if (m) Array.prototype.forEach.call(m.querySelectorAll('.active'), function (x) { if (x !== it) x.classList.remove('active'); }); }
+    it.classList.toggle('active', !!on);
+  }
+  function moTongQuan(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    var ri = roleInfo(), key = keyFor(ri); if (!key) return;
+    try { sessionStorage.removeItem('strChucNang_Id'); } catch (x) { }
+    try { if (location.hash) history.replaceState(null, '', location.pathname + location.search); } catch (x) { }
+    window.scrollTo(0, 0);
+    showDash(ri, key);
+  }
+  function ganMenuIndex() {
+    var menu = document.getElementById('sidebar-menu'); if (!menu) return;
+    var cu = document.getElementById('aidb-menu-tongquan');
+    var ri = roleInfo(), key = keyFor(ri);
+    var nen = key && menu.querySelectorAll('.sidebar-menu-item').length > 1 && !coDashRieng(ri);
+    if (!nen) { if (cu) cu.parentNode.removeChild(cu); return; }
+    if (cu && cu.parentNode === menu) return;
+    var it = document.createElement('div'); it.className = 'sidebar-menu-item'; it.id = 'aidb-menu-tongquan';
+    var a = document.createElement('a'); a.className = 'sidebar-menu-header'; a.href = 'javascript:void(0)'; a.title = 'Trang tổng quan số liệu của vai trò đang dùng';
+    a.innerHTML = '<i class="fa-light fa-chart-pie item-icon"></i><span>Tổng quan</span>';
+    a.addEventListener('click', moTongQuan);
+    it.appendChild(a);
+    var home = menu.querySelector('.sidebar-menu-home');
+    if (home && home.parentNode === menu) menu.insertBefore(it, home.nextSibling); else menu.insertBefore(it, menu.firstChild);
+    var host = document.getElementById('aidb-host'); if (host && host.style.display !== 'none') danhDauMenu(true);
+  }
+  function theoDoiMenu(tries) {
+    var menu = document.getElementById('sidebar-menu');
+    if (!menu) { if ((tries || 0) < 40) setTimeout(function () { theoDoiMenu((tries || 0) + 1); }, 300); return; }
+    var hen = null;
+    var lan = 0;
+    var chay = function () {
+      hen = null; try { ganMenuIndex(); } catch (e) { }
+      // vai trò có thể chưa nạp xong lúc menu vừa dựng → thử lại vài lần
+      var ri = roleInfo();
+      if (menu.querySelectorAll('.sidebar-menu-item').length > 1 && (!ri || !ri.code) && lan++ < 20) hen = setTimeout(chay, 300); else if (ri && ri.code) lan = 0;
+    };
+    new MutationObserver(function () { if (!hen) hen = setTimeout(chay, 60); }).observe(menu, { childList: true });
+    chay();
   }
   function check(tries, cnId) {
     var sys = window.edu && edu.system; if (!sys) return;
@@ -119,10 +186,12 @@
       sys.initMain = function () {
         tInit = Date.now();
         var host = document.getElementById('aidb-host'); if (host) host.style.display = 'none';
+        hienNoiDung(); danhDauMenu(false);
         if (window.AIDB && AIDB.current) { try { AIDB.current.destroy(); } catch (e) { } }
         return origInit.apply(this, arguments);
       };
     }
+    theoDoiMenu(0);
     // menu đã nạp trước khi móc (hiếm) → kiểm tra luôn
     setTimeout(function () {
       var ss = ''; try { ss = sessionStorage.getItem('strChucNang_Id') || ''; } catch (e) { }
@@ -145,7 +214,9 @@
     var a = document.createElement('a'); a.href = 'index.aspx';
     a.innerHTML = '<i class="fa fa-pie-chart"></i> <span>Tổng quan</span>';
     a.addEventListener('click', function () { try { sessionStorage.removeItem('strChucNang_Id'); } catch (e) { } });
-    li.appendChild(a); menu.insertBefore(li, menu.firstChild);
+    li.appendChild(a);
+    var home = menu.querySelector(':scope > .sidebar-menu-home'); // ngay dưới "Trang chủ" (giống index.aspx)
+    menu.insertBefore(li, home ? home.nextSibling : menu.firstChild);
   }
 
   function start(tries) {

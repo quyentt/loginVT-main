@@ -66,3 +66,6 @@ Tải dữ liệu: các khối gọi song song tối đa 6 truy vấn (theo th�
 Tải dần: mục đầu tiên tải ngay, các mục khác chỉ truy vấn khi cuộn tới gần (700px); nút In / PDF nạp nốt rồi mới in. Tắt cho 1 trang: `lazy: false` trong spec.
 Khối kpis: `subtitle` / `subtitleFn(rows, fmt)` / `insight(rows, fmt, filters)` → 1 dòng giải thích dưới hàng ô; `empty` khi 0 dòng.
 `tone` của ô chỉ số có thể là hàm `(row) → [nền, chữ]` (vd chỉ tô cam khi có cảnh báo). `empty` có thể là hàm `(filters, filterText) → chuỗi` (filterText.HOCKY = tên học kỳ đang chọn).
+
+## Quay lại dashboard (2026-12-12)
+Menu trái có mục "Tổng quan" ngay dưới "Trang chủ" (index.aspx: `#sidebar-menu`, theo dõi bằng MutationObserver vì menu dựng lại mỗi lần đổi vai trò; indexi.aspx: `#menu_vertical`, link về index.aspx). Bấm khi đang mở chức năng: ẩn nội dung chức năng (`data-aidb-an`), bỏ hash, hiện dashboard; mở chức năng khác thì `initMain` trả lại. Nút "Danh sách vai trò" khi đã mở chức năng → giống bấm logo (về trang chủ).
