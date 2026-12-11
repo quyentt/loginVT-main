@@ -2789,10 +2789,12 @@ var obj_save = {
             error: function (er) {
                 edu.system.alert("Lỗi lấy ID bảng danh mục: " + JSON.stringify(er), "w");
             },
-            type: 'GET',
-            action: 'CMS_DanhMucTenBang/LayDanhSach',
+            type: 'POST',
+            action: 'CMS_DanhMuc_MH/DSA4BSAvKRIgIikFIC8pDDQi',
             contentType: true,
             data: {
+                'func': 'pkg_chung_danhmuc.LayDanhSachDanhMuc',
+                'iM': edu.system.iM,
                 'strTuKhoa': 'TINTUC.CHUYENMUC',
                 'strChung_TenDanhMuc_Cha_Id': '',
                 'strNhomDanhMuc_Id': '',

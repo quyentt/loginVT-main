@@ -20,7 +20,9 @@ MinhChung.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'NH_QuyDinhHoSo_ApDung/LayDSCacHoSoNhapHoc',
+            'action': 'TS_NH_ThongTin_MH/DSA4BRICICIJLhIuDykgMQkuIgPP',
+            'func': 'pkg_nhaphoc_thongtin.LayDSCacHoSoNhapHoc',
+            'iM': edu.system.iM,
             'strQLSV_NguoiHoc_TTTS_Id': edu.system.userId,
         };
 

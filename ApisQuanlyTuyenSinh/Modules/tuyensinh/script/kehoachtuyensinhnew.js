@@ -12054,8 +12054,10 @@ KeHoachTuyenSinhNew.prototype = {
                 }
             },
             error: function () { },
-            type: 'GET',
-            action: 'KHCT_HeDaoTao/LayDanhSach',
+            type: 'POST',
+            action: 'KHCT_ThongTin_MH/DSA4BRIFIC4VIC4eCSQFIC4VIC4P',
+            'func': 'pkg_kehoach_thongtin.LayDSDaoTao_HeDaoTao',
+            'iM': edu.system.iM,
             contentType: true,
             data: {
                 'strTuKhoa': '',
@@ -12088,8 +12090,10 @@ KeHoachTuyenSinhNew.prototype = {
                 }
             },
             error: function () { },
-            type: 'GET',
-            action: 'KHCT_KhoaDaoTao/LayDanhSach',
+            type: 'POST',
+            action: 'KHCT_ThongTin_MH/DSA4BRIKEh4FIC4VIC4eCikuIAUgLhUgLgPP',
+            'func': 'pkg_kehoach_thongtin.LayDSKS_DaoTao_KhoaDaoTao',
+            'iM': edu.system.iM,
             contentType: true,
             data: {
                 'strTuKhoa': '',

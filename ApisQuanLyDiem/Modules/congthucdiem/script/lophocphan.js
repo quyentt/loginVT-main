@@ -1504,7 +1504,9 @@ LopHocPhan.prototype = {
     getList_HeDaoTao_V2: function (strId) {
         var me = this;
         var obj_list = {
-            'action': 'KHCT_HeDaoTao/LayDanhSach',
+            'action': 'KHCT_ThongTin_MH/DSA4BRIFIC4VIC4eCSQFIC4VIC4P',
+            'func': 'pkg_kehoach_thongtin.LayDSDaoTao_HeDaoTao',
+            'iM': edu.system.iM,
 
 
             'strDAOTAO_HinhThucDaoTao_Id': "",

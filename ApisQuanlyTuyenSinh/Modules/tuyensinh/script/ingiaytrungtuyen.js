@@ -351,12 +351,14 @@ InGiayTrungTuyen.prototype = {
                 edu.system.alert("KHCT_HeDaoTao/LayDanhSach (ex): " + JSON.stringify(er), "w");
 
             },
-            type: 'GET',
-            action: 'TS_HeDaoTao/LayDanhSach',
+            type: 'POST',
+            action: 'KHCT_ThongTin_MH/DSA4BRIFIC4VIC4eCSQFIC4VIC4P',
 
             contentType: true,
 
             data: {
+                'func': 'pkg_kehoach_thongtin.LayDSDaoTao_HeDaoTao',
+                'iM': edu.system.iM,
                 'strChucNang_Id': edu.system.strChucNang_Id,
                 'strTS_KeHoachTuyenSinh_Id': edu.util.getValById("dropSearch_KeHoachTuyenSinh"),
                 'strNguoiThucHien_Id': edu.system.userId,
@@ -406,12 +408,14 @@ InGiayTrungTuyen.prototype = {
                 edu.system.alert("KHCT_HeDaoTao/LayDanhSach (ex): " + JSON.stringify(er), "w");
 
             },
-            type: 'GET',
-            action: 'TS_HeDaoTao/LayDanhSach',
+            type: 'POST',
+            action: 'KHCT_ThongTin_MH/DSA4BRIFIC4VIC4eCSQFIC4VIC4P',
 
             contentType: true,
 
             data: {
+                'func': 'pkg_kehoach_thongtin.LayDSDaoTao_HeDaoTao',
+                'iM': edu.system.iM,
                 'strChucNang_Id': edu.system.strChucNang_Id,
                 'strTS_KeHoachTuyenSinh_Id': edu.util.getValById("dropKeHoachTuyenSinh"),
                 'strNguoiThucHien_Id': edu.system.userId,
@@ -446,7 +450,9 @@ InGiayTrungTuyen.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'TS_KhoaDaoTao/LayDanhSach',
+            'action': 'KHCT_ThongTin_MH/DSA4BRIKEh4FIC4VIC4eCikuIAUgLhUgLgPP',
+            'func': 'pkg_kehoach_thongtin.LayDSKS_DaoTao_KhoaDaoTao',
+            'iM': edu.system.iM,
 
             'strChucNang_Id': edu.system.strChucNang_Id,
             'strNguoiThucHien_Id': edu.system.userId,
@@ -507,7 +513,9 @@ InGiayTrungTuyen.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'TS_KhoaDaoTao/LayDanhSach',
+            'action': 'KHCT_ThongTin_MH/DSA4BRIKEh4FIC4VIC4eCikuIAUgLhUgLgPP',
+            'func': 'pkg_kehoach_thongtin.LayDSKS_DaoTao_KhoaDaoTao',
+            'iM': edu.system.iM,
 
             'strChucNang_Id': edu.system.strChucNang_Id,
             'strNguoiThucHien_Id': edu.system.userId,

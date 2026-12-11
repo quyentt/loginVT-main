@@ -223,7 +223,9 @@ Import.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'CMS_DanhMucImport/LayDanhSachHam',
+            'action': 'CMS_DanhMuc_MH/DSA4BSAvKRIgIikFIC8pDDQi',
+            'func': 'pkg_chung_danhmuc.LayDanhSachDanhMuc',
+            'iM': edu.system.iM,
 
             'strPhanCap_Id' : edu.util.getValById(""),
             'strCha_Id'     : edu.util.getValById(""),

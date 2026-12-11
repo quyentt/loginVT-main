@@ -881,8 +881,10 @@ TraCuuDiem.prototype = {
         //console.log(obj.strDaoTao_HeDaoTao_Id);
         //edu.system.getList_LopQuanLy(obj, "", "", me.loadToCombo_LopQuanLy);
         var obj_list = {
-            'action': 'KHCT_LopQuanLy/LayDanhSach',
-            'type': 'GET',
+            'action': 'KHCT_ThongTin_MH/DSA4BRIKEh4FIC4VIC4eDS4xEDQgLw04',
+            'func': 'pkg_kehoach_thongtin.LayDSKS_DaoTao_LopQuanLy',
+            'iM': edu.system.iM,
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strDaoTao_HeDaoTao_Id': edu.util.getValCombo('dropHeDaoTao'),
             'strDaoTao_CoSoDaoTao_Id': edu.util.getValCombo('dropAAAA'),

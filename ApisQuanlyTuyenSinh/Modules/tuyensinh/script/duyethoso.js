@@ -484,12 +484,14 @@ DuyetHoSo.prototype = {
                 edu.system.alert("KHCT_HeDaoTao/LayDanhSach (ex): " + JSON.stringify(er), "w");
 
             },
-            type: 'GET',
-            action: 'TS_HeDaoTao/LayDanhSach',
+            type: 'POST',
+            action: 'KHCT_ThongTin_MH/DSA4BRIFIC4VIC4eCSQFIC4VIC4P',
 
             contentType: true,
 
             data: {
+                'func': 'pkg_kehoach_thongtin.LayDSDaoTao_HeDaoTao',
+                'iM': edu.system.iM,
                 'strChucNang_Id': edu.system.strChucNang_Id,
                 'strTS_KeHoachTuyenSinh_Id': edu.util.getValById("dropSearch_KeHoachTuyenSinh"),
                 'strNguoiThucHien_Id': edu.system.userId,
@@ -543,12 +545,14 @@ DuyetHoSo.prototype = {
                 edu.system.alert("KHCT_KhoaDaoTao/LayDanhSach (ex): " + JSON.stringify(er), "w");
 
             },
-            type: 'GET',
-            action: 'TS_KhoaDaoTao/LayDanhSach',
+            type: 'POST',
+            action: 'KHCT_ThongTin_MH/DSA4BRIKEh4FIC4VIC4eCikuIAUgLhUgLgPP',
 
             contentType: true,
 
             data: {
+                'func': 'pkg_kehoach_thongtin.LayDSKS_DaoTao_KhoaDaoTao',
+                'iM': edu.system.iM,
                 'strChucNang_Id': edu.system.strChucNang_Id,
                 'strNguoiThucHien_Id': edu.system.userId,
                 'strDaoTao_HeDaoTao_Id': edu.util.getValById('dropSearch_HeDaoTao'),

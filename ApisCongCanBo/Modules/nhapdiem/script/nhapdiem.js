@@ -1377,7 +1377,9 @@ NhapDiem.prototype = {
         edu.util.viewValById("dropSearch_LopQuanLy", "");
         //--Edit
         var obj_list = {
-            'action': 'D_LopQuanLy/LayDanhSach',
+            'action': 'KHCT_ThongTin_MH/DSA4BRIKEh4FIC4VIC4eDS4xEDQgLw04',
+            'func': 'pkg_kehoach_thongtin.LayDSKS_DaoTao_LopQuanLy',
+            'iM': edu.system.iM,
             'strChucNang_Id': edu.system.strChucNang_Id,
             'strNguoiThucHien_Id': edu.system.userId,
             'strLoaiDanhSach_Id': edu.util.getValById('dropSearch_LoaiDanhSach'),

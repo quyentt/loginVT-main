@@ -1385,7 +1385,9 @@ QuanLyToanBo.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'KHCT_LopQuanLy/LayDanhSach',
+            'action': 'KHCT_ThongTin_MH/DSA4BRIKEh4FIC4VIC4eDS4xEDQgLw04',
+            'func': 'pkg_kehoach_thongtin.LayDSKS_DaoTao_LopQuanLy',
+            'iM': edu.system.iM,
 
 
             'strTuKhoa': "",

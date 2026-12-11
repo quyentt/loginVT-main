@@ -910,7 +910,9 @@ ChinhSachPhanTram.prototype = {
     getList_KetQuaLop: function (strTuKhoa) {
         var me = this;
         var obj_list = {
-            'action': 'SV_LopQuanLy/LayDanhSach',
+            'action': 'KHCT_ThongTin_MH/DSA4BRIKEh4FIC4VIC4eDS4xEDQgLw04',
+            'func': 'pkg_kehoach_thongtin.LayDSKS_DaoTao_LopQuanLy',
+            'iM': edu.system.iM,
 
             'strChucNang_Id': edu.system.strChucNang_Id,
             'strDaoTao_HeDaoTao_Id': edu.util.getValById('dropSearch_HeDaoTao'),

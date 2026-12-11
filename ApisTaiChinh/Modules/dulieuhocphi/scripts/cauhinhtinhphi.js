@@ -613,12 +613,14 @@ CauHinhTinhPhi.prototype = {
                 edu.system.alert("KHCT_KhoaDaoTao/LayDanhSach (ex): " + JSON.stringify(er), "w");
 
             },
-            type: 'GET',
-            action: 'KHCT_KhoaDaoTao/LayDanhSach',
+            type: 'POST',
+            action: 'KHCT_ThongTin_MH/DSA4BRIKEh4FIC4VIC4eCikuIAUgLhUgLgPP',
 
             contentType: true,
 
             data: {
+                'func': 'pkg_kehoach_thongtin.LayDSKS_DaoTao_KhoaDaoTao',
+                'iM': edu.system.iM,
                 'strTuKhoa': "",
                 'strDaoTao_HeDaoTao_Id': edu.util.getValById("dropSearch_HeDaoTao"),
                 'strDaoTao_CoSoDaoTao_Id': "",
@@ -718,7 +720,9 @@ CauHinhTinhPhi.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'KHCT_LopQuanLy/LayDanhSach',
+            'action': 'KHCT_ThongTin_MH/DSA4BRIKEh4FIC4VIC4eDS4xEDQgLw04',
+            'func': 'pkg_kehoach_thongtin.LayDSKS_DaoTao_LopQuanLy',
+            'iM': edu.system.iM,
 
 
             'strTuKhoa': edu.util.getValById("txtSearch_TuKhoa"),

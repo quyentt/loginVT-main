@@ -145,7 +145,9 @@ DanhMucDuLieu.prototype = {
         var strUngDung_Id = edu.system.appId;
 
         var obj_list = {
-            'action': 'CMS_DanhMucTenBang/LayDanhSach',
+            'action': 'CMS_DanhMuc_MH/DSA4BSAvKRIgIikFIC8pDDQi',
+            'func': 'pkg_chung_danhmuc.LayDanhSachDanhMuc',
+            'iM': edu.system.iM,
 
             'strPhanCapDanhMuc_Id': "",
             'strChung_TenDanhMuc_Cha_Id': "",
@@ -181,8 +183,8 @@ DanhMucDuLieu.prototype = {
 
                 edu.system.alert("CMS_DanhMucTenBang.LayDanhSach (er): " + JSON.stringify(er), "w");
             },
-            type: 'GET',
-            action: 'CMS_DanhMucTenBang/LayDanhSach',
+            type: 'POST',
+            action: 'CMS_DanhMuc_MH/DSA4BSAvKRIgIikFIC8pDDQi',
 
             contentType: true,
 

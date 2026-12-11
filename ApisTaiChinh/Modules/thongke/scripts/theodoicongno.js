@@ -812,7 +812,9 @@ TheoDoiCongNo.prototype = {
 
 
         var obj_list = {
-            'action': 'CM_HeDaoTao/LayDanhSach',
+            'action': 'KHCT_ThongTin_MH/DSA4BRIFIC4VIC4eCSQFIC4VIC4P',
+            'func': 'pkg_kehoach_thongtin.LayDSDaoTao_HeDaoTao',
+            'iM': edu.system.iM,
             'versionAPI': 'v1.0',
 
             'strDAOTAO_HinhThucDaoTao_Id': strDAOTAO_HinhThucDaoTao_Id,
@@ -860,7 +862,9 @@ TheoDoiCongNo.prototype = {
 
 
         var obj_list = {
-            'action': 'CM_KhoaDaoTao/LayDanhSach',
+            'action': 'KHCT_ThongTin_MH/DSA4BRIKEh4FIC4VIC4eCikuIAUgLhUgLgPP',
+            'func': 'pkg_kehoach_thongtin.LayDSKS_DaoTao_KhoaDaoTao',
+            'iM': edu.system.iM,
             'versionAPI': 'v1.0',
 
             'strDAOTAO_HeDaoTao_Id': strDAOTAO_HeDaoTao_Id,

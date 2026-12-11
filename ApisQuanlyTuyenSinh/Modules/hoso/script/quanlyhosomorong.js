@@ -585,7 +585,9 @@ QuanLyHoSoMoRong.prototype = {
     getList_HeDaoTao: function () {
         var me = this;
         var obj_list = {
-            'action': 'TS_HeDaoTao/LayDanhSach',
+            'action': 'KHCT_ThongTin_MH/DSA4BRIFIC4VIC4eCSQFIC4VIC4P',
+            'func': 'pkg_kehoach_thongtin.LayDSDaoTao_HeDaoTao',
+            'iM': edu.system.iM,
             'strChucNang_Id': edu.system.strChucNang_Id,
             'strNguoiThucHien_Id': edu.system.userId,
             'strTS_KeHoachTuyenSinh_Id': edu.util.getValById('dropSearch_KeHoach'),
@@ -644,7 +646,9 @@ QuanLyHoSoMoRong.prototype = {
     getList_KhoaDaoTao: function () {
         var me = this;
         var obj_list = {
-            'action': 'TS_KhoaDaoTao/LayDanhSach',
+            'action': 'KHCT_ThongTin_MH/DSA4BRIKEh4FIC4VIC4eCikuIAUgLhUgLgPP',
+            'func': 'pkg_kehoach_thongtin.LayDSKS_DaoTao_KhoaDaoTao',
+            'iM': edu.system.iM,
             'strChucNang_Id': edu.system.strChucNang_Id,
             'strNguoiThucHien_Id': edu.system.userId,
             'strDaoTao_HeDaoTao_Id': edu.util.getValById('dropSearch_HeDaoTao'),
