@@ -126,7 +126,7 @@ NguoiDungQuyen.prototype = {
     },
 
     tai: function () {
-        var me = this, id = me.strND, con = 3, dt = null, dh = null;
+        var me = this, id = me.strND, con = 2, dt = null, dh = [];
         $('#tblNDQ tbody').html(PQB.dangTai(8));
         var xong = function () {
             if (--con > 0 || id !== me.strND) return;
@@ -140,11 +140,20 @@ NguoiDungQuyen.prototype = {
             });
             PQB.napTenDoiTuong(cap, function () { PQB.napTenND(nguoi, function () { if (id === me.strND) me.ve(); }); });
         };
-        PQB.goi(PQB.API.QUYEN_ND, { 'strNguoiDung_Id': id, 'strUngDung_Id': '' }, function (d) { dt = d; xong(); },
-            function (s) { dt = []; PQB.baoLoi(s); xong(); });
-        // Dữ liệu chỉ để lọc: lỗi thì bỏ qua (không chặn bảng quyền chính)
-        PQB.goi(PQB.API.DIEUHUONG, { 'strNguoiDung_Id': id, 'strUngDung_Id': '', 'strChucNang_Id': '' }, function (d) { dh = d; xong(); },
-            function () { dh = []; xong(); });
+        PQB.goi(PQB.API.QUYEN_ND, { 'strNguoiDung_Id': id, 'strUngDung_Id': '' }, function (d) {
+            dt = d;
+            // Dữ liệu chỉ để lọc: gọi THEO TỪNG chức năng người này có quyền. Không gửi strChucNang_Id rỗng được:
+            // makeRequest (Corei/systemroot.js) thấy rỗng sẽ tự điền chức năng của CHÍNH màn này → luôn ra 0 dòng.
+            // Lỗi thì bỏ qua (không chặn bảng quyền chính).
+            var dsCN = [];
+            $.each(d || [], function (i, r) { var c = PQ.g(r, 'CHUCNANG_ID'); if (c && dsCN.indexOf(c) < 0) dsCN.push(c); });
+            var cho = dsCN.length;
+            if (!cho) { xong(); return; }
+            var mot = function (x) { if (x && x.length) dh = dh.concat(x); if (--cho === 0) xong(); };
+            $.each(dsCN, function (i, cn) {
+                PQB.goi(PQB.API.DIEUHUONG, { 'strNguoiDung_Id': id, 'strUngDung_Id': '', 'strChucNang_Id': cn }, mot, function () { mot(null); });
+            });
+        }, function (s) { dt = []; PQB.baoLoi(s); xong(); });
         PQB.goi(PQB.API.TONGQUAN, { 'strNguoiDung_Id': id, 'strUngDung_Id': '' }, function (d) {
             var khoa = 0;
             $.each(d, function (i, r) { if (PQ.g(r, 'MA_CHISO') === 'DANG_TAM_KHOA') khoa = +PQ.g(r, 'SO_LUONG') || 0; });
