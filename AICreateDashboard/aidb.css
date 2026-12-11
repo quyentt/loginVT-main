@@ -192,13 +192,50 @@
 .aidb-card-f { padding: 9px 16px 12px; border-top: 1px solid #f0f2f6; font-size: 12px; color: var(--aidb-ink-3); display: flex; gap: 6px 12px; flex-wrap: wrap; }
 .aidb-insight { display: flex; gap: 8px; align-items: flex-start; background: #f6f9fe; border: 1px solid #e1ebf9; color: #1d3c63; border-radius: 10px; padding: 9px 12px; font-size: 13px; margin: 2px 0 10px; }
 .aidb-insight svg { width: 16px; height: 16px; flex: 0 0 16px; margin-top: 1px; color: var(--aidb-accent); }
-.aidb-loading .aidb-card-b, .aidb-kpi.aidb-loading { opacity: .5; }
+/* ---------- Đang tải ---------- */
+/* khối đã có số, đang tải lại (đổi bộ lọc): mờ nội dung + vòng xoay giữa khối */
+.aidb-card.aidb-loading .aidb-card-b > *:not(.aidb-skel) { opacity: .35; filter: saturate(.4); transition: opacity .2s; }
+.aidb-card.aidb-loading .aidb-card-b:not(:has(> .aidb-skel))::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
+  border: 3px solid #dbe6f5; border-top-color: var(--aidb-accent); animation: aidb-xoay .8s linear infinite; z-index: 2;
+}
+.aidb-kpi.aidb-loading:not(.aidb-kpi-sk) > * { opacity: .35; transition: opacity .2s; }
+.aidb-kpi.aidb-loading { overflow: hidden; }
+.aidb-kpi.aidb-loading:not(.aidb-kpi-sk)::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.75) 50%, transparent 80%); background-size: 200% 100%; animation: aidb-quet 1.1s linear infinite;
+}
+/* thanh tiến độ tải — dính trên cùng khi cuộn */
+.aidb-tai { position: sticky; top: 0; z-index: 30; height: 0; overflow: visible; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.aidb-tai.is-on { opacity: 1; }
+.aidb-tai-bar { position: absolute; left: 0; right: 0; top: -6px; height: 3px; background: rgba(37,125,224,.12); border-radius: 3px; overflow: hidden; }
+.aidb-tai-bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #257de0, #4fa3ff); border-radius: 3px; transition: width .35s ease; position: relative; }
+.aidb-tai-bar > i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent); background-size: 200% 100%; animation: aidb-quet 1s linear infinite; }
+.aidb-live.is-tai::before { width: 10px; height: 10px; background: transparent; box-shadow: none; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; animation: aidb-xoay .8s linear infinite; }
+.aidb-live.is-tai { font-weight: 600; }
+.aidb-spin { border-color: #0aac23; animation: none; }
+.aidb-spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #dbe6f5; border-top-color: var(--aidb-accent); animation: aidb-xoay .8s linear infinite; flex: 0 0 14px; }
+/* nút Làm mới quay khi đang tải */
+.aidb-dang-tai .aidb-hbtn:first-child svg { animation: aidb-xoay 1s linear infinite; }
+@keyframes aidb-xoay { to { transform: rotate(360deg); } }
+@keyframes aidb-quet { 0% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
 .aidb-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 140px; color: var(--aidb-ink-3); font-size: 13px; text-align: center; padding: 10px; }
 .aidb-state svg { width: 28px; height: 28px; opacity: .6; }
 .aidb-state button { border: 1px solid #d5dae3; background: #fff; border-radius: 8px; height: 30px; padding: 0 12px; cursor: pointer; color: var(--aidb-ink); font-size: 12.5px; }
-.aidb-skel { height: 140px; border-radius: 10px; background: linear-gradient(90deg, #f1f3f7 25%, #e8ebf1 37%, #f1f3f7 63%); background-size: 400% 100%; animation: aidb-sh 1.3s ease infinite; }
-.aidb-kpi .aidb-skel { height: 34px; margin-top: 12px; }
-@keyframes aidb-sh { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+/* khung chờ: hình giống nội dung thật + ánh sáng quét */
+.aidb-sk { display: block; border-radius: 8px; background: linear-gradient(90deg, #e9edf3 0%, #e9edf3 35%, #f7f9fc 50%, #e9edf3 65%, #e9edf3 100%); background-size: 300% 100%; animation: aidb-sh 1.25s linear infinite; }
+.aidb-sk-ic { width: 32px; height: 32px; border-radius: 9px; flex: 0 0 32px; }
+.aidb-sk-l { height: 12px; width: 62%; }
+.aidb-sk-v { height: 32px; width: 46%; min-width: 90px; border-radius: 9px; }
+.aidb-sk-d { height: 10px; width: 55%; }
+.aidb-sk-s { height: 10px; width: 75%; }
+.aidb-kpi-sk .aidb-kpi-f { border-top-color: #eef1f6; }
+.aidb-skel { height: 150px; display: flex; gap: 10px; padding: 8px 4px 0; border-bottom: 2px solid #eef1f6; }
+.aidb-skel-v { align-items: flex-end; } .aidb-skel-v > .aidb-sk { flex: 1; border-radius: 6px 6px 0 0; }
+.aidb-skel-h { flex-direction: column; justify-content: space-between; border-bottom: 0; padding: 4px 0; } .aidb-skel-h > .aidb-sk { height: 13px; border-radius: 6px; }
+.aidb-skel-t { flex-direction: column; gap: 9px; border-bottom: 0; height: auto; padding: 4px 0; } .aidb-skel-t > .aidb-sk { height: 14px; width: 100%; } .aidb-skel-t > .aidb-sk:first-child { height: 26px; background-color: #e3e9f1; }
+@media (prefers-reduced-motion: reduce) { .aidb-sk, .aidb-spin, .aidb-tai-bar > i::after, .aidb-kpi.aidb-loading::after, .aidb-card.aidb-loading .aidb-card-b::after { animation-duration: 3s; } }
+@keyframes aidb-sh { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
 
 /* ---------- SVG biểu đồ ---------- */
 .aidb svg.aidb-chart { display: block; width: 100%; overflow: visible; }
@@ -341,7 +378,7 @@
   .aidb, .aidb * { visibility: visible !important; }
   .aidb { position: absolute; left: 0; top: 0; width: 100%; background: #fff; padding: 0; }
   .aidb-head { background: #14375f !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .aidb-head-r, .aidb-card-act, .aidb-more, .aidb-filters select, .aidb-tbar, .aidb-pnav, .aidb-psize, .aidb-pgo { display: none !important; }
+  .aidb-tai, .aidb-head-r, .aidb-card-act, .aidb-more, .aidb-filters select, .aidb-tbar, .aidb-pnav, .aidb-psize, .aidb-pgo { display: none !important; }
   .aidb-dd-chev { display: none !important; } .aidb-dd-btn { box-shadow: none; }
   .aidb-card, .aidb-kpi { break-inside: avoid; box-shadow: none; }
   .aidb * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

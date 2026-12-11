@@ -80,3 +80,7 @@ Menu trái có mục "Tổng quan" ngay dưới "Trang chủ" (index.aspx: `#sid
 
 ## Ô chỉ số (2026-12-12)
 - Ô KPI 3 phần: đầu (biểu tượng + tên, tối đa 2 dòng), thân `.aidb-kpi-b` (số chính + thanh đo, căn giữa cả ngang lẫn dọc), chân `.aidb-kpi-f` (dải kẻ trên; dòng so với kỳ trước `.aidb-kpi-d` + ghi chú `.aidb-kpi-s` tối đa 3 dòng, đủ chữ ở tooltip). Chân ô luôn có và cao tối thiểu 58px để số các ô cùng hàng thẳng nhau; màn hẹp bỏ chiều cao tối thiểu.
+
+## Hiệu ứng đang tải (2026-12-12)
+- Lần đầu: khung chờ có hình giống thật (ô chỉ số: biểu tượng, tên, số, chân ô; biểu đồ cột / thanh ngang / bảng) với ánh sáng quét.
+- Đổi bộ lọc / Làm mới: khối đã có số mờ đi + vòng xoay giữa khối; ô chỉ số mờ + ánh sáng quét; chip trên băng tiêu đề đổi thành "Đang tải dữ liệu… x/y mục" có vòng xoay, xong thì về "cập nhật hh:mm"; thanh tiến độ mảnh `.aidb-tai` dính trên cùng khi cuộn; biểu tượng nút Làm mới quay. Đếm mục theo lượt tải (`_tong`/`_xong`, đặt lại ở `loadAll`).

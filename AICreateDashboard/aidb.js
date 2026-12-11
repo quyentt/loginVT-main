@@ -956,6 +956,10 @@
     head.appendChild(hr); root.appendChild(head);
     // bộ lọc
     me.filterBar = el('div', 'aidb-filters'); root.appendChild(me.filterBar);
+    // thanh tiến độ tải (dính trên cùng khi cuộn): hiện khi còn khối đang tải
+    me.taiEl = el('div', 'aidb-tai'); me.taiEl.setAttribute('role', 'status'); me.taiEl.setAttribute('aria-live', 'polite');
+    var tr0 = el('div', 'aidb-tai-bar'); me.taiBar = el('i'); tr0.appendChild(me.taiBar);
+    me.taiEl.appendChild(tr0); root.appendChild(me.taiEl);
     // các mục
     me.secs = [];
     (spec.sections || []).forEach(function (sec, si) {
@@ -980,11 +984,25 @@
     var rt; me._onResize = function () { clearTimeout(rt); rt = setTimeout(function () { me.redraw(); me.checkLazy(); }, 180); };
     window.addEventListener('resize', me._onResize);
   };
+  // khung chờ có hình dáng giống nội dung thật
+  function skelKpi() {
+    var k = el('div', 'aidb-kpi aidb-loading aidb-kpi-sk');
+    var t = el('div', 'aidb-kpi-top'); t.appendChild(el('div', 'aidb-sk aidb-sk-ic')); t.appendChild(el('div', 'aidb-sk aidb-sk-l'));
+    var bd = el('div', 'aidb-kpi-b'); bd.appendChild(el('div', 'aidb-sk aidb-sk-v'));
+    var f = el('div', 'aidb-kpi-f'); f.appendChild(el('div', 'aidb-sk aidb-sk-d')); f.appendChild(el('div', 'aidb-sk aidb-sk-s'));
+    k.appendChild(t); k.appendChild(bd); k.appendChild(f); return k;
+  }
+  function skelChart(viz) {
+    var w = el('div', 'aidb-skel aidb-skel-' + (viz === 'hbar' || viz === 'progress' || viz === 'stacked' || viz === 'funnel' ? 'h' : viz === 'table' ? 't' : 'v'));
+    var n = viz === 'table' ? 6 : 7, hs = [55, 80, 40, 95, 65, 75, 50];
+    for (var i = 0; i < n; i++) { var x = el('i', 'aidb-sk'); if (viz !== 'table') x.style[w.className.indexOf('-h') > 0 ? 'width' : 'height'] = hs[i % hs.length] + '%'; w.appendChild(x); }
+    return w;
+  }
   Dash.prototype.makeBlock = function (grid, b) {
     var me = this, h = { b: b };
     if (b.viz === 'kpis') {
       h.wrap = el('div', 'aidb-kpis'); grid.appendChild(h.wrap);
-      (b.items || []).forEach(function () { var k = el('div', 'aidb-kpi aidb-loading'); k.appendChild(el('div', 'aidb-skel')); h.wrap.appendChild(k); });
+      (b.items || []).forEach(function () { h.wrap.appendChild(skelKpi()); });
       return h;
     }
     var card = el('div', 'aidb-card aidb-span-' + (b.span || 6));
@@ -997,7 +1015,7 @@
     if (b.viz !== 'table') h.tblBtn = ib('table', 'Xem dạng bảng', function (bt) { h.asTable = !h.asTable; bt.classList.toggle('is-on', h.asTable); me.draw(h); });
     ib('download', 'Tải Excel (.xlsx) của khối này', function () { me.exportBlock(h); });
     ch.appendChild(act); card.appendChild(ch);
-    h.body = el('div', 'aidb-card-b'); h.body.appendChild(el('div', 'aidb-skel')); card.appendChild(h.body);
+    h.body = el('div', 'aidb-card-b'); h.body.appendChild(skelChart(b.viz)); card.appendChild(h.body);
     if (b.note || b.nguon) { var cf = el('div', 'aidb-card-f'); if (b.note) cf.appendChild(el('span', null, b.note)); else cf.appendChild(el('span', null, 'Nguồn: ' + b.nguon)); card.appendChild(cf); }
     grid.appendChild(card); h.card = card;
     return h;
@@ -1012,8 +1030,26 @@
     P.strThamSo = ts.join(';');
     return P;
   };
+  Dash.prototype.taiCapNhat = function () {
+    var me = this, t = me._tong || 0, x = me._xong || 0, con = t - x;
+    if (!me.taiEl) return;
+    clearTimeout(me._taiAn);
+    if (con > 0) {
+      me.taiEl.classList.add('is-on'); me.taiEl.classList.remove('is-xong');
+      me.stampEl.classList.add('is-tai'); me.stampEl.textContent = 'Đang tải dữ liệu… ' + x + '/' + t + ' mục';
+      me.taiBar.style.width = Math.max(6, Math.round(x / t * 100)) + '%';
+      if (me.root) me.root.classList.add('aidb-dang-tai');
+    } else if (me.taiEl.classList.contains('is-on')) {
+      me.taiBar.style.width = '100%'; me.taiEl.classList.add('is-xong');
+      me.stampEl.classList.remove('is-tai'); me.stampEl.textContent = me._stampTxt || 'Dữ liệu trực tiếp từ hệ thống';
+      if (me.root) me.root.classList.remove('aidb-dang-tai');
+      me._taiAn = setTimeout(function () { me.taiEl.classList.remove('is-on', 'is-xong'); me.taiBar.style.width = '0'; }, 900);
+    }
+  };
   Dash.prototype.loadBlock = function (h, seq) {
     var me = this, b = h.b;
+    if (seq === me.seq) { me._tong = (me._tong || 0) + 1; me.taiCapNhat(); }
+    var dem = function () { if (seq === me.seq) { me._xong = (me._xong || 0) + 1; me.taiCapNhat(); } };
     if (h.card) h.card.classList.add('aidb-loading');
     if (h.wrap) Array.prototype.forEach.call(h.wrap.children, function (k) { k.classList.add('aidb-loading'); });
     var t0 = Date.now();
@@ -1025,7 +1061,7 @@
       return me.fetch(P).then(function (r) { return { rows: Array.isArray(r) ? r : [] }; }, function (e) { return { err: e }; });
     })).then(function (res) {
       if (seq !== me.seq) return;
-      h.doneSeq = seq;
+      h.doneSeq = seq; dem();
       var ok = res.filter(function (x) { return !x.err; });
       h.rowsBy = {}; khois.forEach(function (k, i) { if (!res[i].err) h.rowsBy[k] = res[i].rows; });
       if (!ok.length) { h.rows = null; h.err = (res[0] && res[0].err) || new Error('Không có khối dữ liệu'); }
@@ -1114,10 +1150,11 @@
   Dash.prototype.redraw = function () { var me = this; me.blocks.forEach(function (h) { if (h.rows || h.err) me.draw(h); }); };
   Dash.prototype.stamp = function () {
     var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
-    this.stampEl.textContent = 'Dữ liệu trực tiếp · cập nhật ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ' ' + p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear();
+    this._stampTxt = 'Dữ liệu trực tiếp · cập nhật ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ' ' + p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear();
+    if ((this._tong || 0) <= (this._xong || 0)) { this.stampEl.classList.remove('is-tai'); this.stampEl.textContent = this._stampTxt; } // còn mục đang tải → giữ chữ "Đang tải…"
   };
   Dash.prototype.loadAll = function () {
-    var me = this, seq = ++me.seq; me._cache = {};
+    var me = this, seq = ++me.seq; me._cache = {}; me._tong = 0; me._xong = 0;
     var ps = me.blocks.map(function (h) {
       if (h.sec && !h.sec.seen) { h.pendSeq = seq; return null; } // chờ cuộn tới
       h.pendSeq = 0; return me.loadBlock(h, seq);
