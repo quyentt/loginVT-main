@@ -642,16 +642,18 @@
       var top = el('div', 'aidb-kpi-top'), ic = el('div', 'aidb-kpi-ic'); ic.appendChild(icon(it.icon || 'chart'));
       var tn = typeof it.tone === 'function' ? (function () { try { return it.tone(row || {}); } catch (e) { return null; } })() : it.tone;
       if (tn && tn.length === 2) { ic.style.background = tn[0]; ic.style.color = tn[1]; }
-      top.appendChild(ic); top.appendChild(el('div', 'aidb-kpi-l', it.label)); card.appendChild(top);
+      var lb = el('div', 'aidb-kpi-l', it.label); lb.title = it.label;
+      top.appendChild(ic); top.appendChild(lb); card.appendChild(top);
+      var body = el('div', 'aidb-kpi-b'); card.appendChild(body); // số chính: giữa ô
       var v = row ? row[it.col] : null, f = fmt.get(it.fmt), val = el('div', 'aidb-kpi-v');
       val.appendChild(document.createTextNode(row ? f(v) : '–'));
       if (it.unit) val.appendChild(el('small', null, it.unit));
       val.title = row ? fmt.full(it.fmt)(v) : '';
-      card.appendChild(val);
+      body.appendChild(val);
       if (it.meter && row) {
-        var p = toNum(row[it.meter]); var m = el('div', 'aidb-kpi-meter'), mi = el('i'); mi.style.width = Math.max(0, Math.min(100, p || 0)) + '%'; m.appendChild(mi); card.appendChild(m);
+        var p = toNum(row[it.meter]); var m = el('div', 'aidb-kpi-meter'), mi = el('i'); mi.style.width = Math.max(0, Math.min(100, p || 0)) + '%'; m.appendChild(mi); body.appendChild(m);
       }
-      var foot = el('div', 'aidb-kpi-f');
+      var foot = el('div', 'aidb-kpi-f'), dr = el('div', 'aidb-kpi-d');
       if (row && it.prev && row[it.prev] !== undefined && row[it.prev] !== null) {
         var cur = toNum(v), pv = toNum(row[it.prev]);
         // cách so sánh: chỉ số % → chênh lệch điểm %; điểm TB (dec*) → chênh lệch tuyệt đối; còn lại → % tăng/giảm
@@ -664,11 +666,11 @@
           var txt = mode === 'rel' ? fmt.pct(Math.abs(ch), 1) : mode === 'pp' ? fmt.dec(Math.abs(ch), 1) + ' điểm %' : fmt.dec(Math.abs(ch), /dec1/.test(it.fmt) ? 1 : 2);
           var dl = el('span', 'aidb-delta ' + cls, (up ? '▲ ' : down ? '▼ ' : '') + txt);
           dl.title = 'Kỳ trước: ' + fmt.get(it.fmt)(pv);
-          foot.appendChild(dl); foot.appendChild(document.createTextNode(it.prevLabel || 'so với kỳ trước'));
+          dr.appendChild(dl); dr.appendChild(el('span', null, it.prevLabel || 'so với kỳ trước')); foot.appendChild(dr);
         }
       }
-      if (row && it.sub) { var s = typeof it.sub === 'function' ? it.sub(row, fmt) : it.sub; if (s) foot.appendChild(el('span', null, s)); }
-      if (foot.childNodes.length) card.appendChild(foot);
+      if (row && it.sub) { var s = typeof it.sub === 'function' ? it.sub(row, fmt) : it.sub; if (s) { var se = el('div', 'aidb-kpi-s', s); se.title = s; foot.appendChild(se); } }
+      card.appendChild(foot); // luôn có chân ô (kể cả trống) để số các ô cùng hàng thẳng nhau
       if (it.def || b.def) {
         card.style.cursor = 'help';
         card.addEventListener('click', function (e) { e.stopPropagation(); showPop(card, it.label, [it.def || b.def], b.nguon ? 'Nguồn: ' + b.nguon : ''); });

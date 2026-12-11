@@ -146,19 +146,26 @@
 .aidb-kpis { grid-column: span 12; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
 .aidb-kpi {
   background: var(--aidb-surface); border-radius: var(--aidb-radius); border: 1px solid var(--aidb-hair); box-shadow: var(--aidb-shadow);
-  padding: 16px 18px 14px; position: relative; min-height: 118px; display: flex; flex-direction: column; transition: opacity .2s;
+  padding: 14px 16px 12px; position: relative; min-height: 172px; display: flex; flex-direction: column; transition: opacity .2s, box-shadow .15s, border-color .15s;
 }
-.aidb-kpi-top { display: flex; align-items: center; gap: 10px; }
-.aidb-kpi-ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: 0 0 34px; background: var(--aidb-accent-soft); color: var(--aidb-accent); }
-.aidb-kpi-ic svg { width: 18px; height: 18px; }
-.aidb-kpi-l { font-size: 13px; color: var(--aidb-ink-2); font-weight: 600; line-height: 1.3; }
-.aidb-kpi-v { font-size: 28px; font-weight: 700; letter-spacing: -.02em; margin-top: 10px; line-height: 1.1; color: var(--aidb-ink); white-space: nowrap; }
+.aidb-kpi:hover { border-color: #d5deea; box-shadow: 0 4px 14px rgba(16, 38, 74, .07); }
+.aidb-kpi-top { display: flex; align-items: center; gap: 10px; min-height: 34px; }
+.aidb-kpi-ic { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: 0 0 32px; background: var(--aidb-accent-soft); color: var(--aidb-accent); }
+.aidb-kpi-ic svg { width: 17px; height: 17px; }
+.aidb-kpi-l { font-size: 13px; color: var(--aidb-ink-2); font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* số chính nằm giữa phần trống của ô, căn giữa */
+.aidb-kpi-b { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px 0 10px; min-height: 64px; }
+.aidb-kpi-v { font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; color: var(--aidb-ink); white-space: nowrap; text-align: center; font-variant-numeric: tabular-nums; }
 .aidb-kpi-v small { font-size: 15px; font-weight: 600; color: var(--aidb-ink-2); margin-left: 4px; letter-spacing: 0; }
-.aidb-kpi-f { margin-top: auto; padding-top: 8px; font-size: 12.5px; color: var(--aidb-ink-2); display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
-.aidb-kpi.is-hero { background: linear-gradient(160deg, #ffffff 0%, #f2f7ff 100%); border-color: #cfe1fa; }
-.aidb-kpi.is-hero .aidb-kpi-v { font-size: 34px; }
-.aidb-kpi-meter { height: 6px; border-radius: 99px; background: #e3ecf9; margin-top: 10px; overflow: hidden; }
+.aidb-kpi-meter { height: 6px; border-radius: 99px; background: #e3ecf9; margin-top: 12px; overflow: hidden; width: 100%; max-width: 260px; }
 .aidb-kpi-meter > i { display: block; height: 100%; border-radius: 99px; background: var(--aidb-accent); }
+/* chân ô: dải ngăn cách, chiều cao cố định để số các ô cùng hàng thẳng nhau */
+.aidb-kpi-f { border-top: 1px solid var(--aidb-hair); padding-top: 9px; min-height: 58px; display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; font-size: 12px; color: var(--aidb-ink-2); }
+.aidb-kpi-f:empty { border-top-color: transparent; }
+.aidb-kpi-d { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.aidb-kpi-s { line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.aidb-kpi.is-hero { background: linear-gradient(160deg, #ffffff 0%, #f2f7ff 100%); border-color: #cfe1fa; }
+.aidb-kpi.is-hero .aidb-kpi-v { font-size: 36px; }
 .aidb-delta { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; font-size: 12px; padding: 1px 7px; border-radius: 99px; }
 .aidb-delta.up-good, .aidb-delta.down-good { color: var(--aidb-good-ink); background: #e6f6e9; }
 .aidb-delta.up-bad, .aidb-delta.down-bad { color: var(--aidb-crit-ink); background: #fdeaea; }
@@ -325,7 +332,7 @@
   .aidb-pnav > .aidb-pg.ico:first-child, .aidb-pnav > .aidb-pg.ico:last-child { display: none; } /* màn hẹp: bỏ nút đầu/cuối, đã có số trang 1 và N */
   .aidb-pg { min-width: 30px; height: 32px; padding: 0 6px; } .aidb-pg.ico { width: 32px; }
   .aidb-f .aidb-dd, .aidb-f .aidb-dd-btn { flex: 1; max-width: none; width: 100%; }
-  .aidb-kpi-v { font-size: 24px; }
+  .aidb-kpi-v { font-size: 26px; } .aidb-kpi.is-hero .aidb-kpi-v { font-size: 30px; } .aidb-kpi { min-height: 0; } .aidb-kpi-f { min-height: 0; } .aidb-kpi-f:empty { display: none; }
 }
 
 /* ---------- In ---------- */
