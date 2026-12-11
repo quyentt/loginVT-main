@@ -1307,27 +1307,88 @@ MauPhoiIn.prototype = {
         if (!oMau) { edu.system.alert("Mẫu này không có ảnh nền theo kích thước, không sửa được kích thước."); return; }
         var dMm = function (px) { return (parseFloat(px) * 0.2645833333).toFixed(2); };
         if (!$("#modalSuaKichThuocPhoi").length) {
+            // [2026-12-11] Giao diện theo chuẩn UI UX Pro Max: CSS chỉ áp trong hộp này (2 id để thắng CSS chung của indexi.aspx)
+            if (!$("#styleSuaKichThuocPhoi").length) {
+                var K = "#modalSuaKichThuocPhoi#modalSuaKichThuocPhoi ";
+                $("head").append('<style id="styleSuaKichThuocPhoi">' +
+                    K + '.modal-dialog{max-width:480px;margin:8vh auto}' +
+                    K + '.modal-content{border:0;border-radius:14px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,.25)}' +
+                    K + '.skt-head{display:flex;align-items:center;gap:12px;padding:16px 20px;background:var(--primary-color,#1e3a8a);color:#fff}' +
+                    K + '.skt-head .skt-ico{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}' +
+                    K + '.skt-head h4{margin:0;font-size:16px;font-weight:600;line-height:1.3;color:#fff}' +
+                    K + '.skt-head .skt-sub{font-size:12.5px;opacity:.85;margin-top:2px}' +
+                    K + '.skt-head .skt-x{margin-left:auto;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:#fff;font-size:18px;line-height:1;cursor:pointer;opacity:.85}' +
+                    K + '.skt-head .skt-x:hover{background:rgba(255,255,255,.16);opacity:1}' +
+                    K + '.skt-body{padding:20px}' +
+                    K + '.skt-hientai{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;font-size:13px;color:#475569;margin-bottom:16px}' +
+                    K + '.skt-hientai b{color:#0f172a;font-weight:600}' +
+                    K + '.skt-hientai .skt-px{margin-left:auto;font-size:12px;color:#94a3b8}' +
+                    K + '.skt-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}' +
+                    K + '.skt-field label{display:block;font-size:13px;font-weight:600;color:#334155;margin:0 0 6px}' +
+                    K + '.skt-input{position:relative}' +
+                    K + '.skt-input input{width:100%;height:40px;padding:0 44px 0 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;color:#0f172a;background:#fff;box-shadow:none;transition:border-color .15s,box-shadow .15s}' +
+                    K + '.skt-input input:hover{border-color:#94a3b8}' +
+                    K + '.skt-input input:focus{outline:0;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.18)}' +
+                    K + '.skt-input input.skt-sai{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.12)}' +
+                    K + '.skt-input .skt-don{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12.5px;color:#64748b;pointer-events:none}' +
+                    K + '.skt-input input{-moz-appearance:textfield;appearance:textfield}' +
+                    K + '.skt-input input::-webkit-inner-spin-button,' + K + '.skt-input input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}' +
+                    K + '.skt-hint{font-size:12px;color:#94a3b8;margin-top:4px;min-height:16px}' +
+                    K + '.skt-hint.skt-doi{color:#2563eb}' +
+                    K + '.skt-loi{display:none;margin-top:12px;padding:9px 12px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:13px}' +
+                    K + '.skt-dm{margin-top:16px;padding-top:16px;border-top:1px dashed #e2e8f0}' +
+                    K + '.skt-dm-tieude{font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;display:flex;align-items:center;gap:6px}' +
+                    K + '.skt-dm-tieude .skt-dem{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#dbeafe;color:#1d4ed8;font-size:11.5px;font-weight:700}' +
+                    K + '.skt-chips{display:flex;flex-wrap:wrap;gap:6px}' +
+                    K + '.skt-chip{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:13px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;font-size:12.5px;font-weight:600}' +
+                    K + '.skt-dm-mo{font-size:12.5px;color:#94a3b8}' +
+                    K + '.skt-foot{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;background:#f8fafc;border-top:1px solid #e2e8f0}' +
+                    K + '.skt-foot .btn{height:38px;padding:0 16px;border-radius:8px;font-weight:600;display:inline-flex;align-items:center;gap:6px}' +
+                    K + '.skt-foot .btn-default{background:#fff;border:1px solid #cbd5e1;color:#334155}' +
+                    K + '.skt-foot .btn-default:hover{background:#f1f5f9}' +
+                    K + '.skt-foot .btn-primary{background:var(--primary-color,#1e3a8a);border:1px solid var(--primary-color,#1e3a8a);color:#fff}' +
+                    K + '.skt-foot .btn-primary:hover{filter:brightness(1.12)}' +
+                    K + '.skt-foot .btn-primary[disabled]{opacity:.7;pointer-events:none}' +
+                    '@media (max-width:520px){' + K + '.modal-dialog{margin:12px}' + K + '.skt-grid{grid-template-columns:1fr}' + K + '.skt-foot .btn{flex:1;justify-content:center;height:42px}}' +
+                    '</style>');
+            }
             $("body").append(
-                '<div class="modal fade" id="modalSuaKichThuocPhoi" tabindex="-1" role="dialog">' +
-                '<div class="modal-dialog" role="document" style="max-width:460px"><div class="modal-content">' +
-                '<div class="modal-header"><h4 class="modal-title"><i class="fa fa-expand"></i> Sửa kích thước phôi</h4></div>' +
-                '<div class="modal-body">' +
-                '<div class="row"><div class="col-6 col-xs-6"><div class="form-group"><label>Dài (mm)</label><input id="txtSuaKT_Dai" type="number" step="0.01" min="1" class="form-control"/></div></div>' +
-                '<div class="col-6 col-xs-6"><div class="form-group"><label>Rộng (mm)</label><input id="txtSuaKT_Rong" type="number" step="0.01" min="1" class="form-control"/></div></div></div>' +
-                '<div id="lblSuaKT_Cu" style="font-size:12.5px;color:#64748b"></div>' +
-                '<div id="lblSuaKT_DanhMuc" style="font-size:12.5px;margin-top:8px"></div>' +
+                '<div class="modal fade" id="modalSuaKichThuocPhoi" tabindex="-1" role="dialog" aria-labelledby="lblSuaKT_TieuDe">' +
+                '<div class="modal-dialog" role="document"><div class="modal-content">' +
+                '<div class="skt-head"><span class="skt-ico"><i class="fa fa-expand"></i></span>' +
+                '<div><h4 id="lblSuaKT_TieuDe">Sửa kích thước phôi</h4><div class="skt-sub" id="lblSuaKT_Mau"></div></div>' +
+                '<button type="button" class="skt-x" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Đóng">&times;</button></div>' +
+                '<div class="skt-body">' +
+                '<div class="skt-hientai" id="lblSuaKT_Cu"></div>' +
+                '<div class="skt-grid">' +
+                '<div class="skt-field"><label for="txtSuaKT_Dai">Dài</label><div class="skt-input"><input id="txtSuaKT_Dai" type="number" step="0.01" min="1" inputmode="decimal"/><span class="skt-don">mm</span></div><div class="skt-hint" id="lblSuaKT_DaiPx"></div></div>' +
+                '<div class="skt-field"><label for="txtSuaKT_Rong">Rộng</label><div class="skt-input"><input id="txtSuaKT_Rong" type="number" step="0.01" min="1" inputmode="decimal"/><span class="skt-don">mm</span></div><div class="skt-hint" id="lblSuaKT_RongPx"></div></div>' +
                 '</div>' +
-                '<div class="modal-footer">' +
-                '<button type="button" class="btn btn-default" data-dismiss="modal" data-bs-dismiss="modal"><i class="fa fa-times-circle-o"></i> Đóng</button>' +
-                '<a class="btn btn-primary" id="btnLuu_SuaKichThuocPhoi"><i class="fa fa-save"></i> Lưu</a>' +
+                '<div class="skt-loi" id="lblSuaKT_Loi" role="alert"></div>' +
+                '<div class="skt-dm" id="lblSuaKT_DanhMuc"></div>' +
+                '</div>' +
+                '<div class="skt-foot">' +
+                '<button type="button" class="btn btn-default" data-dismiss="modal" data-bs-dismiss="modal"><i class="fa fa-times"></i> Đóng</button>' +
+                '<button type="button" class="btn btn-primary" id="btnLuu_SuaKichThuocPhoi"><i class="fa fa-save"></i> <span>Lưu</span></button>' +
                 '</div></div></div></div>');
-            $("#btnLuu_SuaKichThuocPhoi").click(function () { me.luuSuaKichThuoc(); });
+            $("#btnLuu_SuaKichThuocPhoi").click(function () {
+                me.datTrangThaiLuuKT(true);
+                setTimeout(function () { me.luuSuaKichThuoc(); }, 30); // cho nút kịp hiện "Đang lưu…" trước khi chép ảnh (ajax đồng bộ)
+            });
+            $("#txtSuaKT_Dai, #txtSuaKT_Rong").on("input", function () { me.capNhatGoiYKT(); })
+                .on("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("#btnLuu_SuaKichThuocPhoi").click(); } });
+            $("#modalSuaKichThuocPhoi").on("shown.bs.modal", function () { $("#txtSuaKT_Dai").trigger("focus").select(); });
         }
-        $("#txtSuaKT_Dai").val(dMm(oMau.dai));
-        $("#txtSuaKT_Rong").val(dMm(oMau.rong));
-        $("#lblSuaKT_Cu").text("Mẫu " + aData.MAPHOI + " — hiện tại: " + dMm(oMau.dai) + " x " + dMm(oMau.rong) + " mm");
+        me._ktCu = { dai: oMau.dai, rong: oMau.rong };
+        $("#lblSuaKT_Mau").text("Mẫu " + aData.MAPHOI);
+        $("#txtSuaKT_Dai").val(dMm(oMau.dai)).removeClass("skt-sai");
+        $("#txtSuaKT_Rong").val(dMm(oMau.rong)).removeClass("skt-sai");
+        $("#lblSuaKT_Cu").html('<i class="fa fa-file-image-o"></i> Hiện tại: <b>' + dMm(oMau.dai) + ' × ' + dMm(oMau.rong) + ' mm</b><span class="skt-px">' + oMau.dai + ' × ' + oMau.rong + ' px</span>');
+        $("#lblSuaKT_Loi").hide().text("");
+        me.datTrangThaiLuuKT(false);
+        me.capNhatGoiYKT();
         me._dmSua = [];
-        $("#lblSuaKT_DanhMuc").html('<span style="color:#64748b">Đang kiểm tra danh mục ' + me.strDM_TrinhDo + '…</span>');
+        $("#lblSuaKT_DanhMuc").html('<div class="skt-dm-mo"><i class="fa fa-spinner fa-spin"></i> Đang kiểm tra file phôi theo trình độ…</div>');
         $("#modalSuaKichThuocPhoi").data("mau", strId).modal("show");
         me.layDM_TrinhDo(function (dt) {
             if ($("#modalSuaKichThuocPhoi").data("mau") !== strId) return;
@@ -1336,23 +1397,48 @@ MauPhoiIn.prototype = {
                 return o && o.dai === oMau.dai && o.rong === oMau.rong;
             });
             if (!me._dmSua.length) {
-                $("#lblSuaKT_DanhMuc").html('<span style="color:#64748b">Danh mục ' + me.strDM_TrinhDo + ': không có file cùng kích thước, không đổi.</span>');
+                $("#lblSuaKT_DanhMuc").html('<div class="skt-dm-mo">Không có file phôi theo trình độ cùng kích thước.</div>');
                 return;
             }
-            $("#lblSuaKT_DanhMuc").html('<div style="padding:8px 10px;border:1px solid #bfdbfe;background:#eff6ff;border-radius:6px;color:#1e3a8a">' +
-                'Sửa cả <b>' + me._dmSua.length + '</b> file phôi theo trình độ (danh mục ' + me.strDM_TrinhDo + ', cùng kích thước): ' +
-                me._dmSua.map(function (r) { return '<b>' + edu.util.returnEmpty(r.MA) + '</b>'; }).join(", ") + '.</div>');
+            $("#lblSuaKT_DanhMuc").html('<div class="skt-dm-tieude">Sửa cả file phôi theo trình độ <span class="skt-dem">' + me._dmSua.length + '</span></div>' +
+                '<div class="skt-chips">' + me._dmSua.map(function (r) {
+                    return '<span class="skt-chip" title="' + edu.util.returnEmpty(r.TEN) + '">' + edu.util.returnEmpty(r.MA) + '</span>';
+                }).join("") + '</div>');
         });
+    },
+    // gợi ý px dưới mỗi ô + đánh dấu ô đã đổi
+    capNhatGoiYKT: function () {
+        var me = this, cu = me._ktCu || {};
+        [["#txtSuaKT_Dai", "#lblSuaKT_DaiPx", cu.dai], ["#txtSuaKT_Rong", "#lblSuaKT_RongPx", cu.rong]].forEach(function (a) {
+            var v = parseFloat($(a[0]).val());
+            $(a[0]).removeClass("skt-sai");
+            if (!(v > 0)) { $(a[1]).removeClass("skt-doi").text(""); return; }
+            var bDoi = v.toFixed(2) !== (parseFloat(a[2]) * 0.2645833333).toFixed(2);
+            $(a[1]).toggleClass("skt-doi", bDoi).text(bDoi ? "≈ " + (+(v / 0.2645833333).toFixed(2)) + " px (đã đổi)" : "≈ " + a[2] + " px");
+        });
+        $("#lblSuaKT_Loi").hide();
+    },
+    datTrangThaiLuuKT: function (bDangLuu) {
+        var $b = $("#btnLuu_SuaKichThuocPhoi");
+        $b.prop("disabled", !!bDangLuu);
+        $b.find("i").attr("class", bDangLuu ? "fa fa-spinner fa-spin" : "fa fa-save");
+        $b.find("span").text(bDangLuu ? "Đang lưu…" : "Lưu");
+    },
+    baoLoiKT: function (strLoi, strO) {
+        this.datTrangThaiLuuKT(false);
+        if (strO) $(strO).addClass("skt-sai").trigger("focus");
+        $("#lblSuaKT_Loi").text(strLoi).show();
     },
     luuSuaKichThuoc: function () {
         var me = this;
         var strId = $("#modalSuaKichThuocPhoi").data("mau");
         var aData = (me.dtMauPhoiIn || []).find(function (e) { return e.ID === strId; });
-        if (!aData) return;
+        if (!aData) { me.datTrangThaiLuuKT(false); return; }
         var dDai = parseFloat($("#txtSuaKT_Dai").val()), dRong = parseFloat($("#txtSuaKT_Rong").val());
-        if (!(dDai > 0) || !(dRong > 0)) { edu.system.alert("Dài và Rộng phải là số lớn hơn 0"); return; }
+        if (!(dDai > 0)) { me.baoLoiKT("Dài phải là số lớn hơn 0.", "#txtSuaKT_Dai"); return; }
+        if (!(dRong > 0)) { me.baoLoiKT("Rộng phải là số lớn hơn 0.", "#txtSuaKT_Rong"); return; }
         var oMau = me.tachTenAnhPhoi(aData.DUONGDANFILE);
-        if (!oMau) return;
+        if (!oMau) { me.datTrangThaiLuuKT(false); return; }
         var px = function (mm) { return String(+(mm / 0.2645833333).toFixed(2)); };
         var dMm = function (v) { return (parseFloat(v) * 0.2645833333).toFixed(2); };
         var d = new Date(), p = function (n, l) { n = String(n); while (n.length < (l || 2)) n = "0" + n; return n; };
@@ -1362,12 +1448,12 @@ MauPhoiIn.prototype = {
         var strPxRong = (dRong.toFixed(2) === dMm(oMau.rong)) ? oMau.rong : px(dRong);
         // 1. chép hết ảnh trước (mẫu + danh mục); lỗi ảnh nào thì dừng, chưa lưu gì vào DB
         var strMoi = me.chepAnhTheoKichThuoc(oMau, strPxDai, strPxRong, strTg);
-        if (!strMoi) { edu.system.alert("Không chép được ảnh nền mẫu sang tên mới trên Upload (copyfile.ashx). Chưa lưu gì.", "w"); return; }
+        if (!strMoi) { me.baoLoiKT("Không chép được ảnh nền mẫu sang tên mới trên Upload (copyfile.ashx). Chưa lưu gì."); return; }
         var arrDM = [];
         for (var i = 0; i < (me._dmSua || []).length; i++) {
             var r = me._dmSua[i], o = me.tachTenAnhPhoi(r.THONGTIN3);
             var strDMMoi = o ? me.chepAnhTheoKichThuoc(o, strPxDai, strPxRong, strTg + "d" + i) : "";
-            if (!strDMMoi) { edu.system.alert("Không chép được file phôi của trình độ " + r.MA + " (" + r.THONGTIN3 + "). Chưa lưu gì.", "w"); return; }
+            if (!strDMMoi) { me.baoLoiKT("Không chép được file phôi của trình độ " + r.MA + ". Chưa lưu gì."); return; }
             arrDM.push({ r: r, moi: strDMMoi + "?v=" + (o.v + 1) });
         }
         // 2. lưu mẫu, rồi lưu từng dòng danh mục (THONGTIN3 mới), các cột khác giữ nguyên
@@ -1389,8 +1475,9 @@ MauPhoiIn.prototype = {
         };
         edu.system.makeRequest({
             success: function (data) {
-                if (!data.Success) { edu.system.alert("Sửa kích thước (er): " + data.Message, "w"); return; }
+                if (!data.Success) { me.baoLoiKT("Lưu mẫu không thành công: " + data.Message); return; }
                 me.luuDM_TrinhDo(arrDM, 0, [], function (arrLoi) {
+                    me.datTrangThaiLuuKT(false);
                     $("#modalSuaKichThuocPhoi").modal("hide");
                     var strTB = "Đã sửa kích thước phôi " + aData.MAPHOI + ": " + dDai.toFixed(2) + " x " + dRong.toFixed(2) + " mm";
                     if (arrDM.length) strTB += "<br/>Danh mục " + me.strDM_TrinhDo + ": đã đổi " + (arrDM.length - arrLoi.length) + "/" + arrDM.length + " file" +
@@ -1401,7 +1488,7 @@ MauPhoiIn.prototype = {
                     me.getList_MauPhoiIn();
                 });
             },
-            error: function (er) { edu.system.alert("Sửa kích thước (er): " + JSON.stringify(er), "w"); },
+            error: function (er) { me.baoLoiKT("Lưu mẫu không thành công: " + JSON.stringify(er).substring(0, 150)); },
             type: "POST",
             action: obj_save.action,
             contentType: true,
