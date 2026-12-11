@@ -1,104 +1,139 @@
-﻿<div class="one-door sp-ct">
-    <div class="overlay"></div>
-    <div class="content-tab no-tab">
-        <div class="d-flex justify-content-between">
-            <div class="nav-content-left">
-                <p class="link">
-                    <a href="#">Coi thi</a><i class="fal fa-angle-right"></i><a href="#">Cảnh báo / thống kê sai phạm</a>
-                </p>
-            </div>
+﻿<div class="sp-ct">
+    <div class="sp-hero">
+        <div class="sp-hero-txt">
+            <div class="sp-hero-nhan"><i class="fas fa-shield-alt"></i> Coi thi</div>
+            <h1>Cảnh báo / thống kê sai phạm</h1>
+            <p>Biên bản giám sát được lập tại những phòng thi anh/chị làm cán bộ coi thi.</p>
+        </div>
+        <div class="sp-loc">
+            <label class="sp-o"><span>Từ ngày</span><input type="date" id="txtSP_TuNgay" /></label>
+            <label class="sp-o"><span>Đến ngày</span><input type="date" id="txtSP_DenNgay" /></label>
+            <button type="button" class="sp-nut" id="btnSP_Xem"><i class="fas fa-search"></i> Xem</button>
         </div>
     </div>
 
-    <div class="box-shadow register-wish pt-0">
-        <div class="container-fluid pd0">
-            <div class="title-is-paging box-header with-border bg-blue">
-                <h3 class="box-title"><i class="fa fa-exclamation-triangle"></i> Cảnh báo / thống kê sai phạm phòng thi</h3>
+    <div id="zoneSP_CanhBao"></div>
+
+    <div class="sp-kpi">
+        <div class="sp-the"><i class="fas fa-door-open xanh"></i><div><b id="lblSP_SoPhong">–</b><span>Phòng đã coi thi</span></div></div>
+        <div class="sp-the"><i class="fas fa-eye tim"></i><div><b id="lblSP_SoGS">–</b><span>Phòng được giám sát</span></div></div>
+        <div class="sp-the"><i class="fas fa-exclamation-triangle do"></i><div><b id="lblSP_SoBT">–</b><span>Phòng có bất thường</span></div></div>
+        <div class="sp-the"><i class="fas fa-user-times do"></i><div><b id="lblSP_SoToi">–</b><span>Lần tôi bị ghi vi phạm</span></div></div>
+        <div class="sp-the"><i class="fas fa-users cam"></i><div><b id="lblSP_SoSV">–</b><span>Lượt SV vi phạm</span></div></div>
+    </div>
+
+    <div class="sp-luoi">
+        <section class="sp-khoi sp-ds">
+            <div class="sp-khoi-dau">
+                <h2><i class="fas fa-list-alt"></i> Biên bản giám sát <span class="sp-dem" id="lblSP_SoBB">0</span></h2>
+                <div class="sp-tab" role="group" aria-label="Lọc biên bản">
+                    <button type="button" data-bt="1" class="on">Có bất thường / vi phạm</button>
+                    <button type="button" data-bt="0">Tất cả</button>
+                </div>
             </div>
-            <div class="sp-body">
-                <p class="sp-mota">Các biên bản giám sát được lập tại những phòng thi anh/chị làm cán bộ coi thi. Phòng có bất thường, cán bộ coi thi hoặc sinh viên vi phạm được đánh dấu đỏ.</p>
-                <div class="sp-loc">
-                    <label class="sp-o"><span>Từ ngày</span><input type="date" id="txtSP_TuNgay" /></label>
-                    <label class="sp-o"><span>Đến ngày</span><input type="date" id="txtSP_DenNgay" /></label>
-                    <label class="sp-chk"><input type="checkbox" id="chkSP_ChiBatThuong" checked /> Chỉ phòng có bất thường / vi phạm</label>
-                    <button type="button" class="sp-nut" id="btnSP_Xem"><i class="fa fa-search"></i> Xem</button>
-                </div>
-
-                <div id="zoneSP_CanhBao"></div>
-
-                <div class="sp-kpi" id="zoneSP_KPI">
-                    <div class="sp-the"><b id="lblSP_SoPhong">–</b><span>Phòng đã coi thi</span></div>
-                    <div class="sp-the"><b id="lblSP_SoGS">–</b><span>Phòng được giám sát</span></div>
-                    <div class="sp-the do"><b id="lblSP_SoBT">–</b><span>Phòng có bất thường</span></div>
-                    <div class="sp-the do"><b id="lblSP_SoToi">–</b><span>Lần tôi bị ghi vi phạm</span></div>
-                    <div class="sp-the cam"><b id="lblSP_SoSV">–</b><span>Lượt SV vi phạm</span></div>
-                </div>
-
-                <div class="sp-hai">
-                    <div class="sp-khoi">
-                        <h4><i class="fa fa-user-times"></i> Vi phạm của tôi theo loại</h4>
-                        <div id="zoneSP_Loai"></div>
-                    </div>
-                    <div class="sp-khoi">
-                        <h4><i class="fa fa-clipboard"></i> Tình trạng phòng đã ghi nhận</h4>
-                        <div id="zoneSP_TinhTrang"></div>
-                    </div>
-                </div>
-
-                <h4 class="sp-tieude"><i class="fa fa-list"></i> Biên bản giám sát <span id="lblSP_SoBB"></span></h4>
-                <div id="zoneSP_DS"></div>
-            </div>
-        </div>
+            <div id="zoneSP_DS"></div>
+        </section>
+        <aside class="sp-cot">
+            <section class="sp-khoi">
+                <h2><i class="fas fa-user-times"></i> Vi phạm của tôi theo loại</h2>
+                <div id="zoneSP_Loai"></div>
+            </section>
+            <section class="sp-khoi">
+                <h2><i class="fas fa-clipboard-list"></i> Tình trạng phòng đã ghi nhận</h2>
+                <div id="zoneSP_TinhTrang"></div>
+            </section>
+        </aside>
     </div>
 </div>
 <style>
-    .sp-ct .sp-body { padding: 16px 20px 22px; }
-    .sp-ct .sp-mota { color: #4b5563; font-size: 13.5px; margin: 0 0 12px; }
-    .sp-ct .sp-loc { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; margin-bottom: 14px; }
-    .sp-ct .sp-o { display: flex; flex-direction: column; gap: 4px; margin: 0; font-weight: 600; font-size: 12.5px; color: #374151; }
-    .sp-ct .sp-o input { height: 38px; border: 1px solid #d6dce6; border-radius: 8px; padding: 0 10px; font-size: 14px; min-width: 160px; }
-    .sp-ct .sp-chk { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 9px; font-weight: 500; font-size: 13.5px; cursor: pointer; }
-    .sp-ct .sp-chk input { width: 17px; height: 17px; margin: 0; accent-color: #2457d6; }
-    .sp-ct .sp-nut { height: 38px; padding: 0 18px; border: 0; border-radius: 8px; background: #2457d6; color: #fff; font-weight: 600; cursor: pointer; }
-    .sp-ct .sp-nut:hover { background: #1d47b5; }
-    .sp-ct .sp-canhbao { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; background: #fdecec; border: 1px solid #f5b5b5; color: #9b1c1c; margin-bottom: 14px; font-size: 14px; line-height: 1.5; }
-    .sp-ct .sp-canhbao.ok { background: #e8f6ee; border-color: #a7dcbc; color: #146c36; }
-    .sp-ct .sp-canhbao i { font-size: 20px; margin-top: 1px; }
-    .sp-ct .sp-kpi { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .sp-ct .sp-the { border: 1px solid #e4e8ef; border-radius: 12px; padding: 12px 14px; background: #fff; display: flex; flex-direction: column; gap: 2px; }
-    .sp-ct .sp-the b { font-size: 24px; color: #1e3a8a; line-height: 1.2; }
-    .sp-ct .sp-the span { font-size: 12.5px; color: #6b7280; }
-    .sp-ct .sp-the.do b { color: #c62828; }
-    .sp-ct .sp-the.cam b { color: #c2410c; }
-    .sp-ct .sp-hai { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-    .sp-ct .sp-khoi { border: 1px solid #e4e8ef; border-radius: 12px; padding: 12px 14px; background: #fff; }
-    .sp-ct .sp-khoi h4, .sp-ct .sp-tieude { font-size: 14.5px; font-weight: 700; color: #1f2937; margin: 0 0 10px; }
-    .sp-ct .sp-dong { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed #e5e7eb; font-size: 13.5px; }
-    .sp-ct .sp-dong:last-child { border-bottom: 0; }
-    .sp-ct .sp-dong b { color: #111827; }
-    .sp-ct .sp-dong.bad span { color: #c62828; }
-    .sp-ct .sp-trong { color: #6b7280; font-style: italic; font-size: 13.5px; padding: 6px 0; }
-    .sp-ct .sp-bb { border: 1px solid #e4e8ef; border-left: 4px solid #15803d; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; background: #fff; }
-    .sp-ct .sp-bb.bad { border-left-color: #c62828; background: #fffafa; }
-    .sp-ct .sp-bb-dau { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin-bottom: 6px; }
-    .sp-ct .sp-bb-ten { font-weight: 700; color: #111827; font-size: 14.5px; }
-    .sp-ct .sp-bb-meta { color: #6b7280; font-size: 12.5px; }
-    .sp-ct .sp-nhan { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: #e8f6ee; color: #15803d; }
-    .sp-ct .sp-nhan.do { background: #fdecec; color: #c62828; }
-    .sp-ct .sp-bb dl { display: grid; grid-template-columns: 150px 1fr; gap: 4px 10px; margin: 6px 0 0; font-size: 13.5px; }
-    .sp-ct .sp-bb dt { color: #6b7280; font-weight: 500; }
-    .sp-ct .sp-bb dd { margin: 0; color: #1f2937; }
-    .sp-ct .sp-bb dd.do { color: #c62828; font-weight: 600; }
+    .sp-ct { --sp-xanh:#2457d6; --sp-do:#c62828; --sp-cam:#c2410c; --sp-luc:#15803d; --sp-vien:#e3e8f0; --sp-chu:#1f2937; --sp-mo:#64748b;
+             padding: 4px 4px 28px; color: var(--sp-chu); font-size: 14px; }
+    .sp-ct * { box-sizing: border-box; }
+    .sp-ct .sp-hero { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:16px 24px; padding:22px 24px;
+             border-radius:16px; background:linear-gradient(120deg,#1e3a8a 0%,#2457d6 60%,#3b82f6 100%); color:#fff; margin-bottom:16px;
+             box-shadow:0 8px 24px rgba(36,87,214,.18); }
+    .sp-ct .sp-hero-nhan { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; letter-spacing:.04em; text-transform:uppercase;
+             background:rgba(255,255,255,.16); padding:3px 10px; border-radius:999px; margin-bottom:8px; }
+    .sp-ct .sp-hero h1 { font-size:24px; font-weight:700; margin:0 0 4px; color:#fff; line-height:1.25; }
+    .sp-ct .sp-hero p { margin:0; color:rgba(255,255,255,.85); font-size:14px; }
+    .sp-ct .sp-loc { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; }
+    .sp-ct .sp-o { display:flex; flex-direction:column; gap:4px; margin:0; font-size:12px; font-weight:600; color:rgba(255,255,255,.9); }
+    .sp-ct .sp-o input { height:40px; border:0; border-radius:10px; padding:0 12px; font-size:14px; color:var(--sp-chu); min-width:150px; background:#fff; }
+    .sp-ct .sp-nut { height:40px; padding:0 20px; border:0; border-radius:10px; background:#fff; color:var(--sp-xanh); font-weight:700; cursor:pointer;
+             display:inline-flex; align-items:center; gap:8px; transition:transform .15s, box-shadow .15s; }
+    .sp-ct .sp-nut:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(0,0,0,.15); }
+    .sp-ct .sp-nut:focus-visible, .sp-ct .sp-tab button:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+
+    .sp-ct .sp-canhbao { display:flex; gap:12px; align-items:center; padding:14px 18px; border-radius:12px; margin-bottom:16px; font-size:14.5px; line-height:1.5;
+             background:#fdecec; border:1px solid #f5b5b5; color:#9b1c1c; }
+    .sp-ct .sp-canhbao.ok { background:#e8f6ee; border-color:#a7dcbc; color:#146c36; }
+    .sp-ct .sp-canhbao > i { font-size:22px; flex:none; }
+
+    .sp-ct .sp-kpi { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:16px; }
+    .sp-ct .sp-the { display:flex; align-items:center; gap:14px; background:#fff; border:1px solid var(--sp-vien); border-radius:14px; padding:16px; }
+    .sp-ct .sp-the > i { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:18px; flex:none; }
+    .sp-ct .sp-the > i.xanh { background:#e8efff; color:var(--sp-xanh); }
+    .sp-ct .sp-the > i.tim { background:#f1eafe; color:#6d28d9; }
+    .sp-ct .sp-the > i.do { background:#fdecec; color:var(--sp-do); }
+    .sp-ct .sp-the > i.cam { background:#fff1e6; color:var(--sp-cam); }
+    .sp-ct .sp-the b { display:block; font-size:26px; line-height:1.1; color:var(--sp-chu); }
+    .sp-ct .sp-the span { font-size:12.5px; color:var(--sp-mo); }
+
+    .sp-ct .sp-luoi { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:16px; align-items:start; }
+    .sp-ct .sp-cot { display:flex; flex-direction:column; gap:16px; }
+    .sp-ct .sp-khoi { background:#fff; border:1px solid var(--sp-vien); border-radius:14px; padding:16px 18px; }
+    .sp-ct .sp-khoi h2 { font-size:15px; font-weight:700; margin:0 0 12px; display:flex; align-items:center; gap:8px; color:var(--sp-chu); }
+    .sp-ct .sp-khoi h2 i { color:var(--sp-xanh); }
+    .sp-ct .sp-khoi-dau { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+    .sp-ct .sp-khoi-dau h2 { margin:0; }
+    .sp-ct .sp-dem { background:#eef2f7; color:var(--sp-mo); border-radius:999px; padding:1px 9px; font-size:12.5px; font-weight:600; }
+    .sp-ct .sp-tab { display:inline-flex; background:#f1f5f9; border-radius:10px; padding:3px; }
+    .sp-ct .sp-tab button { border:0; background:transparent; padding:7px 14px; border-radius:8px; font-size:13px; font-weight:600; color:var(--sp-mo); cursor:pointer; }
+    .sp-ct .sp-tab button.on { background:#fff; color:var(--sp-xanh); box-shadow:0 1px 3px rgba(15,23,42,.12); }
+
+    .sp-ct .sp-dong { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0; border-bottom:1px dashed #e5e7eb; font-size:13.5px; }
+    .sp-ct .sp-dong:last-child { border-bottom:0; }
+    .sp-ct .sp-dong b { min-width:28px; text-align:center; background:#eef2f7; border-radius:999px; padding:0 8px; font-size:12.5px; line-height:22px; }
+    .sp-ct .sp-dong.bad span { color:var(--sp-do); }
+    .sp-ct .sp-dong.bad b { background:#fdecec; color:var(--sp-do); }
+    .sp-ct .sp-trong { display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--sp-mo); font-size:13.5px; padding:22px 8px; text-align:center; }
+    .sp-ct .sp-trong i { font-size:28px; color:#cbd5e1; }
+    .sp-ct .sp-trong.nho { padding:6px 0; flex-direction:row; justify-content:flex-start; text-align:left; }
+    .sp-ct .sp-trong.nho i { font-size:16px; }
+
+    .sp-ct .sp-bb { border:1px solid var(--sp-vien); border-left:4px solid var(--sp-luc); border-radius:12px; padding:14px 16px; margin-bottom:10px; background:#fff; }
+    .sp-ct .sp-bb:last-child { margin-bottom:0; }
+    .sp-ct .sp-bb.bad { border-left-color:var(--sp-do); background:#fffafa; }
+    .sp-ct .sp-bb-dau { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:6px 12px; margin-bottom:10px; }
+    .sp-ct .sp-bb-ten { font-weight:700; font-size:14.5px; color:#111827; }
+    .sp-ct .sp-bb-meta { display:flex; flex-wrap:wrap; gap:4px 14px; color:var(--sp-mo); font-size:12.5px; margin-top:4px; }
+    .sp-ct .sp-bb-meta i { margin-right:4px; }
+    .sp-ct .sp-nhan { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:999px; font-size:12.5px; font-weight:600; background:#e8f6ee; color:var(--sp-luc); white-space:nowrap; }
+    .sp-ct .sp-nhan.do { background:#fdecec; color:var(--sp-do); }
+    .sp-ct .sp-bb dl { display:grid; grid-template-columns:140px 1fr; gap:5px 12px; margin:0; font-size:13.5px; }
+    .sp-ct .sp-bb dt { color:var(--sp-mo); font-weight:500; }
+    .sp-ct .sp-bb dd { margin:0; }
+    .sp-ct .sp-bb dd.do { color:var(--sp-do); font-weight:600; }
+
+    @media (max-width: 1200px) { .sp-ct .sp-kpi { grid-template-columns:repeat(3,1fr); } .sp-ct .sp-luoi { grid-template-columns:1fr; } .sp-ct .sp-cot { display:grid; grid-template-columns:1fr 1fr; } }
     @media (max-width: 768px) {
-        .sp-ct .sp-body { padding: 12px; }
-        .sp-ct .sp-hai { grid-template-columns: 1fr; }
-        .sp-ct .sp-o { flex: 1 1 45%; }
-        .sp-ct .sp-o input { min-width: 0; width: 100%; }
-        .sp-ct .sp-bb dl { grid-template-columns: 1fr; gap: 0; }
-        .sp-ct .sp-bb dt { margin-top: 6px; }
+        .sp-ct { padding:0 0 20px; }
+        .sp-ct .sp-hero { padding:18px 16px; border-radius:12px; }
+        .sp-ct .sp-hero h1 { font-size:20px; }
+        .sp-ct .sp-loc { width:100%; }
+        .sp-ct .sp-o { flex:1 1 40%; }
+        .sp-ct .sp-o input { min-width:0; width:100%; }
+        .sp-ct .sp-nut { width:100%; justify-content:center; }
+        .sp-ct .sp-kpi { grid-template-columns:1fr 1fr; gap:10px; }
+        .sp-ct .sp-the { padding:12px; gap:10px; }
+        .sp-ct .sp-the > i { width:36px; height:36px; font-size:15px; }
+        .sp-ct .sp-the b { font-size:22px; }
+        .sp-ct .sp-cot { grid-template-columns:1fr; }
+        .sp-ct .sp-bb dl { grid-template-columns:1fr; gap:0; }
+        .sp-ct .sp-bb dt { margin-top:6px; }
     }
 </style>
-<script src="modules/thi/script/canhbaosaipham.js?v=1.0.0.0"></script>
+<script src="modules/thi/script/canhbaosaipham.js?v=1.0.0.1"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['CanhBaoSaiPham'] = new CanhBaoSaiPham();
