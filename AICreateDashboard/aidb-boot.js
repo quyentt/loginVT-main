@@ -14,7 +14,7 @@
   'use strict';
   if (window.__aidbBoot) return; window.__aidbBoot = true;
   try { if (/[?&]aidb=0/.test(location.search) || localStorage.getItem('aidb_off') === '1') return; } catch (e) { }
-  var V = '20261212a'; // tăng mỗi lần đẩy bản mới (aidb.js, aidb.css, dashboards/*.js)
+  var V = '20261212b'; // tăng mỗi lần đẩy bản mới (aidb.js, aidb.css, dashboards/*.js)
   var BASE = 'AICreateDashboard/';
   var isIndexI = /indexi\.aspx/i.test(location.pathname);
 

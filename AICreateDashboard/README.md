@@ -69,3 +69,6 @@ Khối kpis: `subtitle` / `subtitleFn(rows, fmt)` / `insight(rows, fmt, filters)
 
 ## Quay lại dashboard (2026-12-12)
 Menu trái có mục "Tổng quan" ngay dưới "Trang chủ" (index.aspx: `#sidebar-menu`, theo dõi bằng MutationObserver vì menu dựng lại mỗi lần đổi vai trò; indexi.aspx: `#menu_vertical`, link về index.aspx). Bấm khi đang mở chức năng: ẩn nội dung chức năng (`data-aidb-an`), bỏ hash, hiện dashboard; mở chức năng khác thì `initMain` trả lại. Nút "Danh sách vai trò" khi đã mở chức năng → giống bấm logo (về trang chủ).
+
+## Ô chọn bộ lọc (2026-12-12)
+`enhanceSelect(sel)` (AIDB.enhanceSelect) thay giao diện select mặc định: giữ `<select>` gốc ẩn làm nguồn giá trị/`change` (nên `emptyText`, bộ lọc cũ không đổi), vẽ nút + danh sách riêng gắn vào `body`. Nhãn trạng thái lấy từ `(...)` cuối tên (đang học = xanh lá, đăng ký = xanh dương, hè = vàng; dài > 16 ký tự thành dòng phụ); mã học kỳ `2026_2027_1` có dòng phụ "Học kỳ 1 · năm học 2026–2027" và gom nhóm theo năm học khi ≥ 3 mục; > 8 mục có ô tìm nhanh (không dấu); bàn phím ↑ ↓ Enter Esc.
