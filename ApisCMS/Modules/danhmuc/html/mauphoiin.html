@@ -17,7 +17,7 @@
 
     /* Nút "In" bị rule chung indexi.aspx (~998: ".box-header .pull-right>a.btn.btn-default" — vốn cho header nền xanh)
        ép nền trong suốt + chữ trắng, mà header khung Phôi nền trắng -> nút vô hình. Đè bằng 2 id, chỉ trong trang này. */
-    #dadangky #btnInPhoi {
+    #dadangky #btnInPhoi, #dadangky #btnSuaKichThuocPhoi {
         background: #ffffff !important;
         border: 1px solid #2563eb !important;
         color: #2563eb !important;
@@ -27,8 +27,8 @@
         border-radius: 6px !important;
         margin-right: 6px;
     }
-    #dadangky #btnInPhoi:hover { background: #eff6ff !important; color: #1d4ed8 !important; }
-    #dadangky #btnInPhoi i { color: #2563eb !important; }
+    #dadangky #btnInPhoi:hover, #dadangky #btnSuaKichThuocPhoi:hover { background: #eff6ff !important; color: #1d4ed8 !important; }
+    #dadangky #btnInPhoi i, #dadangky #btnSuaKichThuocPhoi i { color: #2563eb !important; }
 
 
     /* ===== Khung cấu hình bên trái — gọn (CSS chung indexi ép control 38px, form-item cách 8px) ===== */
@@ -349,6 +349,7 @@
                 <div class="box-header with-border">
                     <h3 class="box-title"><i class="fa fa-address-card"></i> Phôi</h3>
                     <div class="box-tools pull-right">
+                        <a id="btnSuaKichThuocPhoi" class="btn btn-default" title="Sửa Dài / Rộng khổ phôi (mm)"><i class="fa fa-expand"></i> Sửa kích thước</a>
                         <a id="btnInPhoi" class="btn btn-default"><i class="fa fa-print"></i> In</a>
                         <a id="btnSavePhoi" class="btn btn-primary btnSave"><i class="fa fa-save"></i> Lưu</a>
                     </div>
@@ -421,7 +422,7 @@
 </div>
 <!-- page script -->
 <script src="modules/danhmuc/script/phoiinflow.js?v=1.1.0.0"></script>
-<script src="modules/danhmuc/script/mauphoiin.js?v=1.0.1.0"></script>
+<script src="modules/danhmuc/script/mauphoiin.js?v=1.0.1.1"></script>
 <script src="modules/danhmuc/script/qrcode.min.js"></script>
 <script type="text/javascript">
     var main_doc = {};

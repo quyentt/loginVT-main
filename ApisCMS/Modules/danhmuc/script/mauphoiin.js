@@ -42,6 +42,9 @@ MauPhoiIn.prototype = {
         $("#btnSave_MauPhoiIn").click(function () {
             me.save_MauPhoiIn();
         });
+        $("#btnSuaKichThuocPhoi").click(function () {
+            me.moSuaKichThuoc();
+        });
         me.getList_MauPhoiIn();
         $("#btnThemNoiDung").click(function () {
             if ($("#dropSearch_Phoi").val() == "") {
@@ -1254,6 +1257,96 @@ MauPhoiIn.prototype = {
             mywindow.close();//chrome bị lỗi phải comment lại
         }, 2000);
         return true;
+    },
+
+    /*------------------------------------------
+    --[2026-12-11] Sửa kích thước phôi: chỉ đổi Dài / Rộng (mm).
+    --Kích thước nằm trong tên ảnh nền "<userId>_<dàiPx>_<rộngPx>_<...>" (genChonTrang tách theo "_", mm = px * 0.2645833333)
+    ---> chép ảnh sang tên mới trên Upload (copyfile.ashx, file cũ giữ nguyên) rồi lưu DUONGDANFILE mới (Sua_MauPhoiIn,
+    --   các trường khác lấy nguyên từ dữ liệu đã lưu của mẫu, không lấy từ ô đang sửa dở).
+    -------------------------------------------*/
+    moSuaKichThuoc: function () {
+        var me = this;
+        var strId = me.strMauPhoiIn_Id || $("#dropSearch_Phoi").val();
+        var aData = (me.dtMauPhoiIn || []).find(function (e) { return e.ID === strId; });
+        if (!strId || !aData) { edu.system.alert("Bạn cần chọn mẫu phôi"); return; }
+        var strFile = aData.DUONGDANFILE || "";
+        var strTen = strFile.split("/").pop();
+        var m = /^([0-9A-Fa-f]{32})_([\d.]+)_([\d.]+)_(.+)$/.exec(strTen);
+        if (!m) { edu.system.alert("Mẫu này không có ảnh nền theo kích thước, không sửa được kích thước."); return; }
+        var dMm = function (px) { return (parseFloat(px) * 0.2645833333).toFixed(2); };
+        if (!$("#modalSuaKichThuocPhoi").length) {
+            $("body").append(
+                '<div class="modal fade" id="modalSuaKichThuocPhoi" tabindex="-1" role="dialog">' +
+                '<div class="modal-dialog modal-sm" role="document"><div class="modal-content">' +
+                '<div class="modal-header"><h4 class="modal-title"><i class="fa fa-expand"></i> Sửa kích thước phôi</h4></div>' +
+                '<div class="modal-body">' +
+                '<div class="form-group"><label>Dài (mm)</label><input id="txtSuaKT_Dai" type="number" step="0.01" min="1" class="form-control"/></div>' +
+                '<div class="form-group"><label>Rộng (mm)</label><input id="txtSuaKT_Rong" type="number" step="0.01" min="1" class="form-control"/></div>' +
+                '<div id="lblSuaKT_Cu" style="font-size:12.5px;color:#64748b"></div>' +
+                '</div>' +
+                '<div class="modal-footer">' +
+                '<button type="button" class="btn btn-default" data-dismiss="modal" data-bs-dismiss="modal"><i class="fa fa-times-circle-o"></i> Đóng</button>' +
+                '<a class="btn btn-primary" id="btnLuu_SuaKichThuocPhoi"><i class="fa fa-save"></i> Lưu</a>' +
+                '</div></div></div></div>');
+            $("#btnLuu_SuaKichThuocPhoi").click(function () { me.luuSuaKichThuoc(); });
+        }
+        $("#txtSuaKT_Dai").val(dMm(m[2]));
+        $("#txtSuaKT_Rong").val(dMm(m[3]));
+        $("#lblSuaKT_Cu").text("Mẫu " + aData.MAPHOI + " — hiện tại: " + dMm(m[2]) + " x " + dMm(m[3]) + " mm");
+        $("#modalSuaKichThuocPhoi").data("mau", strId).modal("show");
+    },
+    luuSuaKichThuoc: function () {
+        var me = this;
+        var strId = $("#modalSuaKichThuocPhoi").data("mau");
+        var aData = (me.dtMauPhoiIn || []).find(function (e) { return e.ID === strId; });
+        if (!aData) return;
+        var dDai = parseFloat($("#txtSuaKT_Dai").val()), dRong = parseFloat($("#txtSuaKT_Rong").val());
+        if (!(dDai > 0) || !(dRong > 0)) { edu.system.alert("Dài và Rộng phải là số lớn hơn 0"); return; }
+        var strFile = aData.DUONGDANFILE;
+        var strTen = strFile.split("/").pop();
+        var m = /^([0-9A-Fa-f]{32})_([\d.]+)_([\d.]+)_(.+)$/.exec(strTen);
+        if (!m) return;
+        var px = function (mm) { return String(+(mm / 0.2645833333).toFixed(2)); };
+        var d = new Date(), p = function (n, l) { n = String(n); while (n.length < (l || 2)) n = "0" + n; return n; };
+        var strTg = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + p(d.getMilliseconds(), 3);
+        // copyfile.ashx đặt tên mới = strId + "_" + tênCũ.Substring(40); tên mới vẫn bắt đầu "<userId>_<dài>_<rộng>_" nên genChonTrang đọc đúng
+        var strMoi = me.copyFile(strFile, m[1] + "_" + px(dDai) + "_" + px(dRong) + "_" + strTg);
+        if (!strMoi || strMoi === strFile) { edu.system.alert("Không chép được ảnh nền sang tên mới trên Upload"); return; }
+        var obj_save = {
+            'action': 'CMS_BaoCao_ThongTin_MH/EjQgHgwgNBEpLigILwPP',
+            'func': 'CMS_BaoCao_ThongTin_MH/Sua_MauPhoiIn',
+            'iM': edu.system.iM,
+            'strId': strId,
+            'strMaPhoi': aData.MAPHOI,
+            'strTenPhoi': aData.TENPHOI,
+            'strKhogiay': aData.KHOGIAY,
+            'strDoDai': aData.DODAI,
+            'strDoRong': aData.DORONG,
+            'strFont': aData.FONT,
+            'strSoTrang': aData.SOTRANG,
+            'strDuongDanFile': strMoi,
+            'strMargin_Top': aData.MARGIN_TOP,
+            'strMargin_Left': aData.MARGIN_LEFT,
+        };
+        edu.system.makeRequest({
+            success: function (data) {
+                if (data.Success) {
+                    $("#modalSuaKichThuocPhoi").modal("hide");
+                    edu.system.alert("Đã sửa kích thước phôi " + aData.MAPHOI + ": " + dDai.toFixed(2) + " x " + dRong.toFixed(2) + " mm");
+                    me.strMauPhoiIn_Id = strId;
+                    me._idDaNap = ""; // nạp lại khung phôi theo ảnh nền mới
+                    me.getList_MauPhoiIn();
+                } else {
+                    edu.system.alert("Sửa kích thước (er): " + data.Message, "w");
+                }
+            },
+            error: function (er) { edu.system.alert("Sửa kích thước (er): " + JSON.stringify(er), "w"); },
+            type: "POST",
+            action: obj_save.action,
+            contentType: true,
+            data: obj_save
+        }, false, false, false, null);
     },
 
     /*------------------------------------------
