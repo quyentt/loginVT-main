@@ -271,7 +271,11 @@ XepLoaiHocTap.prototype = {
             L.ds = ds;
             me.veDong(loai, ds);
             me.capNhatDem(loai);
-            if (!ds.length) me.hienThamKhao(loai);
+            if (!ds.length) {
+                // Mức ngành / lớp chưa khai riêng: để trống (không hiện dữ liệu mức trên); mức khóa vẫn tra lên hệ
+                if (loai === "KHOA") me.hienThamKhao(loai);
+                else $v.find("tbody").html('<tr><td colspan="7" class="xlht-trong">Chưa khai tiêu chuẩn riêng cho ' + me.TEN_LOAI[loai] + ' này. Bấm "Thêm đủ các mức", "Thêm dòng", hoặc kế thừa từ ' + me.TEN_LOAI[loai] + ' khác.</td></tr>');
+            }
         }).catch(function (er) {
             if (phien === me.phienLuoi[loai]) $v.find("tbody").html('<tr><td colspan="7" class="xlht-trong">Lỗi: ' + me.e(er.message) + '</td></tr>');
         });
