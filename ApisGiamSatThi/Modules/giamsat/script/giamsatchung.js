@@ -7,7 +7,7 @@ var GSThi = GSThi || {};
 
 // Nap CSS dung chung (the <link> trong fragment khong duoc framework them tien to thu muc ung dung)
 (function () {
-    var v = '1.0.1.22';
+    var v = '1.0.1.23';
     if (document.getElementById('gsThiCss_' + v.replace(/\./g, ''))) return;
     $('link[id^="gsThiCss_"]').remove();
     $('<link rel="stylesheet" id="gsThiCss_' + v.replace(/\./g, '') + '" href="ApisGiamSatThi/modules/giamsat/css/giamsat.css?v=' + v + '" />').appendTo('head');
@@ -371,6 +371,7 @@ GSThi.xuatChuan = function (op) {
             $(this).children("td").each(function () { if (!$(this).hasClass("gs-khongxuat")) o.push(chu(this)); });
             if (o.length <= 1 && dau.length > 1) return; // dong trong / thong bao
             dong.push(o);
+            if (op.chen && typeof op.chen[b.id] === "function") (op.chen[b.id](o) || []).forEach(function (x) { dong.push(x); });
         });
         N = Math.max(N, dau.length);
         phan.push({ ten: b.ten || $t.attr("data-tieude") || '', dau: dau, dong: dong });

@@ -24,15 +24,15 @@ GSThongKe.prototype = {
     dsTK: null,
 
     xuatExcel: function (strChon) {
+        var me = this;
         var ds = [
             { id: 'tblTK_Phong', ten: 'Chi tiết theo phòng thi' },
             { id: 'tblTK_ViPham', ten: 'Cán bộ coi thi vi phạm' },
             { id: 'tblTK_ViPhamSV', ten: 'Sinh viên vi phạm quy chế' },
             { id: 'tblTK_CauHoi', ten: 'Kết quả khảo sát sinh viên' },
-            { id: 'tblTK_YKien', ten: 'Ý kiến của sinh viên' },
             { id: 'tblTK_TinhTrang', ten: 'Tình trạng phòng thi (theo biên bản)' }
         ];
-        if (strChon !== 'all') ds = ds.filter(function (b) { return b.id === strChon || (strChon === 'tblTK_CauHoi' && b.id === 'tblTK_YKien'); });
+        if (strChon !== 'all') ds = ds.filter(function (b) { return b.id === strChon; });
         var tt = [];
         var strDot = $("#dropTK_DotThi").val() ? $("#dropTK_DotThi option:selected").text() : '';
         if (strDot) tt.push('Đợt thi: ' + strDot);
@@ -44,7 +44,9 @@ GSThongKe.prototype = {
         GSThi.xuatChuan({
             tieuDe: strChon === 'all' ? 'BÁO CÁO TỔNG HỢP GIÁM SÁT THI' : ds[0].ten.toUpperCase(),
             thongTin: tt,
-            bang: ds
+            bang: ds,
+            // Noi dung y kien SV chen ngay duoi dong cau hoi tu luan (cot Y kien chi la so luong)
+            chen: { tblTK_CauHoi: function (o) { return me.dongYKien(o[0]); } }
         });
     },
 
@@ -189,7 +191,20 @@ GSThongKe.prototype = {
         });
     },
 
+    dsYKien: [],
+
+    // Cac dong xuat Excel cho 1 cau hoi: "   1. <y kien> (phong · ca · ngay)"
+    dongYKien: function (strCauHoi) {
+        var chuan = function (x) { return $.trim(String(x || '').replace(/\s+/g, ' ')).toLowerCase(); };
+        var k = chuan($('<div>').html(strCauHoi).text());
+        return this.dsYKien.filter(function (y) { return chuan(y.CAUHOI) === k; }).map(function (y, i) {
+            var noi = [y.TENPHONGHOC, y.TENCATHI, y.NGAYTHI].filter(Boolean).join(' · ');
+            return ['&nbsp;&nbsp;&nbsp;' + (i + 1) + '. ' + GSThi.esc($.trim(y.YKIEN).replace(/\s+/g, ' ')) + (noi ? ' (' + GSThi.esc(noi) + ')' : ''), '', '', '', '', ''];
+        });
+    },
+
     genYKien: function (dt) {
+        this.dsYKien = dt.filter(function (y) { return $.trim(y.YKIEN || ''); });
         var html = dt.filter(function (y) { return $.trim(y.YKIEN || ''); }).map(function (y, i) {
             return '<tr><td class="so">' + (i + 1) + '</td><td>' + GSThi.esc(y.CAUHOI || '') + '</td><td style="white-space:pre-wrap">' + GSThi.esc(y.YKIEN) + '</td>'
                 + '<td>' + GSThi.esc([y.TENPHONGHOC, y.TENCATHI, y.NGAYTHI].filter(Boolean).join(' · ')) + '</td></tr>';
