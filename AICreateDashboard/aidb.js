@@ -771,8 +771,70 @@
       o.push('<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>');
       o.push('<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>');
       o.push('<headerFooter><oddFooter>&amp;L&amp;8' + x(sh.footer || '') + '&amp;R&amp;8Trang &amp;P / &amp;N</oddFooter></headerFooter>');
+      if (sh.chart) o.push('<drawing r:id="rId1"/>');
       o.push('</worksheet>');
       return o.join('');
+    }
+    // ---- biểu đồ Excel thật (DrawingML), tham chiếu ô của chính trang tính ----
+    var NS_C = 'http://schemas.openxmlformats.org/drawingml/2006/chart', NS_A = 'http://schemas.openxmlformats.org/drawingml/2006/main', NS_R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+    function hex(c) { return String(c || '#257de0').replace('#', '').toUpperCase(); }
+    function fill(c) { return '<a:solidFill><a:srgbClr val="' + hex(c) + '"/></a:solidFill>'; }
+    function txt(sz, c, b) { return '<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="' + sz + '"' + (b ? ' b="1"' : '') + '>' + fill(c) + '<a:latin typeface="Calibri"/></a:defRPr></a:pPr><a:endParaRPr lang="vi-VN"/></a:p></c:txPr>'; }
+    function chartXml(ch, sheetName) {
+      var q = "'" + String(sheetName).replace(/'/g, "''") + "'!";
+      function ref(c, r1, r2) { return x(q + '$' + col(c) + '$' + r1 + (r2 ? ':$' + col(c) + '$' + r2 : '')); }
+      var t = ch.type, horiz = ch.barDir === 'bar', pie = t === 'doughnut';
+      function dl(on, opt) {
+        if (!on) return '<c:dLbls><c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/></c:dLbls>';
+        var an = (opt && opt.hide || []).map(function (k) { return '<c:dLbl><c:idx val="' + k + '"/><c:delete val="1"/></c:dLbl>'; }).join('');
+        return '<c:dLbls>' + an + (opt && opt.nf ? '<c:numFmt formatCode="' + x(opt.nf) + '" sourceLinked="0"/>' : '') + '<c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>' + txt(900, opt && opt.white ? '#FFFFFF' : '#0F1B2D', true) + (opt && opt.pos ? '<c:dLblPos val="' + opt.pos + '"/>' : '')
+          + '<c:showLegendKey val="0"/><c:showVal val="' + (opt && opt.pct ? 0 : 1) + '"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="' + (opt && opt.pct ? 1 : 0) + '"/><c:showBubbleSize val="0"/></c:dLbls>'; // vòng tròn: không dLblPos / showLeaderLines (Excel báo hỏng file)
+      }
+      var sers = ch.ser.map(function (sr, i) {
+        var o = '<c:ser><c:idx val="' + i + '"/><c:order val="' + i + '"/><c:tx><c:strRef><c:f>' + ref(sr.name.c, sr.name.r) + '</c:f></c:strRef></c:tx>';
+        if (t === 'line') o += '<c:spPr><a:ln w="28575" cap="rnd">' + fill(sr.color) + '<a:round/></a:ln></c:spPr><c:marker><c:symbol val="' + (ch.markers ? 'circle' : 'none') + '"/>' + (ch.markers ? '<c:size val="5"/><c:spPr>' + fill(sr.color) + '<a:ln w="9525"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:ln></c:spPr>' : '') + '</c:marker>';
+        else if (t === 'area') o += '<c:spPr><a:solidFill><a:srgbClr val="' + hex(sr.color) + '"><a:alpha val="35000"/></a:srgbClr></a:solidFill><a:ln w="22225">' + fill(sr.color) + '</a:ln></c:spPr>';
+        else if (pie) o += '<c:spPr><a:ln w="19050"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:ln></c:spPr>';
+        else o += '<c:spPr>' + fill(sr.color) + '</c:spPr><c:invertIfNegative val="0"/>';
+        (sr.pts || []).forEach(function (pc, k) {
+          if (!pc) return;
+          o += '<c:dPt><c:idx val="' + k + '"/>' + (pie ? '<c:bubble3D val="0"/>' : '<c:invertIfNegative val="0"/><c:bubble3D val="0"/>') + '<c:spPr>' + fill(pc) + (pie ? '<a:ln w="19050"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:ln>' : '') + '</c:spPr></c:dPt>';
+        });
+        o += dl(ch.labels, pie ? { pct: true, white: true, hide: sr.hide } : t === 'bar' ? { pos: ch.grouping === 'clustered' ? 'outEnd' : 'ctr', white: ch.grouping !== 'clustered', nf: ch.lblFmt } : null);
+        o += '<c:cat><c:strRef><c:f>' + ref(ch.cat.c, ch.cat.r1, ch.cat.r2) + '</c:f></c:strRef></c:cat><c:val><c:numRef><c:f>' + ref(sr.c, ch.cat.r1, ch.cat.r2) + '</c:f></c:numRef></c:val>';
+        if (t === 'line') o += '<c:smooth val="0"/>';
+        return o + '</c:ser>';
+      }).join('');
+      var plot;
+      if (t === 'bar') plot = '<c:barChart><c:barDir val="' + ch.barDir + '"/><c:grouping val="' + ch.grouping + '"/><c:varyColors val="0"/>' + sers + '<c:gapWidth val="' + (ch.gap || 60) + '"/>' + (ch.grouping !== 'clustered' ? '<c:overlap val="100"/>' : ch.ser.length > 1 ? '<c:overlap val="-8"/>' : '') + '<c:axId val="5001"/><c:axId val="5002"/></c:barChart>';
+      else if (t === 'line') plot = '<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>' + sers + '<c:marker val="1"/><c:axId val="5001"/><c:axId val="5002"/></c:lineChart>';
+      else if (t === 'area') plot = '<c:areaChart><c:grouping val="standard"/><c:varyColors val="0"/>' + sers + '<c:axId val="5001"/><c:axId val="5002"/></c:areaChart>';
+      else plot = '<c:doughnutChart><c:varyColors val="1"/>' + sers + '<c:firstSliceAng val="0"/><c:holeSize val="58"/></c:doughnutChart>';
+      var axes = '';
+      if (!pie) {
+        var ln = '<c:spPr><a:ln w="9525"><a:solidFill><a:srgbClr val="C9D0DB"/></a:solidFill></a:ln></c:spPr>';
+        axes = '<c:catAx><c:axId val="5001"/><c:scaling><c:orientation val="' + (horiz ? 'maxMin' : 'minMax') + '"/></c:scaling><c:delete val="0"/><c:axPos val="' + (horiz ? 'l' : 'b') + '"/>'
+          + '<c:numFmt formatCode="General" sourceLinked="1"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="low"/>' + ln + txt(900, '#3B4556')
+          + '<c:crossAx val="5002"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/>' + (ch.skip ? '<c:tickLblSkip val="' + ch.skip + '"/>' : '') + '<c:noMultiLvlLbl val="0"/></c:catAx>'
+          + '<c:valAx><c:axId val="5002"/><c:scaling><c:orientation val="minMax"/>' + (ch.max ? '<c:max val="' + ch.max + '"/>' : '') + (ch.min !== undefined ? '<c:min val="' + ch.min + '"/>' : '') + '</c:scaling><c:delete val="' + (ch.noValAx ? 1 : 0) + '"/><c:axPos val="' + (horiz ? 'b' : 'l') + '"/>'
+          + (ch.noValAx ? '' : '<c:majorGridlines><c:spPr><a:ln w="6350"><a:solidFill><a:srgbClr val="E6E9EF"/></a:solidFill></a:ln></c:spPr></c:majorGridlines>')
+          + (ch.axFmt ? '<c:numFmt formatCode="' + x(ch.axFmt) + '" sourceLinked="0"/>' : '<c:numFmt formatCode="#,##0" sourceLinked="1"/>') + '<c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:ln><a:noFill/></a:ln></c:spPr>' + txt(900, '#5B6576')
+          + '<c:crossAx val="5001"/><c:crosses val="' + (horiz ? 'max' : 'autoZero') + '"/><c:crossBetween val="between"/></c:valAx>';
+      }
+      var legend = ch.ser.length > 1 || pie ? '<c:legend><c:legendPos val="' + (pie ? 'r' : 'b') + '"/><c:overlay val="0"/>' + txt(900, '#3B4556') + '</c:legend>' : '';
+      return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><c:chartSpace xmlns:c="' + NS_C + '" xmlns:a="' + NS_A + '" xmlns:r="' + NS_R + '"><c:roundedCorners val="0"/><c:chart>'
+        + '<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1200" b="1"/></a:pPr><a:r><a:rPr lang="vi-VN" sz="1200" b="1">' + fill('#14375F') + '<a:latin typeface="Calibri"/></a:rPr><a:t>' + x(ch.title) + '</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title>'
+        + '<c:autoTitleDeleted val="0"/><c:plotArea><c:layout/>' + plot + axes + '<c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr></c:plotArea>' + legend + '<c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart>'
+        + '<c:spPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:ln w="9525"><a:solidFill><a:srgbClr val="DDE2EA"/></a:solidFill></a:ln></c:spPr>' + txt(900, '#3B4556')
+        + '<c:printSettings><c:headerFooter/><c:pageMargins b="0.75" l="0.7" r="0.7" t="0.75" header="0.3" footer="0.3"/><c:pageSetup orientation="landscape"/></c:printSettings></c:chartSpace>';
+    }
+    function drawingXml(ch) {
+      var a = ch.anchor;
+      return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="' + NS_A + '">'
+        + '<xdr:twoCellAnchor editAs="oneCell"><xdr:from><xdr:col>' + a.c0 + '</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>' + a.r0 + '</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>'
+        + '<xdr:to><xdr:col>' + a.c1 + '</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>' + a.r1 + '</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to>'
+        + '<xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="2" name="' + x('Biểu đồ: ' + ch.title).slice(0, 120) + '"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm>'
+        + '<a:graphic><a:graphicData uri="' + NS_C + '"><c:chart xmlns:c="' + NS_C + '" xmlns:r="' + NS_R + '" r:id="rId1"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>';
     }
     function tenSheet(t, used) {
       var n = String(t || 'Trang').replace(/[\[\]:*?\/\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 31) || 'Trang', k = 2, base = n;
@@ -782,7 +844,7 @@
     function book(sheets, title) {
       var used = {}, names = sheets.map(function (s) { return tenSheet(s.name, used); });
       var files = [];
-      files.push({ name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map(function (s, i) { return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join('') + '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>' });
+      files.push({ name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map(function (s, i) { return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' + (s.chart ? '<Override PartName="/xl/drawings/drawing' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/><Override PartName="/xl/charts/chart' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>' : ''); }).join('') + '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>' });
       files.push({ name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>' });
       var iso = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
       files.push({ name: 'docProps/core.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>' + x(title || '') + '</dc:title><dc:creator>Hệ thống quản lý đào tạo</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">' + iso + '</dcterms:created></cp:coreProperties>' });
@@ -790,7 +852,15 @@
       files.push({ name: 'xl/workbook.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>' + names.map(function (n, i) { return '<sheet name="' + x(n) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join('') + '</sheets><definedNames>' + sheets.map(function (s, i) { return s.filter ? '<definedName name="_xlnm._FilterDatabase" localSheetId="' + i + '" hidden="1">\'' + x(names[i]).replace(/'/g, "''") + '\'!' + s.filter.replace(/([A-Z]+)(\d+)/g, '$$$1$$$2') + '</definedName>' : ''; }).join('') + '</definedNames></workbook>' });
       files.push({ name: 'xl/_rels/workbook.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map(function (s, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join('') + '<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' });
       files.push({ name: 'xl/styles.xml', data: STYLES });
-      sheets.forEach(function (s, i) { s.active = i === 0; files.push({ name: 'xl/worksheets/sheet' + (i + 1) + '.xml', data: sheetXml(s) }); });
+      sheets.forEach(function (s, i) {
+        s.active = i === 0; files.push({ name: 'xl/worksheets/sheet' + (i + 1) + '.xml', data: sheetXml(s) });
+        if (!s.chart) return;
+        var R = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
+        files.push({ name: 'xl/worksheets/_rels/sheet' + (i + 1) + '.xml.rels', data: R + 'drawing" Target="../drawings/drawing' + (i + 1) + '.xml"/></Relationships>' });
+        files.push({ name: 'xl/drawings/drawing' + (i + 1) + '.xml', data: drawingXml(s.chart) });
+        files.push({ name: 'xl/drawings/_rels/drawing' + (i + 1) + '.xml.rels', data: R + 'chart" Target="../charts/chart' + (i + 1) + '.xml"/></Relationships>' });
+        files.push({ name: 'xl/charts/chart' + (i + 1) + '.xml', data: chartXml(s.chart, names[i]) });
+      });
       return zip(files);
     }
     return { book: book, col: col, ST: ST };
@@ -1298,6 +1368,61 @@
     cs.forEach(function (c) { var lb = c.label, n = 2; while (used[lb]) lb = c.label + ' (' + (n++) + ')'; used[lb] = 1; c.label = lb; });
     return cs;
   }
+  // biểu đồ Excel tương ứng kiểu biểu đồ trên web (bảng / ô số: không vẽ)
+  function xlChart(b, cols, rows, sh, rank) {
+    var viz = b.viz; if (!viz || viz === 'table' || viz === 'kpis' || !rows.length) return null;
+    var off = rank ? 1 : 0, nc = cols.length + off, hr = sh.freeze, d1 = hr + 1;
+    function ci(c) { for (var i = 0; i < cols.length; i++) if (cols[i].col === c) return i + off; return -1; }
+    var catCol = ci(b.x || b.label); if (catCol < 0) return null;
+    var ser = viz === 'progress' || viz === 'funnel' || viz === 'donut' || viz === 'seg' ? [{ col: b.value, label: b.valueLabel }] : seriesOf(b);
+    ser = ser.map(function (s0, j) { return { s: s0, c: ci(s0.col), j: j }; }).filter(function (z) { return z.c >= 0; });
+    if (!ser.length) return null;
+    var lim = rows.length, horiz = false, ch = { title: b.title, grouping: 'clustered', labels: false };
+    if (viz === 'bar') {
+      ch.type = 'bar'; ch.barDir = 'col'; ch.labels = ser.length === 1 && rows.length <= 14; ch.gap = rows.length > 20 ? 40 : 70;
+      var dai0 = rows.reduce(function (m, r) { return Math.max(m, String(r[b.x] == null ? '' : r[b.x]).length); }, 0);
+      if (dai0 > 7 && rows.length > 10) ch.skip = Math.ceil(rows.length / 10);
+    }
+    else if (viz === 'line' || viz === 'area') {
+      ch.type = viz === 'area' && ser.length === 1 ? 'area' : 'line'; ch.markers = rows.length <= 24;
+      var dai = rows.reduce(function (m, r) { return Math.max(m, String(r[b.x] == null ? '' : r[b.x]).length); }, 0), moc = dai > 7 ? 8 : 12;
+      if (rows.length > moc) ch.skip = Math.ceil(rows.length / moc);
+    }
+    else if (viz === 'stacked') { ch.type = 'bar'; ch.barDir = 'bar'; ch.grouping = b.pct ? 'percentStacked' : 'stacked'; lim = b.limit || 14; horiz = true; ch.gap = 45; ch.labels = false; }
+    else if ((viz === 'donut' || viz === 'seg') && rows.length <= 8) { ch.type = 'doughnut'; ch.labels = true; }
+    else { ch.type = 'bar'; ch.barDir = 'bar'; horiz = true; ch.labels = true; ch.noValAx = true; ch.gap = 45; lim = viz === 'funnel' ? rows.length : (b.limit || 12); if (viz === 'progress') { ch.max = 100; ch.min = 0; } }
+    lim = Math.min(lim, rows.length);
+    ch.cat = { c: catCol, r1: d1, r2: d1 + lim - 1 };
+    // tiền: trục / nhãn rút gọn "tr", "tỷ"
+    var laTien = ser.some(function (z) { var c = cols[z.c - off]; return (c && c.fmt || z.s.fmt || b.fmt) === 'money'; });
+    if (laTien && ch.type !== 'doughnut') {
+      var vmax = 0;
+      rows.slice(0, lim).forEach(function (r) {
+        var tong = 0; ser.forEach(function (z) { var v = Math.abs(toNum(r[z.s.col]) || 0); tong += v; if (v > vmax) vmax = v; });
+        if (ch.grouping !== 'clustered' && tong > vmax) vmax = tong;
+      });
+      if (vmax >= 1e9) { ch.axFmt = '#,##0.0,,," tỷ"'; ch.lblFmt = '#,##0.0,," tr"'; }
+      else if (vmax >= 1e6) { ch.axFmt = '#,##0,," tr"'; ch.lblFmt = '#,##0.0,," tr"'; }
+    }
+    ch.ser = ser.map(function (z) {
+      var o = { c: z.c, name: { c: z.c, r: hr }, color: colorOf(z.j, z.s) }, pts = null, data = rows.slice(0, lim);
+      if (ch.type === 'doughnut') pts = data.map(function (r, k) { return (b.colors && b.colors[r[b.label]]) || SERIES[k % SERIES.length]; });
+      else if (viz === 'progress' && !b.neutral) {
+        var th = b.thresholds || [50, 80];
+        pts = data.map(function (r) { var p = toNum(r[b.value]) || 0; return STATUS[b.reverse ? (p > th[1] ? 'crit' : p > th[0] ? 'warn' : 'good') : (p < th[0] ? 'crit' : p < th[1] ? 'warn' : 'good')]; });
+      } else if (viz === 'hbar' && b.statusOf) pts = data.map(function (r) { try { return STATUS[b.statusOf(r)] || null; } catch (e) { return null; } });
+      else if (viz === 'funnel') pts = data.map(function (r, k) { return ORDINAL[Math.min(ORDINAL.length - 1, k + (data.length <= 4 ? 1 : 0))]; });
+      if (pts) o.pts = pts;
+      if (ch.type === 'doughnut') { // lát < 4%: ẩn nhãn % (đè nhau), vẫn có trong chú giải
+        var tong = data.reduce(function (a, r) { return a + (toNum(r[z.s.col]) || 0); }, 0) || 1;
+        o.hide = []; data.forEach(function (r, k) { if ((toNum(r[z.s.col]) || 0) / tong < 0.04) o.hide.push(k); });
+      }
+      return o;
+    });
+    var tall = horiz ? Math.max(14, Math.min(48, Math.round(lim * (ch.grouping === 'clustered' ? 1.35 : 1.6)) + 6)) : ch.type === 'doughnut' ? 16 : 19;
+    ch.anchor = { c0: nc + 1, r0: hr - 1, c1: nc + 1 + (ch.type === 'doughnut' ? 8 : 11), r1: hr - 1 + tall };
+    return ch;
+  }
   Dash.prototype.blockSheet = function (h) {
     var b = h.b; if (b.viz === 'kpis' || h.err || !h.rows) return null;
     if (h.card && h.card.style.display === 'none') return null;
@@ -1307,7 +1432,9 @@
     var sub = h.subEl ? h.subEl.textContent : '';
     var extra = []; if (sec) extra.push('Mục: ' + sec); if (sub) extra.push(sub);
     var note = [b.def ? 'Cách tính: ' + b.def : '', b.nguon ? 'Nguồn: ' + b.nguon : ''].filter(Boolean).join('\n');
-    return xlSheet(b.title, b.title, this.xlMeta(extra), cols, rows, { rank: !!b.rank, note: note, footer: this.spec.title + ' · ' + b.title });
+    var sh = xlSheet(b.title, b.title, this.xlMeta(extra), cols, rows, { rank: !!b.rank, note: note, footer: this.spec.title + ' · ' + b.title });
+    try { sh.chart = xlChart(b, cols, rows, sh, !!b.rank); } catch (e) { if (window.console) console.warn('[aidb] biểu đồ Excel', b.title, e); }
+    return sh;
   };
   Dash.prototype.kpiSheet = function () {
     var me = this, list = [];
