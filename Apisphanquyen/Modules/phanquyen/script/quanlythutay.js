@@ -18,6 +18,9 @@
 --           - Không phân trang → bảng vẽ toàn bộ kết quả (bản ghi thủ công rất ít).
 --           - Tên cột response (NGUON_LOAI, NGUON_ID, NGUOIDUNG_ID, CHUCNANG_ID, LOAIDOITUONG_MA, DOITUONG_ID, LOAI_HIEULUC,
 --             LAN_QUYEN_XUONG_CON, TUNGAY, DENNGAY) suy ra từ tên tham số — nếu BE trả tên khác, console sẽ cảnh báo.
+--           - Giao diện v3 (2026-12-11): nút Thêm + số bản ghi + Xuất Excel chung 1 thanh trên mỗi bảng (khai sẵn trong html);
+--             cột cuối "Thao tác"; hiệu lực hiện "Cho phép"/"Chặn"; loại nguồn hiện tên kênh (NHAN_NGUON); Phạm vi / Điều kiện
+--             hiện TÊN đối tượng (tra danh sách chuẩn, xem _napTenDT) thay cho ID. Giá trị gửi BE không đổi.
 ----------------------------------------------*/
 function QuanLyThuTay() { };
 QuanLyThuTay.prototype = {
@@ -32,6 +35,16 @@ QuanLyThuTay.prototype = {
     strTuKhoaDK: '',
     strNguonLoaiDK: '',
     iTongDK: undefined,
+    _mapDT: {},         // mã loại (hoa) → { ds: danh sách chuẩn đã nạp, id: { ID → đối tượng } } — tra tên đối tượng
+    _dangNapDT: {},     // mã loại (hoa) → các hàm chờ, khi danh sách loại đó đang nạp dở
+    _loiDT: {},         // mã loại (hoa) → 1 khi nạp danh sách loại đó bị lỗi / quá hạn: không tự nạp lại trong phiên (giữ mã như cũ)
+    // Tên hiển thị của loại nguồn (mã gửi BE giữ nguyên) — khớp chữ trong ô chọn "Loại nguồn"
+    NHAN_NGUON: {
+        VAITRO: 'Kênh 2 · Theo vai trò',
+        UYQUYEN: 'Kênh 3 · Ủy quyền cá nhân',
+        NGHIEPVU: 'Kênh 4 · Nguồn tự sinh',
+        THUCONG: 'Gán quyền thẳng'
+    },
 
     API: {
         GT_LAYDS: { action: 'CMS_QuanTri04_MH/MTAeMSkgLDcoHi8mNC4vHg0gOAUS', func: 'PKG_CORE_QUANTRI_04.pq_phamvi_nguon_LayDS' },
@@ -114,6 +127,76 @@ QuanLyThuTay.prototype = {
     _hieuLuc: function (row) {
         return String(PQ.g(row, 'LOAI_HIEULUC')).toUpperCase();
     },
+    // "Hệ đào tạo: Đại học chính quy (DHCQ)" — tên loại + tên đối tượng (chưa tra được thì hiện mã)
+    _phamViHtml: function (row) {
+        var strLoai = PQ.g(row, 'LOAIDOITUONG_MA');
+        return '<span class="pq-sub" title="' + PQ.esc(strLoai) + '">' + PQ.esc(this._tenLoai(strLoai)) + ':</span> ' + this._doiTuongHtml(strLoai, PQ.g(row, 'DOITUONG_ID'));
+    },
+    // Tên đối tượng cho cột Phạm vi: tra trong danh sách CHUẨN của từng loại — đúng danh sách mà ô chọn đối tượng của form
+    // (PQ.pickerDoiTuong) nạp, dùng chung bộ nhớ PQ.cacheDoiTuong (mở form sau đó không nạp lại). Chỉ đọc, chỉ để hiển thị.
+    // Loại chưa có danh sách chuẩn / không tìm thấy → giữ nguyên mã như cũ. fnDone(true) khi vừa nạp thêm danh sách (vẽ lại bảng).
+    // Loại đang được nạp dở (lời gọi trước chưa xong) thì chờ chung, không nạp lần 2.
+    // Loại đã lỗi / quá hạn (_loiDT) thì không tự nạp lại trong phiên — vẫn hiện mã; mở ô chọn đối tượng của form vẫn nạp như cũ.
+    _napTenDT: function (dt, fnDone) {
+        var me = this, can = {};
+        $.each(dt || [], function (i, r) {
+            var k = String(PQ.g(r, 'LOAIDOITUONG_MA')).toUpperCase();
+            if (k && !me._loiDT[k] && $.trim(PQ.g(r, 'DOITUONG_ID')) !== '' && PQ.nguonDoiTuong(k) && !PQ.cacheDoiTuong[k]) can[k] = 1;
+        });
+        var ds = $.map(can, function (v, k) { return k; });
+        if (!ds.length) { fnDone(false); return; }
+        var con = ds.length, xong = false, hen = null, hVe = null;
+        // Loại nào nạp xong là vẽ lại NGAY (gom các loại về cùng lúc thành 1 lần vẽ) — không chờ cả nhóm: hàm chuẩn lỗi
+        // không gọi lại, chờ chung thì loại đã có tên cũng phải đợi tới 45 giây
+        var ve = function () { clearTimeout(hVe); hVe = setTimeout(function () { fnDone(true); }, 50); };
+        var het = function () {
+            if (xong) return;
+            xong = true; clearTimeout(hen);
+        };
+        // Hàm chuẩn lỗi thì tự báo lỗi và KHÔNG gọi lại → hết 45 giây: bỏ hàng chờ của loại chưa xong + đánh dấu lỗi
+        // (lần Tìm kiếm sau không treo thêm hàm chờ, không chờ lại 45 giây), rồi kết thúc
+        hen = setTimeout(function () {
+            $.each(ds, function (i, k) {
+                if (!PQ.cacheDoiTuong[k]) { delete me._dangNapDT[k]; me._loiDT[k] = 1; }
+            });
+            het();
+        }, 45000);
+        $.each(ds, function (i, k) {
+            var mot = function () { if (PQ.cacheDoiTuong[k]) ve(); if (--con === 0) het(); };
+            if (me._dangNapDT[k]) { me._dangNapDT[k].push(mot); return; }
+            me._dangNapDT[k] = [mot];
+            var xongLoai = function () {
+                var fns = me._dangNapDT[k] || [];
+                delete me._dangNapDT[k];
+                $.each(fns, function (j, f) { f(); });
+            };
+            try {
+                PQ.nguonDoiTuong(k)(function (rows) {
+                    PQ.cacheDoiTuong[k] = $.map(rows || [], function (r) { var o = PQ.cotDanhMuc(r); o.s = PQ.boDau(o.MA + ' ' + o.TEN); return [o]; });
+                    delete me._loiDT[k];
+                    xongLoai();
+                });
+            } catch (e) { me._loiDT[k] = 1; xongLoai(); }
+        });
+    },
+    // {ID, MA, TEN} của đối tượng nếu đã có trong danh sách chuẩn; chưa có → null
+    _doiTuong: function (strLoai, strId) {
+        var k = String(strLoai || '').toUpperCase(), ds = PQ.cacheDoiTuong[k], id = $.trim(strId);
+        if (!ds || !id) return null;
+        var m = this._mapDT[k];
+        if (!m || m.ds !== ds) {
+            m = { ds: ds, id: {} };
+            $.each(ds, function (i, r) { m.id[r.ID] = r; });
+            this._mapDT[k] = m;
+        }
+        return PQ.has(m.id, id) ? m.id[id] : null;
+    },
+    _doiTuongHtml: function (strLoai, strId) {
+        var o = this._doiTuong(strLoai, strId);
+        if (!o) return '<span class="pq-mono" title="Chưa tra được tên đối tượng">' + PQ.esc(strId) + '</span>';
+        return '<span title="Mã: ' + PQ.esc(strId) + '">' + PQ.esc(o.TEN) + '</span>'
+            + (o.MA && o.MA !== o.TEN ? ' <span class="pq-mono pq-sub">(' + PQ.esc(o.MA) + ')</span>' : '');
+    },
 
     /*------------------------------------------
     --[1] Danh sách (LayDS, nguon_loai = THUCONG)
@@ -137,6 +220,8 @@ QuanLyThuTay.prototype = {
                 : me.dtAll.length + ' bản ghi');
             me.genTable_GanThang(me.dtAll);
             PQ.napTenND(me.dtAll, 'NGUOIDUNG_ID', function (bCo) { if (bCo) me.genTable_GanThang(me.dtAll); });
+            // Tên đối tượng (cột Phạm vi) nạp xong thì vẽ lại
+            me._napTenDT(me.dtAll, function (bMoi) { if (bMoi) me.genTable_GanThang(me.dtAll); });
         }, function (er) {
             edu.system.alert(PQ.msgLoi(er), "w");
         });
@@ -146,7 +231,7 @@ QuanLyThuTay.prototype = {
         var jsonForm = {
             strTable_Id: "tblGanThang",
             aaData: data,
-            // Cột 0 là STT do hệ thống tự thêm: 0 Stt | 1 Nguồn ID | 2 Người dùng | 3 Chức năng | 4 Phạm vi | 5 Hiệu lực | 6 Khoảng ngày | 7 Lan quyền xuống con | 8 Xóa
+            // Cột 0 là STT do hệ thống tự thêm: 0 Stt | 1 Mã lần gán | 2 Người dùng | 3 Chức năng | 4 Phạm vi | 5 Hiệu lực | 6 Khoảng ngày | 7 Lan quyền xuống con | 8 Thao tác (Xóa)
             colPos: {
                 center: [0, 5, 7, 8]
             },
@@ -168,14 +253,14 @@ QuanLyThuTay.prototype = {
                 },
                 {
                     "mRender": function (nRow, aData) {
-                        return '<span>' + PQ.esc(me._tenLoai(PQ.g(aData, 'LOAIDOITUONG_MA'))) + '</span> <span class="pq-sub">/</span> <span class="pq-mono">' + PQ.esc(PQ.g(aData, 'DOITUONG_ID')) + '</span>';
+                        return me._phamViHtml(aData);
                     }
                 },
                 {
                     "mRender": function (nRow, aData) {
                         var h = me._hieuLuc(aData);
-                        if (h === 'ALLOW') return '<span class="pq-pill pq-pill-allow">ALLOW</span>';
-                        if (h === 'DENY') return '<span class="pq-pill pq-pill-deny">DENY</span>';
+                        if (h === 'ALLOW') return '<span class="pq-pill pq-pill-allow" title="ALLOW">Cho phép</span>';
+                        if (h === 'DENY') return '<span class="pq-pill pq-pill-deny" title="DENY">Chặn</span>';
                         return '<span class="pq-pill pq-pill-grey">' + PQ.esc(h) + '</span>';
                     }
                 },
@@ -186,13 +271,15 @@ QuanLyThuTay.prototype = {
                 },
                 {
                     "mRender": function (nRow, aData) {
-                        return PQ.isTrue(PQ.g(aData, 'LAN_QUYEN_XUONG_CON')) ? 'Có (lan xuống con)' : 'Không';
+                        return PQ.isTrue(PQ.g(aData, 'LAN_QUYEN_XUONG_CON'))
+                            ? '<span class="pq-pill pq-pill-blue" title="Quyền lan xuống các đối tượng cấp con">Có</span>'
+                            : '<span class="pq-sub">Không</span>';
                     }
                 },
                 {
                     // Khóa có 7 trường → nút Xóa tra theo chỉ số dòng trong dtAll
                     "mRender": function (nRow, aData) {
-                        return '<a class="btn btn-default btnDelete" data-i="' + nRow + '" title="Thu hồi (xóa)"><i class="fa fa-trash color-active"></i></a>';
+                        return '<span class="pq-acts"><a class="btn btn-default btnDelete" data-i="' + nRow + '" title="Thu hồi (xóa)"><i class="fa fa-trash color-active"></i></a></span>';
                     }
                 }
             ]
@@ -364,24 +451,28 @@ QuanLyThuTay.prototype = {
         }
         return null;
     },
-    // "Hệ đào tạo (hedaotao) = SAU_DAI_HOC"
+    // "Hệ đào tạo = Sau đại học (SDH)" — chưa tra được tên đối tượng thì hiện mã (dùng trong hộp xác nhận xóa)
     _dieuKienText: function (row) {
         var me = this;
-        var strMa = PQ.g(row, 'LOAIDOITUONG_MA');
-        var strTen = me._tenLoai(strMa);
-        return (strTen !== strMa ? strTen + " (" + strMa + ")" : strMa) + " = " + PQ.g(row, 'DOITUONG_ID');
+        var strMa = PQ.g(row, 'LOAIDOITUONG_MA'), strId = PQ.g(row, 'DOITUONG_ID');
+        var o = me._doiTuong(strMa, strId);
+        return me._tenLoai(strMa) + " = " + (o ? o.TEN + (o.MA && o.MA !== o.TEN ? " (" + o.MA + ")" : "") : strId);
     },
     _dieuKienHtml: function (row) {
-        var me = this;
-        var strMa = PQ.g(row, 'LOAIDOITUONG_MA');
-        var strTen = me._tenLoai(strMa);
-        return (strTen !== strMa
-                ? '<span>' + PQ.esc(strTen) + '</span> <span class="pq-mono pq-sub">(' + PQ.esc(strMa) + ')</span>'
-                : '<span class="pq-mono">' + PQ.esc(strMa) + '</span>')
-            + ' <span class="pq-sub">=</span> <span class="pq-mono">' + PQ.esc(PQ.g(row, 'DOITUONG_ID')) + '</span>';
+        return this._phamViHtml(row);
+    },
+    _nhanNguon: function (strLoai) {
+        var k = String(strLoai || '').toUpperCase();
+        return PQ.has(this.NHAN_NGUON, k) ? this.NHAN_NGUON[k] : strLoai;
     },
     _lanGanText: function (row) {
-        return PQ.g(row, 'NGUON_LOAI') + " / " + PQ.g(row, 'NGUON_ID');
+        return this._nhanNguon(PQ.g(row, 'NGUON_LOAI')) + " / " + PQ.g(row, 'NGUON_ID');
+    },
+    // Loại nguồn (tên kênh) + mã lần gán
+    _lanGanHtml: function (row) {
+        var strLoai = PQ.g(row, 'NGUON_LOAI');
+        return '<span class="pq-pill pq-pill-blue" title="' + PQ.esc(strLoai) + '">' + PQ.esc(this._nhanNguon(strLoai)) + '</span> '
+            + '<span class="pq-mono">' + PQ.esc(PQ.g(row, 'NGUON_ID')) + '</span>';
     },
 
     getList_DieuKien: function () {
@@ -404,6 +495,8 @@ QuanLyThuTay.prototype = {
                 ? me.dtDK.length + ' / ' + me.iTongDK + ' bản ghi'
                 : me.dtDK.length + ' bản ghi');
             me.genTable_DieuKien(me.dtDK);
+            // Tên đối tượng (cột Điều kiện) nạp xong thì vẽ lại
+            me._napTenDT(me.dtDK, function (bMoi) { if (bMoi) me.genTable_DieuKien(me.dtDK); });
         }, function (er) {
             edu.system.alert(PQ.msgLoi(er), "w");
         });
@@ -413,14 +506,14 @@ QuanLyThuTay.prototype = {
         var jsonForm = {
             strTable_Id: "tblDieuKienBoSung",
             aaData: data,
-            // Cột 0 là STT do hệ thống tự thêm: 0 Stt | 1 Gắn vào lần gán quyền | 2 Điều kiện | 3 Ghi chú | 4 Xóa
+            // Cột 0 là STT do hệ thống tự thêm: 0 Stt | 1 Gắn vào lần gán quyền | 2 Điều kiện | 3 Ghi chú | 4 Thao tác (Xóa)
             colPos: {
                 center: [0, 4]
             },
             aoColumns: [
                 {
                     "mRender": function (nRow, aData) {
-                        return '<span class="pq-mono">' + PQ.esc(me._lanGanText(aData)) + '</span>';
+                        return me._lanGanHtml(aData);
                     }
                 },
                 {
@@ -430,12 +523,13 @@ QuanLyThuTay.prototype = {
                 },
                 {
                     "mRender": function (nRow, aData) {
-                        return PQ.esc(PQ.g(aData, 'GHICHU'));
+                        var s = $.trim(PQ.g(aData, 'GHICHU'));
+                        return s ? PQ.esc(s) : '<span class="pq-sub">—</span>';
                     }
                 },
                 {
                     "mRender": function (nRow, aData) {
-                        return '<a class="btn btn-default btnDelete" data-id="' + PQ.esc(PQ.g(aData, 'ID')) + '" title="Xóa"><i class="fa fa-trash color-active"></i></a>';
+                        return '<span class="pq-acts"><a class="btn btn-default btnDelete" data-id="' + PQ.esc(PQ.g(aData, 'ID')) + '" title="Xóa"><i class="fa fa-trash color-active"></i></a></span>';
                     }
                 }
             ]

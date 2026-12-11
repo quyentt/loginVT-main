@@ -25,6 +25,7 @@ LoaiDoiTuong.prototype = {
         // Xuất Excel bằng chuẩn chung (edu.exporter): đúng cột + dòng bảng đang hiển thị
         PQ.attachExport({
             table: 'tblLoaiDoiTuong', title: 'DANH SÁCH LOẠI ĐỐI TƯỢNG', fileName: 'LoaiDoiTuong',
+            barTitle: 'Danh sách loại đối tượng',
             subTitles: function () { return me.strTuKhoa ? ['Từ khóa: ' + me.strTuKhoa] : []; }
         });
         me.getList_LoaiDoiTuong();
@@ -92,17 +93,12 @@ LoaiDoiTuong.prototype = {
         var jsonForm = {
             strTable_Id: "tblLoaiDoiTuong",
             aaData: data,
-            // Cột 0 là STT do hệ thống tự thêm: 0 Stt | 1 Sửa | 2 Mã | 3 Tên | 4 Bảng nguồn | 5 Cột khóa chính | 6 Xóa
-            // Căn giữa cả 7 cột để dữ liệu thẳng hàng với tiêu đề (tiêu đề của shell căn giữa)
+            // Cột 0 là STT do hệ thống tự thêm: 0 Stt | 1 Mã | 2 Tên | 3 Bảng nguồn | 4 Cột khóa chính | 5 Thao tác (Sửa + Xóa)
+            // Căn giữa cả 6 cột để dữ liệu thẳng hàng với tiêu đề (tiêu đề của shell căn giữa)
             colPos: {
-                center: [0, 1, 2, 3, 4, 5, 6]
+                center: [0, 1, 2, 3, 4, 5]
             },
             aoColumns: [
-                {
-                    "mRender": function (nRow, aData) {
-                        return '<a class="btn btn-default btnEdit" data-ma="' + PQ.esc(PQ.g(aData, 'MA')) + '" title="Sửa"><i class="fa fa-edit color-active"></i></a>';
-                    }
-                },
                 {
                     "mRender": function (nRow, aData) {
                         return '<span class="pq-mono">' + PQ.esc(PQ.g(aData, 'MA')) + '</span>';
@@ -124,8 +120,13 @@ LoaiDoiTuong.prototype = {
                     }
                 },
                 {
+                    // Cột thao tác gộp ở cuối dòng: Sửa trước, Xóa sau cùng
                     "mRender": function (nRow, aData) {
-                        return '<a class="btn btn-default btnDelete" data-ma="' + PQ.esc(PQ.g(aData, 'MA')) + '" title="Xóa"><i class="fa fa-trash color-active"></i></a>';
+                        var strMa = PQ.esc(PQ.g(aData, 'MA'));
+                        return '<span class="pq-acts">'
+                            + '<a class="btn btn-default btnEdit" data-ma="' + strMa + '" title="Sửa"><i class="fa fa-edit color-active"></i></a>'
+                            + '<a class="btn btn-default btnDelete" data-ma="' + strMa + '" title="Xóa"><i class="fa fa-trash color-active"></i></a>'
+                            + '</span>';
                     }
                 }
             ]

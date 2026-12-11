@@ -9,8 +9,7 @@
                     </div>
                     </div>
                     <div class="box-body pd20">
-                        <p class="pq-mota">Ngoại lệ hành vi lan quyền riêng cho đúng 1 cặp (chức năng, quan hệ) — ghi đè macdinh_dung_phanquyen của quan hệ đó, không ảnh hưởng chức năng khác hay quan hệ khác. Hiếm đổi, cần cân nhắc kỹ vì ảnh hưởng trực tiếp phạm vi dữ liệu.</p>
-                        <div class="pq-note"><i class="fa fa-info-circle"></i><div>Ghi đè theo TỪNG CẶP (chức năng, quan hệ) — chỉ chức năng/quan hệ có dòng ở đây mới bị ảnh hưởng, các cặp khác vẫn dùng đúng macdinh_dung_phanquyen mặc định của quan hệ (màn Quan hệ phân cấp), không bị &quot;chuyển hẳn sang whitelist toàn phần&quot;.</div></div>
+                        <p class="pq-mota">Ngoại lệ lan quyền cho đúng <b>1 cặp (chức năng, quan hệ)</b>: thay thiết lập "Mặc định dùng phân quyền" của quan hệ đó, chỉ với chức năng đó. Cặp nào không có dòng ở đây vẫn theo mặc định của quan hệ (màn Quan hệ phân cấp). Hiếm đổi — cân nhắc kỹ vì ảnh hưởng trực tiếp phạm vi dữ liệu.</p>
                         <div class="pq-filter">
                             <div class="pq-f pq-f-wide"><label for="txtSearch_GhiDe">Tìm kiếm</label><input id="txtSearch_GhiDe" type="text" class="form-control" placeholder="Chức năng hoặc quan hệ..." /></div>
                             <div class="pq-f"><label for="dropSearch_GD_ApDungChan">Áp dụng chặn</label><select id="dropSearch_GD_ApDungChan" class="select-opt"><option value="">Tất cả</option><option value="0">Cho phép</option><option value="1">Chặn</option></select></div>
@@ -22,15 +21,14 @@
                                 <thead>
                                     <tr>
                                         <th class="td-center td-fixed">Stt</th>
-                                        <th class="td-center pq-col-act">Sửa</th>
-                                        <th class="td-center">Chức năng (CHUCNANG_ID)</th>
+                                        <th class="td-center">Chức năng</th>
                                         <th class="td-center">Quan hệ bị ghi đè</th>
                                         <th class="td-center">Áp dụng chặn</th>
-                                        <th class="td-center pq-col-act">Xóa</th>
+                                        <th class="td-center pq-col-act pq-col-acts">Thao tác</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr><td colspan="6" class="td-center pq-empty">Chưa có dữ liệu</td></tr>
+                                    <tr><td colspan="5" class="td-center pq-empty">Chưa có dữ liệu</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -239,8 +237,8 @@
     })();
 </script>
 <!-- page script -->
-<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.19"></script>
-<script src="modules/phanquyen/script/ghideduonglantruyen.js?v=1.0.0.2"></script>
+<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.21"></script>
+<script src="modules/phanquyen/script/ghideduonglantruyen.js?v=1.0.0.3"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['GhiDeDuongLanTruyen'] = new GhiDeDuongLanTruyen();

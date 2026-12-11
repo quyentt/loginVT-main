@@ -11,23 +11,27 @@
                         <div class="pq-f pq-f-wide"><label for="dropADP_PhanHe">Phân hệ</label><select id="dropADP_PhanHe" class="select-opt"><option value="">-- Chọn phân hệ --</option></select></div>
                         <div class="pq-f pq-f-btn"><label>&nbsp;</label><a class="btn btn-default" id="btnADP_TaiLai" href="javascript:void(0)"><i class="fa fa-refresh"></i> Tải lại</a></div>
                     </div>
-                    <div id="zoneADP_Trong" class="pq-note"><i class="fa fa-info-circle"></i><span>Chọn một phân hệ để xem.</span></div>
+                    <div id="zoneADP_Trong" class="pq-start"><i class="fa fa-toggle-on"></i><b>Chọn phân hệ để bắt đầu</b><span>Số liệu, danh sách chức năng và người phân quyền của phân hệ sẽ hiện ở đây.</span></div>
                     <div id="zoneADP_Chinh" style="display:none">
                         <div id="zoneADP_ChuaKhai"></div>
                         <div class="pq-kpi-row" id="zoneADP_Kpi"></div>
                         <div class="pqb-tabs" id="tabADP"><a data-tab="cn" class="on"><i class="fa fa-list"></i> Chức năng áp dụng</a><a data-tab="qt"><i class="fa fa-user-secret"></i> Người phân quyền của phân hệ</a></div>
                         <div data-pane="cn">
+                            <div class="pq-tablebar">
+                                <div class="pq-tablebar-l"><span class="pq-tablebar-title"><i class="fa fa-list-ul"></i> Chức năng của phân hệ</span><span class="pq-count" id="lblADP_CN_Count"></span></div>
+                                <div class="pq-tablebar-r"></div>
+                            </div>
                             <div class="scroll-table-x">
                                 <table id="tblADP_CN" class="table table-hover table-bordered pq-table">
-                                    <thead><tr><th class="td-center td-fixed">Stt</th><th class="td-center">Chức năng</th><th class="td-center">Trạng thái lọc</th><th class="td-center">Số người có quyền</th><th class="td-center">Bắt đầu áp dụng</th><th class="td-center">Ghi chú</th><th class="td-center">Xử lý</th></tr></thead>
+                                    <thead><tr><th class="td-center td-fixed">Stt</th><th class="td-center">Chức năng</th><th class="td-center">Trạng thái lọc</th><th class="pq-num">Số người có quyền</th><th class="td-center">Bắt đầu áp dụng</th><th class="td-center">Ghi chú</th><th class="td-center pq-col-acts">Xử lý</th></tr></thead>
                                     <tbody></tbody>
                                 </table>
                             </div>
                         </div>
                         <div data-pane="qt" style="display:none">
-                            <div class="pq-toolbar" style="margin-bottom:10px">
-                                <a class="btn btn-primary" id="btnADP_GiaoDau" href="javascript:void(0)" style="display:none"><i class="fa fa-user-plus"></i> Giao người phân quyền đầu tiên</a>
-                                <small class="pq-sub" id="lblADP_GiaoDau"></small>
+                            <div class="pq-tablebar">
+                                <div class="pq-tablebar-l"><span class="pq-tablebar-title"><i class="fa fa-list-ul"></i> Người phân quyền của phân hệ</span><span class="pq-count" id="lblADP_QT_Count"></span><small class="pq-sub pqadp-hint" id="lblADP_GiaoDau"></small></div>
+                                <div class="pq-tablebar-r"><a class="btn btn-primary" id="btnADP_GiaoDau" href="javascript:void(0)" style="display:none"><i class="fa fa-user-plus"></i> Giao người phân quyền đầu tiên</a></div>
                             </div>
                             <div class="scroll-table-x">
                                 <table id="tblADP_QT" class="table table-hover table-bordered pq-table">
@@ -241,6 +245,15 @@
 
     .pq-picker { display: flex; gap: 8px; margin-bottom: 8px; }
     .pq-picker .form-control { flex: 1 1 auto; }
+
+    /* ═══ Riêng màn Áp dụng theo phân hệ (v3) ═══ 2 bảng trong 2 tab, mỗi bảng có thanh tiêu đề riêng (pq-ui.css mục D);
+       gợi ý "giao người phân quyền đầu tiên" nằm ngay sau số người trên thanh, nút giao ở bên phải thanh */
+    .aps-pq-apdungphanhe .pq-tablebar-l .pqadp-hint { font-size: 12.5px; line-height: 1.5; }
+    .aps-pq-apdungphanhe .pq-tablebar-l .pqadp-hint:empty { display: none; }
+    /* Màn hẹp: ô lọc xếp dọc nên nhãn trống (&nbsp;) phía trên nút Tải lại chỉ tạo khoảng hở → ẩn */
+    @media (max-width: 768px) { .aps-pq-apdungphanhe .pq-filter .pq-f-btn > label { display: none; } }
+    /* Cột Thời hạn: "Không giới hạn" / "dd/mm/yyyy → dd/mm/yyyy" không bẻ dòng */
+    html body.skin-blue #main-content-wrapper section.aps-pq-apdungphanhe table.pq-table td.pqx-han { white-space: nowrap; }
 </style>
 
 <script>
@@ -258,9 +271,9 @@
     })();
 </script>
 <!-- page script -->
-<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.19"></script>
+<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.21"></script>
 <script src="modules/phanquyen/script/pqb.js?v=1.0.0.5"></script>
-<script src="modules/phanquyen/script/apdungphanhe.js?v=1.0.0.3"></script>
+<script src="modules/phanquyen/script/apdungphanhe.js?v=1.0.0.4"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['ApDungPhanHe'] = new ApDungPhanHe();

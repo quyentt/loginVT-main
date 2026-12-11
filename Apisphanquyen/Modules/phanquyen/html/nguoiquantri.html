@@ -11,7 +11,7 @@
                 <div class="box-body pd20">
                     <p class="pq-mota">Ai được <b>phân quyền dữ liệu</b> trong từng phân hệ và trong phạm vi nào. Người quản trị chỉ cấp được quyền cho người và dữ liệu nằm trong phạm vi của mình; chỉ người <b>toàn trường</b> mới giao được quyền quản trị toàn trường.</p>
                     <div class="pq-filter">
-                        <div class="pq-f">
+                        <div class="pq-f pq-f-wide">
                             <label for="dropNQT_PhanHe">Phân hệ</label>
                             <select id="dropNQT_PhanHe" class="select-opt"><option value="">-- Chọn phân hệ --</option></select>
                         </div>
@@ -24,13 +24,15 @@
                                 <option value="TOAN">Chỉ toàn trường</option>
                             </select>
                         </div>
-                        <div class="pq-count" id="lblNQT_Count"></div>
                     </div>
-                    <div id="zoneNQT_Trong" class="pq-note"><i class="fa fa-info-circle"></i><span>Chọn một phân hệ để xem người quản trị phân quyền.</span></div>
+                    <div id="zoneNQT_Trong" class="pq-start"><i class="fa fa-user-secret"></i><b>Chọn phân hệ để xem người quản trị phân quyền</b><span>Danh sách người quản trị, phạm vi và thời hạn của từng người sẽ hiện ở đây.</span></div>
                     <div id="zoneNQT_Chinh" style="display:none">
                         <div id="zoneNQT_Toi"></div>
                         <div class="pq-kpi-row" id="zoneNQT_Kpi"></div>
-                        <div class="pq-toolbar"></div>
+                        <div class="pq-tablebar">
+                            <div class="pq-tablebar-l"><span class="pq-tablebar-title"><i class="fa fa-list-ul"></i> Danh sách người quản trị</span><span class="pq-count" id="lblNQT_Count"></span></div>
+                            <div class="pq-tablebar-r"></div>
+                        </div>
                         <div class="scroll-table-x">
                             <table id="tblNQT" class="table table-hover table-bordered pq-table">
                                 <thead>
@@ -42,7 +44,7 @@
                                         <th class="td-center">Thời hạn</th>
                                         <th class="td-center">Người giao</th>
                                         <th class="td-center">Lý do</th>
-                                        <th class="td-center">Xử lý</th>
+                                        <th class="td-center pq-col-acts">Xử lý</th>
                                     </tr>
                                 </thead>
                                 <tbody></tbody>
@@ -280,6 +282,14 @@
 
     .pq-picker { display: flex; gap: 8px; margin-bottom: 8px; }
     .pq-picker .form-control { flex: 1 1 auto; }
+
+    /* ═══ Riêng màn Người quản trị phân quyền (v3) ═══ cột Xử lý co theo nội dung (pq-col-acts) → giữ các nút trên 1 hàng,
+       không để bị bẻ thành cột dọc; canh trái để nút Nhật ký thẳng hàng giữa các dòng; nút đỏ Thu hồi / Bỏ chặn luôn đứng cuối */
+    html body.skin-blue #main-content-wrapper section.aps-pq-nguoiquantri table.pq-table td .pqb-act { display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; }
+    /* Tiêu đề cột Xử lý canh trái theo các nút bên dưới (ô đã canh trái) */
+    html body.skin-blue #main-content-wrapper section.aps-pq-nguoiquantri table.pq-table > thead > tr > th.pq-col-acts { text-align: left !important; }
+    /* Cột Thời hạn: "Không giới hạn" / "dd/mm/yyyy → dd/mm/yyyy" không bẻ dòng */
+    html body.skin-blue #main-content-wrapper section.aps-pq-nguoiquantri table.pq-table td.pqx-han { white-space: nowrap; }
 </style>
 
 <script>
@@ -297,9 +307,9 @@
     })();
 </script>
 <!-- page script -->
-<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.19"></script>
+<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.21"></script>
 <script src="modules/phanquyen/script/pqb.js?v=1.0.0.5"></script>
-<script src="modules/phanquyen/script/nguoiquantri.js?v=1.0.0.6"></script>
+<script src="modules/phanquyen/script/nguoiquantri.js?v=1.0.0.7"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['NguoiQuanTri'] = new NguoiQuanTri();

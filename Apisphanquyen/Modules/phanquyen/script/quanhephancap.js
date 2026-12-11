@@ -27,12 +27,14 @@ QuanHePhanCap.prototype = {
     init: function () {
         var me = this;
         // Xuất Excel bằng chuẩn chung (edu.exporter). Cột "Con → Cha": mũi tên là biểu tượng nên ghi lại thành chữ
+        // colOptions đánh chỉ số theo aoColumns (0 = cột đầu sau STT): 0 Mã quan hệ | 1 Con → Cha | 2 Có đệ quy | 3 Mặc định | 4 Thao tác
         var chu = function (strMa) { return $('<div>').html(me._nhanLoaiHtml(strMa)).text(); };
         PQ.attachExport({
             table: 'tblQuanHePhanCap', title: 'DANH SÁCH QUAN HỆ PHÂN CẤP', fileName: 'QuanHePhanCap',
+            barTitle: 'Danh sách quan hệ phân cấp',
             subTitles: function () { return me.strTuKhoa ? ['Từ khóa: ' + me.strTuKhoa] : []; },
             filters: [[{ label: 'Mặc định dùng phân quyền', id: 'dropSearch_QH_MacDinh' }]],
-            colOptions: { 2: { render: function (row) { return chu(PQ.g(row, 'LOAI_CON_MA')) + ' → ' + chu(PQ.g(row, 'LOAI_CHA_MA')); } } }
+            colOptions: { 1: { render: function (row) { return chu(PQ.g(row, 'LOAI_CON_MA')) + ' → ' + chu(PQ.g(row, 'LOAI_CHA_MA')); } } }
         });
         // Nạp danh mục loại đối tượng trước (đổ 2 ô chọn + hiện "Tên (mã)" trong bảng), xong mới tải danh sách.
         // Nếu nạp lỗi thì bảng chỉ hiện mã, màn hình vẫn dùng được.
@@ -140,16 +142,11 @@ QuanHePhanCap.prototype = {
         var jsonForm = {
             strTable_Id: "tblQuanHePhanCap",
             aaData: data,
-            // Cột 0 là STT do hệ thống tự thêm: 0 Stt | 1 Sửa | 2 Mã quan hệ | 3 Con → Cha | 4 Có đệ quy | 5 Mặc định dùng phân quyền | 6 Xóa
+            // Cột 0 là STT do hệ thống tự thêm: 0 Stt | 1 Mã quan hệ | 2 Con → Cha | 3 Có đệ quy | 4 Mặc định dùng phân quyền | 5 Thao tác (Sửa + Xóa)
             colPos: {
-                center: [0, 1, 4, 5, 6]
+                center: [0, 3, 4, 5]
             },
             aoColumns: [
-                {
-                    "mRender": function (nRow, aData) {
-                        return '<a class="btn btn-default btnEdit" data-id="' + PQ.esc(PQ.g(aData, 'ID')) + '" title="Sửa"><i class="fa fa-edit color-active"></i></a>';
-                    }
-                },
                 {
                     "mRender": function (nRow, aData) {
                         return '<span class="pq-mono">' + PQ.esc(PQ.g(aData, 'ID')) + '</span>';
@@ -173,8 +170,13 @@ QuanHePhanCap.prototype = {
                     }
                 },
                 {
+                    // Cột thao tác gộp ở cuối dòng: Sửa trước, Xóa sau cùng
                     "mRender": function (nRow, aData) {
-                        return '<a class="btn btn-default btnDelete" data-id="' + PQ.esc(PQ.g(aData, 'ID')) + '" title="Xóa"><i class="fa fa-trash color-active"></i></a>';
+                        var strId = PQ.esc(PQ.g(aData, 'ID'));
+                        return '<span class="pq-acts">'
+                            + '<a class="btn btn-default btnEdit" data-id="' + strId + '" title="Sửa"><i class="fa fa-edit color-active"></i></a>'
+                            + '<a class="btn btn-default btnDelete" data-id="' + strId + '" title="Xóa"><i class="fa fa-trash color-active"></i></a>'
+                            + '</span>';
                     }
                 }
             ]

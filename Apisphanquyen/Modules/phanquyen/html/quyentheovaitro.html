@@ -12,7 +12,7 @@
                         <p class="pq-mota">Gán quyền cho 1 vai trò hệ thống — áp dụng cho mọi người đang giữ vai trò đó. Kiểu ĐỘNG tự suy ra người giữ vai trò từ 1 nguồn nghiệp vụ thật; kiểu TĨNH cần bảng ánh xạ người dùng ↔ vai trò riêng.</p>
                         <div class="pq-filter">
                             <div class="pq-f pq-f-wide"><label for="txtSearch_VaiTro">Tìm kiếm</label><input id="txtSearch_VaiTro" type="text" class="form-control" placeholder="Vai trò, chức năng, đối tượng..." /></div>
-                            <div class="pq-f"><label for="dropSearch_VT_HieuLuc">Hiệu lực</label><select id="dropSearch_VT_HieuLuc" class="select-opt"><option value="">Tất cả</option><option value="ALLOW">ALLOW</option><option value="DENY">DENY</option></select></div>
+                            <div class="pq-f"><label for="dropSearch_VT_HieuLuc">Hiệu lực</label><select id="dropSearch_VT_HieuLuc" class="select-opt"><option value="">Tất cả</option><option value="ALLOW">Cho phép</option><option value="DENY">Chặn</option></select></div>
                             <div class="pq-f pq-f-btn"><a class="btn btn-default" id="btnSearch_VaiTro" href="javascript:void(0)"><i class="fa fa-search"></i> Tìm kiếm</a></div>
                             <div class="pq-count" id="lblCount_VaiTro"></div>
                         </div>
@@ -21,17 +21,16 @@
                                 <thead>
                                     <tr>
                                         <th class="td-center td-fixed">Stt</th>
-                                        <th class="td-center pq-col-act">Sửa</th>
                                         <th class="td-center">Vai trò</th>
                                         <th class="td-center">Chức năng</th>
                                         <th class="td-center">Phạm vi</th>
                                         <th class="td-center">Kiểu</th>
                                         <th class="td-center">Hiệu lực</th>
-                                        <th class="td-center pq-col-act">Xóa</th>
+                                        <th class="td-center pq-col-act pq-col-acts">Thao tác</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr><td colspan="8" class="td-center pq-empty">Chưa có dữ liệu</td></tr>
+                                    <tr><td colspan="7" class="td-center pq-empty">Chưa có dữ liệu</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -101,7 +100,7 @@
         <div class="row aps-form-item">
             <div class="col-sm-3 aps-form-lable"><label style="font-weight: normal">Hiệu lực<span class="pq-req">*</span></label></div>
             <div class="col-sm-9 aps-form-input">
-            <select id="dropVT_HieuLuc" class="select-opt"><option value="">-- Chọn hiệu lực --</option><option value="ALLOW">ALLOW — cho phép</option><option value="DENY">DENY — từ chối</option></select>
+            <select id="dropVT_HieuLuc" class="select-opt"><option value="">-- Chọn hiệu lực --</option><option value="ALLOW">Cho phép</option><option value="DENY">Chặn (từ chối)</option></select>
             </div>
             <div class="clear"></div>
         </div>
@@ -168,7 +167,7 @@
     html body.skin-blue #main-content-wrapper .aps-phanquyen table.pq-table > tbody > tr:nth-child(even) > td { background: #fafbfe; }
     html body.skin-blue #main-content-wrapper .aps-phanquyen table.pq-table.table-hover > tbody > tr:hover,
     html body.skin-blue #main-content-wrapper .aps-phanquyen table.pq-table.table-hover > tbody > tr:hover > td { background: #eef2ff !important; }
-    .aps-phanquyen table.pq-table .pq-col-act { width: 64px; text-align: center; }
+    .aps-phanquyen table.pq-table .pq-col-act { text-align: center; }   /* độ rộng do .pq-col-acts (pq-ui.css) quyết định: co vừa nút */
     .aps-phanquyen table.pq-table td.pq-empty { color: #64748b; }
     /* Nút thao tác trong dòng: vuông gọn; icon Xóa luôn đỏ, Sửa ngả xanh khi rê chuột. Giữ class chuẩn btnEdit/btnDelete của shell. Dữ liệu các cột căn giữa cho thẳng tiêu đề. */
     html body.skin-blue #main-content-wrapper .aps-phanquyen table.pq-table td .btn { width: 32px; height: 32px; padding: 0 !important; justify-content: center; border: 1px solid transparent !important; border-radius: 8px !important; background: transparent !important; box-shadow: none !important; transition: background .12s, border-color .12s; }
@@ -294,8 +293,8 @@
     })();
 </script>
 <!-- page script -->
-<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.19"></script>
-<script src="modules/phanquyen/script/quyentheovaitro.js?v=1.0.0.3"></script>
+<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.21"></script>
+<script src="modules/phanquyen/script/quyentheovaitro.js?v=1.0.0.4"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['QuyenTheoVaiTro'] = new QuyenTheoVaiTro();

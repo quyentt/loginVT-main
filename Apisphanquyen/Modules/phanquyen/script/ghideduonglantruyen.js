@@ -32,6 +32,7 @@ GhiDeDuongLanTruyen.prototype = {
         // Xuất Excel bằng chuẩn chung (edu.exporter)
         PQ.attachExport({
             table: 'tblGhiDe', title: 'DANH SÁCH GHI ĐÈ ĐƯỜNG LAN TRUYỀN', fileName: 'GhiDeDuongLanTruyen',
+            barTitle: 'Danh sách ghi đè',
             subTitles: function () { return me.strTuKhoa ? ['Từ khóa: ' + me.strTuKhoa] : []; },
             filters: [[{ label: 'Áp dụng chặn', id: 'dropSearch_GD_ApDungChan' }]]
         });
@@ -160,16 +161,11 @@ GhiDeDuongLanTruyen.prototype = {
         var jsonForm = {
             strTable_Id: "tblGhiDe",
             aaData: data,
-            // Cột 0 là STT do hệ thống tự thêm: 0 Stt | 1 Sửa | 2 Chức năng | 3 Quan hệ bị ghi đè | 4 Áp dụng chặn | 5 Xóa
+            // Cột 0 là STT do hệ thống tự thêm: 0 Stt | 1 Chức năng | 2 Quan hệ bị ghi đè | 3 Áp dụng chặn | 4 Thao tác (Sửa + Xóa)
             colPos: {
-                center: [0, 1, 4, 5]
+                center: [0, 3, 4]
             },
             aoColumns: [
-                {
-                    "mRender": function (nRow, aData) {
-                        return '<a class="btn btn-default btnEdit"' + strKhoa(aData) + ' title="Sửa"><i class="fa fa-edit color-active"></i></a>';
-                    }
-                },
                 {
                     "mRender": function (nRow, aData) {
                         return me._chucNangHtml(PQ.g(aData, 'CHUCNANG_ID'));
@@ -183,13 +179,17 @@ GhiDeDuongLanTruyen.prototype = {
                 {
                     "mRender": function (nRow, aData) {
                         return PQ.isTrue(PQ.g(aData, 'AP_DUNG_CHAN'))
-                            ? '<span class="pq-pill pq-pill-deny">CHẶN</span>'
-                            : '<span class="pq-pill pq-pill-allow">CHO PHÉP</span>';
+                            ? '<span class="pq-pill pq-pill-deny">Chặn</span>'
+                            : '<span class="pq-pill pq-pill-allow">Cho phép</span>';
                     }
                 },
                 {
+                    // Cột thao tác gộp ở cuối dòng: Sửa trước, Xóa sau cùng
                     "mRender": function (nRow, aData) {
-                        return '<a class="btn btn-default btnDelete"' + strKhoa(aData) + ' title="Xóa"><i class="fa fa-trash color-active"></i></a>';
+                        return '<span class="pq-acts">'
+                            + '<a class="btn btn-default btnEdit"' + strKhoa(aData) + ' title="Sửa"><i class="fa fa-edit color-active"></i></a>'
+                            + '<a class="btn btn-default btnDelete"' + strKhoa(aData) + ' title="Xóa"><i class="fa fa-trash color-active"></i></a>'
+                            + '</span>';
                     }
                 }
             ]

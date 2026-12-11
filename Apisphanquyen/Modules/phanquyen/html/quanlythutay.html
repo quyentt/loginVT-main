@@ -14,26 +14,28 @@
                             </ul>
                             <div class="tab-content">
                                 <div class="tab-pane active" id="tabGanThang">
-                                    <div class="pq-note pq-note-warn"><i class="fa fa-exclamation-triangle"></i><div>Gán/thu hồi quyền trực tiếp cho 1 người dùng, bỏ qua hoàn toàn Kênh 2/3/4 — không tạo dòng cấu hình lâu dài. Dùng cho tình huống khẩn hoặc chỉ 1 lần, không lặp lại. Chỉ hỗ trợ Thêm/Xóa — không có &quot;Sửa&quot;; cần đổi gì thì xóa và gán lại.</div></div>
-                                    <div class="pq-toolbar"><a class="btn btn-primary btnAdd" id="btnAdd_GanThang" href="javascript:void(0)"><i class="fa fa-plus"></i> Gán quyền thẳng</a></div>
+                                    <div class="pq-note pq-note-warn"><i class="fa fa-exclamation-triangle"></i><div>Gán/thu hồi quyền trực tiếp cho 1 người dùng, bỏ qua Kênh 2/3/4 — chỉ dùng khi khẩn hoặc 1 lần. Không có Sửa: cần đổi thì xóa rồi gán lại.</div></div>
                                     <div class="pq-filter">
                                         <div class="pq-f pq-f-wide"><label for="txtSearch_GanThang">Tìm kiếm</label><input id="txtSearch_GanThang" type="text" class="form-control" placeholder="Người dùng, chức năng..." /></div>
                                         <div class="pq-f pq-f-btn"><a class="btn btn-default" id="btnSearch_GanThang" href="javascript:void(0)"><i class="fa fa-search"></i> Tìm kiếm</a></div>
-                                        <div class="pq-count" id="lblCount_GanThang"></div>
+                                    </div>
+                                    <div class="pq-tablebar">
+                                        <div class="pq-tablebar-l"><span class="pq-tablebar-title"><i class="fa fa-list-ul"></i> Danh sách gán quyền thẳng</span><div class="pq-count" id="lblCount_GanThang"></div></div>
+                                        <div class="pq-tablebar-r"><a class="btn btn-primary btnAdd" id="btnAdd_GanThang" href="javascript:void(0)"><i class="fa fa-plus"></i> Gán quyền thẳng</a></div>
                                     </div>
                                     <div class="scroll-table-x">
                                         <table id="tblGanThang" class="table table-hover table-bordered pq-table">
                                             <thead>
                                                 <tr>
                                                     <th class="td-center td-fixed">Stt</th>
-                                                    <th class="td-center">Nguồn ID</th>
+                                                    <th class="td-center">Mã lần gán</th>
                                                     <th class="td-center">Người dùng</th>
                                                     <th class="td-center">Chức năng</th>
                                                     <th class="td-center">Phạm vi</th>
                                                     <th class="td-center">Hiệu lực</th>
                                                     <th class="td-center">Khoảng ngày</th>
                                                     <th class="td-center">Lan quyền xuống con</th>
-                                                    <th class="td-center pq-col-act">Xóa</th>
+                                                    <th class="td-center pq-col-act pq-col-acts">Thao tác</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -43,13 +45,15 @@
                                     </div>
                                 </div>
                                 <div class="tab-pane" id="tabDieuKien">
-                                    <div class="pq-note pq-note-warn"><i class="fa fa-exclamation-triangle"></i><div>Thêm/xóa 1 điều kiện bổ sung cho BẤT KỲ lần gán quyền nào đã tồn tại (Kênh 2, Kênh 3, hoặc tab bên) — không cần biết trước lúc gán. Mỗi lần thêm/xóa tự refresh hiệu lực cho người dùng bị ảnh hưởng.</div></div>
-                                    <div class="pq-toolbar"><a class="btn btn-primary btnAdd" id="btnAdd_DieuKien" href="javascript:void(0)"><i class="fa fa-plus"></i> Thêm điều kiện bổ sung</a></div>
+                                    <div class="pq-note"><i class="fa fa-info-circle"></i><div>Gắn thêm điều kiện cho 1 lần gán quyền đã có (Kênh 2, Kênh 3 hoặc gán thẳng). Thêm/xóa xong, hiệu lực của người dùng liên quan tự cập nhật.</div></div>
                                     <div class="pq-filter">
                                         <div class="pq-f pq-f-wide"><label for="txtSearch_DieuKien">Tìm kiếm</label><input id="txtSearch_DieuKien" type="text" class="form-control" placeholder="Ghi chú, loại đối tượng..." /></div>
-                                        <div class="pq-f"><label for="dropSearch_DK_NguonLoai">Loại nguồn</label><select id="dropSearch_DK_NguonLoai" class="select-opt"><option value="">Tất cả</option><option value="VAITRO">VAITRO</option><option value="UYQUYEN">UYQUYEN</option><option value="NGHIEPVU">NGHIEPVU</option><option value="THUCONG">THUCONG</option></select></div>
+                                        <div class="pq-f"><label for="dropSearch_DK_NguonLoai">Loại nguồn</label><select id="dropSearch_DK_NguonLoai" class="select-opt"><option value="">Tất cả</option><option value="VAITRO">Kênh 2 · Theo vai trò</option><option value="UYQUYEN">Kênh 3 · Ủy quyền cá nhân</option><option value="NGHIEPVU">Kênh 4 · Nguồn tự sinh</option><option value="THUCONG">Gán quyền thẳng</option></select></div>
                                         <div class="pq-f pq-f-btn"><a class="btn btn-default" id="btnSearch_DieuKien" href="javascript:void(0)"><i class="fa fa-search"></i> Tìm kiếm</a></div>
-                                        <div class="pq-count" id="lblCount_DieuKien"></div>
+                                    </div>
+                                    <div class="pq-tablebar">
+                                        <div class="pq-tablebar-l"><span class="pq-tablebar-title"><i class="fa fa-list-ul"></i> Danh sách điều kiện bổ sung</span><div class="pq-count" id="lblCount_DieuKien"></div></div>
+                                        <div class="pq-tablebar-r"><a class="btn btn-primary btnAdd" id="btnAdd_DieuKien" href="javascript:void(0)"><i class="fa fa-plus"></i> Thêm điều kiện bổ sung</a></div>
                                     </div>
                                     <div class="scroll-table-x">
                                         <table id="tblDieuKienBoSung" class="table table-hover table-bordered pq-table">
@@ -59,7 +63,7 @@
                                                     <th class="td-center">Gắn vào lần gán quyền</th>
                                                     <th class="td-center">Điều kiện (giao thêm)</th>
                                                     <th class="td-center">Ghi chú</th>
-                                                    <th class="td-center pq-col-act">Xóa</th>
+                                                    <th class="td-center pq-col-act pq-col-acts">Thao tác</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -132,7 +136,7 @@
         <div class="row aps-form-item">
             <div class="col-sm-3 aps-form-lable"><label style="font-weight: normal">Hiệu lực<span class="pq-req">*</span></label></div>
             <div class="col-sm-9 aps-form-input">
-            <select id="dropGT_HieuLuc" class="select-opt"><option value="">-- Chọn hiệu lực --</option><option value="ALLOW">ALLOW — cho phép</option><option value="DENY">DENY — từ chối</option></select>
+            <select id="dropGT_HieuLuc" class="select-opt"><option value="">-- Chọn hiệu lực --</option><option value="ALLOW">Cho phép</option><option value="DENY">Chặn (từ chối)</option></select>
             </div>
             <div class="clear"></div>
         </div>
@@ -185,7 +189,7 @@
         <div class="row aps-form-item">
             <div class="col-sm-3 aps-form-lable"><label style="font-weight: normal">Loại nguồn<span class="pq-req">*</span></label></div>
             <div class="col-sm-9 aps-form-input">
-            <select id="dropDK_NguonLoai" class="select-opt"><option value="">-- Chọn loại nguồn --</option><option value="VAITRO">VAITRO — Kênh 2 (quyền theo vai trò)</option><option value="UYQUYEN">UYQUYEN — Kênh 3 (ủy quyền cá nhân)</option><option value="NGHIEPVU">NGHIEPVU — Kênh 4 (nguồn tự sinh)</option><option value="THUCONG">THUCONG — Gán quyền thẳng</option></select>
+            <select id="dropDK_NguonLoai" class="select-opt"><option value="">-- Chọn loại nguồn --</option><option value="VAITRO">Kênh 2 · Theo vai trò</option><option value="UYQUYEN">Kênh 3 · Ủy quyền cá nhân</option><option value="NGHIEPVU">Kênh 4 · Nguồn tự sinh</option><option value="THUCONG">Gán quyền thẳng</option></select>
             <small class="pq-hint">Điều kiện bổ sung gắn được vào bất kỳ lần gán quyền nào đã tồn tại, ở kênh nào cũng được.</small>
             </div>
             <div class="clear"></div>
@@ -194,7 +198,7 @@
             <div class="col-sm-3 aps-form-lable"><label style="font-weight: normal">Mã nguồn<span class="pq-req">*</span></label></div>
             <div class="col-sm-9 aps-form-input">
             <input type="text" id="txtDK_NguonId" class="form-control" placeholder="vd: g1" />
-            <small class="pq-hint">Mã nguồn (nguon_id) của lần gán quyền cần gắn. Với Gán thẳng là "Mã lần gán" đã nhập ở tab Gán quyền thẳng (vd: g1).</small>
+            <small class="pq-hint">Mã lần gán quyền cần gắn điều kiện. Với Gán thẳng là cột "Mã lần gán" ở tab Gán quyền thẳng.</small>
             </div>
             <div class="clear"></div>
         </div>
@@ -209,7 +213,7 @@
             <div class="col-sm-3 aps-form-lable"><label style="font-weight: normal">Mã đối tượng<span class="pq-req">*</span></label></div>
             <div class="col-sm-9 aps-form-input">
             <input type="text" id="txtDK_DoiTuong" class="form-control" placeholder="vd: SAU_DAI_HOC" />
-            <small class="pq-hint">Điều kiện giao thêm: phạm vi quyền bị thu hẹp, chỉ còn đối tượng có giá trị này ở loại đã chọn (vd: hedaotao = SAU_DAI_HOC).</small>
+            <small class="pq-hint">Điều kiện giao thêm: phạm vi quyền bị thu hẹp, chỉ còn đối tượng có giá trị này ở loại đã chọn (vd: loại Hệ đào tạo, giá trị SAU_DAI_HOC).</small>
             </div>
             <div class="clear"></div>
         </div>
@@ -274,7 +278,7 @@
     html body.skin-blue #main-content-wrapper .aps-phanquyen table.pq-table > tbody > tr:nth-child(even) > td { background: #fafbfe; }
     html body.skin-blue #main-content-wrapper .aps-phanquyen table.pq-table.table-hover > tbody > tr:hover,
     html body.skin-blue #main-content-wrapper .aps-phanquyen table.pq-table.table-hover > tbody > tr:hover > td { background: #eef2ff !important; }
-    .aps-phanquyen table.pq-table .pq-col-act { width: 64px; text-align: center; }
+    .aps-phanquyen table.pq-table .pq-col-act { text-align: center; }   /* độ rộng do .pq-col-acts (pq-ui.css) quyết định: co vừa nút */
     .aps-phanquyen table.pq-table td.pq-empty { color: #64748b; }
     /* Nút thao tác trong dòng: vuông gọn; icon Xóa luôn đỏ, Sửa ngả xanh khi rê chuột. Giữ class chuẩn btnEdit/btnDelete của shell. Dữ liệu các cột căn giữa cho thẳng tiêu đề. */
     html body.skin-blue #main-content-wrapper .aps-phanquyen table.pq-table td .btn { width: 32px; height: 32px; padding: 0 !important; justify-content: center; border: 1px solid transparent !important; border-radius: 8px !important; background: transparent !important; box-shadow: none !important; transition: background .12s, border-color .12s; }
@@ -372,6 +376,12 @@
     /* ----- riêng của trang này ----- */
     .pq-modal .pq-picker { display: flex; gap: 8px; margin-bottom: 8px; }
     .pq-modal .pq-picker .form-control { flex: 1 1 auto; }
+    /* Thanh trên bảng: Xuất Excel do PQ.attachExport chèn SAU nút Thêm → đẩy nút chính (Thêm) về cuối bên phải */
+    .aps-pq-quanlythutay .pq-tablebar-r > .btnAdd { order: 2; }
+    /* Mã lần gán dạng GT-2026-001: không ngắt dòng ở dấu gạch */
+    .aps-pq-quanlythutay table.pq-table td .pq-mono { white-space: nowrap; }
+    /* Bảng gán thẳng 9 cột: màn hẹp thì cuộn ngang trong khung bảng thay vì bóp cột Phạm vi thành từng chữ */
+    .aps-pq-quanlythutay #tblGanThang { min-width: 1080px; }
 </style>
 
 <script>
@@ -389,8 +399,8 @@
     })();
 </script>
 <!-- page script -->
-<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.19"></script>
-<script src="modules/phanquyen/script/quanlythutay.js?v=1.0.0.4"></script>
+<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.21"></script>
+<script src="modules/phanquyen/script/quanlythutay.js?v=1.0.0.5"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['QuanLyThuTay'] = new QuanLyThuTay();

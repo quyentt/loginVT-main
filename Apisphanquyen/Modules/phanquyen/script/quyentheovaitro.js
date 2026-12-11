@@ -12,6 +12,8 @@
 --           - Tên cột response (ID, VAITRO_MA, CHUCNANG_ID, LOAIDOITUONG_MA, DOITUONG_ID, NGUON_TRUYVAN_DONGBO,
 --             LOAI_HIEULUC) suy ra từ tên tham số — nếu BE trả tên khác, console sẽ cảnh báo.
 --           - Việc ẩn/hiện nhóm trường theo "Kiểu gán" do script nhỏ trong quyentheovaitro.html (K2) lo.
+--           - Giao diện v3 (2026-12-11): Sửa + Xóa gộp 1 cột "Thao tác" ở cuối dòng (Xóa đứng sau cùng); hiệu lực hiện
+--             "Cho phép"/"Chặn"; cột Phạm vi kiểu Tĩnh hiện TÊN đối tượng (tra danh sách chuẩn, xem _napTenDT) thay cho ID.
 ----------------------------------------------*/
 function QuyenTheoVaiTro() { };
 QuyenTheoVaiTro.prototype = {
@@ -22,6 +24,9 @@ QuyenTheoVaiTro.prototype = {
     strId_Sua: '',      // '' = đang Thêm mới; có giá trị = đang Sửa bản ghi có strid này
     strTuKhoa: '',      // từ khóa của lần LayDS gần nhất
     iTong: undefined,   // tổng số bản ghi khi không lọc (để hiện "x / tổng")
+    _mapDT: {},         // mã loại (hoa) → { ds: danh sách chuẩn đã nạp, id: { ID → đối tượng } } — tra tên cột Phạm vi
+    _dangNapDT: {},     // mã loại (hoa) → các hàm chờ, khi danh sách loại đó đang nạp dở
+    _loiDT: {},         // mã loại (hoa) → 1 khi nạp danh sách loại đó bị lỗi / quá hạn: không tự nạp lại trong phiên (giữ mã như cũ)
 
     API: {
         LAYDS: { action: 'CMS_QuanTri04_MH/JTQtKCQ0HjcgKDUzLh4RFx4NIDgFEgPP', func: 'PKG_CORE_QUANTRI_04.dulieu_vaitro_PV_LayDS' },
@@ -120,14 +125,79 @@ QuyenTheoVaiTro.prototype = {
     _chucNangHtml: function (strId) {
         return PQ.chucNangHtml(this.mapChucNang, strId);
     },
+    // "Hệ đào tạo: Đại học chính quy" (Tĩnh) | "Hệ đào tạo: suy ra theo vai trò" (Động)
     _phamViHtml: function (row) {
         var me = this;
         var strLoai = PQ.g(row, 'LOAIDOITUONG_MA');
-        var s = '<span>' + PQ.esc(me._tenLoai(strLoai)) + '</span>';
         var kieu = me._kieu(row);
-        if (kieu === 'TINH') s += ' <span class="pq-sub">/</span> <span class="pq-mono">' + PQ.esc(PQ.g(row, 'DOITUONG_ID')) + '</span>';
-        else if (kieu === 'DONG') s += ' <span class="pq-sub">/ (suy ra từ vai trò)</span>';
-        return s;
+        if (kieu === 'TINH') return '<span class="pq-sub">' + PQ.esc(me._tenLoai(strLoai)) + ':</span> ' + me._doiTuongHtml(strLoai, PQ.g(row, 'DOITUONG_ID'));
+        if (kieu === 'DONG') return '<span class="pq-sub">' + PQ.esc(me._tenLoai(strLoai)) + ':</span> <span class="pq-sub"><i>suy ra theo vai trò</i></span>';
+        return PQ.esc(me._tenLoai(strLoai));
+    },
+    // Tên đối tượng cho cột Phạm vi: tra trong danh sách CHUẨN của từng loại — đúng danh sách mà ô chọn đối tượng của form
+    // (PQ.pickerDoiTuong) nạp, dùng chung bộ nhớ PQ.cacheDoiTuong (mở form sau đó không nạp lại). Chỉ đọc, chỉ để hiển thị.
+    // Loại chưa có danh sách chuẩn / không tìm thấy → giữ nguyên mã như cũ. fnDone(true) khi vừa nạp thêm danh sách (vẽ lại bảng).
+    // Loại đang được nạp dở (lời gọi trước chưa xong) thì chờ chung, không nạp lần 2.
+    // Loại đã lỗi / quá hạn (_loiDT) thì không tự nạp lại trong phiên — vẫn hiện mã; mở ô chọn đối tượng của form vẫn nạp như cũ.
+    _napTenDT: function (dt, fnDone) {
+        var me = this, can = {};
+        $.each(dt || [], function (i, r) {
+            var k = String(PQ.g(r, 'LOAIDOITUONG_MA')).toUpperCase();
+            if (k && !me._loiDT[k] && $.trim(PQ.g(r, 'DOITUONG_ID')) !== '' && PQ.nguonDoiTuong(k) && !PQ.cacheDoiTuong[k]) can[k] = 1;
+        });
+        var ds = $.map(can, function (v, k) { return k; });
+        if (!ds.length) { fnDone(false); return; }
+        var con = ds.length, xong = false, hen = null, hVe = null;
+        // Loại nào nạp xong là vẽ lại NGAY (gom các loại về cùng lúc thành 1 lần vẽ) — không chờ cả nhóm: hàm chuẩn lỗi
+        // không gọi lại, chờ chung thì loại đã có tên cũng phải đợi tới 45 giây
+        var ve = function () { clearTimeout(hVe); hVe = setTimeout(function () { fnDone(true); }, 50); };
+        var het = function () {
+            if (xong) return;
+            xong = true; clearTimeout(hen);
+        };
+        // Hàm chuẩn lỗi thì tự báo lỗi và KHÔNG gọi lại → hết 45 giây: bỏ hàng chờ của loại chưa xong + đánh dấu lỗi
+        // (lần Tìm kiếm sau không treo thêm hàm chờ, không chờ lại 45 giây), rồi kết thúc
+        hen = setTimeout(function () {
+            $.each(ds, function (i, k) {
+                if (!PQ.cacheDoiTuong[k]) { delete me._dangNapDT[k]; me._loiDT[k] = 1; }
+            });
+            het();
+        }, 45000);
+        $.each(ds, function (i, k) {
+            var mot = function () { if (PQ.cacheDoiTuong[k]) ve(); if (--con === 0) het(); };
+            if (me._dangNapDT[k]) { me._dangNapDT[k].push(mot); return; }
+            me._dangNapDT[k] = [mot];
+            var xongLoai = function () {
+                var fns = me._dangNapDT[k] || [];
+                delete me._dangNapDT[k];
+                $.each(fns, function (j, f) { f(); });
+            };
+            try {
+                PQ.nguonDoiTuong(k)(function (rows) {
+                    PQ.cacheDoiTuong[k] = $.map(rows || [], function (r) { var o = PQ.cotDanhMuc(r); o.s = PQ.boDau(o.MA + ' ' + o.TEN); return [o]; });
+                    delete me._loiDT[k];
+                    xongLoai();
+                });
+            } catch (e) { me._loiDT[k] = 1; xongLoai(); }
+        });
+    },
+    // {ID, MA, TEN} của đối tượng nếu đã có trong danh sách chuẩn; chưa có → null
+    _doiTuong: function (strLoai, strId) {
+        var k = String(strLoai || '').toUpperCase(), ds = PQ.cacheDoiTuong[k], id = $.trim(strId);
+        if (!ds || !id) return null;
+        var m = this._mapDT[k];
+        if (!m || m.ds !== ds) {
+            m = { ds: ds, id: {} };
+            $.each(ds, function (i, r) { m.id[r.ID] = r; });
+            this._mapDT[k] = m;
+        }
+        return PQ.has(m.id, id) ? m.id[id] : null;
+    },
+    _doiTuongHtml: function (strLoai, strId) {
+        var o = this._doiTuong(strLoai, strId);
+        if (!o) return '<span class="pq-mono" title="Chưa tra được tên đối tượng">' + PQ.esc(strId) + '</span>';
+        return '<span title="Mã: ' + PQ.esc(strId) + '">' + PQ.esc(o.TEN) + '</span>'
+            + (o.MA && o.MA !== o.TEN ? ' <span class="pq-mono pq-sub">(' + PQ.esc(o.MA) + ')</span>' : '');
     },
 
     /*------------------------------------------
@@ -148,6 +218,8 @@ QuyenTheoVaiTro.prototype = {
             }
             if (!strTuKhoa) me.iTong = me.dtAll.length;
             me.render_VaiTro();
+            // Tên đối tượng (cột Phạm vi) nạp xong thì vẽ lại
+            me._napTenDT(me.dtAll, function (bMoi) { if (bMoi) me.render_VaiTro(); });
         }, function (er) {
             edu.system.alert(PQ.msgLoi(er), "w");
         });
@@ -171,16 +243,11 @@ QuyenTheoVaiTro.prototype = {
         var jsonForm = {
             strTable_Id: "tblVaiTroK2",
             aaData: data,
-            // Cột 0 là STT do hệ thống tự thêm: 0 Stt | 1 Sửa | 2 Vai trò | 3 Chức năng | 4 Phạm vi | 5 Kiểu | 6 Hiệu lực | 7 Xóa
+            // Cột 0 là STT do hệ thống tự thêm: 0 Stt | 1 Vai trò | 2 Chức năng | 3 Phạm vi | 4 Kiểu | 5 Hiệu lực | 6 Thao tác (Sửa, Xóa)
             colPos: {
-                center: [0, 1, 5, 6, 7]
+                center: [0, 4, 5, 6]
             },
             aoColumns: [
-                {
-                    "mRender": function (nRow, aData) {
-                        return '<a class="btn btn-default btnEdit" data-id="' + PQ.esc(PQ.g(aData, 'ID')) + '" title="Sửa"><i class="fa fa-edit color-active"></i></a>';
-                    }
-                },
                 {
                     "mRender": function (nRow, aData) {
                         return me._vaiTroHtml(PQ.g(aData, 'VAITRO_MA'));
@@ -199,22 +266,28 @@ QuyenTheoVaiTro.prototype = {
                 {
                     "mRender": function (nRow, aData) {
                         var k = me._kieu(aData);
-                        if (k === 'DONG') return '<span class="pq-pill pq-pill-allow">Động</span>';
-                        if (k === 'TINH') return '<span class="pq-pill pq-pill-warn">Tĩnh</span>';
+                        // Kiểu là phân loại, không phải trạng thái → màu trung tính (tránh trùng màu xanh/đỏ của cột Hiệu lực)
+                        if (k === 'DONG') return '<span class="pq-pill pq-pill-blue">Động</span>';
+                        if (k === 'TINH') return '<span class="pq-pill pq-pill-grey">Tĩnh</span>';
                         return '<span class="pq-sub">—</span>';
                     }
                 },
                 {
                     "mRender": function (nRow, aData) {
                         var h = me._hieuLuc(aData);
-                        if (h === 'ALLOW') return '<span class="pq-pill pq-pill-allow">ALLOW</span>';
-                        if (h === 'DENY') return '<span class="pq-pill pq-pill-deny">DENY</span>';
+                        if (h === 'ALLOW') return '<span class="pq-pill pq-pill-allow" title="ALLOW">Cho phép</span>';
+                        if (h === 'DENY') return '<span class="pq-pill pq-pill-deny" title="DENY">Chặn</span>';
                         return '<span class="pq-pill pq-pill-grey">' + PQ.esc(h) + '</span>';
                     }
                 },
                 {
+                    // Thao tác: Sửa trước, Xóa sau cùng
                     "mRender": function (nRow, aData) {
-                        return '<a class="btn btn-default btnDelete" data-id="' + PQ.esc(PQ.g(aData, 'ID')) + '" title="Xóa"><i class="fa fa-trash color-active"></i></a>';
+                        var strId = PQ.esc(PQ.g(aData, 'ID'));
+                        return '<span class="pq-acts">'
+                            + '<a class="btn btn-default btnEdit" data-id="' + strId + '" title="Sửa"><i class="fa fa-edit color-active"></i></a>'
+                            + '<a class="btn btn-default btnDelete" data-id="' + strId + '" title="Xóa"><i class="fa fa-trash color-active"></i></a>'
+                            + '</span>';
                     }
                 }
             ]

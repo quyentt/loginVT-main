@@ -8,17 +8,21 @@
                 <div class="box-body pd20">
                     <p class="pq-mota">Trả lời câu hỏi “<b>người này có được làm thao tác này trên dữ liệu này không — vì sao?</b>”, hoặc “<b>những ai được làm?</b>”. Kết quả tính đúng như hệ thống đang áp dụng: dòng Chặn thắng dòng Cho phép; quyền trên đơn vị cha có tác dụng xuống đơn vị con.</p>
                     <div class="pqb-tabs" id="tabKTQ"><a data-tab="mot" class="on"><i class="fa fa-user"></i> Một người có được làm không?</a><a data-tab="ai"><i class="fa fa-users"></i> Ai được làm?</a></div>
-                    <div class="pq-filter">
+                    <!-- Ai · làm gì: ô tìm người + ô chọn người tách 2 cột (cùng kiểu màn Quyền theo người dùng) để mọi ô thẳng hàng -->
+                    <div class="pq-filter pq-ktq-f">
                         <div class="pq-f pq-f-wide" data-only="mot">
                             <label for="txtKTQ_TimND">Người dùng</label>
                             <div class="pq-picker">
-                                <input type="text" id="txtKTQ_TimND" class="form-control" placeholder="Gõ tên / tài khoản rồi bấm Tìm" />
+                                <input type="text" id="txtKTQ_TimND" class="form-control" placeholder="Tên / tài khoản" />
                                 <a class="btn btn-default" id="btnKTQ_TimND" href="javascript:void(0)"><i class="fa fa-search"></i> Tìm</a>
                             </div>
-                            <select id="dropKTQ_NguoiDung" class="select-opt"><option value="">-- Chọn người dùng --</option></select>
                             <small class="pq-hint" id="hintKTQ_ND"></small>
                         </div>
-                        <div class="pq-f pq-f-wide">
+                        <div class="pq-f pq-f-wide" data-only="mot">
+                            <label for="dropKTQ_NguoiDung">Chọn người</label>
+                            <select id="dropKTQ_NguoiDung" class="select-opt"><option value="">-- Chọn người dùng --</option></select>
+                        </div>
+                        <div class="pq-f pq-f-wide pq-ktq-cn">
                             <label for="dropKTQ_ChucNang">Chức năng</label>
                             <select id="dropKTQ_ChucNang" class="select-opt"><option value="">-- Chọn chức năng --</option></select>
                         </div>
@@ -27,25 +31,28 @@
                             <select id="dropKTQ_HanhDong" class="select-opt"><option value="XEM">Xem</option><option value="THEM">Thêm</option><option value="SUA">Sửa</option><option value="XOA">Xóa</option></select>
                         </div>
                     </div>
-                    <div class="pq-filter">
+                    <!-- Trên dữ liệu nào: bảng chọn dữ liệu mở ngay dưới ô "Dữ liệu cụ thể" (cột rộng), các ô khác giữ nguyên ở hàng trên -->
+                    <div class="pq-filter pq-ktq-f">
                         <div class="pq-f">
                             <label for="dropKTQ_Loai">Loại dữ liệu</label>
                             <select id="dropKTQ_Loai" class="select-opt"><option value="">-- Chọn loại dữ liệu --</option></select>
                         </div>
-                        <div class="pq-f pq-f-wide">
+                        <div class="pq-f pq-f-wide pq-ktq-dt">
                             <label for="txtKTQ_DoiTuong">Dữ liệu cụ thể</label>
-                            <input type="text" id="txtKTQ_DoiTuong" class="form-control" placeholder="Chọn trong danh sách" />
+                            <input type="text" id="txtKTQ_DoiTuong" class="form-control" placeholder="Chọn loại dữ liệu rồi chọn trong danh sách" />
                         </div>
                         <div class="pq-f pq-f-btn"><label>&nbsp;</label><a class="btn btn-primary" id="btnKTQ_Kiem" href="javascript:void(0)"><i class="fa fa-search"></i> Kiểm tra</a></div>
                     </div>
                     <div id="zoneKTQ_Gan"></div>
-                    <div id="zoneKTQ_Mot"></div>
+                    <div id="zoneKTQ_Mot">
+                        <div class="pq-start"><i class="fa fa-question-circle"></i><b>Chọn người dùng, chức năng và dữ liệu cần kiểm tra</b><span>Bấm <b>Kiểm tra</b> để biết người đó có được làm thao tác này không và vì sao — tính đúng như hệ thống đang áp dụng.</span></div>
+                    </div>
                     <div id="zoneKTQ_Ai" style="display:none">
                         <div class="pq-count" id="lblKTQ_AiCount"></div>
                         <div class="scroll-table-x">
                             <table id="tblKTQ_Ai" class="table table-hover table-bordered pq-table">
-                                <thead><tr><th class="td-center td-fixed">Stt</th><th class="td-center">Người dùng</th><th class="td-center">Kết quả</th><th class="td-center">Cách có quyền</th><th class="td-center">Số dòng cho phép</th><th class="td-center">Số dòng chặn</th><th class="td-center">Xem</th></tr></thead>
-                                <tbody></tbody>
+                                <thead><tr><th class="td-center td-fixed">Stt</th><th class="td-center">Người dùng</th><th class="td-center">Kết quả</th><th class="td-center">Cách có quyền</th><th class="td-center pq-num">Số dòng cho phép</th><th class="td-center pq-num">Số dòng chặn</th><th class="td-center pq-col-act">Giải thích</th></tr></thead>
+                                <tbody><tr><td colspan="7" class="td-center pq-empty">Chọn chức năng, loại dữ liệu và dữ liệu cụ thể rồi bấm <b>Kiểm tra</b> để xem những ai được làm.</td></tr></tbody>
                             </table>
                         </div>
                     </div>
@@ -194,6 +201,34 @@
 
     .pq-picker { display: flex; gap: 8px; margin-bottom: 8px; }
     .pq-picker .form-control { flex: 1 1 auto; }
+
+    /* ===== Riêng trang Kiểm tra quyền (v3) =====
+       Thanh lọc canh ĐẦU ô (không canh đáy): ô "Người dùng" có dòng gợi ý, ô "Dữ liệu cụ thể" mở bảng chọn bên dưới
+       → các ô còn lại và nút Kiểm tra vẫn đứng thẳng hàng trên cùng (nút có nhãn trống &nbsp; nên ngang ô nhập). */
+    html body.skin-blue #main-content-wrapper .aps-pq-kiemtraquyen .pq-filter.pq-ktq-f { align-items: flex-start; }
+    .aps-pq-kiemtraquyen .pq-ktq-f .pq-picker { margin-bottom: 0; }
+    .aps-pq-kiemtraquyen .pq-ktq-f .pq-hint { display: block; color: #64748b; font-size: 12px; line-height: 1.45; }
+    .aps-pq-kiemtraquyen .pq-ktq-f .pq-hint:empty { display: none; }
+    /* Hàng 1 tab "Một người" có 4 ô (tìm người, chọn người, chức năng, thao tác): thu cơ sở ô để vừa một hàng trên laptop 1366px */
+    .aps-pq-kiemtraquyen .pq-ktq-f .pq-f[data-only="mot"] { flex-basis: 220px; }
+    .aps-pq-kiemtraquyen .pq-filter .pq-f.pq-ktq-cn { flex: 2 1 250px; max-width: 520px; }
+    /* Cột "Dữ liệu cụ thể" rộng hơn để bảng chọn (Mã | Tên | Chọn) đủ chỗ; dòng "Đã chọn" + bảng nằm trong cột này */
+    .aps-pq-kiemtraquyen .pq-filter .pq-f.pq-ktq-dt { flex: 2 1 360px; max-width: 620px; }
+    .aps-pq-kiemtraquyen .pq-ktq-dt .pq-pick,
+    .aps-pq-kiemtraquyen .pq-ktq-dt .pq-pick-sel,
+    .aps-pq-kiemtraquyen .pq-ktq-dt .pq-pick-note { margin-top: 3px; }
+    .aps-pq-kiemtraquyen .pq-ktq-f .pq-f-btn > .btn { height: 38px; display: inline-flex; align-items: center; gap: 6px; padding: 0 18px; border-radius: 8px; font-weight: 700; }
+    /* Khung "Vì sao?" của kết quả: nhỏ hơn tiêu đề trang, bóng nhẹ (khung lồng trong khung trang) */
+    html body.skin-blue #main-content-wrapper .aps-pq-kiemtraquyen #zoneKTQ_Mot .box.box-solid { margin-bottom: 0; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+    html body.skin-blue #main-content-wrapper .aps-pq-kiemtraquyen #zoneKTQ_Mot .box-header.with-border { padding: 11px 16px !important; border-radius: 12px 12px 0 0; }
+    html body.skin-blue #main-content-wrapper .aps-pq-kiemtraquyen #zoneKTQ_Mot .box-header > .box-title { font-size: 15px !important; color: #0f172a !important; }
+    .aps-pq-kiemtraquyen #zoneKTQ_Mot .pqb-steps li { padding: 10px 16px; }
+    .aps-pq-kiemtraquyen #zoneKTQ_Gan .pqb-tag { margin: 0 6px 6px 0; }
+    @media (max-width: 768px) {
+        .aps-pq-kiemtraquyen .pq-filter .pq-f.pq-ktq-cn,
+        .aps-pq-kiemtraquyen .pq-filter .pq-f.pq-ktq-dt { flex: 1 1 100%; max-width: none; }
+        .aps-pq-kiemtraquyen .pqb-tabs { overflow-x: auto; white-space: nowrap; }
+    }
 </style>
 
 <script>
@@ -211,9 +246,9 @@
     })();
 </script>
 <!-- page script -->
-<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.19"></script>
+<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.21"></script>
 <script src="modules/phanquyen/script/pqb.js?v=1.0.0.5"></script>
-<script src="modules/phanquyen/script/kiemtraquyen.js?v=1.0.0.3"></script>
+<script src="modules/phanquyen/script/kiemtraquyen.js?v=1.0.0.4"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['KiemTraQuyen'] = new KiemTraQuyen();

@@ -12,6 +12,8 @@
 --             trạng thái thì console cảnh báo kèm danh sách cột thật → sửa 1 chỗ ở COT.
 --           - MÃ TRẠNG THÁI chưa chốt: phân nhóm bằng _loaiTT (OK / CẢNH BÁO / LỖI / khác) theo chữ trong mã; 2 ô lọc
 --             Nguồn loại / Trạng thái lấy lựa chọn từ chính dữ liệu nên luôn đúng mã thật.
+--           - Hiển thị (v3, 2026-12-11): mã loại nguồn / trạng thái hiện chữ tiếng Việt (TEN_NGUON, _nhanTT) — giá trị lọc vẫn là mã;
+--             cột + Thêm / − Xóa căn phải (pq-num), Excel ghi số; số lượt trên biểu đồ nằm ngay đỉnh cột.
 ----------------------------------------------*/
 function NhatKyDongBo() { };
 NhatKyDongBo.prototype = {
@@ -56,7 +58,13 @@ NhatKyDongBo.prototype = {
                 if (kw) a.push('Từ khóa: ' + kw);
                 return a;
             },
-            filters: [[{ label: 'Nguồn loại', id: 'dropSearch_NK_NguonLoai' }, { label: 'Trạng thái', id: 'dropSearch_NK_TrangThai' }]]
+            filters: [[{ label: 'Loại nguồn', id: 'dropSearch_NK_NguonLoai' }, { label: 'Trạng thái', id: 'dropSearch_NK_TrangThai' }]],
+            // Chỉ số theo aoColumns (0 = Thời điểm): Excel ghi "Tên loại nguồn / mã nguồn" và số thật cho 2 cột + Thêm / − Xóa
+            colOptions: {
+                1: { render: function (row) { return me._tenNguon(me._c(row, 'NGUON_LOAI')) + ' / ' + me._c(row, 'NGUON_ID'); } },
+                2: { type: 'number', render: function (row) { return me._soXuat(me._c(row, 'THEM')); } },
+                3: { type: 'number', render: function (row) { return me._soXuat(me._c(row, 'XOA')); } }
+            }
         });
         var homNay = PQ.homNay();
         var tu = new Date(homNay.getFullYear(), homNay.getMonth(), homNay.getDate() - (me.SO_NGAY_MACDINH - 1));
@@ -90,6 +98,21 @@ NhatKyDongBo.prototype = {
     _so: function (n) {
         return Number(n).toLocaleString('vi-VN');
     },
+    // Số thêm/xóa: hiển thị có dấu chấm nghìn; giá trị không phải số thì hiện nguyên
+    _soHien: function (v) {
+        var s = String(v);
+        return (s !== '' && isFinite(Number(s))) ? this._so(Number(s)) : s;
+    },
+    _soXuat: function (v) {
+        var s = String(v);
+        return (s !== '' && isFinite(Number(s))) ? Number(s) : s;
+    },
+    // Mã loại nguồn (NGUON_LOAI) → tên hiển thị; mã lạ hiện nguyên
+    TEN_NGUON: { VAITRO: 'Vai trò', UYQUYEN: 'Ủy quyền cá nhân', NGHIEPVU: 'Nguồn tự sinh', THUCONG: 'Thủ công', CHUCVU: 'Chức vụ' },
+    _tenNguon: function (strMa) {
+        var k = String(strMa).toUpperCase();
+        return Object.prototype.hasOwnProperty.call(this.TEN_NGUON, k) ? this.TEN_NGUON[k] : String(strMa);
+    },
     // Đọc 1 cột theo bảng COT
     _c: function (row, strKey) {
         var arr = this.COT[strKey];
@@ -116,11 +139,17 @@ NhatKyDongBo.prototype = {
         return l === 'OK' ? 'OK' : (l === 'CANHBAO' ? 'Cảnh báo' : (l === 'LOI' ? 'Lỗi' : strMa));
     },
     _pillTT: function (strMa) {
-        var l = this._loaiTT(strMa);
-        if (l === 'OK') return '<span class="pq-pill pq-pill-allow">OK</span>';
-        if (l === 'CANHBAO') return '<span class="pq-pill pq-pill-warn">CẢNH BÁO</span>';
-        if (l === 'LOI') return '<span class="pq-pill pq-pill-deny">LỖI</span>';
+        var l = this._loaiTT(strMa), t = ' title="' + PQ.esc(strMa) + '"';
+        if (l === 'OK') return '<span class="pq-pill pq-pill-allow"' + t + '>OK</span>';
+        if (l === 'CANHBAO') return '<span class="pq-pill pq-pill-warn"' + t + '>Cảnh báo</span>';
+        if (l === 'LOI') return '<span class="pq-pill pq-pill-deny"' + t + '>Lỗi</span>';
         return '<span class="pq-pill pq-pill-grey">' + PQ.esc(strMa) + '</span>';
+    },
+    // Cột Nguồn: tên loại nguồn + mã nguồn rút gọn (đủ mã ở tooltip)
+    _nguonHtml: function (row) {
+        var ma = this._c(row, 'NGUON_LOAI'), id = this._c(row, 'NGUON_ID');
+        return '<span class="pq-nk-nguon" title="' + PQ.esc(ma + (id !== '' ? ' / ' + id : '')) + '"><b>' + PQ.esc(this._tenNguon(ma) || '—') + '</b>'
+            + (id !== '' ? '<span class="pq-mono">' + PQ.esc(id) + '</span>' : '') + '</span>';
     },
     _kiemTraCot: function (row) {
         var me = this;
@@ -182,6 +211,7 @@ NhatKyDongBo.prototype = {
             me.vanBan = $.map(me.dtAll, function (r) {
                 var a = [];
                 $.each(r, function (k, v) { if (v !== null && v !== undefined && typeof v !== 'object') a.push(String(v)); });
+                a.push(me._tenNguon(me._c(r, 'NGUON_LOAI')), me._nhanTT(me._c(r, 'TRANGTHAI')));   // tìm được theo chữ đang hiển thị
                 return a.join(' ').toLowerCase();
             });
             me.capNhatLoc();
@@ -205,7 +235,7 @@ NhatKyDongBo.prototype = {
         });
         dsNguon.sort();
         dsTT.sort();
-        PQ.loadCombo(["dropSearch_NK_NguonLoai"], $.map(dsNguon, function (n) { return { ID: n, TEN: n }; }), "Tất cả");
+        PQ.loadCombo(["dropSearch_NK_NguonLoai"], $.map(dsNguon, function (n) { return { ID: n, TEN: me._tenNguon(n) }; }), "Tất cả");
         PQ.loadCombo(["dropSearch_NK_TrangThai"], $.map(dsTT, function (t) { return { ID: t, TEN: me._nhanTT(t) }; }), "Tất cả");
         if (strNguon && setNguon[strNguon]) edu.util.viewValById("dropSearch_NK_NguonLoai", strNguon);
         if (strTT && setTT[strTT]) edu.util.viewValById("dropSearch_NK_TrangThai", strTT);
@@ -228,13 +258,15 @@ NhatKyDongBo.prototype = {
         var strDem = bLoc
             ? me._so(dt.length) + ' / ' + me._so(me.dtAll.length) + ' lượt'
             : me._so(me.dtAll.length) + ' lượt';
+        var strCanhBao = '';
         me.dtLoc = dt;
         if (dt.length > me.MAX_HIEN_THI) {
-            strDem += ' — chỉ hiển thị ' + me._so(me.MAX_HIEN_THI) + ' lượt mới nhất, hãy thu hẹp khoảng ngày hoặc ô lọc';
+            strCanhBao = 'Chỉ hiển thị ' + me._so(me.MAX_HIEN_THI) + ' lượt mới nhất — hãy thu hẹp khoảng ngày hoặc ô lọc';
             dt = dt.slice(0, me.MAX_HIEN_THI);
         }
         me.dtShow = dt;
         $("#lblCount_NhatKy").text(strDem);
+        $("#lblWarn_NhatKy").html(strCanhBao ? '<i class="fa fa-exclamation-triangle"></i> ' + PQ.esc(strCanhBao) : '');
         me.genTable_NhatKy(dt);
     },
     genTable_NhatKy: function (data) {
@@ -244,8 +276,9 @@ NhatKyDongBo.prototype = {
             aaData: data,
             // Cột 0 là STT do hệ thống tự thêm: 0 Stt | 1 Thời điểm | 2 Nguồn | 3 + Thêm | 4 − Xóa | 5 Trạng thái | 6 Chi tiết | 7 Xem
             colPos: {
-                center: [0, 3, 4, 5, 7]
+                center: [0, 5, 7]
             },
+            addClass: [[3, 'pq-num'], [4, 'pq-num']],     // + Thêm / − Xóa căn phải, chữ số đều cột (pq-ui.css)
             aoColumns: [
                 {
                     "mRender": function (nRow, aData) {
@@ -254,17 +287,17 @@ NhatKyDongBo.prototype = {
                 },
                 {
                     "mRender": function (nRow, aData) {
-                        return '<span class="pq-mono">' + PQ.esc(me._c(aData, 'NGUON_LOAI')) + ' / ' + PQ.esc(me._c(aData, 'NGUON_ID')) + '</span>';
+                        return me._nguonHtml(aData);
                     }
                 },
                 {
                     "mRender": function (nRow, aData) {
-                        return PQ.esc(me._c(aData, 'THEM'));
+                        return PQ.esc(me._soHien(me._c(aData, 'THEM')));
                     }
                 },
                 {
                     "mRender": function (nRow, aData) {
-                        return PQ.esc(me._c(aData, 'XOA'));
+                        return PQ.esc(me._soHien(me._c(aData, 'XOA')));
                     }
                 },
                 {
@@ -334,14 +367,16 @@ NhatKyDongBo.prototype = {
             var strTip = o.nhan + ': ' + o.tong + ' lượt (OK ' + o.OK + ', cảnh báo ' + o.CANHBAO + ', lỗi ' + o.LOI + (o.KHAC ? ', khác ' + o.KHAC : '') + ')';
             var seg = '';
             if (o.tong > 0) {
+                // Số lượt (pq-bar-val) đặt TRONG khối cột, định vị ngay trên đỉnh → luôn sát cột dù cột cao hay thấp
                 seg = '<div class="pq-bar-stack" style="height:' + Math.max(4, Math.round(o.tong / iMax * 100)) + '%">'
+                    + '<span class="pq-bar-val">' + me._so(o.tong) + '</span>'
                     + (o.OK ? '<div class="pq-seg-ok" style="flex:' + o.OK + '"></div>' : '')
                     + (o.CANHBAO ? '<div class="pq-seg-warn" style="flex:' + o.CANHBAO + '"></div>' : '')
                     + (o.LOI ? '<div class="pq-seg-err" style="flex:' + o.LOI + '"></div>' : '')
                     + (o.KHAC ? '<div class="pq-seg-khac" style="flex:' + o.KHAC + '"></div>' : '')
                     + '</div>';
             }
-            h += '<div class="pq-bar-col" title="' + PQ.esc(strTip) + '"><div class="pq-bar-val">' + (o.tong || '') + '</div>'
+            h += '<div class="pq-bar-col" title="' + PQ.esc(strTip) + '">'
                 + '<div class="pq-bar-area">' + seg + '</div><div class="pq-bar-day">' + PQ.esc(o.nhan) + '</div></div>';
         });
         $("#zoneBieuDo_NhatKy").html(h);
@@ -386,14 +421,14 @@ NhatKyDongBo.prototype = {
         var lay = function (strKey) { var v = me._c(d, strKey); return v !== '' ? v : me._c(rowList, strKey); };
         var kv = function (strKey, strHtml) { return '<tr><td>' + PQ.esc(strKey) + '</td><td>' + strHtml + '</td></tr>'; };
         var strTg = PQ.dmyHms(lay('THOIGIAN'));
-        var strNguon = lay('NGUON_LOAI') + ' / ' + lay('NGUON_ID');
+        var strNguon = me._tenNguon(lay('NGUON_LOAI')) + ' / ' + lay('NGUON_ID');
         var strChiTiet = lay('CHITIET');
 
         var tong = '';
         tong += kv('Thời điểm', '<span class="pq-mono">' + PQ.esc(strTg) + '</span>');
-        tong += kv('Nguồn', '<span class="pq-mono">' + PQ.esc(strNguon) + '</span>');
-        tong += kv('+ Thêm', PQ.esc(lay('THEM')));
-        tong += kv('− Xóa', PQ.esc(lay('XOA')));
+        tong += kv('Nguồn', PQ.esc(me._tenNguon(lay('NGUON_LOAI'))) + (lay('NGUON_ID') !== '' ? ' <span class="pq-mono">' + PQ.esc(lay('NGUON_ID')) + '</span>' : ''));
+        tong += kv('+ Thêm', PQ.esc(me._soHien(lay('THEM'))));
+        tong += kv('− Xóa', PQ.esc(me._soHien(lay('XOA'))));
         tong += kv('Trạng thái', me._pillTT(lay('TRANGTHAI')));
         tong += kv('Chi tiết', strChiTiet === '' ? '<span class="pq-sub">—</span>' : PQ.esc(strChiTiet));
         $("#tblNK_TongHop tbody").html(tong);

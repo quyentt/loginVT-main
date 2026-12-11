@@ -40,6 +40,7 @@ ApDungPhanHe.prototype = {
             $('#myModalADP_GD').modal('show');
         });
         $('#btnADP_GD_Ok').click(function () { me.giaoDau(); });
+        // Thanh trên bảng (tiêu đề + số chức năng) có sẵn trong html; nút Xuất Excel gắn vào bên phải thanh
         PQ.attachExport({ table: 'tblADP_CN', title: 'CHỨC NĂNG ÁP DỤNG PHÂN QUYỀN DỮ LIỆU', fileName: 'ChucNangApDung', omit: ['Xử lý'],
             filters: [[{ label: 'Phân hệ', id: 'dropADP_PhanHe' }]] });
     },
@@ -53,6 +54,7 @@ ApDungPhanHe.prototype = {
     chon: function (id) {
         var me = this;
         me.strPH = id || '';
+        $('#lblADP_CN_Count, #lblADP_QT_Count').text('');
         if (!id) { $('#zoneADP_Chinh').hide(); $('#zoneADP_Trong').show(); return; }
         $('#zoneADP_Trong').hide(); $('#zoneADP_Chinh').show();
         $('#zoneADP_ChuaKhai').html(me.daKhai() ? '' :
@@ -81,6 +83,7 @@ ApDungPhanHe.prototype = {
     taiCN: function () {
         var me = this, id = me.strPH;
         $('#tblADP_CN tbody').html(PQB.dangTai(7));
+        $('#lblADP_CN_Count').text('');
         PQB.goi(PQB.API.CN_APDUNG, { 'strUngDung_Id': id }, function (dt) {
             if (id !== me.strPH) return;
             PQB.napTenND($.map(dt, function (r) { return PQ.g(r, 'NGUOICAPNHAT_ID'); }), function () {
@@ -90,13 +93,14 @@ ApDungPhanHe.prototype = {
                     var cn = PQ.g(r, 'NGUOICAPNHAT_ID') ? 'Cập nhật bởi ' + PQB.tenND(PQ.g(r, 'NGUOICAPNHAT_ID')) + ' ' + PQ.dmyHms(PQ.g(r, 'NGAYCAPNHAT')) : '';
                     h += '<tr><td class="td-center">' + (i + 1) + '</td><td class="pqb-left">' + PQ.esc(PQ.g(r, 'TENCHUCNANG')) + '</td>'
                         + '<td class="td-center">' + (bat ? '<span class="pqb-hl pqb-allow"><i class="fa fa-filter"></i> Đang lọc</span>' : '<span class="pq-pill pq-pill-grey">Chưa lọc — thấy toàn bộ</span>') + '</td>'
-                        + '<td class="td-center">' + PQB.soVN(n) + (bat && n === 0 ? '<div class="pqb-warn">Chưa ai có quyền → không ai thấy dữ liệu</div>' : '') + '</td>'
+                        + '<td class="pq-num">' + PQB.soVN(n) + (bat && n === 0 ? '<div class="pqb-warn">Chưa ai có quyền → không ai thấy dữ liệu</div>' : '') + '</td>'
                         + '<td class="td-center">' + PQ.esc(PQ.dmy(PQ.g(r, 'NGAY_BATDAU'))) + '</td>'
                         + '<td class="pqb-left" title="' + PQ.esc(cn) + '">' + PQ.esc(PQ.g(r, 'GHICHU')) + '</td>'
                         + '<td class="td-center"><a class="btn pqb-btn' + (bat ? ' pqb-btn-red' : '') + '" href="javascript:void(0)" data-id="' + cid + '" data-bat="' + (bat ? 0 : 1) + '">'
                         + (bat ? '<i class="fa fa-pause"></i> Tạm dừng' : '<i class="fa fa-play"></i> Áp dụng') + '</a></td></tr>';
                 });
                 $('#tblADP_CN tbody').html(h || PQB.dongTrong(7, 'Phân hệ chưa có chức năng nào.'));
+                $('#lblADP_CN_Count').text(dt.length ? PQB.soVN(dt.length) + ' chức năng' : '');
                 me.dtCN = dt;
                 PQB.bangXuat('tblADP_CN', dt, [
                     function (r) { return PQ.g(r, 'TENCHUCNANG'); },
@@ -113,6 +117,7 @@ ApDungPhanHe.prototype = {
     taiQT: function () {
         var me = this, id = me.strPH;
         $('#tblADP_QT tbody').html(PQB.dangTai(7));
+        $('#lblADP_QT_Count').text('');
         $('#btnADP_GiaoDau').hide(); $('#lblADP_GiaoDau').text('');
         PQB.goi(PQB.API.NGUOI_QT, { 'strUngDung_Id': id }, function (dt) {
             if (id !== me.strPH) return;
@@ -127,11 +132,12 @@ ApDungPhanHe.prototype = {
                             + (PQ.isTrue(PQ.g(r, 'TOAN_TRUONG')) ? ' <span class="pqb-tag pqb-tag-warn">Toàn trường</span>' : '') + '</td>'
                             + '<td class="pqb-left">' + PQB.phamViHtml(PQ.g(r, 'LOAIDOITUONG_MA'), PQ.g(r, 'DOITUONG_ID')) + '</td>'
                             + '<td class="td-center">' + PQB.hieuLucHtml(PQ.g(r, 'LOAI_HIEULUC')) + '</td>'
-                            + '<td class="td-center">' + PQ.khoangNgayHtml(PQ.g(r, 'TUNGAY'), PQ.g(r, 'DENNGAY')) + '</td>'
+                            + '<td class="td-center pqx-han">' + PQ.khoangNgayHtml(PQ.g(r, 'TUNGAY'), PQ.g(r, 'DENNGAY')) + '</td>'
                             + '<td class="pqb-left">' + PQB.tenNDHtml(PQ.g(r, 'NGUOI_CAP_ID')) + '<div class="pq-sub">' + PQ.esc(PQ.dmy(PQ.g(r, 'NGAY_CAP'))) + '</div></td>'
                             + '<td class="pqb-left">' + PQ.esc(PQ.g(r, 'LY_DO')) + '</td></tr>';
                     });
                     $('#tblADP_QT tbody').html(h || PQB.dongTrong(7, 'Phân hệ chưa có người phân quyền nào.'));
+                    $('#lblADP_QT_Count').text(dt.length ? PQB.soVN(dt.length) + ' dòng' : '');
                 });
             });
         }, function (s) {

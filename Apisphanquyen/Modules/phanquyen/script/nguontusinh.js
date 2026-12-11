@@ -29,10 +29,13 @@ NguonTuSinh.prototype = {
 
     init: function () {
         var me = this;
-        // Xuất Excel bằng chuẩn chung (edu.exporter)
+        // Xuất Excel bằng chuẩn chung (edu.exporter). colOptions đánh chỉ số theo aoColumns (0 = cột đầu sau STT):
+        // 0 Mã nguồn | 1 Chức năng | 2 Loại đối tượng | 3 Làm tươi (phút) — ghi ô số trong Excel | 4 Thao tác
         PQ.attachExport({
             table: 'tblNguonTuSinh', title: 'DANH SÁCH NGUỒN TỰ SINH', fileName: 'NguonTuSinh',
-            subTitles: function () { return me.strTuKhoa ? ['Từ khóa: ' + me.strTuKhoa] : []; }
+            barTitle: 'Danh sách nguồn tự sinh',
+            subTitles: function () { return me.strTuKhoa ? ['Từ khóa: ' + me.strTuKhoa] : []; },
+            colOptions: { 3: { type: 'number' } }
         });
         // Nạp song song 2 danh mục (đổ ô chọn + tra tên hiển thị trong bảng), xong mới tải danh sách.
         // Danh mục nào lỗi thì bảng hiện mã thay cho tên, màn hình vẫn dùng được.
@@ -92,10 +95,6 @@ NguonTuSinh.prototype = {
             ? PQ.esc(strTen) + ' <span class="pq-mono pq-sub">(' + PQ.esc(strMa) + ')</span>'
             : '<span class="pq-mono">' + PQ.esc(strMa) + '</span>';
     },
-    // "10 phút"; giá trị không phải số thì hiện nguyên
-    _lamTuoiText: function (v) {
-        return (v !== '' && /^\d+(\.\d+)?$/.test(String(v))) ? v + ' phút' : String(v);
-    },
 
     /*------------------------------------------
     --[1] Danh sách (LayDS)
@@ -127,16 +126,14 @@ NguonTuSinh.prototype = {
         var jsonForm = {
             strTable_Id: "tblNguonTuSinh",
             aaData: data,
-            // Cột 0 là STT do hệ thống tự thêm: 0 Stt | 1 Sửa | 2 Mã nguồn | 3 Chức năng | 4 Loại đối tượng | 5 Làm tươi | 6 Xóa
+            // Cột 0 là STT do hệ thống tự thêm: 0 Stt | 1 Mã nguồn | 2 Chức năng | 3 Loại đối tượng | 4 Làm tươi (phút) | 5 Thao tác (Sửa + Xóa)
+            // Cột 4 là số → căn phải (pq-num, tiêu đề cũng pq-num)
             colPos: {
-                center: [0, 1, 5, 6]
+                center: [0, 5],
+                right: [4]
             },
+            addClass: [[4, 'pq-num']],
             aoColumns: [
-                {
-                    "mRender": function (nRow, aData) {
-                        return '<a class="btn btn-default btnEdit" data-id="' + PQ.esc(PQ.g(aData, 'ID')) + '" title="Sửa"><i class="fa fa-edit color-active"></i></a>';
-                    }
-                },
                 {
                     "mRender": function (nRow, aData) {
                         return '<span class="pq-mono">' + PQ.esc(PQ.g(aData, 'ID')) + '</span>';
@@ -154,12 +151,18 @@ NguonTuSinh.prototype = {
                 },
                 {
                     "mRender": function (nRow, aData) {
-                        return PQ.esc(me._lamTuoiText(PQ.g(aData, 'LAM_TUOI_PHUT')));
+                        // Chỉ hiện số (tiêu đề cột đã ghi đơn vị phút)
+                        return PQ.esc(PQ.g(aData, 'LAM_TUOI_PHUT'));
                     }
                 },
                 {
+                    // Cột thao tác gộp ở cuối dòng: Sửa trước, Xóa sau cùng
                     "mRender": function (nRow, aData) {
-                        return '<a class="btn btn-default btnDelete" data-id="' + PQ.esc(PQ.g(aData, 'ID')) + '" title="Xóa"><i class="fa fa-trash color-active"></i></a>';
+                        var strId = PQ.esc(PQ.g(aData, 'ID'));
+                        return '<span class="pq-acts">'
+                            + '<a class="btn btn-default btnEdit" data-id="' + strId + '" title="Sửa"><i class="fa fa-edit color-active"></i></a>'
+                            + '<a class="btn btn-default btnDelete" data-id="' + strId + '" title="Xóa"><i class="fa fa-trash color-active"></i></a>'
+                            + '</span>';
                     }
                 }
             ]

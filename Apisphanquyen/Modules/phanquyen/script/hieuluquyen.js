@@ -13,6 +13,9 @@
 --           - Tên cột response (NGUOIDUNG_ID, CHUCNANG_ID, LOAIDOITUONG_MA, DOITUONG_ID, LOAI_HIEULUC, LAN_QUYEN_XUONG_CON,
 --             NGUON_LOAI, NGUON_ID) suy ra từ tên tham số — nếu BE trả tên khác, console sẽ cảnh báo. Cột "Điều kiện bổ sung"
 --             chưa rõ tên: thử CO_DIEUKIEN_BOSUNG / CO_DIEUKIEN / DIEUKIEN_BOSUNG / SO_DIEUKIEN_BOSUNG.
+--           - Hiển thị (v3, 2026-12-11): mã nguồn / hiệu lực đổi sang chữ tiếng Việt (giá trị gửi BE giữ nguyên mã);
+--             cột Phạm vi hiện TÊN đối tượng (tra danh sách chuẩn PQ.nguonDoiTuong, chỉ đọc, cache chung PQ.cacheDoiTuong) thay cho ID;
+--             chưa tìm lần nào thì hiện khung "bắt đầu" (#zoneStart_HieuLuc) thay cho bảng trống.
 ----------------------------------------------*/
 function HieuLucQuyen() { };
 HieuLucQuyen.prototype = {
@@ -21,6 +24,10 @@ HieuLucQuyen.prototype = {
     dtShow: [],         // đúng các dòng đang vẽ (nút Xem tra theo chỉ số trong mảng này)
     mapChucNang: {},    // ID chức năng → {TEN, MA, UD, LABEL}
     mapLoai: {},        // mã loại đối tượng → tên
+    mapDT: {},          // 'LOAI|ID' → tên đối tượng (chỉ để hiển thị cột Phạm vi)
+    daMapDT: {},        // loại (hoa) đã đưa vào mapDT
+    dangNapDT: {},      // loại (hoa) đang nạp danh sách
+    loiDT: {},          // loại (hoa) nạp lỗi trong phiên này → không gọi lại (tránh hàm chuẩn báo lỗi lặp lại mỗi lần tìm)
     daTim: false,       // đã bấm tìm ít nhất 1 lần (sau đó đổi ô lọc sẽ tự tìm lại)
     bDaCanhBaoDK: false,
 
@@ -39,7 +46,9 @@ HieuLucQuyen.prototype = {
             table: 'tblHieuLuc', title: 'HIỆU LỰC QUYỀN', fileName: 'HieuLucQuyen',
             rows: function () { return me.dtAll; },
             subTitles: function () { return me.strTuKhoa ? ['Từ khóa: ' + me.strTuKhoa] : []; },
-            filters: [[{ label: 'Nguồn gốc', id: 'dropSearch_HL_Nguon' }, { label: 'Hiệu lực', id: 'dropSearch_HL_HieuLuc' }]]
+            filters: [[{ label: 'Nguồn gốc', id: 'dropSearch_HL_Nguon' }, { label: 'Hiệu lực', id: 'dropSearch_HL_HieuLuc' }]],
+            // Cột Phạm vi (chỉ số 2 trong aoColumns): file Excel ghi cả tên lẫn ID đối tượng để còn đối chiếu
+            colOptions: { 2: { render: function (row) { return me._phamViText(row); } } }
         });
         // Nạp danh mục để hiện tên thay cho ID. KHÔNG tải dữ liệu hiệu lực ở đây.
         PQ.whenAll([PQ.loadChucNang, PQ.loadLoaiDoiTuong], function (kq) {
@@ -100,17 +109,83 @@ HieuLucQuyen.prototype = {
     _hieuLuc: function (row) {
         return String(PQ.g(row, 'LOAI_HIEULUC')).toUpperCase();
     },
+    // Mã hiệu lực giữ nguyên ở dữ liệu / tham số; chỉ chữ hiển thị là tiếng Việt
     _pillHieuLuc: function (row) {
         var h = this._hieuLuc(row);
-        if (h === 'ALLOW') return '<span class="pq-pill pq-pill-allow">ALLOW</span>';
-        if (h === 'DENY') return '<span class="pq-pill pq-pill-deny">DENY</span>';
+        if (h === 'ALLOW') return '<span class="pq-pill pq-pill-allow" title="ALLOW">Cho phép</span>';
+        if (h === 'DENY') return '<span class="pq-pill pq-pill-deny" title="DENY">Chặn</span>';
         return '<span class="pq-pill pq-pill-grey">' + PQ.esc(h) + '</span>';
     },
+    // Mã nguồn (NGUON_LOAI) → tên ngắn; mã lạ hiện nguyên. Mã + NGUON_ID ở tooltip cho người kiểm tra.
+    // Cùng cách gọi với Nhật ký đồng bộ (nhatkydongbo.js) và ô lọc Nguồn gốc
+    TEN_NGUON: { VAITRO: 'Vai trò', UYQUYEN: 'Ủy quyền cá nhân', NGHIEPVU: 'Nguồn tự sinh', THUCONG: 'Thủ công' },
     _pillNguon: function (row) {
-        return '<span class="pq-pill pq-pill-blue" title="' + PQ.esc(PQ.g(row, 'NGUON_ID')) + '">' + PQ.esc(PQ.g(row, 'NGUON_LOAI')) + '</span>';
+        var ma = String(PQ.g(row, 'NGUON_LOAI')), id = PQ.g(row, 'NGUON_ID');
+        var ten = PQ.has(this.TEN_NGUON, ma.toUpperCase()) ? this.TEN_NGUON[ma.toUpperCase()] : ma;
+        return '<span class="pq-pill pq-pill-blue" title="' + PQ.esc(ma + (id !== '' ? ' — ' + id : '')) + '">' + PQ.esc(ten) + '</span>';
     },
+    _tenDoiTuong: function (strLoai, strId) {
+        var k = String(strLoai).toUpperCase() + '|' + String(strId);
+        return PQ.has(this.mapDT, k) ? this.mapDT[k] : '';
+    },
+    // "Loại: Tên đối tượng"; chưa tra được tên thì ID (rút gọn, đủ ID ở tooltip); loại trống hoặc TOANTRUONG → "Toàn trường" (như PQB.phamViHtml)
     _phamViHtml: function (row) {
-        return '<span>' + PQ.esc(this._tenLoai(PQ.g(row, 'LOAIDOITUONG_MA'))) + '</span> <span class="pq-sub">/</span> <span class="pq-mono">' + PQ.esc(PQ.g(row, 'DOITUONG_ID')) + '</span>';
+        var loai = PQ.g(row, 'LOAIDOITUONG_MA'), id = PQ.g(row, 'DOITUONG_ID');
+        var L = String(loai || '').toUpperCase();
+        if (!L || L === 'TOANTRUONG') return '<span class="pq-hl-pv" title="' + PQ.esc(id) + '"><i class="fa fa-globe"></i> Toàn trường</span>';
+        var ten = this._tenDoiTuong(loai, id);
+        return '<span class="pq-hl-pv" title="' + PQ.esc(id) + '"><span class="pq-sub">' + PQ.esc(this._tenLoai(loai)) + ':</span> '
+            + (ten ? '<span>' + PQ.esc(ten) + '</span>' : '<span class="pq-mono">' + PQ.esc(id || '—') + '</span>') + '</span>';
+    },
+    // Bản chữ cho file Excel: "Loại: Tên [ID]" (chưa có tên thì "Loại: ID")
+    _phamViText: function (row) {
+        var loai = PQ.g(row, 'LOAIDOITUONG_MA'), id = PQ.g(row, 'DOITUONG_ID'), ten = this._tenDoiTuong(loai, id);
+        var L = String(loai || '').toUpperCase();
+        if (!L || L === 'TOANTRUONG') return 'Toàn trường';
+        return this._tenLoai(loai) + ': ' + (ten ? ten + ' [' + id + ']' : id);
+    },
+    // Nạp danh sách chuẩn của các loại đối tượng có trong dt (PQ.nguonDoiTuong — cùng nguồn + cache với ô chọn đối tượng) để cột Phạm vi
+    // hiện TÊN thay cho ID. Chỉ đọc, chỉ phục vụ hiển thị; loại chưa có hàm chuẩn hoặc nạp lỗi → giữ ID.
+    // fnDone(true) khi vừa có thêm tên (màn hình vẽ lại bảng).
+    _napTenDoiTuong: function (dt, fnDone) {
+        var me = this, ds = [], seen = {}, can = [], bCo = false;
+        $.each(dt || [], function (i, r) {
+            var k = String(PQ.g(r, 'LOAIDOITUONG_MA')).toUpperCase();
+            if (k && !seen[k] && PQ.nguonDoiTuong(k)) { seen[k] = 1; ds.push(k); }
+        });
+        var ganMap = function (k) {
+            $.each(PQ.cacheDoiTuong[k] || [], function (i, o) { me.mapDT[k + '|' + o.ID] = o.TEN + (o.MA && o.MA !== o.TEN ? ' (' + o.MA + ')' : ''); });
+            me.daMapDT[k] = 1;
+        };
+        $.each(ds, function (i, k) {
+            if (PQ.cacheDoiTuong[k]) { if (!me.daMapDT[k]) { ganMap(k); bCo = true; } }
+            else if (!me.dangNapDT[k] && !me.loiDT[k]) can.push(k);
+        });
+        if (!can.length) { fnDone(bCo); return; }
+        var con = can.length, daXong = false, hen, hVe = null;
+        // Loại nào nạp xong là gán tên + vẽ lại NGAY (gom các loại về cùng lúc thành 1 lần vẽ) — không chờ cả nhóm:
+        // hàm chuẩn lỗi tự báo và không gọi lại, chờ chung thì loại đã có tên cũng phải đợi tới 45 giây
+        var ve = function () { clearTimeout(hVe); hVe = setTimeout(function () { fnDone(true); }, 50); };
+        if (bCo) ve();   // loại đã có sẵn trong cache vừa gán tên ở trên
+        hen = setTimeout(function () {   // quá hạn: loại chưa có danh sách → giữ ID, không thử lại trong phiên
+            daXong = true;
+            $.each(can, function (i, k) { if (!PQ.cacheDoiTuong[k]) { me.dangNapDT[k] = false; me.loiDT[k] = 1; } });
+        }, 45000);
+        $.each(can, function (i, k) {
+            me.dangNapDT[k] = true;
+            var xongLoai = function () {
+                me.dangNapDT[k] = false;
+                if (PQ.cacheDoiTuong[k]) { delete me.loiDT[k]; ganMap(k); ve(); }   // về muộn sau hạn chờ vẫn dùng
+                else me.loiDT[k] = 1;   // nạp lỗi → giữ ID, không thử lại trong phiên
+                if (--con === 0 && !daXong) { daXong = true; clearTimeout(hen); }
+            };
+            try {
+                PQ.nguonDoiTuong(k)(function (rows) {
+                    PQ.cacheDoiTuong[k] = $.map(rows || [], function (r) { var o = PQ.cotDanhMuc(r); o.s = PQ.boDau(o.MA + ' ' + o.TEN); return [o]; });
+                    xongLoai();
+                });
+            } catch (e) { xongLoai(); }
+        });
     },
     _lanXuongCon: function (row) {
         return PQ.isTrue(PQ.g(row, 'LAN_QUYEN_XUONG_CON')) ? 'Có' : 'Không';
@@ -157,15 +232,19 @@ HieuLucQuyen.prototype = {
                 console.warn('[hieuluquyen] Response LayDS không có cột NGUOIDUNG_ID/CHUCNANG_ID — các cột nhận được:', Object.keys(me.dtAll[0]));
             }
             var dt = me.dtAll;
-            var strDem = me._so(dt.length) + ' dòng';
+            var strCanhBao = '';
             if (dt.length > me.MAX_HIEN_THI) {
-                strDem += ' — chỉ hiển thị ' + me._so(me.MAX_HIEN_THI) + ' dòng đầu, hãy thu hẹp từ khóa hoặc ô lọc';
+                strCanhBao = 'Chỉ hiển thị ' + me._so(me.MAX_HIEN_THI) + ' dòng đầu — hãy thu hẹp từ khóa hoặc ô lọc';
                 dt = dt.slice(0, me.MAX_HIEN_THI);
             }
             me.dtShow = dt;
-            $("#lblCount_HieuLuc").text(strDem);
+            $("#zoneStart_HieuLuc").hide();
+            $("#zoneKetQua_HieuLuc").show();
+            $("#lblCount_HieuLuc").text(me._so(me.dtAll.length) + ' dòng');
+            $("#lblWarn_HieuLuc").html(strCanhBao ? '<i class="fa fa-exclamation-triangle"></i> ' + PQ.esc(strCanhBao) : '');
             me.genTable_HieuLuc(dt);
             PQ.napTenND(dt, 'NGUOIDUNG_ID', function (bCo) { if (bCo) me.genTable_HieuLuc(me.dtShow); });
+            me._napTenDoiTuong(me.dtAll, function (bCo) { if (bCo) me.genTable_HieuLuc(me.dtShow); });
         }, function (er) {
             edu.system.alert(PQ.msgLoi(er), "w");
         });

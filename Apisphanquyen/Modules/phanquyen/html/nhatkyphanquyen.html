@@ -4,10 +4,9 @@
             <div class="box box-solid">
                 <div class="box-header with-border">
                     <h3 class="box-title"><i class="fa fa-history"></i> Nhật ký phân quyền</h3>
-                    <div class="pq-count" id="lblNKP_Count"></div>
                 </div>
                 <div class="box-body pd20">
-                    <p class="pq-mota"><i class="fa fa-info-circle" style="color:#4f46e5;margin-right:6px;"></i>Ai đã cấp, sửa, thu hồi, chặn quyền dữ liệu của ai, khi nào, vì sao. Mỗi lần bấm “Lưu” là một lượt thay đổi (có thể gồm nhiều dòng). Chỉ hiện các thay đổi nằm trong phạm vi bạn được giao quản trị.</p>
+                    <p class="pq-mota">Ai đã cấp, sửa, thu hồi, chặn quyền dữ liệu của ai, khi nào, vì sao. Mỗi lần bấm “Lưu” là một lượt thay đổi (có thể gồm nhiều dòng). Chỉ hiện các thay đổi nằm trong phạm vi bạn được giao quản trị.</p>
                     <div class="pq-filter nkp-filter">
                         <div class="nkp-row nkp-row-top">
                             <div class="pq-f nkp-f-date">
@@ -51,9 +50,14 @@
                             </div>
                         </div>
                     </div>
+                    <!-- Thanh bảng: tiêu đề + số lượt (#lblNKP_Count, trước đây ở đầu khung) + chỗ nút Xuất Excel (PQ.attachExport gắn vào .pq-tablebar-r) -->
+                    <div class="pq-tablebar">
+                        <div class="pq-tablebar-l"><span class="pq-tablebar-title"><i class="fa fa-list-ul"></i> Lịch sử thay đổi</span><span class="pq-count" id="lblNKP_Count"></span></div>
+                        <div class="pq-tablebar-r"></div>
+                    </div>
                     <div class="scroll-table-x">
                         <table id="tblNKP" class="table table-hover table-bordered pq-table">
-                            <thead><tr><th class="td-center td-fixed">Stt</th><th class="td-center">Thời điểm</th><th class="td-center">Người thực hiện</th><th class="td-center">Nội dung thay đổi</th><th class="td-center">Lý do</th><th class="td-center">Hoàn tác</th></tr></thead>
+                            <thead><tr><th class="td-center td-fixed">Stt</th><th class="td-center">Thời điểm</th><th class="td-center">Người thực hiện</th><th class="td-center">Nội dung thay đổi</th><th class="td-center">Lý do</th><th class="td-center pq-col-act">Hoàn tác</th></tr></thead>
                             <tbody></tbody>
                         </table>
                     </div>
@@ -204,8 +208,6 @@
     .pq-picker .form-control { flex: 1 1 auto; }
 
     /* ===== Riêng màn Nhật ký phân quyền: bố cục 2 hàng cân đối, đồng bộ chiều cao ===== */
-    .aps-pq-nhatkyphanquyen .box-header .pq-count { margin-left: auto; padding: 5px 14px; border-radius: 999px; background: #eef2ff; color: #1e3a8a; font-size: 12.5px; font-weight: 700; }
-    .aps-pq-nhatkyphanquyen .box-header .pq-count:empty { display: none; }
     .aps-pq-nhatkyphanquyen .pq-mota { padding: 10px 14px; margin-bottom: 14px; font-size: 13.5px; }
 
     .aps-pq-nhatkyphanquyen .pq-filter.nkp-filter { display: flex; flex-direction: column; align-items: stretch; gap: 14px; padding: 16px 18px; background: #fbfcff; }
@@ -217,29 +219,29 @@
     .aps-pq-nhatkyphanquyen .nkp-f-phanhe { flex: 1 1 240px; min-width: 220px; max-width: 380px; }
     .aps-pq-nhatkyphanquyen .nkp-f-user { flex: 1 1 560px; min-width: 280px; }
 
-    /* Đồng bộ chiều cao 36px cho input, select2, button trong bộ lọc */
-    .aps-pq-nhatkyphanquyen .nkp-filter .form-control { height: 36px; border-radius: 7px; border-color: #cbd5e1; font-size: 13.5px; }
-    .aps-pq-nhatkyphanquyen .nkp-filter .select2-container--default .select2-selection--single { height: 36px !important; border-radius: 7px !important; border-color: #cbd5e1 !important; display: flex; align-items: center; }
-    .aps-pq-nhatkyphanquyen .nkp-filter .select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 34px !important; font-size: 13.5px; }
-    .aps-pq-nhatkyphanquyen .nkp-filter .select2-container--default .select2-selection--single .select2-selection__arrow { height: 34px !important; }
+    /* Đồng bộ chiều cao 38px (bằng nút Tìm kiếm chuẩn) cho input, select2, button trong bộ lọc */
+    .aps-pq-nhatkyphanquyen .nkp-filter .form-control { height: 38px; border-radius: 7px; border-color: #cbd5e1; font-size: 13.5px; }
+    .aps-pq-nhatkyphanquyen .nkp-filter .select2-container--default .select2-selection--single { height: 38px !important; border-radius: 7px !important; border-color: #cbd5e1 !important; display: flex; align-items: center; }
+    .aps-pq-nhatkyphanquyen .nkp-filter .select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 36px !important; font-size: 13.5px; }
+    .aps-pq-nhatkyphanquyen .nkp-filter .select2-container--default .select2-selection--single .select2-selection__arrow { height: 36px !important; }
 
     /* Nhóm nút chọn nhanh khoảng ngày */
-    .aps-pq-nhatkyphanquyen .nkp-quick-group { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 3px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; }
-    .aps-pq-nhatkyphanquyen .nkp-qbtn { height: 28px; padding: 0 11px; border: 0; border-radius: 5px; background: transparent; color: #475569; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all .14s ease; white-space: nowrap; }
+    .aps-pq-nhatkyphanquyen .nkp-quick-group { display: inline-flex; align-items: center; gap: 4px; height: 38px; padding: 3px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; }
+    .aps-pq-nhatkyphanquyen .nkp-qbtn { height: 30px; padding: 0 11px; border: 0; border-radius: 5px; background: transparent; color: #475569; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all .14s ease; white-space: nowrap; }
     .aps-pq-nhatkyphanquyen .nkp-qbtn:hover { background: #eff6ff; color: #1d4ed8; }
     .aps-pq-nhatkyphanquyen .nkp-qbtn.active { background: #1e3a8a; color: #fff; }
 
     /* Người liên quan xếp 1 hàng ngang gọn: [Ô tìm + nút Tìm] + [Dropdown người dùng] */
     .aps-pq-nhatkyphanquyen .nkp-user-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     .aps-pq-nhatkyphanquyen .nkp-picker-inline { flex: 1 1 260px; max-width: 340px; margin-bottom: 0; gap: 6px; }
-    .aps-pq-nhatkyphanquyen .nkp-picker-inline .btn { height: 36px; padding: 0 14px; display: inline-flex; align-items: center; gap: 5px; border-radius: 7px; font-weight: 600; white-space: nowrap; }
+    .aps-pq-nhatkyphanquyen .nkp-picker-inline .btn { height: 38px; padding: 0 14px; display: inline-flex; align-items: center; gap: 5px; border-radius: 7px; font-weight: 600; white-space: nowrap; }
     .aps-pq-nhatkyphanquyen .nkp-user-select { flex: 1 1 250px; min-width: 220px; max-width: 360px; }
     .aps-pq-nhatkyphanquyen .nkp-hint { display: block; margin-top: 5px; font-size: 12px; color: #64748b; line-height: 1.4; }
     .aps-pq-nhatkyphanquyen .nkp-hint:empty { display: none; }
 
     /* Cụm nút Xem / Đặt lại căn thẳng hàng với ô nhập */
     .aps-pq-nhatkyphanquyen .nkp-actions { display: flex; align-items: center; gap: 8px; padding-top: 21px; margin-left: auto; }
-    .aps-pq-nhatkyphanquyen .nkp-actions .btn { height: 36px; padding: 0 18px; display: inline-flex; align-items: center; gap: 6px; border-radius: 7px; font-weight: 600; white-space: nowrap; }
+    .aps-pq-nhatkyphanquyen .nkp-actions .btn { height: 38px; padding: 0 18px; display: inline-flex; align-items: center; gap: 6px; border-radius: 7px; font-weight: 600; white-space: nowrap; }
     .aps-pq-nhatkyphanquyen .nkp-btn-xem { min-width: 104px; justify-content: center; box-shadow: 0 2px 6px rgba(30, 58, 138, .22); }
     .aps-pq-nhatkyphanquyen .nkp-btn-reset { background: #fff; border-color: #cbd5e1; color: #475569; }
     .aps-pq-nhatkyphanquyen .nkp-btn-reset:hover { background: #f1f5f9; color: #0f172a; }
@@ -253,6 +255,20 @@
     .aps-pq-nhatkyphanquyen #tblNKP thead th:nth-child(6) { width: 105px; }
     .aps-pq-nhatkyphanquyen #tblNKP .pqb-sentence { line-height: 1.55; margin-bottom: 4px; }
     .aps-pq-nhatkyphanquyen #tblNKP .pqb-sentence:last-child { margin-bottom: 0; }
+
+    /* v3: cột "Nội dung thay đổi" dễ đọc — dấu đầu dòng bằng CSS (thẳng lề khi câu xuống dòng), nhãn số dòng ở ĐẦU ô,
+       lượt lưu nhiều dòng chỉ hiện 4 câu đầu + nút "Xem thêm" (nhatkyphanquyen.js); các ô canh trên cùng để đọc theo hàng */
+    html body.skin-blue #main-content-wrapper .aps-pq-nhatkyphanquyen #tblNKP > tbody > tr > td { vertical-align: top !important; }
+    html body.skin-blue #main-content-wrapper .aps-pq-nhatkyphanquyen #tblNKP > tbody > tr > td[colspan] { vertical-align: middle !important; }
+    .aps-pq-nhatkyphanquyen #tblNKP .nkp-cau .pqb-sentence { position: relative; padding-left: 14px; }
+    .aps-pq-nhatkyphanquyen #tblNKP .nkp-cau .pqb-sentence::before { content: ""; position: absolute; left: 2px; top: .66em; width: 5px; height: 5px; border-radius: 50%; background: #94a3b8; }
+    .aps-pq-nhatkyphanquyen #tblNKP .nkp-cau-dem { display: inline-block; margin: 0 0 6px; padding: 1px 9px; border-radius: 999px; background: #f1f5f9; color: #475569; font-size: 11.5px; font-weight: 700; line-height: 18px; }
+    .aps-pq-nhatkyphanquyen #tblNKP .nkp-cau-them { margin-top: 4px; }
+    .aps-pq-nhatkyphanquyen #tblNKP .nkp-cau.nkp-thu .nkp-cau-them { display: none; }
+    .aps-pq-nhatkyphanquyen #tblNKP .nkp-cau-toggle { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; color: #1d4ed8; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .aps-pq-nhatkyphanquyen #tblNKP .nkp-cau-toggle:hover { text-decoration: underline; }
+    .aps-pq-nhatkyphanquyen #tblNKP .nkp-lydo { white-space: normal; word-break: break-word; overflow-wrap: anywhere; }
+    .aps-pq-nhatkyphanquyen #tblNKP .nkp-tg { white-space: nowrap; font-variant-numeric: tabular-nums; }
 
     @media (max-width: 768px) {
         .aps-pq-nhatkyphanquyen .nkp-actions { padding-top: 0; width: 100%; justify-content: flex-end; }
@@ -274,9 +290,9 @@
     })();
 </script>
 <!-- page script -->
-<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.19"></script>
+<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.21"></script>
 <script src="modules/phanquyen/script/pqb.js?v=1.0.0.5"></script>
-<script src="modules/phanquyen/script/nhatkyphanquyen.js?v=1.0.0.3"></script>
+<script src="modules/phanquyen/script/nhatkyphanquyen.js?v=1.0.0.4"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['NhatKyPhanQuyen'] = new NhatKyPhanQuyen();

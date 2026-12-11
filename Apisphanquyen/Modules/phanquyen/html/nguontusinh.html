@@ -9,7 +9,7 @@
                     </div>
                     </div>
                     <div class="box-body pd20">
-                        <p class="pq-mota">Khai 1 nguồn dữ liệu nghiệp vụ TỰ ĐỘNG sinh/mất quyền theo chính nó — không ai "gán" tay. Đổi phân công trong dữ liệu gốc là tự đổi quyền, hệ thống tự đồng bộ theo chu kỳ lam_tuoi_phut.</p>
+                        <p class="pq-mota">Khai 1 nguồn dữ liệu nghiệp vụ <b>tự động</b> sinh/mất quyền theo chính nó — không ai "gán" tay. Đổi phân công trong dữ liệu gốc là tự đổi quyền; hệ thống tự đồng bộ lại sau mỗi chu kỳ làm tươi (phút) khai ở từng nguồn.</p>
                         <div class="pq-filter">
                             <div class="pq-f pq-f-wide"><label for="txtSearch_Nguon">Tìm kiếm</label><input id="txtSearch_Nguon" type="text" class="form-control" placeholder="Mã nguồn hoặc chức năng..." /></div>
                             <div class="pq-f pq-f-btn"><a class="btn btn-default" id="btnSearch_Nguon" href="javascript:void(0)"><i class="fa fa-search"></i> Tìm kiếm</a></div>
@@ -20,16 +20,15 @@
                                 <thead>
                                     <tr>
                                         <th class="td-center td-fixed">Stt</th>
-                                        <th class="td-center pq-col-act">Sửa</th>
-                                        <th class="td-center">Mã nguồn (ID)</th>
+                                        <th class="td-center">Mã nguồn</th>
                                         <th class="td-center">Chức năng</th>
                                         <th class="td-center">Loại đối tượng</th>
-                                        <th class="td-center">Làm tươi (phút)</th>
-                                        <th class="td-center pq-col-act">Xóa</th>
+                                        <th class="pq-num">Làm tươi (phút)</th>
+                                        <th class="td-center pq-col-act pq-col-acts">Thao tác</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr><td colspan="7" class="td-center pq-empty">Chưa có dữ liệu</td></tr>
+                                    <tr><td colspan="6" class="td-center pq-empty">Chưa có dữ liệu</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -255,8 +254,8 @@
     })();
 </script>
 <!-- page script -->
-<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.19"></script>
-<script src="modules/phanquyen/script/nguontusinh.js?v=1.0.0.2"></script>
+<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.21"></script>
+<script src="modules/phanquyen/script/nguontusinh.js?v=1.0.0.3"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['NguonTuSinh'] = new NguonTuSinh();

@@ -11,6 +11,8 @@
 --           - Khóa của 1 dòng gồm cả 5 trường (Xoa nhận đủ 5 tham số).
 --           - Tên cột response (LOAI_CHA_MA, DOITUONGCHA_ID, LOAI_CON_MA, DOITUONGCON_ID, DM_QUANHE_PHANCAP_ID,
 --             NGUON_TAO) suy ra từ tên tham số — nếu BE trả tên khác, console sẽ cảnh báo.
+--           - Hiển thị (v3, 2026-12-11): nguồn tạo TU_DONG/THU_CONG hiện "Tự động"/"Thủ công" (giá trị lọc/gửi BE giữ nguyên mã);
+--             chưa tìm lần nào thì hiện khung "bắt đầu" (#zoneStart_Closure) thay cho bảng trống.
 ----------------------------------------------*/
 function PhanCapDoiTuong() { };
 PhanCapDoiTuong.prototype = {
@@ -36,7 +38,7 @@ PhanCapDoiTuong.prototype = {
         me.pickCon = PQ.pickerDoiTuong({ drop: 'dropPC_LoaiCon', txt: 'txtPC_DoiTuongCon' });
         // Xuất Excel bằng chuẩn chung (edu.exporter): xuất ĐỦ các dòng sau khi lọc (bảng chỉ vẽ tối đa MAX_HIEN_THI dòng)
         PQ.attachExport({
-            table: 'tblClosure', title: 'DỮ LIỆU PHÂN CẤP ĐỐI TƯỢNG (CLOSURE)', fileName: 'PhanCapDoiTuong',
+            table: 'tblClosure', title: 'DỮ LIỆU PHÂN CẤP ĐỐI TƯỢNG', fileName: 'PhanCapDoiTuong',
             rows: function () { return me.dtLoc; },
             subTitles: function () {
                 var a = [];
@@ -97,6 +99,11 @@ PhanCapDoiTuong.prototype = {
     },
     _laThuCong: function (row) {
         return String(PQ.g(row, 'NGUON_TAO')).toUpperCase() === 'THU_CONG';
+    },
+    // Mã nguồn tạo → chữ hiển thị (mã lạ hiện nguyên)
+    _nhanNguon: function (strNguon) {
+        var s = String(strNguon).toUpperCase();
+        return s === 'THU_CONG' ? 'Thủ công' : (s === 'TU_DONG' ? 'Tự động' : strNguon);
     },
     _so: function (n) {
         return Number(n).toLocaleString('vi-VN');
@@ -180,13 +187,17 @@ PhanCapDoiTuong.prototype = {
         var strDem = (strQh !== '' || strNguon !== '')
             ? me._so(dt.length) + ' / ' + me._so(me.dtAll.length) + ' dòng'
             : me._so(me.dtAll.length) + ' dòng';
+        var strCanhBao = '';
         me.dtLoc = dt;
         if (dt.length > me.MAX_HIEN_THI) {
-            strDem += ' — chỉ hiển thị ' + me._so(me.MAX_HIEN_THI) + ' dòng đầu, hãy nhập Mã đối tượng con hoặc lọc Quan hệ/Nguồn tạo để thu hẹp';
+            strCanhBao = 'Chỉ hiển thị ' + me._so(me.MAX_HIEN_THI) + ' dòng đầu — nhập Mã đối tượng con hoặc lọc Quan hệ / Nguồn tạo để thu hẹp';
             dt = dt.slice(0, me.MAX_HIEN_THI);
         }
         me.dtShow = dt;
+        $("#zoneStart_Closure").hide();
+        $("#zoneKetQua_Closure").show();
         $("#lblCount_Closure").text(strDem);
+        $("#lblWarn_Closure").html(strCanhBao ? '<i class="fa fa-exclamation-triangle"></i> ' + PQ.esc(strCanhBao) : '');
         me.genTable_Closure(dt);
     },
     genTable_Closure: function (data) {
@@ -228,7 +239,7 @@ PhanCapDoiTuong.prototype = {
                 {
                     "mRender": function (nRow, aData) {
                         var strNguon = PQ.g(aData, 'NGUON_TAO');
-                        return '<span class="pq-pill ' + (me._laThuCong(aData) ? 'pq-pill-warn' : 'pq-pill-grey') + '">' + PQ.esc(strNguon) + '</span>';
+                        return '<span class="pq-pill ' + (me._laThuCong(aData) ? 'pq-pill-warn' : 'pq-pill-grey') + '" title="' + PQ.esc(strNguon) + '">' + PQ.esc(me._nhanNguon(strNguon)) + '</span>';
                     }
                 },
                 {
@@ -236,7 +247,7 @@ PhanCapDoiTuong.prototype = {
                     "mRender": function (nRow, aData) {
                         var bThuCong = me._laThuCong(aData);
                         return '<a class="btn btn-default btnDelete' + (bThuCong ? '' : ' pq-row-off') + '" data-i="' + nRow + '" title="'
-                            + (bThuCong ? 'Xóa' : 'Dòng tự động do job build — không xóa tay') + '"><i class="fa fa-trash color-active"></i></a>';
+                            + (bThuCong ? 'Xóa' : 'Dòng tự động do job tạo — không xóa tay') + '"><i class="fa fa-trash color-active"></i></a>';
                     }
                 }
             ]
@@ -322,7 +333,7 @@ PhanCapDoiTuong.prototype = {
             params: { 'strNguoiThucHien_Id': edu.system.userId },
             okMessage: "Đã tạo dữ liệu phân cấp đối tượng",
             notes: ["Job chạy trên toàn hệ thống và có thể chạy lâu do dữ liệu lớn — vui lòng không đóng trang trong lúc chạy.",
-                "Các dòng THU_CONG (thêm tay) không bị job đụng tới."],
+                "Các dòng thêm thủ công không bị job đụng tới."],
             fileName: "TaoDuLieuPhanCapDoiTuong",
             // Đang xem kết quả của 1 lần tìm → tải lại để thấy dữ liệu mới
             refresh: function () { if (me.objTim) me.getList_Closure(me.objTim); }
@@ -340,7 +351,7 @@ PhanCapDoiTuong.prototype = {
             return;
         }
         if (!me._laThuCong(row)) {
-            edu.system.alert("Dòng TU_DONG do job tự build nên không xóa tay được (job sẽ tạo lại).", "w");
+            edu.system.alert("Dòng tự động do job tạo nên không xóa tay được (job sẽ tạo lại).", "w");
             return;
         }
         var strCha = me._doiTuongText(PQ.g(row, 'LOAI_CHA_MA'), PQ.g(row, 'DOITUONGCHA_ID'));

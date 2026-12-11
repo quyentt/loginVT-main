@@ -121,7 +121,7 @@ PhanQuyenNhieuNguoi.prototype = {
     napCN: function (ph) {
         var me = this;
         me.cnChon = {}; me.dsCN = [];
-        if (!ph) { $('#zonePQN_CN').html('<span class="pq-sub">Chọn phân hệ để hiện danh sách chức năng áp dụng phân quyền dữ liệu.</span>'); me.tomTat(); return; }
+        if (!ph) { $('#zonePQN_CN').html('<div class="pq-start"><i class="fa fa-th-list"></i><b>Chưa chọn phân hệ</b><span>Chọn phân hệ để hiện danh sách chức năng áp dụng phân quyền dữ liệu.</span></div>'); me.tomTat(); return; }
         $('#zonePQN_CN').html('<span class="pq-sub"><i class="fa fa-spinner fa-spin"></i> Đang tải...</span>');
         PQB.goi(PQB.API.CN_APDUNG, { 'strUngDung_Id': ph }, function (dt) {
             if (ph !== $('#dropPQN_PhanHe').val()) return;

@@ -56,12 +56,17 @@ var PQ = {
     //        subTitles() (tùy chọn) các dòng điều kiện, VD ["Từ khóa: ..."]; filters [[{label,id}]] = các ô chọn trên màn hình
     //        colOptions  (tùy chọn) ghi đè cột theo chỉ số trong aoColumns (0 = cột đầu sau STT), VD { 2: { render: function (row) {...} } }
     // Máy khách chưa có exportexcel.js thì không gắn nút (trang vẫn chạy bình thường).
+    //        barTitle    (tùy chọn) chữ bên trái thanh trên bảng, mặc định "Danh sách"
+    // Nút nằm bên phải THANH TRÊN BẢNG (PQ.thanhBang), cùng hàng với số bản ghi — không còn đứng riêng 1 dòng.
     attachExport: function (cfg) {
+        var $bar = PQ.thanhBang(cfg.table, cfg.barTitle);
         if (!(window.edu && edu.exporter && typeof edu.exporter.attachTable === 'function' && typeof edu.exporter.columnsFromTable === 'function')) return;
-        var omit = cfg.omit || ['Sửa', 'Xóa', 'Xem'];
+        // Cột thao tác không xuất: mặc định + cột riêng của màn (cfg.omit) + cột nút gộp "Thao tác" (th.pq-col-act, v3).
+        // Chỉ bỏ "Thao tác" khi đó là cột NÚT: bảng Quyền theo người dùng (tblNDQ) có cột DỮ LIỆU "Thao tác" (Xem/Thêm/Sửa/Xóa) phải giữ.
+        var omit = ['Sửa', 'Xóa', 'Xem'].concat(cfg.omit || []);
+        if ($('#' + cfg.table + ' > thead th.pq-col-act').length) omit.push('Thao tác');
         var o = {
-            table: cfg.table, before: '.scroll-table-x:has(#' + cfg.table + ')', block: true,
-            fileName: cfg.fileName, title: cfg.title, subTitles: cfg.subTitles, filters: cfg.filters,
+            table: cfg.table, fileName: cfg.fileName, title: cfg.title, subTitles: cfg.subTitles, filters: cfg.filters,
             // Dữ liệu đã nạp sẵn trong trình duyệt (kết quả LayDS gần nhất) nên không gọi lại máy chủ
             fetchAll: function () {
                 var f = PQ.bang[cfg.table];
@@ -77,7 +82,39 @@ var PQ = {
                 return $.grep(edu.exporter.columnsFromTable(cfg.table, f.aoColumns, cfg.colOptions), function (d) { return $.inArray(d.header, omit) < 0; });
             }
         });
+        if ($bar) o.append = '#' + $bar.attr('id') + ' > .pq-tablebar-r';
+        else { o.before = '.scroll-table-x:has(#' + cfg.table + ')'; o.block = true; }   // bảng không nằm trong .scroll-table-x: như bản cũ
         edu.exporter.attachTable(o);
+        // Xuất Excel đứng ĐẦU nhóm nút bên phải; nút chính của bảng (Thêm, Giao…) viết sẵn trong html đứng sau cùng, sát mép phải
+        if ($bar) $bar.children('.pq-tablebar-r').prepend($('#btnEduExp_' + cfg.table.replace(/[^A-Za-z0-9_]/g, '_')));
+    },
+
+    // Thanh trên bảng .pq-tablebar (css/pq-ui.css mục D): trái = tiêu đề + số bản ghi (.pq-count), phải = các nút của bảng.
+    // Html của màn có sẵn .pq-tablebar ngay trước khung bảng thì dùng luôn; chưa có thì tạo, rồi chuyển ô đếm .pq-count
+    // nằm trước khung bảng (đứng riêng hoặc ở cuối thanh lọc .pq-filter) vào — chỉ xét các phần tử từ bảng ngược lên tới bảng trước đó.
+    // Trả về jQuery thanh (có id pqBar_<id bảng>) hoặc null nếu bảng không nằm trong .scroll-table-x.
+    thanhBang: function (strTable, strTitle) {
+        var $wrap = $('#' + strTable).closest('.scroll-table-x');
+        if (!$wrap.length) return null;
+        // edu.tableView.auto (Đông Á) có thể chèn thanh cỡ chữ (.tv-auto-host) / thanh cuộn trên (.scroll-table-top-x) sát trước khung bảng
+        // TRƯỚC khi init chạy → lùi qua chúng mới tìm thanh viết sẵn, tạo mới cũng chèn trước chúng (không ra 2 thanh)
+        var $neo = $wrap;
+        while ($neo.prev().is('.tv-auto-host, .scroll-table-top-x')) $neo = $neo.prev();
+        var $bar = $neo.prev('.pq-tablebar');
+        if (!$bar.length) {
+            $bar = $('<div class="pq-tablebar"><div class="pq-tablebar-l"><span class="pq-tablebar-title"><i class="fa fa-list-ul"></i> '
+                + PQ.esc(strTitle || 'Danh sách') + '</span></div><div class="pq-tablebar-r"></div></div>').insertBefore($neo);
+            var $cnt = $();
+            $bar.prevAll().each(function () {
+                var $e = $(this);
+                if ($e.is('.scroll-table-x, .pq-tablebar') || $e.find('table').length) return false;   // tới bảng khác: dừng
+                if ($e.is('.pq-count')) { $cnt = $e; return false; }
+                if ($e.is('.pq-filter') && $e.children('.pq-count').length) { $cnt = $e.children('.pq-count').first(); return false; }
+            });
+            if ($cnt.length) $bar.children('.pq-tablebar-l').append($cnt);
+        }
+        if (!$bar.attr('id')) $bar.attr('id', 'pqBar_' + strTable);
+        return $bar;
     },
 
     // Chạy 1 lệnh BE cho cả hệ thống (job tạo/đồng bộ dữ liệu) bằng FORM TIẾN TRÌNH CHUẨN của hệ thống (edu.process.runJob,
@@ -483,6 +520,7 @@ var PQ = {
             '.pq-pick .pq-pg:hover{background:#eef3ff}.pq-pick .pq-pg.off{opacity:.4;pointer-events:none}',
             '.pq-pick-sel{margin-top:8px;padding:7px 12px;border:1px solid #abefc6;border-radius:8px;background:#ecfdf3;color:#067647;font-size:13px}',
             '.pq-pick-sel .pq-pick-again{margin-left:10px;color:#223771;font-weight:600;cursor:pointer}',
+            'html body.skin-blue #main-content-wrapper .aps-phanquyen input.form-control.pq-pick-known{color:#94a3b8 !important;font-family:Consolas,"Courier New",monospace;font-size:12px !important}',
             '.pq-pick-note{margin-top:6px;font-size:12px;color:#b45309}',
             '.pq-pick .pq-pick-ck,.pq-pick .pq-pick-n{display:none}',
             '.pq-pick.pq-pick-multi .pq-pick-act{display:none}',
@@ -553,6 +591,8 @@ var PQ = {
         var tenCua = function (id) { return Object.prototype.hasOwnProperty.call(st.byId, id) ? st.byId[id] : null; };
         var tomTat = function () {
             var ds = layDs(), mo = $panel.is(':visible');
+            // Mã (ID) đã khớp tên trong danh sách → làm mờ mã trong ô, để dòng "Đã chọn: <tên>" là chỗ người dùng nhìn
+            $txt.toggleClass('pq-pick-known', ds.length > 0 && !!tenCua(ds[0]));
             if (!NHIEU) {
                 var r = ds.length ? tenCua(ds[0]) : null;
                 if (!r) { $sel.hide().empty(); return; }
@@ -917,6 +957,25 @@ var PQ = {
         });
     }
 };
+
+/*------------------------------------------
+--Giao diện chung v3 (2026-12-11): nạp css/pq-ui.css 1 lần cho cả module (link tĩnh trong fragment không được trình nạp
+--thêm tiền tố Apis<X>/ như <script> → 404, nên nạp bằng JS theo edu.system.appCode, giống ktx-ui.css).
+--Tên bảng CSDL trong tiêu đề trang (.pq-tbl) bị CSS ẩn → ghi vào tooltip của tiêu đề để DBA vẫn tra được.
+-------------------------------------------*/
+(function () {
+    if (!document.getElementById('pq-ui-css')) {
+        var l = document.createElement('link');
+        l.id = 'pq-ui-css';
+        l.rel = 'stylesheet';
+        l.href = ((window.edu && edu.system && edu.system.appCode) ? edu.system.appCode + '/' : '') + 'modules/phanquyen/css/pq-ui.css?v=1.0.0.0';
+        document.head.appendChild(l);
+    }
+    $('#main-content-wrapper .aps-phanquyen .box-header .pq-tbl').each(function () {
+        var $h = $(this).closest('.box-title');
+        if (!$h.attr('title')) $h.attr('title', 'Bảng dữ liệu: ' + $.trim($(this).text()));
+    });
+})();
 
 /*------------------------------------------
 --Phân trang phía trình duyệt cho MỌI bảng danh sách của các màn phân quyền (bản A + bản B)

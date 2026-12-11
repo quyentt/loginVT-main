@@ -3,7 +3,8 @@
 --Hàm gọi  : PKG_CORE_QUANTRI_05.LayTongQuan (toàn bộ + từng phân hệ đã khai CN_QT_PQ) / LayDSNhatKy (30 ngày gần nhất)
 --Phụ thuộc: pqcommon.js, pqb.js
 --Ghi chú  : "Cần xử lý" lấy từ chỉ số của LayTongQuan (LayDSCanhBao của bản V7 chưa có trên DB).
---           Thẻ "Phân quyền theo nhóm" (B2.2) chưa làm — để mờ.
+--           Thẻ quyền theo nhóm (trước để mờ "Sắp có") nay mở màn Quyền tự cập nhật theo vai trò (vaitrotheomau.html).
+--           Bảng "Quyền theo phân hệ": cột số căn phải (pq-num), số 0 tô nhạt.
 ----------------------------------------------*/
 function TongQuanNghiepVu() { };
 TongQuanNghiepVu.prototype = {
@@ -44,10 +45,10 @@ TongQuanNghiepVu.prototype = {
                     + '<a class="btn btn-default btn-sm" href="javascript:void(0)" data-pq-file="' + v[4] + '">' + PQ.esc(v[5]) + ' <i class="fa fa-long-arrow-right"></i></a></div>';
             }).join('') : '<div class="tqn-todo-i ok"><i class="fa fa-check-circle"></i><span>Không có việc gì cần xử lý.</span></div>') + '</div>');
             $('#zoneTQN_Kpi').html(
-                PQB.kpiHtml('pq-ok', 'fa-filter', m.CHUC_NANG_DA_BAT_LOC, 'Chức năng đã bật lọc') +
-                PQB.kpiHtml('', 'fa-users', m.SO_NGUOI_CO_QUYEN, 'Người có quyền dữ liệu') +
-                PQB.kpiHtml('', 'fa-check', m.SO_DONG_CHO_PHEP, 'Dòng cho phép') +
-                PQB.kpiHtml(m.SO_DONG_CHAN ? 'pq-err' : '', 'fa-ban', m.SO_DONG_CHAN, 'Dòng chặn'));
+                PQB.kpiHtml('pq-ok', 'fa-filter', m.CHUC_NANG_DA_BAT_LOC, 'Chức năng đã bật lọc', 'đang lọc dữ liệu theo quyền') +
+                PQB.kpiHtml('', 'fa-users', m.SO_NGUOI_CO_QUYEN, 'Người có quyền dữ liệu', 'có ít nhất một dòng quyền') +
+                PQB.kpiHtml('', 'fa-check', m.SO_DONG_CHO_PHEP, 'Dòng cho phép', 'phạm vi dữ liệu được thấy') +
+                PQB.kpiHtml(m.SO_DONG_CHAN ? 'pq-err' : '', 'fa-ban', m.SO_DONG_CHAN, 'Dòng chặn', 'chặn luôn thắng cho phép'));
         }, function (s) { $('#zoneTQN_CanXuLy').html('<div class="pq-note pq-note-warn"><i class="fa fa-exclamation-triangle"></i><span>' + PQ.esc(s) + '</span></div>'); });
     },
 
@@ -58,14 +59,20 @@ TongQuanNghiepVu.prototype = {
         var xong = function () {
             kq.sort(function (a, b) { return (b.m.SO_NGUOI_CO_QUYEN || 0) - (a.m.SO_NGUOI_CO_QUYEN || 0) || String(a.TEN).localeCompare(String(b.TEN), 'vi'); });
             var h = '';
+            // Ô số: căn phải (pq-num); 0 tô nhạt cho dễ thấy phân hệ nào thật sự có quyền
+            var so = function (n, strBoc) {
+                if (!n) return '<td class="pq-num"><span class="tqn-0">0</span></td>';
+                var s = PQB.soVN(n);
+                return '<td class="pq-num">' + (strBoc ? '<span class="' + strBoc + '">' + s + '</span>' : s) + '</td>';
+            };
             $.each(kq, function (i, p) {
                 var m = p.m;
                 h += '<tr><td class="td-center">' + (i + 1) + '</td><td class="pqb-left"><b>' + PQ.esc(p.TEN) + '</b>' + (p.loi ? '<div class="pqb-warn">' + PQ.esc(p.loi) + '</div>' : '') + '</td>'
-                    + '<td class="td-center">' + PQB.soVN(m.CHUC_NANG_DA_BAT_LOC) + '</td>'
-                    + '<td class="td-center">' + PQB.soVN(m.SO_NGUOI_CO_QUYEN) + '</td>'
-                    + '<td class="td-center">' + PQB.soVN(m.SO_DONG_CHO_PHEP) + '</td>'
-                    + '<td class="td-center">' + (m.SO_DONG_CHAN ? '<span style="color:#b91c1c;font-weight:700">' + PQB.soVN(m.SO_DONG_CHAN) + '</span>' : '0') + '</td>'
-                    + '<td class="td-center">' + (m.SAP_HET_HAN_30_NGAY ? '<span class="pq-pill pq-pill-warn">' + PQB.soVN(m.SAP_HET_HAN_30_NGAY) + '</span>' : '0') + '</td></tr>';
+                    + so(m.CHUC_NANG_DA_BAT_LOC)
+                    + so(m.SO_NGUOI_CO_QUYEN)
+                    + so(m.SO_DONG_CHO_PHEP)
+                    + so(m.SO_DONG_CHAN, 'tqn-chan')
+                    + so(m.SAP_HET_HAN_30_NGAY, 'pq-pill pq-pill-warn') + '</tr>';
             });
             $('#tblTQN_PH tbody').html(h);
         };

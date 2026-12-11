@@ -18,6 +18,7 @@
                                             <input type="text" id="txtPQN_TimND" class="form-control" placeholder="Gõ tên / tài khoản / email rồi bấm Tìm (hoặc Enter)" />
                                             <a class="btn btn-default" id="btnPQN_TimND" href="javascript:void(0)"><i class="fa fa-search"></i> Tìm</a>
                                         </div>
+                                        <small class="pq-hint" id="hintPQN_ND"></small>
                                     </div>
                                     <div class="pq-f pq-f-wide">
                                         <label for="dropPQN_NguoiDung">Chọn người</label>
@@ -25,7 +26,6 @@
                                             <select id="dropPQN_NguoiDung" class="select-opt"><option value="">-- Chọn người dùng --</option></select>
                                             <a class="btn btn-primary" id="btnPQN_ThemND" href="javascript:void(0)"><i class="fa fa-plus"></i> Thêm</a>
                                         </div>
-                                        <small class="pq-hint" id="hintPQN_ND"></small>
                                     </div>
                                 </div>
                                 <div class="pqn-row">
@@ -59,7 +59,7 @@
                                         <div id="notePQN_Them"></div>
                                     </div>
                                 </div>
-                                <div class="pqn-cnlist" id="zonePQN_CN"><span class="pq-sub">Chọn phân hệ để hiện danh sách chức năng áp dụng phân quyền dữ liệu.</span></div>
+                                <div class="pqn-cnlist" id="zonePQN_CN"><div class="pq-start"><i class="fa fa-th-list"></i><b>Chưa chọn phân hệ</b><span>Chọn phân hệ để hiện danh sách chức năng áp dụng phân quyền dữ liệu.</span></div></div>
                             </div>
 
                             <div class="pqn-step">
@@ -83,7 +83,7 @@
                             <div class="pqn-step">
                                 <div class="pqn-step-h"><span class="pqn-num">4</span> Kết quả &amp; thời hạn</div>
                                 <div class="pqn-row">
-                                    <div class="pq-f">
+                                    <div class="pq-f pqn-f-seg">
                                         <label>Kết quả</label>
                                         <div class="pqb-seg" id="segPQN_HieuLuc"><label data-v="ALLOW" class="on">✓ Cho phép</label><label data-v="DENY">⊘ Chặn</label></div>
                                     </div>
@@ -96,7 +96,7 @@
                                         <input type="text" id="txtPQN_DenNgay" class="form-control input-datepicker" placeholder="dd/mm/yyyy" />
                                     </div>
                                 </div>
-                                <div class="pq-f pq-f-wide" style="max-width:none">
+                                <div class="pq-f pq-f-wide pqn-f-lydo">
                                     <label for="txtPQN_LyDo">Lý do<span class="pq-req">*</span></label>
                                     <input type="text" id="txtPQN_LyDo" class="form-control" maxlength="1000" placeholder="Ví dụ: phân công cố vấn học tập học kỳ 2025_2026_2" />
                                 </div>
@@ -151,6 +151,41 @@
     .pqn-sum-num small { margin-left: 6px; font-size: 13px; font-weight: 700; color: #475569; }
     .pqn-sum-txt { margin: 8px 0 12px; line-height: 1.6; color: #1e293b; }
     .pqn-sum .btn-block { margin-top: 8px; }
+
+    /* ===== v3: bố cục 4 bước thẳng hàng =====
+       Ô trong bước = cột (nhãn trên, ô dưới), nhãn cùng kiểu thanh lọc của module (chữ hoa nhỏ, xám); hàng canh đầu ô.
+       Bước 4: nút Cho phép / Chặn cao 38px như ô ngày, nhãn "Kết quả" nằm trên (trước đây đứng cạnh, lệch hàng). */
+    .aps-pq-phanquyennhieunguoi .pqn-row { align-items: flex-start; margin-bottom: 12px; }
+    .aps-pq-phanquyennhieunguoi .pqn-step .pq-f { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .aps-pq-phanquyennhieunguoi .pqn-step .pq-f > label { margin: 0; font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #64748b; }
+    .aps-pq-phanquyennhieunguoi .pqn-step .pq-picker { margin-bottom: 0; }
+    .aps-pq-phanquyennhieunguoi .pqn-step .pq-picker > .btn { height: 38px; display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; white-space: nowrap; }
+    .aps-pq-phanquyennhieunguoi .pqn-step .pq-picker .select2-container { flex: 1 1 auto; min-width: 0; }
+    .aps-pq-phanquyennhieunguoi .pqn-step .pq-hint { display: block; color: #64748b; font-size: 12px; line-height: 1.45; }
+    .aps-pq-phanquyennhieunguoi .pqn-step .pq-hint:empty { display: none; }
+    .aps-pq-phanquyennhieunguoi .pqn-step .pqb-hint { margin-top: 0; }
+    .aps-pq-phanquyennhieunguoi .pq-req { margin-left: 2px; color: #dc2626; }
+    .aps-pq-phanquyennhieunguoi .pqn-step-h { padding-bottom: 10px; border-bottom: 1px solid #edf1f7; }
+    .aps-pq-phanquyennhieunguoi .pqn-step-c { padding: 2px 10px; border-radius: 999px; background: #eef2ff; color: #1e3a8a; }
+    .aps-pq-phanquyennhieunguoi .pqn-step-c:empty { display: none; }
+    .aps-pq-phanquyennhieunguoi .pqn-hd { min-height: 38px; align-items: center; padding-top: 0; }
+    .aps-pq-phanquyennhieunguoi .pqn-hd label { display: inline-flex; align-items: center; gap: 6px; }
+    .aps-pq-phanquyennhieunguoi .pqn-hd input { margin: 0; }
+    .aps-pq-phanquyennhieunguoi .pqn-row .pq-f.pqn-f-seg { flex: 0 0 auto; }
+    .aps-pq-phanquyennhieunguoi .pqn-f-seg .pqb-seg { align-self: flex-start; height: 38px; }
+    .aps-pq-phanquyennhieunguoi .pqn-f-seg .pqb-seg label { display: inline-flex; align-items: center; padding: 0 16px; }
+    .aps-pq-phanquyennhieunguoi .pqn-f-lydo { max-width: none; }
+    /* Chưa chọn phân hệ: khung "chọn để bắt đầu" gọn trong danh sách chức năng (danh sách đã có viền) */
+    .aps-pq-phanquyennhieunguoi .pqn-cnlist > .pq-start { padding: 22px 16px; border: 0; border-radius: 0; }
+    .aps-pq-phanquyennhieunguoi .pqn-cnlist > .pq-start > i { width: 44px; height: 44px; font-size: 18px; }
+    .aps-pq-phanquyennhieunguoi .pqn-step:last-child { margin-bottom: 0; }
+    @media (max-width: 768px) {
+        .aps-pq-phanquyennhieunguoi .pqn-row .pq-f,
+        .aps-pq-phanquyennhieunguoi .pqn-row .pq-f.pq-f-wide { flex: 1 1 100%; }
+        .aps-pq-phanquyennhieunguoi .pqn-step .pq-picker { flex-wrap: wrap; }
+        .aps-pq-phanquyennhieunguoi .pqn-step .pq-picker > .btn { flex: 1 1 auto; justify-content: center; }
+        .aps-pq-phanquyennhieunguoi .pqn-step .pq-picker .select2-container { flex: 1 1 100%; }
+    }
 </style>
 
 <style>
@@ -309,9 +344,9 @@
     })();
 </script>
 <!-- page script -->
-<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.19"></script>
+<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.21"></script>
 <script src="modules/phanquyen/script/pqb.js?v=1.0.0.5"></script>
-<script src="modules/phanquyen/script/phanquyennhieunguoi.js?v=1.0.0.6"></script>
+<script src="modules/phanquyen/script/phanquyennhieunguoi.js?v=1.0.0.7"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['PhanQuyenNhieuNguoi'] = new PhanQuyenNhieuNguoi();

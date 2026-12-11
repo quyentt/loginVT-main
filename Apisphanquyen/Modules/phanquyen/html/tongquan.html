@@ -2,84 +2,164 @@
     <div class="row">
         <div class="col-lg-12">
             <div class="box box-solid">
-                    <div class="box-header with-border">
-                        <h3 class="box-title"><i class="fa fa-th-large"></i> Tổng quan hệ thống phân quyền dữ liệu</h3>
+                <div class="box-header with-border">
+                    <h3 class="box-title"><i class="fa fa-th-large"></i> Tổng quan hệ thống phân quyền dữ liệu</h3>
+                    <div class="pull-right"><a class="btn btn-default" id="btnTQ_TaiLai" href="javascript:void(0)"><i class="fa fa-refresh"></i> Tải lại</a></div>
+                </div>
+                <div class="box-body pd20">
+                    <p class="pq-mota">Toàn bộ các màn của Phân quyền dữ liệu, nhóm theo người phụ trách: cán bộ phát triển khai cấu trúc gốc, admin nghiệp vụ gán quyền qua giao diện, phần còn lại hệ thống tự sinh — kèm lối quản lý thủ công khi cần. Bấm vào thẻ để mở màn tương ứng.</p>
+
+                    <div class="pq-kpi-row" id="zoneTQ_Kpi">
+                        <div class="pq-kpi pq-ok"><div class="pq-kpi-ico"><i class="fa fa-filter"></i></div><div><div class="pq-kpi-num">—</div><div class="pq-kpi-lbl">Chức năng đã bật lọc</div><div class="pq-kpi-sub">đang lọc dữ liệu theo quyền</div></div></div>
+                        <div class="pq-kpi"><div class="pq-kpi-ico"><i class="fa fa-users"></i></div><div><div class="pq-kpi-num">—</div><div class="pq-kpi-lbl">Người có quyền dữ liệu</div><div class="pq-kpi-sub">dòng cho phép · dòng chặn</div></div></div>
+                        <div class="pq-kpi"><div class="pq-kpi-ico"><i class="fa fa-clock-o"></i></div><div><div class="pq-kpi-num">—</div><div class="pq-kpi-lbl">Quyền sắp hết hạn (30 ngày)</div><div class="pq-kpi-sub">kèm số dòng đã hết hạn</div></div></div>
+                        <div class="pq-kpi"><div class="pq-kpi-ico"><i class="fa fa-refresh"></i></div><div><div class="pq-kpi-num">—</div><div class="pq-kpi-lbl">Đồng bộ lỗi (24 giờ)</div><div class="pq-kpi-sub">lượt đồng bộ quyền tự động</div></div></div>
                     </div>
-                    <div class="box-body pd20">
-                        <p class="pq-mota">11 cấu trúc, nhóm theo đúng vai trò chịu trách nhiệm khai báo: cán bộ phát triển hệ thống khai cấu trúc gốc, admin nghiệp vụ gán quyền qua UI, phần còn lại máy tự sinh — một số có thêm lối quản lý thủ công khi cần.</p>
-                        <div class="pq-kpi-row">
-                            <div class="pq-kpi"><div class="pq-kpi-ico"><i class="fa fa-shield"></i></div><div><div class="pq-kpi-lbl">Tổng số lần gán quyền hiệu lực</div><div class="pq-kpi-num" id="lblTQ_HieuLuc">—</div><div class="pq-kpi-sub">phanquyen_phamvi_hieuluc</div></div></div>
-                            <div class="pq-kpi"><div class="pq-kpi-ico"><i class="fa fa-sitemap"></i></div><div><div class="pq-kpi-lbl">Dòng closure đã vật thể hóa</div><div class="pq-kpi-num" id="lblTQ_Closure">—</div><div class="pq-kpi-sub">dulieu_phancap_doituong</div></div></div>
-                            <div class="pq-kpi pq-warn"><div class="pq-kpi-ico"><i class="fa fa-wrench"></i></div><div><div class="pq-kpi-lbl">Gán/điều kiện thêm thủ công</div><div class="pq-kpi-num" id="lblTQ_ThuCong">—</div><div class="pq-kpi-sub">ngoài cơ chế tự động</div></div></div>
-                            <div class="pq-kpi pq-err"><div class="pq-kpi-ico"><i class="fa fa-exclamation-triangle"></i></div><div><div class="pq-kpi-lbl">Đồng bộ lỗi/cảnh báo (7 ngày)</div><div class="pq-kpi-num" id="lblTQ_LoiCanhBao">—</div><div class="pq-kpi-sub">xem Nhật ký đồng bộ</div></div></div>
-                        </div>
-                        <div class="pq-group-title">DBA / Cán bộ phát triển hệ thống — hiếm đổi, cần hiểu đúng schema</div>
-                        <div class="pq-grid">
+
+                    <!-- Thứ tự nhóm + thẻ = đúng menu trái của module -->
+                    <div class="pq-group-title">DBA / Cán bộ phát triển<span class="tq-group-sub">khai cấu trúc gốc, hiếm khi đổi</span></div>
+                    <div class="pq-grid tq-grid">
                         <a class="pq-card" href="javascript:void(0)" data-pq-file="loaidoituong.html">
                             <div class="pq-card-head"><div class="pq-card-ico"><i class="fa fa-cubes"></i></div><div class="pq-card-title">Loại đối tượng</div></div>
-                            <div class="pq-card-desc">Danh mục các loại đối tượng tham gia phân quyền và bảng nguồn dữ liệu thật tương ứng.</div>
-                            <div class="pq-card-foot"><span class="pq-pill pq-pill-blue">DBA/dev khai</span><span class="pq-card-count"><span id="lblTQ_SL_LoaiDoiTuong">—</span> loại <i class="fa fa-long-arrow-right"></i></span></div>
+                            <div class="pq-card-desc">Các loại đối tượng tham gia phân quyền (sinh viên, lớp, khoa…) và nơi lưu dữ liệu thật của từng loại.</div>
+                            <div class="pq-card-foot"><span class="pq-card-count"><b class="tq-so" id="lblTQ_SL_LoaiDoiTuong">—</b> loại</span><span class="tq-mo">Mở <i class="fa fa-long-arrow-right"></i></span></div>
                         </a>
                         <a class="pq-card" href="javascript:void(0)" data-pq-file="quanhephancap.html">
                             <div class="pq-card-head"><div class="pq-card-ico"><i class="fa fa-code-fork"></i></div><div class="pq-card-title">Quan hệ phân cấp</div></div>
-                            <div class="pq-card-desc">Khai quan hệ cha–con giữa 2 loại đối tượng — nơi duy nhất định nghĩa cấu trúc tổ chức.</div>
-                            <div class="pq-card-foot"><span class="pq-pill pq-pill-blue">DBA/dev khai</span><span class="pq-card-count"><span id="lblTQ_SL_QuanHe">—</span> quan hệ <i class="fa fa-long-arrow-right"></i></span></div>
+                            <div class="pq-card-desc">Loại nào là con của loại nào — nơi duy nhất định nghĩa cấu trúc phân cấp của trường.</div>
+                            <div class="pq-card-foot"><span class="pq-card-count"><b class="tq-so" id="lblTQ_SL_QuanHe">—</b> quan hệ</span><span class="tq-mo">Mở <i class="fa fa-long-arrow-right"></i></span></div>
                         </a>
                         <a class="pq-card" href="javascript:void(0)" data-pq-file="ghideduonglantruyen.html">
                             <div class="pq-card-head"><div class="pq-card-ico"><i class="fa fa-ban"></i></div><div class="pq-card-title">Ghi đè đường lan truyền</div></div>
-                            <div class="pq-card-desc">Ngoại lệ chặn/cho phép lan quyền riêng cho đúng 1 cặp (chức năng, quan hệ).</div>
-                            <div class="pq-card-foot"><span class="pq-pill pq-pill-blue">DBA/dev khai</span><span class="pq-card-count"><span id="lblTQ_SL_GhiDe">—</span> ghi đè <i class="fa fa-long-arrow-right"></i></span></div>
+                            <div class="pq-card-desc">Ngoại lệ chặn / cho phép lan quyền cho đúng một cặp chức năng – quan hệ.</div>
+                            <div class="pq-card-foot"><span class="pq-card-count"><b class="tq-so" id="lblTQ_SL_GhiDe">—</b> ghi đè</span><span class="tq-mo">Mở <i class="fa fa-long-arrow-right"></i></span></div>
                         </a>
                         <a class="pq-card" href="javascript:void(0)" data-pq-file="nguontusinh.html">
                             <div class="pq-card-head"><div class="pq-card-ico"><i class="fa fa-bolt"></i></div><div class="pq-card-title">Nguồn tự sinh — Kênh 4</div></div>
-                            <div class="pq-card-desc">Nguồn nghiệp vụ tự sinh/mất quyền theo chính nó, không ai bấm &quot;gán&quot; — vd thời khóa biểu.</div>
-                            <div class="pq-card-foot"><span class="pq-pill pq-pill-blue">DBA/dev khai</span><span class="pq-card-count"><span id="lblTQ_SL_Nguon">—</span> nguồn <i class="fa fa-long-arrow-right"></i></span></div>
+                            <div class="pq-card-desc">Quyền tự sinh / tự mất theo dữ liệu nghiệp vụ gốc (vd thời khóa biểu), không ai phải gán tay.</div>
+                            <div class="pq-card-foot"><span class="pq-card-count"><b class="tq-so" id="lblTQ_SL_Nguon">—</b> nguồn</span><span class="tq-mo">Mở <i class="fa fa-long-arrow-right"></i></span></div>
                         </a>
-                        </div>
-                        <div class="pq-group-title">Admin nghiệp vụ — gán quyền qua UI, thao tác thường xuyên</div>
-                        <div class="pq-grid">
+                        <a class="pq-card" href="javascript:void(0)" data-pq-file="apdungphanhe.html">
+                            <div class="pq-card-head"><div class="pq-card-ico"><i class="fa fa-toggle-on"></i></div><div class="pq-card-title">Áp dụng theo phân hệ</div></div>
+                            <div class="pq-card-desc">Bật / tạm dừng lọc dữ liệu theo quyền cho từng chức năng; xem người phân quyền của phân hệ.</div>
+                            <div class="pq-card-foot"><span class="pq-card-count"><b class="tq-so" id="lblTQ_SL_ApDung">—</b> chức năng bật lọc</span><span class="tq-mo">Mở <i class="fa fa-long-arrow-right"></i></span></div>
+                        </a>
+                    </div>
+
+                    <div class="pq-group-title">Admin nghiệp vụ — Gán quyền<span class="tq-group-sub">thao tác thường xuyên qua giao diện</span></div>
+                    <div class="pq-grid tq-grid">
+                        <a class="pq-card pq-t-green" href="javascript:void(0)" data-pq-file="tongquannghiepvu.html">
+                            <div class="pq-card-head"><div class="pq-card-ico"><i class="fa fa-dashboard"></i></div><div class="pq-card-title">Tổng quan nghiệp vụ</div></div>
+                            <div class="pq-card-desc">Việc cần xử lý, số quyền theo từng phân hệ và các thay đổi gần đây.</div>
+                            <div class="pq-card-foot"><span class="pq-card-count"><b class="tq-so" id="lblTQ_SL_CanXuLy">—</b> việc cần xử lý</span><span class="tq-mo">Mở <i class="fa fa-long-arrow-right"></i></span></div>
+                        </a>
                         <a class="pq-card pq-t-green" href="javascript:void(0)" data-pq-file="quyentheovaitro.html">
-                            <div class="pq-card-head"><div class="pq-card-ico"><i class="fa fa-users"></i></div><div class="pq-card-title">Quyền theo vai trò — Kênh 2</div></div>
-                            <div class="pq-card-desc">Gán quyền cho 1 vai trò hệ thống — áp dụng cho mọi người đang giữ vai trò đó, động hoặc tĩnh.</div>
-                            <div class="pq-card-foot"><span class="pq-pill pq-pill-blue">Admin, qua UI</span><span class="pq-card-count"><span id="lblTQ_SL_VaiTro">—</span> lượt gán <i class="fa fa-long-arrow-right"></i></span></div>
+                            <div class="pq-card-head"><div class="pq-card-ico"><i class="fa fa-id-badge"></i></div><div class="pq-card-title">Quyền theo vai trò — Kênh 2</div></div>
+                            <div class="pq-card-desc">Gán quyền cho một vai trò hệ thống, áp dụng cho mọi người đang giữ vai trò đó.</div>
+                            <div class="pq-card-foot"><span class="pq-card-count"><b class="tq-so" id="lblTQ_SL_VaiTro">—</b> lượt gán</span><span class="tq-mo">Mở <i class="fa fa-long-arrow-right"></i></span></div>
                         </a>
                         <a class="pq-card pq-t-green" href="javascript:void(0)" data-pq-file="uyquyencanhan.html">
                             <div class="pq-card-head"><div class="pq-card-ico"><i class="fa fa-user-plus"></i></div><div class="pq-card-title">Ủy quyền cá nhân — Kênh 3</div></div>
-                            <div class="pq-card-desc">Gán quyền cho đúng 1 người dùng, có hạn ngày — dùng cho ủy quyền tạm thời, ngoại lệ.</div>
-                            <div class="pq-card-foot"><span class="pq-pill pq-pill-blue">Admin, qua UI</span><span class="pq-card-count"><span id="lblTQ_SL_UyQuyen">—</span> lượt gán <i class="fa fa-long-arrow-right"></i></span></div>
+                            <div class="pq-card-desc">Gán quyền cho đúng một người, có thể kèm hạn ngày — cho ủy quyền tạm thời, ngoại lệ.</div>
+                            <div class="pq-card-foot"><span class="pq-card-count"><b class="tq-so" id="lblTQ_SL_UyQuyen">—</b> lượt gán</span><span class="tq-mo">Mở <i class="fa fa-long-arrow-right"></i></span></div>
                         </a>
-                        </div>
-                        <div class="pq-group-title">Tự động &amp; quản lý thủ công — vận hành tự động, có lối can thiệp khi cần</div>
-                        <div class="pq-grid">
+                        <a class="pq-card pq-t-green" href="javascript:void(0)" data-pq-file="nguoidungquyen.html">
+                            <div class="pq-card-head"><div class="pq-card-ico"><i class="fa fa-user-circle"></i></div><div class="pq-card-title">Quyền theo người dùng</div></div>
+                            <div class="pq-card-desc">Xem và chỉnh toàn bộ quyền dữ liệu của một người: cho phép, chặn, nguồn quyền, thời hạn.</div>
+                            <div class="pq-card-foot"><span class="pq-card-count"><b class="tq-so" id="lblTQ_SL_NguoiCoQuyen">—</b> người có quyền</span><span class="tq-mo">Mở <i class="fa fa-long-arrow-right"></i></span></div>
+                        </a>
+                        <a class="pq-card pq-t-green" href="javascript:void(0)" data-pq-file="kiemtraquyen.html">
+                            <div class="pq-card-head"><div class="pq-card-ico"><i class="fa fa-question-circle"></i></div><div class="pq-card-title">Kiểm tra quyền</div></div>
+                            <div class="pq-card-desc">Người này có được làm thao tác này trên dữ liệu này không, vì sao? Những ai được làm?</div>
+                            <div class="pq-card-foot"><span class="pq-card-count tq-nhe">Công cụ tra cứu</span><span class="tq-mo">Mở <i class="fa fa-long-arrow-right"></i></span></div>
+                        </a>
+                        <a class="pq-card pq-t-green" href="javascript:void(0)" data-pq-file="phanquyennhieunguoi.html">
+                            <div class="pq-card-head"><div class="pq-card-ico"><i class="fa fa-users"></i></div><div class="pq-card-title">Phân quyền nhiều người</div></div>
+                            <div class="pq-card-desc">Cấp hoặc chặn cùng một quyền cho nhiều người trong một lần lưu.</div>
+                            <div class="pq-card-foot"><span class="pq-card-count tq-nhe">Cấp hàng loạt</span><span class="tq-mo">Mở <i class="fa fa-long-arrow-right"></i></span></div>
+                        </a>
+                        <a class="pq-card pq-t-green" href="javascript:void(0)" data-pq-file="vaitrotheomau.html">
+                            <div class="pq-card-head"><div class="pq-card-ico"><i class="fa fa-refresh"></i></div><div class="pq-card-title">Quyền tự cập nhật theo vai trò</div></div>
+                            <div class="pq-card-desc">Cấp quyền cho cả một vai trò: người vào vai trò tự có, người rời vai trò tự mất.</div>
+                            <div class="pq-card-foot"><span class="pq-card-count"><b class="tq-so" id="lblTQ_SL_MauDongBo">—</b> mẫu cập nhật</span><span class="tq-mo">Mở <i class="fa fa-long-arrow-right"></i></span></div>
+                        </a>
+                        <a class="pq-card pq-t-green" href="javascript:void(0)" data-pq-file="nguoiquantri.html">
+                            <div class="pq-card-head"><div class="pq-card-ico"><i class="fa fa-user-secret"></i></div><div class="pq-card-title">Người quản trị phân quyền</div></div>
+                            <div class="pq-card-desc">Ai được phân quyền dữ liệu trong từng phân hệ và trong phạm vi nào.</div>
+                            <div class="pq-card-foot"><span class="pq-card-count tq-nhe">Xem theo phân hệ</span><span class="tq-mo">Mở <i class="fa fa-long-arrow-right"></i></span></div>
+                        </a>
+                    </div>
+
+                    <div class="pq-group-title">Tự động &amp; Quản lý thủ công<span class="tq-group-sub">hệ thống tự vận hành, có lối can thiệp khi cần</span></div>
+                    <div class="pq-grid tq-grid">
                         <a class="pq-card pq-t-grey" href="javascript:void(0)" data-pq-file="phancapdoituong.html">
-                            <div class="pq-card-head"><div class="pq-card-ico"><i class="fa fa-sitemap"></i></div><div class="pq-card-title">Phân cấp đối tượng (Closure)</div></div>
-                            <div class="pq-card-desc">Mở phẳng mọi cặp cha-con nhiều cấp. Job tự build — có thể thêm/xóa tay khi cần.</div>
-                            <div class="pq-card-foot"><span class="pq-pill pq-pill-grey">Tự động + thủ công</span><span class="pq-card-count"><span id="lblTQ_SL_Closure">—</span> dòng <i class="fa fa-long-arrow-right"></i></span></div>
+                            <div class="pq-card-head"><div class="pq-card-ico"><i class="fa fa-sitemap"></i></div><div class="pq-card-title">Phân cấp đối tượng</div></div>
+                            <div class="pq-card-desc">Mở phẳng mọi cặp cha – con nhiều cấp. Hệ thống tự dựng định kỳ; có thể thêm / xóa tay một cặp khi cần.</div>
+                            <div class="pq-card-foot"><span class="pq-card-count tq-nhe" title="Bảng rất lớn nên không đếm sẵn — mở màn để tra theo đối tượng con">Bảng lớn, không đếm sẵn</span><span class="tq-mo">Mở <i class="fa fa-long-arrow-right"></i></span></div>
                         </a>
                         <a class="pq-card pq-t-orange" href="javascript:void(0)" data-pq-file="quanlythutay.html">
                             <div class="pq-card-head"><div class="pq-card-ico"><i class="fa fa-wrench"></i></div><div class="pq-card-title">Quản lý thủ công</div></div>
-                            <div class="pq-card-desc">Gán/thu hồi quyền thẳng và điều kiện bổ sung ngoài Kênh 2/3/4 — lối đi riêng cho tình huống đặc biệt.</div>
-                            <div class="pq-card-foot"><span class="pq-pill pq-pill-warn">DBA/Admin, có kiểm soát</span><span class="pq-card-count"><span id="lblTQ_SL_ThuCong">—</span> bản ghi <i class="fa fa-long-arrow-right"></i></span></div>
+                            <div class="pq-card-desc">Gán / thu hồi quyền thẳng và điều kiện bổ sung ngoài Kênh 2/3/4 — chỉ cho tình huống đặc biệt.</div>
+                            <div class="pq-card-foot"><span class="pq-card-count"><b class="tq-so" id="lblTQ_SL_ThuCong">—</b> bản ghi</span><span class="tq-mo">Mở <i class="fa fa-long-arrow-right"></i></span></div>
                         </a>
                         <a class="pq-card pq-t-grey" href="javascript:void(0)" data-pq-file="hieuluquyen.html">
                             <div class="pq-card-head"><div class="pq-card-ico"><i class="fa fa-eye"></i></div><div class="pq-card-title">Hiệu lực quyền (xem)</div></div>
-                            <div class="pq-card-desc">Bảng cuối mọi CHECK quyền đọc tới — chỉ xem, phục vụ audit/debug, không chỉnh tay trực tiếp.</div>
-                            <div class="pq-card-foot"><span class="pq-pill pq-pill-grey">Chỉ xem</span><span class="pq-card-count"><span id="lblTQ_SL_HieuLuc">—</span> dòng <i class="fa fa-long-arrow-right"></i></span></div>
+                            <div class="pq-card-desc">Quyền gộp từ mọi kênh mà mỗi lần kiểm tra quyền đọc tới. Chỉ xem, phục vụ đối soát.</div>
+                            <div class="pq-card-foot"><span class="pq-card-count tq-nhe" title="Bảng rất lớn nên không đếm sẵn — mở màn để tra theo từ khóa">Bảng lớn, không đếm sẵn</span><span class="tq-mo">Mở <i class="fa fa-long-arrow-right"></i></span></div>
                         </a>
-                        </div>
-                        <div class="pq-group-title">Vận hành</div>
-                        <div class="pq-grid">
+                    </div>
+
+                    <div class="pq-group-title">Vận hành<span class="tq-group-sub">theo dõi, đối soát</span></div>
+                    <div class="pq-grid tq-grid">
                         <a class="pq-card pq-t-grey" href="javascript:void(0)" data-pq-file="nhatkydongbo.html">
                             <div class="pq-card-head"><div class="pq-card-ico"><i class="fa fa-clock-o"></i></div><div class="pq-card-title">Nhật ký đồng bộ</div></div>
-                            <div class="pq-card-desc">1 dòng mỗi lần đồng bộ chạy — audit, điều tra sự cố. Chỉ xem/thống kê/tìm kiếm, không sửa/xóa.</div>
-                            <div class="pq-card-foot"><span class="pq-pill pq-pill-grey">Chỉ xem</span><span class="pq-card-count"><span id="lblTQ_SL_NhatKy">—</span> lượt chạy <i class="fa fa-long-arrow-right"></i></span></div>
+                            <div class="pq-card-desc">Mỗi lần đồng bộ quyền tự động là một dòng — để đối soát, điều tra sự cố. Không sửa / xóa.</div>
+                            <div class="pq-card-foot"><span class="pq-card-count"><b class="tq-so" id="lblTQ_SL_NhatKy">—</b> lượt chạy hôm nay</span><span class="tq-mo">Mở <i class="fa fa-long-arrow-right"></i></span></div>
                         </a>
-                        </div>
+                        <a class="pq-card pq-t-grey" href="javascript:void(0)" data-pq-file="nhatkyphanquyen.html">
+                            <div class="pq-card-head"><div class="pq-card-ico"><i class="fa fa-history"></i></div><div class="pq-card-title">Nhật ký phân quyền</div></div>
+                            <div class="pq-card-desc">Ai đã cấp, thu hồi, chặn quyền của ai, khi nào và vì sao; hoàn tác được từng lần lưu.</div>
+                            <div class="pq-card-foot"><span class="pq-card-count"><b class="tq-so" id="lblTQ_SL_NhatKyPQ">—</b> thay đổi / 30 ngày</span><span class="tq-mo">Mở <i class="fa fa-long-arrow-right"></i></span></div>
+                        </a>
                     </div>
+                </div>
             </div>
         </div>
     </div>
 </section>
+
+<style>
+    /* Tổng quan (bản kỹ thuật) — riêng trang này, scope .aps-pq-tongquan. Khối style chung v2 ở dưới giữ nguyên. */
+    .aps-pq-tongquan .pq-kpi-row { margin-bottom: 8px; }
+    /* Số lớn các thẻ cùng một hàng ngang dù nhãn / dòng phụ xuống dòng; nhãn + tiêu đề thẻ bẻ dòng cân, không để mồ côi 1 chữ */
+    .aps-pq-tongquan .pq-kpi { align-items: flex-start; }
+    .aps-pq-tongquan .pq-kpi-lbl,
+    .aps-pq-tongquan .pq-card-title { text-wrap: balance; }
+    .aps-pq-tongquan .pq-group-title { margin: 24px 0 12px; }
+    .aps-pq-tongquan .tq-group-sub { font-size: 12.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #94a3b8; }
+    .aps-pq-tongquan .tq-grid { grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 12px; }
+    .aps-pq-tongquan .pq-card { gap: 8px; padding: 14px 16px; }
+    .aps-pq-tongquan .pq-card-title { font-size: 14.5px; line-height: 1.3; }
+    .aps-pq-tongquan .pq-card-desc { font-size: 13px; line-height: 1.5; }
+    /* Chân thẻ: số liệu bên trái, "Mở →" bên phải (không lặp lại nhãn vai trò — đã có ở tiêu đề nhóm) */
+    .aps-pq-tongquan .pq-card-foot { margin-top: auto; padding-top: 8px; }
+    .aps-pq-tongquan .pq-card-count { min-width: 0; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .aps-pq-tongquan .pq-card-count .tq-so { color: #0f172a; font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .aps-pq-tongquan .pq-card-count.tq-nhe { color: #64748b; }
+    .aps-pq-tongquan .pq-card-count.tq-canh,
+    .aps-pq-tongquan .pq-card-count.tq-canh .tq-so { color: #b45309; }
+    .aps-pq-tongquan .tq-mo { flex: 0 0 auto; margin-left: auto; color: #2563eb; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+    .aps-pq-tongquan .tq-mo > i { margin-left: 2px; transition: transform .15s; }
+    .aps-pq-tongquan .pq-card:hover .tq-mo > i { transform: translateX(3px); }
+    .aps-pq-tongquan .pq-t-green .tq-mo { color: #15803d; }
+    .aps-pq-tongquan .pq-t-orange .tq-mo { color: #b45309; }
+    .aps-pq-tongquan .pq-t-grey .tq-mo { color: #475569; }
+    @media (max-width: 768px) {
+        .aps-pq-tongquan .tq-grid { grid-template-columns: 1fr; }
+        .aps-pq-tongquan .pq-group-title { flex-wrap: wrap; gap: 4px 12px; }
+        .aps-pq-tongquan .pq-group-title::after { display: none; }
+    }
+</style>
 
 <style>
     /* Phân quyền dữ liệu — giao diện dùng chung cho cả 11 trang (v2). Prefix pq- để không đụng class của shell.
@@ -219,20 +299,14 @@
     .modal .select2-results__options { max-height: 220px !important; overflow-y: auto !important; }
 </style>
 
-<script>
-    /* Thẻ liên kết: bấm = bấm vào mục menu bên trái có đường dẫn file tương ứng (menu dựng theo ID chức năng nên không dùng được #hash cứng). */
-    (function () {
-        if (typeof jQuery === 'undefined') return;
-        var $ = jQuery;
-        $(document).off('click.pqnav').on('click.pqnav', '.pq-card[data-pq-file]', function () {
-            var f = $(this).attr('data-pq-file');
-            var $a = $('#menu_vertical, #sidebar-menu').find('a[onclick*="/phanquyen/html/' + f + '"]').first();
-            if ($a.length) { $a[0].click(); }
-            else if (window.console) { console.warn('[phanquyen] Không thấy mục menu cho ' + f); }
-        });
-    })();
+<!-- page script -->
+<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.21"></script>
+<script src="modules/phanquyen/script/pqb.js?v=1.0.0.5"></script>
+<script src="modules/phanquyen/script/tongquan.js?v=1.0.0.2"></script>
+<script type="text/javascript">
+    var main_doc = {};
+    main_doc['TongQuan'] = new TongQuan();
+    $(document).ready(function () {
+        main_doc.TongQuan.init();
+    });
 </script>
-<!-- page script: gắn hàm backend sau khi có danh sách hàm
-<script src="modules/phanquyen/script/tongquan.js?v=1.0.0.0"></script>
--->
-

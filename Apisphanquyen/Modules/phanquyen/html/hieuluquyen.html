@@ -9,14 +9,19 @@
                     </div>
                     </div>
                     <div class="box-body pd20">
-                        <p class="pq-mota">Bảng DUY NHẤT mọi lần CHECK quyền đọc tới — gộp từ mọi kênh (2/3/4/thủ công), tự động refresh. Không chỉnh sửa trực tiếp ở đây: muốn đổi quyền, vào đúng màn quản lý nguồn tương ứng (Kênh 2/3 hoặc Quản lý thủ công). Bảng rất lớn nên không tự tải toàn bộ: nhập từ khóa (ít nhất 2 ký tự) hoặc chọn Nguồn gốc / Hiệu lực rồi bấm Tìm kiếm.</p>
-                        <div class="pq-note"><i class="fa fa-info-circle"></i><div>Không ai nhập tay vào bảng này. Dòng hiển thị dưới đây tự refresh (xóa + ghi lại đúng phần bị ảnh hưởng) mỗi khi nguồn gốc thay đổi. Bấm nút Xem ở mỗi dòng để xem chi tiết (dữ liệu gốc từ hàm tra cứu) — chỉ để kiểm tra/gỡ lỗi, không sửa được dữ liệu.</div></div>
+                        <p class="pq-mota">Quyền thực tế mà mọi lần kiểm tra quyền đọc tới — gộp từ mọi kênh (vai trò, ủy quyền cá nhân, nguồn tự sinh, thủ công) và tự cập nhật khi nguồn thay đổi. Chỉ để xem / kiểm tra: muốn đổi quyền, vào màn quản lý nguồn tương ứng (Kênh 2, Kênh 3 hoặc Quản lý thủ công).</p>
                         <div class="pq-filter">
                             <div class="pq-f pq-f-wide"><label for="txtSearch_HieuLuc">Tìm kiếm</label><input id="txtSearch_HieuLuc" type="text" class="form-control" placeholder="Người dùng, chức năng, đối tượng..." /></div>
-                            <div class="pq-f"><label for="dropSearch_HL_Nguon">Nguồn gốc</label><select id="dropSearch_HL_Nguon" class="select-opt"><option value="">Tất cả</option><option value="VAITRO">VAITRO</option><option value="UYQUYEN">UYQUYEN</option><option value="NGHIEPVU">NGHIEPVU</option><option value="THUCONG">THUCONG</option></select></div>
-                            <div class="pq-f"><label for="dropSearch_HL_HieuLuc">Hiệu lực</label><select id="dropSearch_HL_HieuLuc" class="select-opt"><option value="">Tất cả</option><option value="ALLOW">ALLOW</option><option value="DENY">DENY</option></select></div>
+                            <div class="pq-f"><label for="dropSearch_HL_Nguon">Nguồn gốc</label><select id="dropSearch_HL_Nguon" class="select-opt"><option value="">Tất cả</option><option value="VAITRO">Vai trò (Kênh 2)</option><option value="UYQUYEN">Ủy quyền cá nhân (Kênh 3)</option><option value="NGHIEPVU">Nguồn tự sinh (Kênh 4)</option><option value="THUCONG">Thủ công</option></select></div>
+                            <div class="pq-f"><label for="dropSearch_HL_HieuLuc">Hiệu lực</label><select id="dropSearch_HL_HieuLuc" class="select-opt"><option value="">Tất cả</option><option value="ALLOW">Cho phép</option><option value="DENY">Chặn</option></select></div>
                             <div class="pq-f pq-f-btn"><a class="btn btn-default" id="btnSearch_HieuLuc" href="javascript:void(0)"><i class="fa fa-search"></i> Tìm kiếm</a></div>
-                            <div class="pq-count" id="lblCount_HieuLuc"></div>
+                        </div>
+                        <!-- Trước lần tìm đầu tiên: khung "bắt đầu" thay cho bảng trống (hieuluquyen.js ẩn khung này, hiện vùng kết quả khi có kết quả) -->
+                        <div class="pq-start" id="zoneStart_HieuLuc"><i class="fa fa-search"></i><b>Nhập từ khóa hoặc chọn bộ lọc để xem hiệu lực quyền</b><span>Bảng rất lớn nên không tự tải toàn bộ: nhập từ khóa (ít nhất 2 ký tự) hoặc chọn Nguồn gốc / Hiệu lực rồi bấm Tìm kiếm. Bấm <i class="fa fa-eye"></i> ở mỗi dòng để xem chi tiết.</span></div>
+                        <div class="pq-ketqua" id="zoneKetQua_HieuLuc" style="display: none">
+                        <div class="pq-tablebar">
+                            <div class="pq-tablebar-l"><span class="pq-tablebar-title"><i class="fa fa-list-ul"></i> Kết quả tìm kiếm</span><span class="pq-count" id="lblCount_HieuLuc"></span><span class="pq-tablebar-warn" id="lblWarn_HieuLuc"></span></div>
+                            <div class="pq-tablebar-r"></div>
                         </div>
                         <div class="scroll-table-x">
                             <table id="tblHieuLuc" class="table table-hover table-bordered pq-table">
@@ -37,6 +42,7 @@
                                     <tr><td colspan="9" class="td-center pq-empty">Nhập từ khóa hoặc chọn Nguồn gốc / Hiệu lực rồi bấm Tìm kiếm để xem dữ liệu</td></tr>
                                 </tbody>
                             </table>
+                        </div>
                         </div>
                     </div>
             </div>
@@ -216,10 +222,16 @@
     html body.skin-blue #main-content-wrapper .aps-pq-hieuluquyen .box-header .pull-right > a.pq-btn-build { display: inline-flex; align-items: center; gap: 6px; background: #fff !important; color: #b45309 !important; border: 1px solid #f59e0b !important; font-weight: 600; }
     html body.skin-blue #main-content-wrapper .aps-pq-hieuluquyen .box-header .pull-right > a.pq-btn-build:hover { background: #f59e0b !important; color: #fff !important; border-color: #f59e0b !important; }
     html body.skin-blue #main-content-wrapper .aps-pq-hieuluquyen .box-header .pull-right > a.pq-btn-build i { color: inherit !important; }
+    /* v3: cảnh báo "chỉ hiển thị N dòng đầu" đứng riêng cạnh số dòng (không nhồi vào viên đếm) */
+    .aps-pq-hieuluquyen .pq-tablebar-warn { display: inline-flex; align-items: center; gap: 6px; color: #92400e; font-size: 12.5px; font-weight: 600; }
+    .aps-pq-hieuluquyen .pq-tablebar-warn:empty { display: none; }
+    /* Phạm vi: tên loại nhạt + tên đối tượng; chưa tra được tên thì mã ID rút gọn (đủ ID ở tooltip) */
+    .aps-pq-hieuluquyen .pq-hl-pv { display: inline; }
+    .aps-pq-hieuluquyen .pq-hl-pv .pq-mono { display: inline-block; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
 </style>
 <!-- page script -->
-<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.19"></script>
-<script src="modules/phanquyen/script/hieuluquyen.js?v=1.0.0.4"></script>
+<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.21"></script>
+<script src="modules/phanquyen/script/hieuluquyen.js?v=1.0.0.6"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['HieuLucQuyen'] = new HieuLucQuyen();

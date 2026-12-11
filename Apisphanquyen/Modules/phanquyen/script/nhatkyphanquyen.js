@@ -4,17 +4,26 @@
 --            + AICREATE_PQDL_HIENTHI.LayDSNguoiDungTheoId (tên người làm / người nhận)
 --Phụ thuộc: pqcommon.js, pqb.js
 --Ghi chú  : Gộp theo mã thao tác (1 lần bấm Lưu = 1 lượt); mỗi dòng con viết thành câu. Hoàn tác = PKG_CORE_QUANTRI_04.HoanTacThaoTac (theo mã thao tác).
+--           Hiển thị (v3, 2026-12-11): số lượt nằm ở thanh bảng; lượt nhiều dòng chỉ hiện MAX_CAU câu đầu + nút "Xem thêm" (chỉ ẩn/hiện, file Excel vẫn đủ).
 ----------------------------------------------*/
 function NhatKyPhanQuyen() { };
 NhatKyPhanQuyen.prototype = {
     pickerND: null,
     mapCN: {},
     dsXuat: [],
+    MAX_CAU: 4,         // số câu hiện sẵn trong 1 lượt lưu; còn lại gói sau nút "Xem thêm"
 
     init: function () {
         var me = this;
         PQB.css();
         $('#tblNKP').on('click', '[data-hoantac]', function () { PQB.hoanTac($(this).attr('data-hoantac'), function () { me.xem(); }); });
+        // Xem thêm / Thu gọn các câu của 1 lượt lưu nhiều dòng (chỉ ẩn/hiện, không tải lại)
+        $('#tblNKP').on('click', '[data-nkp-toggle]', function () {
+            var $a = $(this), $o = $a.closest('.nkp-cau'), bThu = !$o.hasClass('nkp-thu');
+            $o.toggleClass('nkp-thu', bThu);
+            $a.find('i').attr('class', bThu ? 'fa fa-angle-down' : 'fa fa-angle-up');
+            $a.find('span').text(bThu ? 'Xem thêm ' + $a.attr('data-nkp-toggle') + ' dòng' : 'Thu gọn');
+        });
         me.pickerND = PQ.pickerNguoiDung({ txt: 'txtNKP_TimND', btn: 'btnNKP_TimND', drop: 'dropNKP_NguoiDung', hint: 'hintNKP_ND' });
         me.pickerND.reset();
         $('#dropNKP_NguoiDung option:first').text('-- Mọi người --');
@@ -110,11 +119,19 @@ NhatKyPhanQuyen.prototype = {
         me.dsXuat = [];
         $.each(nhom, function (i, n) {
             n.DS.sort(function (a, b) { return (+PQ.g(a, 'THUTU') || 0) - (+PQ.g(b, 'THUTU') || 0); });
-            var cau = $.map(n.DS, function (r) { return '<div class="pqb-sentence">• ' + me.cau(r) + '</div>'; }).join('');
-            h += '<tr><td class="td-center">' + (i + 1) + '</td><td class="td-center" style="white-space:nowrap">' + PQ.esc(PQ.dmyHms(n.TG)) + '</td>'
-                + '<td class="pqb-left">' + PQB.tenNDHtml(n.NG) + '</td><td class="pqb-left">' + cau
-                + (n.DS.length > 1 ? '<div class="pq-sub">' + n.DS.length + ' dòng trong một lần lưu</div>' : '') + '</td>'
-                + '<td class="pqb-left">' + PQ.esc(n.LD) + '</td>'
+            var arrCau = $.map(n.DS, function (r) { return '<div class="pqb-sentence">' + me.cau(r) + '</div>'; });
+            // Nhiều hơn MAX_CAU + 1 câu: hiện MAX_CAU câu đầu, phần còn lại gói sau nút "Xem thêm" (ít nhất 2 câu mới gói)
+            var bGon = arrCau.length > me.MAX_CAU + 1, iAn = arrCau.length - me.MAX_CAU;
+            var cau = '<div class="nkp-cau' + (bGon ? ' nkp-thu' : '') + '">'
+                + (n.DS.length > 1 ? '<span class="nkp-cau-dem">' + PQB.soVN(n.DS.length) + ' dòng trong một lần lưu</span>' : '')
+                + (bGon
+                    ? arrCau.slice(0, me.MAX_CAU).join('') + '<div class="nkp-cau-them">' + arrCau.slice(me.MAX_CAU).join('') + '</div>'
+                        + '<a class="nkp-cau-toggle" href="javascript:void(0)" data-nkp-toggle="' + iAn + '"><i class="fa fa-angle-down"></i><span>Xem thêm ' + iAn + ' dòng</span></a>'
+                    : arrCau.join(''))
+                + '</div>';
+            h += '<tr><td class="td-center">' + (i + 1) + '</td><td class="td-center nkp-tg">' + PQ.esc(PQ.dmyHms(n.TG)) + '</td>'
+                + '<td class="pqb-left">' + PQB.tenNDHtml(n.NG) + '</td><td class="pqb-left">' + cau + '</td>'
+                + '<td class="pqb-left nkp-lydo">' + (n.LD ? PQ.esc(n.LD) : '<span class="pq-sub">—</span>') + '</td>'
                 + '<td class="td-center">' + me.nutHoanTac(n) + '</td></tr>';
             $.each(n.DS, function (j, r) { me.dsXuat.push(r); });
         });

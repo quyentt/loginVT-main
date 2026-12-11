@@ -6,11 +6,11 @@
                         <h3 class="box-title"><i class="fa fa-clock-o"></i> Nhật ký đồng bộ<small class="pq-tbl">dongbo_phamvi_log</small><span class="pq-chip pq-chip-grey">Chỉ xem</span></h3>
                     </div>
                     <div class="box-body pd20">
-                        <p class="pq-mota">1 dòng mỗi lần đồng bộ chạy — dùng để audit, điều tra sự cố, và biết nguồn nào chạy lần cuối lúc nào. Nhật ký phải giữ nguyên để còn giá trị làm bằng chứng — không có chức năng sửa/xóa, chỉ xem/thống kê/tìm kiếm.</p>
+                        <p class="pq-mota">Mỗi lần đồng bộ dữ liệu quyền chạy ghi một dòng — dùng để kiểm tra, điều tra sự cố và biết nguồn nào chạy lần cuối lúc nào. Nhật ký được giữ nguyên làm bằng chứng: chỉ xem, thống kê và tìm kiếm, không sửa / xóa.</p>
                         <div class="pq-kpi-row">
                             <div class="pq-kpi"><div class="pq-kpi-ico"><i class="fa fa-refresh"></i></div><div><div class="pq-kpi-lbl">Tổng lượt chạy (<span id="lblNK_SoNgay">30</span> ngày)</div><div class="pq-kpi-num" id="lblNK_Tong">—</div><div class="pq-kpi-sub" id="lblNK_TongSub"></div></div></div>
                             <div class="pq-kpi pq-ok"><div class="pq-kpi-ico"><i class="fa fa-check-circle"></i></div><div><div class="pq-kpi-lbl">OK</div><div class="pq-kpi-num" id="lblNK_OK">—</div><div class="pq-kpi-sub" id="lblNK_OKSub"></div></div></div>
-                            <div class="pq-kpi pq-warn"><div class="pq-kpi-ico"><i class="fa fa-exclamation-triangle"></i></div><div><div class="pq-kpi-lbl">Cảnh báo (circuit breaker)</div><div class="pq-kpi-num" id="lblNK_CanhBao">—</div><div class="pq-kpi-sub">xóa bất thường &gt; 50%, bị chặn tự động</div></div></div>
+                            <div class="pq-kpi pq-warn"><div class="pq-kpi-ico"><i class="fa fa-exclamation-triangle"></i></div><div><div class="pq-kpi-lbl">Cảnh báo (tự chặn)</div><div class="pq-kpi-num" id="lblNK_CanhBao">—</div><div class="pq-kpi-sub">xóa bất thường &gt; 50% nên bị chặn tự động</div></div></div>
                             <div class="pq-kpi pq-err"><div class="pq-kpi-ico"><i class="fa fa-times-circle"></i></div><div><div class="pq-kpi-lbl">Lỗi</div><div class="pq-kpi-num" id="lblNK_Loi">—</div><div class="pq-kpi-sub">xem chi tiết bên dưới</div></div></div>
                         </div>
                         <div class="pq-chart-box">
@@ -22,10 +22,13 @@
                             <div class="pq-f pq-f-wide"><label for="txtSearch_NhatKy">Tìm kiếm</label><input id="txtSearch_NhatKy" type="text" class="form-control" placeholder="Mã nguồn, chi tiết lỗi..." /></div>
                             <div class="pq-f"><label for="txtSearch_NK_TuNgay">Từ ngày</label><input id="txtSearch_NK_TuNgay" type="text" class="form-control input-datepicker" placeholder="dd/mm/yyyy" /></div>
                             <div class="pq-f"><label for="txtSearch_NK_DenNgay">Đến ngày</label><input id="txtSearch_NK_DenNgay" type="text" class="form-control input-datepicker" placeholder="dd/mm/yyyy" /></div>
-                            <div class="pq-f"><label for="dropSearch_NK_NguonLoai">Nguồn loại</label><select id="dropSearch_NK_NguonLoai" class="select-opt"><option value="">Tất cả</option></select></div>
+                            <div class="pq-f"><label for="dropSearch_NK_NguonLoai">Loại nguồn</label><select id="dropSearch_NK_NguonLoai" class="select-opt"><option value="">Tất cả</option></select></div>
                             <div class="pq-f"><label for="dropSearch_NK_TrangThai">Trạng thái</label><select id="dropSearch_NK_TrangThai" class="select-opt"><option value="">Tất cả</option></select></div>
                             <div class="pq-f pq-f-btn"><a class="btn btn-default" id="btnSearch_NhatKy" href="javascript:void(0)"><i class="fa fa-search"></i> Tìm kiếm</a></div>
-                            <div class="pq-count" id="lblCount_NhatKy"></div>
+                        </div>
+                        <div class="pq-tablebar">
+                            <div class="pq-tablebar-l"><span class="pq-tablebar-title"><i class="fa fa-list-ul"></i> Danh sách lượt chạy</span><span class="pq-count" id="lblCount_NhatKy"></span><span class="pq-tablebar-warn" id="lblWarn_NhatKy"></span></div>
+                            <div class="pq-tablebar-r"></div>
                         </div>
                         <div class="scroll-table-x">
                             <table id="tblNhatKy" class="table table-hover table-bordered pq-table">
@@ -34,8 +37,8 @@
                                         <th class="td-center td-fixed">Stt</th>
                                         <th class="td-center">Thời điểm</th>
                                         <th class="td-center">Nguồn</th>
-                                        <th class="td-center">+ Thêm</th>
-                                        <th class="td-center">− Xóa</th>
+                                        <th class="pq-num" title="Số dòng quyền được thêm trong lượt chạy">+ Thêm</th>
+                                        <th class="pq-num" title="Số dòng quyền bị xóa trong lượt chạy">− Xóa</th>
                                         <th class="td-center">Trạng thái</th>
                                         <th class="td-center">Chi tiết</th>
                                         <th class="td-center pq-col-act">Xem</th>
@@ -210,29 +213,39 @@
     .modal .select2-results__options { max-height: 220px !important; overflow-y: auto !important; }
 
     /* ----- riêng của trang này ----- */
-    .pq-chart-wrap.pq-bars-wrap { height: 200px; }
-    .pq-bars { position: absolute; inset: 0; display: flex; gap: 8px; }
-    .pq-bar-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
-    .pq-bar-val { height: 18px; line-height: 18px; text-align: center; font-size: 11px; font-weight: 700; color: #334155; }
-    .pq-bar-area { flex: 1; display: flex; align-items: flex-end; }
-    .pq-bar-stack { width: 100%; display: flex; flex-direction: column-reverse; min-height: 2px; border-radius: 3px 3px 0 0; overflow: hidden; }
-    .pq-bar-day { height: 20px; line-height: 20px; text-align: center; font-size: 11px; color: #64748b; }
-    .pq-seg-ok { background: #93c5fd; }
-    .pq-seg-warn { background: #f59e0b; }
-    .pq-seg-err { background: #ef4444; }
-    .pq-seg-khac { background: #cbd5e1; }
-    .pq-bars-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; font-size: 12px; color: #475569; }
-    .pq-bars-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 2px; vertical-align: middle; }
+    .aps-pq-nhatkydongbo .pq-chart-wrap.pq-bars-wrap { height: 200px; }
+    .aps-pq-nhatkydongbo .pq-bars { position: absolute; inset: 0; display: flex; gap: 8px; }
+    .aps-pq-nhatkydongbo .pq-bar-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+    /* v3: số lượt nằm NGAY TRÊN đỉnh cột (trước đây nổi ở mép trên khung, xa cột thấp); vùng cột có đường đáy làm trục */
+    .aps-pq-nhatkydongbo .pq-bar-area { flex: 1; display: flex; align-items: flex-end; padding-top: 20px; border-bottom: 1px solid #e2e8f0; }
+    .aps-pq-nhatkydongbo .pq-bar-stack { position: relative; width: 100%; display: flex; flex-direction: column-reverse; min-height: 2px; }
+    .aps-pq-nhatkydongbo .pq-bar-stack > div:last-child { border-radius: 3px 3px 0 0; }
+    .aps-pq-nhatkydongbo .pq-bar-val { position: absolute; left: 0; right: 0; bottom: 100%; padding-bottom: 2px; line-height: 16px; text-align: center; font-size: 11px; font-weight: 700; color: #334155; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .aps-pq-nhatkydongbo .pq-bar-col:hover .pq-bar-stack { filter: brightness(.92); }
+    .aps-pq-nhatkydongbo .pq-bar-day { height: 20px; line-height: 20px; text-align: center; font-size: 11px; color: #64748b; font-variant-numeric: tabular-nums; }
+    .aps-pq-nhatkydongbo .pq-seg-ok { background: #93c5fd; }
+    .aps-pq-nhatkydongbo .pq-seg-warn { background: #f59e0b; }
+    .aps-pq-nhatkydongbo .pq-seg-err { background: #ef4444; }
+    .aps-pq-nhatkydongbo .pq-seg-khac { background: #cbd5e1; }
+    .aps-pq-nhatkydongbo .pq-bars-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; font-size: 12px; color: #475569; }
+    .aps-pq-nhatkydongbo .pq-bars-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 2px; vertical-align: middle; }
     .pq-modal table.pq-kv { margin-bottom: 14px; }
     .pq-modal table.pq-kv td { vertical-align: top; }
     .pq-modal table.pq-kv td:first-child { width: 32%; background: #f8fafc; font-weight: 600; color: #334155; }
     .pq-modal table.pq-kv-raw td:first-child { font: 12px Consolas, "Courier New", monospace; font-weight: 600; }
     .pq-modal table.pq-kv-raw td:last-child { word-break: break-all; }
     .pq-modal .pq-kv-title { margin: 6px 0; font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #475569; }
+    /* v3: cột Nguồn = tên loại nguồn + mã nguồn rút gọn (đủ mã ở tooltip); cảnh báo "chỉ hiển thị N lượt" đứng riêng cạnh số lượt */
+    .aps-pq-nhatkydongbo .pq-nk-nguon { display: inline-flex; align-items: baseline; gap: 6px; max-width: 320px; }
+    .aps-pq-nhatkydongbo .pq-nk-nguon b { font-weight: 600; color: #1e293b; white-space: nowrap; }
+    .aps-pq-nhatkydongbo .pq-nk-nguon .pq-mono { display: inline-block; max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; color: #64748b; font-size: 12px; }
+    .aps-pq-nhatkydongbo #tblNhatKy td:nth-child(7) { min-width: 220px; white-space: normal; word-break: break-word; text-align: left !important; }
+    .aps-pq-nhatkydongbo .pq-tablebar-warn { display: inline-flex; align-items: center; gap: 6px; color: #92400e; font-size: 12.5px; font-weight: 600; }
+    .aps-pq-nhatkydongbo .pq-tablebar-warn:empty { display: none; }
 </style>
 <!-- page script -->
-<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.19"></script>
-<script src="modules/phanquyen/script/nhatkydongbo.js?v=1.0.0.2"></script>
+<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.21"></script>
+<script src="modules/phanquyen/script/nhatkydongbo.js?v=1.0.0.4"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['NhatKyDongBo'] = new NhatKyDongBo();

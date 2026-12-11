@@ -1,0 +1,84 @@
+/* ═══ Phân quyền dữ liệu — CSS dùng chung cả module (v3, 2026-12-11) ═══
+   Nạp 1 lần từ pqcommon.js (link id="pq-ui-css", đường dẫn theo edu.system.appCode như ktx-ui.css).
+   Khối <style> ở đầu từng trang vẫn giữ (v2); file này chỉ thêm phần bố cục chung và đè v2 khi cần —
+   tiền tố đè: html body.skin-blue #main-content-wrapper section.aps-phanquyen (cao hơn tiền tố v2 1 bậc). */
+
+/* ═══ A. Bỏ khoảng cuộn trống ~10000px ═══
+   indexi.aspx ép .content-wrapper min-height 10000px để phủ thanh ứng dụng bên phải (.control-sidebar absolute ~2800px).
+   Chỉ áp khi đang mở 1 trang Phân quyền dữ liệu; thanh ứng dụng chuyển sang fixed + tự cuộn (đã thử bấm mở/đóng trên Đông Á). */
+.content-wrapper:has(.aps-phanquyen) { min-height: calc(100vh - 100px) !important; }
+.wrapper:has(.aps-phanquyen) > .control-sidebar { position: fixed !important; top: 0; bottom: 0; height: 100vh; overflow-y: auto; }
+
+/* ═══ B. Đầu trang ═══
+   Tên bảng CSDL (dm_loaidoituong…) là thông tin kỹ thuật → ẩn khỏi tiêu đề (pqcommon.js chuyển vào tooltip của tiêu đề).
+   Chip vai trò ("Admin, qua UI"…) nhỏ, nhẹ hơn để tiêu đề nổi. */
+html body.skin-blue #main-content-wrapper section.aps-phanquyen .box-header .pq-tbl { display: none !important; }
+html body.skin-blue #main-content-wrapper section.aps-phanquyen .box-header .pq-chip { padding: 2px 10px; font-size: 11.5px; font-weight: 600; line-height: 18px; }
+html body.skin-blue #main-content-wrapper section.aps-phanquyen .box-header .pull-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+html body.skin-blue #main-content-wrapper section.aps-phanquyen .box-header .pull-right > .btn { margin: 0 !important; }
+
+/* Mô tả + lưu ý đầu trang: cùng độ rộng, khoảng cách đều 12px khi đứng liền nhau */
+html body.skin-blue #main-content-wrapper section.aps-phanquyen .pq-mota { margin-bottom: 12px; font-size: 13.5px; }
+html body.skin-blue #main-content-wrapper section.aps-phanquyen .pq-mota + .pq-note { margin-top: 0; }
+html body.skin-blue #main-content-wrapper section.aps-phanquyen .pq-note { margin-bottom: 12px; font-size: 13.5px; }
+
+/* ═══ C. Thanh lọc ═══ ô cao 38px (sẵn có); nút Tìm kiếm nền xanh nhạt để phân biệt với nút ô lọc khác, không tranh nút chính đầu trang */
+html body.skin-blue #main-content-wrapper section.aps-phanquyen .pq-filter { margin-bottom: 14px; }
+html body.skin-blue #main-content-wrapper section.aps-phanquyen .pq-filter .pq-f-btn > .btn[id^="btnSearch"],
+html body.skin-blue #main-content-wrapper section.aps-phanquyen .pq-filter .pq-f-btn > .btn.btnSearch { height: 38px; display: inline-flex; align-items: center; gap: 6px; padding: 0 16px; border: 1px solid #c7d2fe !important; border-radius: 8px !important; background: #eef2ff !important; color: #1e3a8a !important; font-weight: 700; }
+html body.skin-blue #main-content-wrapper section.aps-phanquyen .pq-filter .pq-f-btn > .btn[id^="btnSearch"]:hover,
+html body.skin-blue #main-content-wrapper section.aps-phanquyen .pq-filter .pq-f-btn > .btn.btnSearch:hover { background: #e0e7ff !important; border-color: #a5b4fc !important; }
+.aps-phanquyen .pq-toolbar:empty { display: none; }
+
+/* ═══ D. Thanh trên bảng ═══ trái: tiêu đề "Danh sách" + số bản ghi; phải: Xuất Excel và các nút của bảng.
+   PQ.attachExport (pqcommon.js) tạo thanh nếu html chưa có và chuyển .pq-count của thanh lọc liền trước vào đây. */
+.aps-phanquyen .pq-tablebar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; min-height: 38px; margin: 0 0 10px; }
+.aps-phanquyen .pq-tablebar-l { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; min-width: 0; }
+.aps-phanquyen .pq-tablebar-title { margin: 0; font-size: 14px; font-weight: 700; color: #0f172a; }
+.aps-phanquyen .pq-tablebar-title > i { margin-right: 6px; color: #64748b; }
+html body.skin-blue #main-content-wrapper section.aps-phanquyen .pq-tablebar .pq-count { margin: 0; align-self: center; padding: 3px 11px; border-radius: 999px; background: #eef2ff; color: #1e3a8a; font-size: 12.5px; font-weight: 700; line-height: 18px; }
+html body.skin-blue #main-content-wrapper section.aps-phanquyen .pq-tablebar .pq-count:empty { display: none; }
+/* Cảnh báo cạnh số bản ghi (vd "chỉ hiển thị 1.000 dòng đầu"): chữ cam, trống thì ẩn */
+.aps-phanquyen .pq-tablebar-warn { display: inline-flex; align-items: center; gap: 6px; color: #92400e; font-size: 12.5px; font-weight: 600; }
+.aps-phanquyen .pq-tablebar-warn:empty { display: none; }
+.aps-phanquyen .pq-tablebar-r { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+html body.skin-blue #main-content-wrapper section.aps-phanquyen .pq-tablebar-r > .btn { height: 36px; display: inline-flex; align-items: center; gap: 6px; margin: 0 !important; padding: 0 14px; border-radius: 8px !important; font-weight: 600; }
+
+/* ═══ E. Cột thao tác gộp ═══ Sửa + Xóa (+ nút khác) chung 1 ô ở CUỐI dòng: th.pq-col-acts, trong ô bọc span.pq-acts.
+   Nút Xóa đứng sau cùng, cách nút Sửa 4px; màu giữ như v2 (Sửa ngả xanh, Xóa đỏ). */
+/* (tiền tố dài: khối <style> v2 trong trang đứng SAU file này và có .pq-col-act { width: 64px } cùng độ ưu tiên) */
+html body.skin-blue #main-content-wrapper section.aps-phanquyen table.pq-table .pq-col-acts { width: 1%; white-space: nowrap; text-align: center; }
+.aps-phanquyen table.pq-table td .pq-acts { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+/* Nhóm nút .pqb-act (pqb.js) trong cột thao tác hẹp: không bẻ thành cột dọc */
+html body.skin-blue #main-content-wrapper section.aps-phanquyen table.pq-table td.pq-col-acts .pqb-act,
+html body.skin-blue #main-content-wrapper section.aps-phanquyen table.pq-table:has(> thead > tr > th.pq-col-acts:last-child) > tbody > tr > td:last-child .pqb-act { flex-wrap: nowrap; }
+html body.skin-blue #main-content-wrapper section.aps-phanquyen table.pq-table td .btn { display: inline-flex; align-items: center; }
+
+/* Cột số: căn phải, chữ số đều (th/td gắn class pq-num) */
+html body.skin-blue #main-content-wrapper section.aps-phanquyen table.pq-table > thead > tr > th.pq-num,
+html body.skin-blue #main-content-wrapper section.aps-phanquyen table.pq-table > tbody > tr > td.pq-num { text-align: right !important; font-variant-numeric: tabular-nums; }
+
+/* Dòng nhóm (tr.pqb-grp, vd "Sinh viên" ở Quyền theo người dùng): luật dòng trống td[colspan] padding 36px cùng độ ưu tiên đè mất → dòng cao 92px; ép lại gọn */
+html body.skin-blue #main-content-wrapper section.aps-phanquyen table.pq-table > tbody > tr.pqb-grp > td[colspan] { padding: 8px 14px !important; background: #eef2ff !important; color: #1e3a8a !important; font-weight: 800; font-size: 13px !important; text-align: left !important; }
+
+/* Mã/ID dạng chữ đơn cách: không nhỏ hơn 12px để còn đọc được */
+html body.skin-blue #main-content-wrapper section.aps-phanquyen .pq-mono { font-size: 12.5px; }
+
+/* ═══ F. Khung "chọn để bắt đầu" ═══ thay cho dòng .pq-note khi trang chưa chọn phân hệ / người dùng (trang còn trống) */
+.aps-phanquyen .pq-start { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 40px 16px; border: 1px dashed #cbd5e1; border-radius: 12px; background: #f8fafc; color: #475569; text-align: center; line-height: 1.55; }
+.aps-phanquyen .pq-start > i { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; border-radius: 14px; background: #e0e7ff; color: #1e3a8a; font-size: 22px; }
+.aps-phanquyen .pq-start > b { color: #0f172a; font-size: 15px; }
+.aps-phanquyen .pq-start > span { max-width: 560px; }
+
+/* ═══ G. Màn hẹp (≤768px): xếp dọc, không tràn ngang, vùng bấm ≥40px ═══ */
+@media (max-width: 768px) {
+    html body.skin-blue #main-content-wrapper section.aps-phanquyen .box-header.with-border { padding: 12px 14px !important; }
+    html body.skin-blue #main-content-wrapper section.aps-phanquyen .box-header .pull-right { width: 100%; margin-left: 0; }
+    html body.skin-blue #main-content-wrapper section.aps-phanquyen .box-header .pull-right > .btn { flex: 1 1 auto; justify-content: center; min-height: 40px; }
+    html body.skin-blue #main-content-wrapper section.aps-phanquyen .box-body.pd20 { padding: 14px !important; }
+    html body.skin-blue #main-content-wrapper section.aps-phanquyen .pq-filter .pq-f,
+    html body.skin-blue #main-content-wrapper section.aps-phanquyen .pq-filter .pq-f.pq-f-wide { flex: 1 1 100%; max-width: none; min-width: 0; }
+    html body.skin-blue #main-content-wrapper section.aps-phanquyen .pq-filter .pq-f-btn > .btn { width: 100%; justify-content: center; min-height: 40px; }
+    .aps-phanquyen .pq-tablebar-r { margin-left: 0; width: 100%; }
+    html body.skin-blue #main-content-wrapper section.aps-phanquyen .pq-tablebar-r > .btn { flex: 1 1 auto; justify-content: center; min-height: 40px; }
+}

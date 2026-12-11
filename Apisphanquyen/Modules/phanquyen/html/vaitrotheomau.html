@@ -8,12 +8,12 @@
                 <div class="box-body pd20">
                     <p class="pq-mota">Cấp quyền dữ liệu cho <b>cả một vai trò</b>: ai đang giữ vai trò thì có quyền, người mới vào vai trò tự có, người rời vai trò tự mất (hệ thống cập nhật định kỳ, tối đa khoảng 15 phút). Chỉ người phân quyền <b>toàn trường</b> của phân hệ được dùng màn này.</p>
                     <div class="pq-filter">
-                        <div class="pq-f">
+                        <div class="pq-f pq-f-wide">
                             <label for="dropVTM_PhanHe">Phân hệ</label>
                             <select id="dropVTM_PhanHe" class="select-opt"><option value="">-- Chọn phân hệ --</option></select>
                         </div>
                     </div>
-                    <div id="zoneVTM_Trong" class="pq-note"><i class="fa fa-info-circle"></i><span>Chọn phân hệ để bắt đầu.</span></div>
+                    <div id="zoneVTM_Trong" class="pq-start"><i class="fa fa-refresh"></i><b>Chọn phân hệ để bắt đầu</b><span>Sau đó làm lần lượt 4 bước: vai trò, cách tính dữ liệu, chức năng &amp; thao tác, lý do — phần Xem trước cho biết sẽ lưu bao nhiêu quyền.</span></div>
                     <div id="zoneVTM_KhongDuoc" style="display:none"></div>
                     <div id="zoneVTM_Chinh" style="display:none">
                         <div class="pqn-wrap">
@@ -116,6 +116,26 @@
     .pqn-sum .btn-block { margin-top: 8px; }
     .vtm-kq { padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; max-height: 320px; overflow: auto; }
     .vtm-kq div { padding: 4px 0; border-bottom: 1px dashed #edf1f7; font-size: 12.5px; }
+
+    /* ═══ v3: ô nhập trong các bước ═══ .pq-f ở đây không nằm trong .pq-filter nên không nhận kiểu chung (nhãn + ô xếp dọc,
+       select2 rộng hết ô) → khai lại trong phạm vi màn; ô trên cùng 1 hàng canh đầu dòng để khi bảng chọn "Dữ liệu cụ thể"
+       mở ra, ô "Loại dữ liệu" vẫn đứng ở trên, không bị đẩy xuống đáy */
+    .aps-pq-vaitrotheomau .pqn-row { align-items: flex-start; }
+    .aps-pq-vaitrotheomau .pqn-row .pq-f { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .aps-pq-vaitrotheomau .pqn-row .pq-f > label { margin: 0; font-size: 13px; font-weight: 700; color: #334155; }
+    .aps-pq-vaitrotheomau .pqn-row .select2-container { width: 100% !important; }
+    .aps-pq-vaitrotheomau .pqn-row .pqb-hint:empty { display: none; }
+    .aps-pq-vaitrotheomau .pqn-step:last-child { margin-bottom: 0; }
+    .aps-pq-vaitrotheomau .pqn-hd { min-height: 38px; align-items: center; padding-top: 0; }
+    .aps-pq-vaitrotheomau .pqn-row .pq-f > .pqb-seg { align-self: flex-start; }
+    .aps-pq-vaitrotheomau .pq-req { margin-left: 2px; color: #dc2626; }
+    /* Nút Lưu là thao tác chính của màn: rộng hết thẻ Xem trước (BS5 không còn .btn-block) */
+    html body.skin-blue #main-content-wrapper section.aps-pq-vaitrotheomau .pqn-sum .btn-block { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 40px; }
+    @media (max-width: 768px) {
+        .aps-pq-vaitrotheomau .pqn-row .pq-f,
+        .aps-pq-vaitrotheomau .pqn-row .pq-f.pq-f-wide { flex: 1 1 100%; }
+        .aps-pq-vaitrotheomau .pqn-side { position: static; }
+    }
 </style>
 
 <style>
@@ -274,7 +294,7 @@
     })();
 </script>
 <!-- page script -->
-<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.19"></script>
+<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.21"></script>
 <script src="modules/phanquyen/script/pqb.js?v=1.0.0.5"></script>
 <script src="modules/phanquyen/script/vaitrotheomau.js?v=1.0.0.4"></script>
 <script type="text/javascript">

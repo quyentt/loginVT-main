@@ -3,7 +3,7 @@
 --Hàm gọi  : PKG_CORE_QUANTRI_05.GiaiThichQuyen (OUT KetQua|DangKhoa|DaBatLoc + các dòng góp phần)
 --            PKG_CORE_QUANTRI_05.LayDSAiCoQuyen + AICREATE_PQDL_HIENTHI.LayDSNguoiDungTheoId (tên)
 --Phụ thuộc: pqcommon.js, pqb.js
---Ghi chú  : Tab "Ai được làm?" bấm "Xem" ở một dòng → chuyển sang tab 1 giải thích cho đúng người đó.
+--Ghi chú  : Tab "Ai được làm?" bấm "Vì sao?" (cột Giải thích) ở một dòng → chuyển sang tab 1 giải thích cho đúng người đó.
 --           5 lượt kiểm tra gần nhất lưu localStorage (chỉ ID + nhãn, không lưu dữ liệu nhạy cảm).
 ----------------------------------------------*/
 function KiemTraQuyen() { };
@@ -40,7 +40,7 @@ KiemTraQuyen.prototype = {
             var g = me.layGan()[+$(this).attr('data-gan')];
             if (g) me.dienVaKiem(g);
         });
-        PQ.attachExport({ table: 'tblKTQ_Ai', title: 'DANH SÁCH NGƯỜI CÓ QUYỀN', fileName: 'AiCoQuyen', omit: ['Xem'] });
+        PQ.attachExport({ table: 'tblKTQ_Ai', title: 'DANH SÁCH NGƯỜI CÓ QUYỀN', fileName: 'AiCoQuyen', omit: ['Giải thích'], barTitle: 'Danh sách người dùng' });
     },
 
     datTab: function (t) {
@@ -181,7 +181,7 @@ KiemTraQuyen.prototype = {
                     var cach = String(PQ.g(r, 'CACH_AP')).toUpperCase() === 'QUA_CAP_CHA' ? 'Qua dữ liệu cấp trên' : (PQ.g(r, 'CACH_AP') ? 'Trực tiếp' : '');
                     h += '<tr><td class="td-center">' + (i + 1) + '</td><td class="pqb-left">' + PQB.tenNDHtml(PQ.g(r, 'NGUOIDUNG_ID')) + '</td>'
                         + '<td class="td-center">' + (ok ? '<span class="pqb-hl pqb-allow">✓ Được</span>' : '<span class="pqb-hl pqb-deny">⊘ Không được</span>') + (khoa ? ' <span class="pqb-tag pqb-tag-del">Đang khóa</span>' : '') + '</td>'
-                        + '<td class="td-center">' + PQ.esc(cach) + '</td><td class="td-center">' + PQB.soVN(PQ.g(r, 'SO_DONG_CHO_PHEP')) + '</td><td class="td-center">' + PQB.soVN(PQ.g(r, 'SO_DONG_CHAN')) + '</td>'
+                        + '<td class="td-center">' + PQ.esc(cach) + '</td><td class="pq-num">' + PQB.soVN(PQ.g(r, 'SO_DONG_CHO_PHEP')) + '</td><td class="pq-num">' + PQB.soVN(PQ.g(r, 'SO_DONG_CHAN')) + '</td>'
                         + '<td class="td-center"><a class="btn pqb-btn" href="javascript:void(0)" data-xem="' + PQ.esc(PQ.g(r, 'NGUOIDUNG_ID')) + '">Vì sao?</a></td></tr>';
                 });
                 $('#tblKTQ_Ai tbody').html(h || PQB.dongTrong(7, 'Không có ai có dòng quyền phủ dữ liệu này.'));

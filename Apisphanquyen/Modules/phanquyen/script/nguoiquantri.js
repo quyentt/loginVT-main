@@ -40,6 +40,7 @@ NguoiQuanTri.prototype = {
         $('#tblNQT').on('click', '[data-nk]', function () { me.xemNhatKy($(this).attr('data-nk')); });
         $('#tblNQT').on('click', '[data-chan]', function () { me.moForm($(this).attr('data-chan')); });
         $('#tblNQT').on('click', '[data-thu]', function () { me.thuHoi($(this).attr('data-thu')); });
+        // Thanh trên bảng (tiêu đề + số dòng #lblNQT_Count) có sẵn trong html; nút Xuất Excel gắn vào bên phải thanh
         PQ.attachExport({ table: 'tblNQT', title: 'NGƯỜI QUẢN TRỊ PHÂN QUYỀN DỮ LIỆU', fileName: 'NguoiQuanTri', omit: ['Xử lý'],
             filters: [[{ label: 'Phân hệ', id: 'dropNQT_PhanHe' }]] });
     },
@@ -121,7 +122,7 @@ NguoiQuanTri.prototype = {
         $.each(ds, function (i, r) {
             var nd = PQ.g(r, 'NGUOIDUNG_ID'), toi = me.laToi(nd), duoc = PQ.isTrue(PQ.g(r, 'QUAN_TRI_DUOC')) && !toi;
             var deny = String(PQ.g(r, 'LOAI_HIEULUC')).toUpperCase() === 'DENY';
-            var act = '<a class="btn pqb-btn" href="javascript:void(0)" data-nk="' + PQ.esc(nd) + '" title="Các thao tác phân quyền người này đã làm"><i class="fa fa-history"></i> Thao tác</a>';
+            var act = '<a class="btn pqb-btn" href="javascript:void(0)" data-nk="' + PQ.esc(nd) + '" title="Các thao tác phân quyền người này đã làm"><i class="fa fa-history"></i> Nhật ký</a>';
             if (duoc) {
                 if (!deny) act += '<a class="btn pqb-btn" href="javascript:void(0)" data-chan="' + PQ.esc(nd) + '" title="Bớt một phần phạm vi quản trị"><i class="fa fa-ban"></i> Chặn bớt</a>';
                 act += '<a class="btn pqb-btn pqb-btn-red" href="javascript:void(0)" data-thu="' + PQ.esc(PQ.g(r, 'NGUON_ID')) + '"><i class="fa fa-trash"></i> ' + (deny ? 'Bỏ chặn' : 'Thu hồi') + '</a>';
@@ -131,13 +132,13 @@ NguoiQuanTri.prototype = {
                 + (PQ.isTrue(PQ.g(r, 'TOAN_TRUONG')) ? ' <span class="pqb-tag pqb-tag-warn">Toàn trường</span>' : '') + '</td>'
                 + '<td class="pqb-left">' + PQB.phamViHtml(PQ.g(r, 'LOAIDOITUONG_MA'), PQ.g(r, 'DOITUONG_ID')) + '</td>'
                 + '<td class="td-center">' + PQB.hieuLucHtml(PQ.g(r, 'LOAI_HIEULUC')) + '</td>'
-                + '<td class="td-center">' + PQ.khoangNgayHtml(PQ.g(r, 'TUNGAY'), PQ.g(r, 'DENNGAY')) + '</td>'
+                + '<td class="td-center pqx-han">' + PQ.khoangNgayHtml(PQ.g(r, 'TUNGAY'), PQ.g(r, 'DENNGAY')) + '</td>'
                 + '<td class="pqb-left">' + PQB.tenNDHtml(PQ.g(r, 'NGUOI_CAP_ID')) + '<div class="pq-sub">' + PQ.esc(PQ.dmy(PQ.g(r, 'NGAY_CAP'))) + '</div></td>'
                 + '<td class="pqb-left">' + PQ.esc(PQ.g(r, 'LY_DO')) + '</td>'
                 + '<td class="td-center"><div class="pqb-act">' + act + '</div></td></tr>';
         });
         $('#tblNQT tbody').html(h || PQB.dongTrong(8, (me.dt || []).length ? 'Không có dòng nào khớp bộ lọc.' : 'Phân hệ chưa có người quản trị phân quyền nào.'));
-        $('#lblNQT_Count').text(ds.length ? ds.length + ' dòng' : '');
+        $('#lblNQT_Count').text(ds.length ? PQB.soVN(ds.length) + ' dòng' : '');
         PQB.bangXuat('tblNQT', ds, [
             function (r) { return PQB.tenND(PQ.g(r, 'NGUOIDUNG_ID')); },
             function (r) { return $('<div>').html(PQB.phamViHtml(PQ.g(r, 'LOAIDOITUONG_MA'), PQ.g(r, 'DOITUONG_ID'))).text(); },

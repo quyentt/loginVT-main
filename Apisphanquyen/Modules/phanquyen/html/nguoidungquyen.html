@@ -11,18 +11,18 @@
                 </div>
                 <div class="box-body pd20">
                     <p class="pq-mota">Xem và chỉnh toàn bộ quyền dữ liệu của <b>một người</b>: mỗi dòng là một phạm vi được phép (✓) hoặc bị chặn (⊘), kèm nguồn quyền (cấp riêng hay theo nhóm) và thời hạn. Các thay đổi được gom lại, lưu một lần kèm lý do; dòng <b>Chặn</b> luôn thắng dòng Cho phép.</p>
-                    <div class="pq-filter">
+                    <div class="pq-filter pq-ndq-f">
                         <div class="pq-f pq-f-wide">
                             <label for="txtNDQ_TimND">Người dùng</label>
                             <div class="pq-picker">
-                                <input type="text" id="txtNDQ_TimND" class="form-control" placeholder="Gõ tên / tài khoản / email rồi bấm Tìm (hoặc Enter)" />
+                                <input type="text" id="txtNDQ_TimND" class="form-control" placeholder="Gõ tên / tài khoản / email rồi bấm Tìm" />
                                 <a class="btn btn-default" id="btnNDQ_TimND" href="javascript:void(0)"><i class="fa fa-search"></i> Tìm</a>
                             </div>
+                            <small class="pq-hint" id="hintNDQ_ND"></small>
                         </div>
                         <div class="pq-f pq-f-wide">
                             <label for="dropNDQ_NguoiDung">Chọn người</label>
                             <select id="dropNDQ_NguoiDung" class="select-opt"><option value="">-- Chọn người dùng --</option></select>
-                            <small class="pq-hint" id="hintNDQ_ND"></small>
                         </div>
                         <div class="pq-f">
                             <label for="dropNDQ_PhanHe">Phân hệ</label>
@@ -38,14 +38,18 @@
                                 <option value="CHUY">Chỉ chỗ cần chú ý</option>
                             </select>
                         </div>
-                        <div class="pq-count" id="lblNDQ_Count"></div>
                     </div>
 
-                    <div id="zoneNDQ_Trong" class="pq-note"><i class="fa fa-info-circle"></i><span>Tìm và chọn một người dùng để xem bảng quyền dữ liệu của người đó.</span></div>
+                    <div id="zoneNDQ_Trong" class="pq-start"><i class="fa fa-user-circle"></i><b>Chưa chọn người dùng</b><span>Gõ tên / tài khoản / email vào ô <b>Người dùng</b>, bấm Tìm rồi chọn một người để xem và chỉnh bảng quyền dữ liệu của người đó.</span></div>
                     <div id="zoneNDQ_Chinh" style="display:none">
                         <div class="pqb-userhead"><div class="pqb-avatar" id="lblNDQ_Avatar"></div><div><div class="pqb-uname" id="lblNDQ_Ten"></div><div class="pqb-usub" id="lblNDQ_Sub"></div></div></div>
                         <div id="zoneNDQ_Khoa"></div>
                         <div class="pq-kpi-row" id="zoneNDQ_Kpi"></div>
+                        <!-- Thanh trên bảng: số dòng (theo bộ lọc) bên trái, Xuất Excel (PQ.attachExport gắn) bên phải -->
+                        <div class="pq-tablebar">
+                            <div class="pq-tablebar-l"><span class="pq-tablebar-title"><i class="fa fa-list-ul"></i> Bảng quyền dữ liệu</span><div class="pq-count" id="lblNDQ_Count"></div></div>
+                            <div class="pq-tablebar-r"></div>
+                        </div>
                         <div class="scroll-table-x">
                             <table id="tblNDQ" class="table table-hover table-bordered pq-table">
                                 <thead>
@@ -316,6 +320,19 @@
 
     .pq-picker { display: flex; gap: 8px; margin-bottom: 8px; }
     .pq-picker .form-control { flex: 1 1 auto; }
+
+    /* ===== Riêng trang Quyền theo người dùng (v3) =====
+       Thanh lọc canh ĐẦU ô: dòng gợi ý dưới ô tìm người không đẩy các ô Phân hệ / Hiển thị lệch xuống. Số dòng đã chuyển lên thanh trên bảng. */
+    html body.skin-blue #main-content-wrapper .aps-pq-nguoidungquyen .pq-filter.pq-ndq-f { align-items: flex-start; }
+    /* 4 ô (240 + 240 + 190 + 190 + khoảng cách) vừa một hàng trên laptop 1366px, ô "Hiển thị" không rớt xuống hàng riêng */
+    .aps-pq-nguoidungquyen .pq-ndq-f .pq-f.pq-f-wide { flex-basis: 240px; }
+    .aps-pq-nguoidungquyen .pq-ndq-f .pq-picker { margin-bottom: 0; }
+    .aps-pq-nguoidungquyen .pq-ndq-f .pq-hint { display: block; color: #64748b; font-size: 12px; line-height: 1.45; }
+    .aps-pq-nguoidungquyen .pq-ndq-f .pq-hint:empty { display: none; }
+    /* Đầu khối người đang xem: thẻ nhẹ cho tên + số dòng quyền */
+    .aps-pq-nguoidungquyen .pqb-userhead { padding: 12px 16px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; }
+    .aps-pq-nguoidungquyen .pqb-bar { margin-top: 16px; }
+    .aps-pq-nguoidungquyen #zoneNDQ_DieuHuong:empty { display: none; }
 </style>
 
 <script>
@@ -333,7 +350,7 @@
     })();
 </script>
 <!-- page script -->
-<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.19"></script>
+<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.21"></script>
 <script src="modules/phanquyen/script/pqb.js?v=1.0.0.5"></script>
 <script src="modules/phanquyen/script/nguoidungquyen.js?v=1.0.0.6"></script>
 <script type="text/javascript">
