@@ -70,7 +70,10 @@ KiemTraQuyen.prototype = {
     },
 
     layGan: function () {
-        try { return JSON.parse(localStorage.getItem(this.KEY_GAN) || '[]') || []; } catch (e) { return []; }
+        var ds;
+        try { ds = JSON.parse(localStorage.getItem(this.KEY_GAN) || '[]') || []; } catch (e) { ds = []; }
+        // Toàn trường không có trong ô Loại của màn này (lượt cũ lưu từ nút (i) bản trước) → bỏ
+        return $.grep(ds, function (g) { return g && String(g.LOAI || '').toUpperCase() !== 'TOANTRUONG'; });
     },
     veGan: function () {
         var ds = this.layGan(), me = this;
@@ -146,14 +149,21 @@ KiemTraQuyen.prototype = {
             h += '<div class="box box-solid" style="border:1px solid #e2e8f0;border-radius:12px"><div class="box-header with-border"><h3 class="box-title" style="font-size:15px">Vì sao?</h3></div><ul class="pqb-steps">'
                 + $.map(b, function (x) { return '<li><span class="pqb-st-ico ' + ico[x[0]][0] + '"><i class="fa ' + ico[x[0]][1] + '"></i></span><div class="pqb-sentence">' + x[1] + '</div></li>'; }).join('')
                 + '</ul></div>';
-            if (dh.length) {
+            // Chỉ vẽ khi có ít nhất 1 dòng còn hạn (dòng hết hạn không làm mục hiện); dòng còn hạn trước, hết hạn sau
+            // Toàn trường không phải ô chọn nghiệp vụ nào → không vẽ khối này
+            var dhCon = String(p.LOAI).toUpperCase() === 'TOANTRUONG' ? [] : $.grep(dh, function (r) { return !PQ.isTrue(PQ.g(r, 'NGOAI_THOIHAN')); });
+            if (dhCon.length) {
+                dh = dhCon.concat($.grep(dh, function (r) { return PQ.isTrue(PQ.g(r, 'NGOAI_THOIHAN')); }));
                 var ten = PQB.mapDT[String(p.LOAI).toUpperCase() + '|' + p.DT] || 'mục này';
                 h += '<div class="pqb-dh"><div class="pqb-dh-head"><i class="fa fa-filter"></i> Chỉ hiện trong ô chọn</div>'
-                    + '<div class="pqb-dh-sub">' + (kq ? 'Ngoài quyền ở trên, “' : '“') + PQ.esc(ten) + '” vẫn <b>hiện trong ô chọn</b> của chức năng này vì người dùng có quyền trên dữ liệu bên trong (hiện do quyền trên khoa / chương trình / lớp… bên trong). '
-                    + 'Đây không phải quyền trên chính “' + PQ.esc(ten) + '” và không được tính vào kết quả.</div><ul>'
+                    + '<div class="pqb-dh-sub">' + (kq ? 'Ngoài quyền ở trên, “' : '“') + PQ.esc(ten) + '” vẫn <b>hiện trong ô chọn</b> của chức năng này vì người dùng có quyền trên một phần dữ liệu thuộc mục này — '
+                    + 'gán thẳng bên trong, hoặc qua dữ liệu khác như hệ đào tạo có lớp thuộc mục này (các dòng dưới). '
+                    + 'Đây không phải quyền trên chính mục này, không tính vào kết quả.</div><ul>'
                     + $.map(dh, function (r) {
                         return '<li><span class="pqb-tag pqb-tag-grey" style="margin-left:0">Chỉ để lọc</span><span class="pqb-dh-dt">' + PQB.nguonHtml(PQ.g(r, 'NGUON_LOAI'), PQ.g(r, 'VAITRO_MA'))
-                            + ' — ' + PQ.esc(PQB.tenHanhDong(PQ.g(r, 'HANHDONG_MA'))).toLowerCase() + ' trên ' + PQB.phamViHtml(PQ.g(r, 'LOAIDOITUONG_MA'), PQ.g(r, 'DOITUONG_ID')) + '</span></li>';
+                            + ' — ' + PQ.esc(PQB.tenHanhDong(PQ.g(r, 'HANHDONG_MA'))).toLowerCase() + ' trên ' + PQB.phamViHtml(PQ.g(r, 'LOAIDOITUONG_MA'), PQ.g(r, 'DOITUONG_ID'))
+                            + ' <span class="pq-sub">— có dữ liệu thuộc mục này</span>'
+                            + (PQ.isTrue(PQ.g(r, 'NGOAI_THOIHAN')) ? ' — <b>ngoài thời hạn, không tính</b>' : '') + '</span></li>';
                     }).join('') + '</ul></div>';
             }
             $('#zoneKTQ_Mot').html(h);

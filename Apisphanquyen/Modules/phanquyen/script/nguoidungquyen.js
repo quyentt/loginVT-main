@@ -275,6 +275,8 @@ NguoiDungQuyen.prototype = {
         var me = this;
         var ds = $.grep(me.dtDH || [], function (r) {
             var c = me.mapCN[PQ.g(r, 'CHUCNANG_ID')];
+            // Toàn trường không phải ô chọn nghiệp vụ nào (Kiểm tra quyền cũng không có loại này) → không liệt kê
+            if (String(PQ.g(r, 'LOAIDOITUONG_MA')).toUpperCase() === 'TOANTRUONG') return false;
             return !strPH || (c && c.UD === strPH);
         });
         if (!ds.length) { $('#zoneNDQ_DieuHuong').empty(); return; }
@@ -284,7 +286,7 @@ NguoiDungQuyen.prototype = {
             var loai = PQ.g(r, 'LOAIDOITUONG_MA'), dt = PQ.g(r, 'DOITUONG_ID'), cn = PQ.g(r, 'CHUCNANG_ID');
             var c = me.mapCN[cn], tenCN = PQ.g(r, 'TENCHUCNANG') || (c ? c.TEN : '');
             var ten = PQB.mapDT[String(loai).toUpperCase() + '|' + dt] || dt;
-            var tip = 'Người này thấy "' + ten + '" trong ô chọn vì có quyền trên dữ liệu bên trong. KHÔNG có quyền trên chính "' + ten + '".';
+            var tip = 'Hiện trong ô chọn vì có quyền trên một phần dữ liệu thuộc "' + ten + '" (gán thẳng bên trong, hoặc qua dữ liệu khác như hệ đào tạo có lớp thuộc mục này). KHÔNG có quyền trên chính mục này.';
             h += '<li title="' + PQ.esc(tip) + '"><span class="pqb-dh-cn">' + PQ.esc(tenCN) + '</span>'
                 + '<span class="pqb-dh-dt">' + PQB.phamViHtml(loai, dt) + '</span>'
                 + (+PQ.g(r, 'DA_BAT_LOC') === 0 ? '<span class="pqb-tag pqb-tag-grey" title="Chức năng chưa bật lọc dữ liệu theo quyền — hiện tại ai có chức năng đều thấy hết">Chưa áp dụng</span>' : '')
