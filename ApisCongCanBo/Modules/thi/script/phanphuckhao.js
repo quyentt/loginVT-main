@@ -26,8 +26,8 @@ PhanPhucKhao.prototype = {
                 me.getList_PhucKhao();
             }
         });
-        $('#dropSearch_ThoiGian').on('select2:select', function (e) {
-
+        $('#dropSearch_ThoiGian').on('select2:select select2:unselect', function (e) {
+            // [AICREATE 11/12/2026] chon nhieu dot: chon/bo chon deu tai lai
             me.getList_HocPhan();
             me.getList_PhucKhao();
         });
@@ -59,7 +59,7 @@ PhanPhucKhao.prototype = {
         });
 
         edu.system.getList_MauImport("zonebtnBaoCao_PK", function (addKeyValue) {
-            addKeyValue("strDaoTao_ThoiGianDaoTao_Id", edu.util.getValCombo("dropSearch_ThoiGian"));
+            addKeyValue("strDaoTao_ThoiGianDaoTao_Id", me.getArr_ThoiGian().join(","));
             addKeyValue("strDaoTao_HocPhan_Id", edu.util.getValCombo("dropSearch_HocPhan"));
             var arrChecked_Id = edu.util.getArrCheckedIds("tblDSThi", "checkX");
             arrChecked_Id.forEach(e => addKeyValue("strPhucKhao_Id", e));
@@ -148,7 +148,7 @@ PhanPhucKhao.prototype = {
         edu.system.getList_MauImport("zonebtnBaoCao_ChamThi", function (addKeyValue) {
             var obj_save = {
                 'strTuKhoa': edu.system.getValById('txtSearch'),
-                'strDaoTao_ThoiGianDaoTao_Id': edu.system.getValById('dropSearch_ThoiGian'),
+                'strDaoTao_ThoiGianDaoTao_Id': me.getArr_ThoiGian().join(","),
                 'strThi_DotThi_Id': edu.system.getValById('dropSearch_DotThi'),
                 'strDaoTao_HocPhan_Id': edu.system.getValById('dropSearch_HocPhan'),
                 'strGVDuocPhanCoiThi_Id': edu.system.getValById('dropSearch_PhanGVCoiThi'),
@@ -174,56 +174,77 @@ PhanPhucKhao.prototype = {
     --Discription: [1] ACCESS DB ==> KhoanThu
     --ULR: Modules
     -------------------------------------------*/
+    // [AICREATE 11/12/2026] O "Chon thoi gian" cho chon nhieu dot: tra ve mang Id dot da chon
+    getArr_ThoiGian: function () {
+        var v = $('#dropSearch_ThoiGian').val() || [];
+        if (!Array.isArray(v)) v = [v];
+        return v.filter(function (e) { return e && e !== "SELECTALL"; });
+    },
     getList_PhucKhao: function () {
         var me = this;
-        //--Edit
-        var obj_save = {
-            'action': 'XLHV_TP_PhucKhao_MH/DSA4BRIVKSgRKTQiCikgLgPP',
-            'func': 'pkg_thi_phach_phuckhao.LayDSThiPhucKhao',
-            'iM': edu.system.iM,
-            'strNguoiThucHien_Id': edu.system.userId,
-            'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('dropSearch_ThoiGian'),
-            'strDaoTao_HocPhan_Id': edu.util.getValById('dropSearch_HocPhan'),
-            'strNgayHetHanDangKy': edu.util.getValById('txtNgayHetHanDangKy'),
-            'strNgayHetHanNopPhi': edu.util.getValById('txtNgayHetHanNopPhi'),
-            'strTinhTrangNopPhi': edu.util.getValById('dropSearch_PhiPhucKhao'),
-            'strTinhTrang_Duyet_Id': edu.util.getValById('dropSearch_KetQuaDuyet'),
-            'dChuaCoTrangThaiDuyetNao': $('#dTrangThaiDuyet').is(":checked") ? 1 : 0,
+        // Ham DB nhan 1 thoi gian -> goi tung dot da chon roi gop ket qua
+        var arrThoiGian = me.getArr_ThoiGian();
+        if (arrThoiGian.length == 0) arrThoiGian = [undefined];
+        var dtTong = [], iConLai = arrThoiGian.length, strLoi = "";
+        var fnXong = function () {
+            if (strLoi) edu.system.alert(strLoi, "s");
+            var objDaCo = {};
+            var dtReRult = dtTong.filter(function (e) {
+                if (!e.ID) return true;
+                if (objDaCo[e.ID]) return false;
+                objDaCo[e.ID] = 1;
+                return true;
+            });
+            // Lọc theo khoa phía client
+            var strKhoa_Id = edu.util.getValById('dropSearch_Khoa');
+            if (strKhoa_Id) {
+                var strKhoa_Ten = $('#dropSearch_Khoa option:selected').text().trim();
+                dtReRult = dtReRult.filter(function (e) {
+                    return edu.util.returnEmpty(e.DAOTAO_KHOAQUANLYSV_TEN).indexOf(strKhoa_Ten) !== -1
+                        || edu.util.returnEmpty(e.DAOTAO_KHOAQUANLYHP_TEN).indexOf(strKhoa_Ten) !== -1;
+                });
+            }
+            me.dtNhapDiem = dtReRult;
+            me.genTable_PhucKhao(dtReRult, dtReRult.length);
         };
-        //
-        edu.system.makeRequest({
-            success: function (data) {
-                if (data.Success) {
-                    var dtReRult = data.Data;
-                    // Lọc theo khoa phía client
-                    var strKhoa_Id = edu.util.getValById('dropSearch_Khoa');
-                    if (strKhoa_Id) {
-                        var strKhoa_Ten = $('#dropSearch_Khoa option:selected').text().trim();
-                        dtReRult = dtReRult.filter(function (e) {
-                            return edu.util.returnEmpty(e.DAOTAO_KHOAQUANLYSV_TEN).indexOf(strKhoa_Ten) !== -1
-                                || edu.util.returnEmpty(e.DAOTAO_KHOAQUANLYHP_TEN).indexOf(strKhoa_Ten) !== -1;
-                        });
+        arrThoiGian.forEach(function (strThoiGian_Id) {
+            var obj_save = {
+                'action': 'XLHV_TP_PhucKhao_MH/DSA4BRIVKSgRKTQiCikgLgPP',
+                'func': 'pkg_thi_phach_phuckhao.LayDSThiPhucKhao',
+                'iM': edu.system.iM,
+                'strNguoiThucHien_Id': edu.system.userId,
+                'strDaoTao_ThoiGianDaoTao_Id': strThoiGian_Id,
+                'strDaoTao_HocPhan_Id': edu.util.getValById('dropSearch_HocPhan'),
+                'strNgayHetHanDangKy': edu.util.getValById('txtNgayHetHanDangKy'),
+                'strNgayHetHanNopPhi': edu.util.getValById('txtNgayHetHanNopPhi'),
+                'strTinhTrangNopPhi': edu.util.getValById('dropSearch_PhiPhucKhao'),
+                'strTinhTrang_Duyet_Id': edu.util.getValById('dropSearch_KetQuaDuyet'),
+                'dChuaCoTrangThaiDuyetNao': $('#dTrangThaiDuyet').is(":checked") ? 1 : 0,
+            };
+            edu.system.makeRequest({
+                success: function (data) {
+                    if (data.Success) {
+                        dtTong = dtTong.concat(data.Data || []);
                     }
-                    me.dtNhapDiem = dtReRult;
-                    me.genTable_PhucKhao(dtReRult, data.Pager);
-                }
-                else {
-                    edu.system.alert(" : " + data.Message, "s");
-                }
-            },
-            error: function (er) {
+                    else {
+                        strLoi = " : " + data.Message;
+                    }
+                    if (--iConLai == 0) fnXong();
+                },
+                error: function (er) {
+                    strLoi = " (er): " + JSON.stringify(er);
+                    if (--iConLai == 0) fnXong();
+                },
+                type: "POST",
+                action: obj_save.action,
 
-                edu.system.alert(" (er): " + JSON.stringify(er), "w");
-            },
-            type: "POST",
-            action: obj_save.action,
+                contentType: true,
+                data: obj_save,
+                fakedb: [
 
-            contentType: true,
-            data: obj_save,
-            fakedb: [
-
-            ]
-        }, false, false, false, null);
+                ]
+            }, false, false, false, null);
+        });
     },
     genTable_PhucKhao: function (data, iPager) {
         var me = this;
@@ -396,40 +417,45 @@ PhanPhucKhao.prototype = {
 
     getList_HocPhan: function (strId) {
         var me = this;
-        //--Edit
+        // [AICREATE 11/12/2026] goi tung dot da chon, gop hoc phan khong trung
+        var arrThoiGian = me.getArr_ThoiGian();
+        if (arrThoiGian.length == 0) arrThoiGian = [undefined];
+        var dtTong = [], objDaCo = {}, iConLai = arrThoiGian.length;
+        arrThoiGian.forEach(function (strThoiGian_Id) {
+            var obj_list = {
+                'action': 'TP_PhucKhao/LayHocPhanPhucKhao',
+                'type': 'GET',
+                'strDaoTao_ThoiGianDaoTao_Id': strThoiGian_Id,
+                'strNguoiThucHien_Id': edu.system.userId,
+            };
+            edu.system.makeRequest({
+                success: function (data) {
+                    if (data.Success) {
+                        (data.Data || []).forEach(function (e) {
+                            if (e.ID && objDaCo[e.ID]) return;
+                            objDaCo[e.ID] = 1;
+                            dtTong.push(e);
+                        });
+                    }
+                    else {
+                        edu.system.alert(data.Message, "s");
+                    }
+                    if (--iConLai == 0) me.genCombo_HocPhan(dtTong);
+                },
+                error: function (er) {
+                    edu.system.alert(JSON.stringify(er), "w");
+                    if (--iConLai == 0) me.genCombo_HocPhan(dtTong);
+                },
+                type: 'GET',
+                action: obj_list.action,
 
-        var obj_list = {
-            'action': 'TP_PhucKhao/LayHocPhanPhucKhao',
-            'type': 'GET',
-            'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('dropSearch_ThoiGian'),
-            'strNguoiThucHien_Id': edu.system.userId,
-        };
-        //
+                contentType: true,
+                data: obj_list,
+                fakedb: [
 
-        edu.system.makeRequest({
-            success: function (data) {
-                if (data.Success) {
-                    var dtReRult = data.Data;
-                    me.genCombo_HocPhan(dtReRult);
-                }
-                else {
-                    edu.system.alert(data.Message, "s");
-                }
-
-            },
-            error: function (er) {
-
-                edu.system.alert(JSON.stringify(er), "w");
-            },
-            type: 'GET',
-            action: obj_list.action,
-
-            contentType: true,
-            data: obj_list,
-            fakedb: [
-
-            ]
-        }, false, false, false, null);
+                ]
+            }, false, false, false, null);
+        });
     },
     genCombo_HocPhan: function (data) {
         var obj = {
