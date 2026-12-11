@@ -61,7 +61,12 @@ NhatKyDongBo.prototype = {
             filters: [[{ label: 'Loại nguồn', id: 'dropSearch_NK_NguonLoai' }, { label: 'Trạng thái', id: 'dropSearch_NK_TrangThai' }]],
             // Chỉ số theo aoColumns (0 = Thời điểm): Excel ghi "Tên loại nguồn / mã nguồn" và số thật cho 2 cột + Thêm / − Xóa
             colOptions: {
-                1: { render: function (row) { return me._tenNguon(me._c(row, 'NGUON_LOAI')) + ' / ' + me._c(row, 'NGUON_ID'); } },
+                // Mã nguồn có tên (JOB_DINHKY, BUILD_ALL) → "Vai trò — đồng bộ định kỳ"; mã GUID giữ ĐỦ (Excel dùng để tra lại)
+                1: { render: function (row) {
+                    var id = me._c(row, 'NGUON_ID'), k = String(id).toUpperCase(), ten = me._tenNguon(me._c(row, 'NGUON_LOAI'));
+                    if (Object.prototype.hasOwnProperty.call(me.TEN_MA_NGUON, k)) return ten + ' — ' + me.TEN_MA_NGUON[k];
+                    return id !== '' ? ten + ' / ' + id : ten;
+                } },
                 2: { type: 'number', render: function (row) { return me._soXuat(me._c(row, 'THEM')); } },
                 3: { type: 'number', render: function (row) { return me._soXuat(me._c(row, 'XOA')); } },
                 5: { render: function (row) { return me._chiTietViet(me._c(row, 'CHITIET')); } }
