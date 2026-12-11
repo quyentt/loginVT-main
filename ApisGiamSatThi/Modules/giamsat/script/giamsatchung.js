@@ -7,7 +7,7 @@ var GSThi = GSThi || {};
 
 // Nap CSS dung chung (the <link> trong fragment khong duoc framework them tien to thu muc ung dung)
 (function () {
-    var v = '1.0.1.21';
+    var v = '1.0.1.22';
     if (document.getElementById('gsThiCss_' + v.replace(/\./g, ''))) return;
     $('link[id^="gsThiCss_"]').remove();
     $('<link rel="stylesheet" id="gsThiCss_' + v.replace(/\./g, '') + '" href="ApisGiamSatThi/modules/giamsat/css/giamsat.css?v=' + v + '" />').appendTo('head');
@@ -410,6 +410,13 @@ GSThi.ganMenu = function (strNut_Id, strMenu_Id, fnChon) {
         $(".gs-menu.mo").removeClass("mo");
         $menu.toggleClass("mo", mo);
         $nut.attr("aria-expanded", mo ? "true" : "false");
+        // Canh menu: mac dinh mep phai trung nut; neu tran sang trai (bi menu trai che) thi canh trai
+        if (mo) {
+            $menu.removeClass("gs-menu-trai");
+            var r = $menu[0].getBoundingClientRect(), $vung = $nut.closest(".gs-trang");
+            var trai = $vung.length ? $vung[0].getBoundingClientRect().left : 0;
+            if (r.left < trai + 4) $menu.addClass("gs-menu-trai");
+        }
     });
     $menu.off("click.gsm").on("click.gsm", "button[data-chon]", function (e) {
         e.stopPropagation();
