@@ -23,7 +23,7 @@ PhanQuyenNhieuNguoi.prototype = {
         PQB.css();
         me.pickerND = PQ.pickerNguoiDung({ txt: 'txtPQN_TimND', btn: 'btnPQN_TimND', drop: 'dropPQN_NguoiDung', hint: 'hintPQN_ND' });
         me.pickerND.reset();
-        me.pickDT = PQ.pickerDoiTuong({ drop: 'dropPQN_Loai', txt: 'txtPQN_DoiTuong', multi: true });
+        me.pickDT = PQ.pickerDoiTuong({ drop: 'dropPQN_Loai', txt: 'txtPQN_DoiTuong', multi: true, pageSize: 10, noi: $('#txtPQN_DoiTuong').closest('.pqn-row') });
         PQ.whenAll([PQB.napPhanHe, PQ.loadLoaiDoiTuong, PQB.napVaiTro], function (kq) {
             PQ.loadCombo(['dropPQN_PhanHe'], kq[0], '-- Chọn phân hệ --');
             PQB.mapLoai = PQ.mapOf(kq[1], 'MA', 'TEN');
@@ -160,9 +160,9 @@ PhanQuyenNhieuNguoi.prototype = {
             moi.push(d);
         });
         if (!moi.length) { PQB.baoLoi(ds.length > 1 ? 'Các dữ liệu đã chọn đều đã có trong danh sách.' : 'Dữ liệu này đã có trong danh sách.'); return; }
-        if (me.pickDT && me.pickDT.dong) me.pickDT.dong();
-        $('#txtPQN_DoiTuong').val('');
-        PQ.setDrop('dropPQN_Loai', '');   // về trống để chọn loại / đợt tiếp theo
+        // Giữ loại dữ liệu, bỏ các mục vừa thêm, mở lại bảng để chọn tiếp (Toàn trường thì không có bảng)
+        if (me.pickDT && me.pickDT.chonTiep && loai !== 'TOANTRUONG') me.pickDT.chonTiep();
+        else { if (me.pickDT && me.pickDT.dong) me.pickDT.dong(); $('#txtPQN_DoiTuong').val(''); }
         PQB.napTenDoiTuong($.map(moi, function (d) { return [[d.LOAI, d.DT]]; }), function () { me.veDT(); });
         if (trung) PQB.baoOk('Đã thêm ' + moi.length + ' mục; bỏ qua ' + trung + ' mục đã có trong danh sách.');
         if (loai !== 'TOANTRUONG' && String(loai).toUpperCase() !== 'NGUOIHOC') {

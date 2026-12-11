@@ -499,10 +499,14 @@ var PQ = {
     // Bảng chọn đối tượng đặt ngay dưới ô "Mã đối tượng": chọn LOẠI đối tượng → hiện bảng (ô tìm theo mã/tên + phân trang) → bấm dòng
     // để điền giá trị khóa (ID) vào ô. Đổi loại thì xóa mã cũ (mã của loại khác không còn đúng). Vẫn nhập tay được.
     //   cfg: drop (id ô chọn loại), txt (id ô mã đối tượng), pageSize (mặc định 8),
-    //        multi (true = tick chọn NHIỀU dòng, có ô chọn tất cả; ô mã giữ các ID cách nhau dấu phẩy — đọc bằng layDs())
+    //        multi (true = tick chọn NHIỀU dòng, có ô chọn tất cả; ô mã giữ các ID cách nhau dấu phẩy — đọc bằng layDs()),
+    //        noi (phần tử/selector: đặt bảng ngay SAU phần tử này để bảng rộng hết khung; mặc định sau ô mã,
+    //             hoặc sau khung .pq-picker nếu ô mã nằm chung hàng với nút)
+    //   Bấm vào ô mã khi bảng đang đóng → mở lại bảng của loại đang chọn (chọn tiếp sau khi đã Thêm).
     // Trả về { dong() — đưa về trạng thái trống khi mở form mới, dongBo() — gọi sau khi form Sửa đã điền loại + mã bằng code:
     //          thu gọn bảng, chỉ hiện dòng "Đã chọn: ...", layDs() — mảng ID đang chọn (bỏ trùng, bỏ rỗng),
-    //          datNhieu(b) — bật/tắt chọn nhiều (vd form Sửa chỉ cho một dòng), laNhieu() }
+    //          datNhieu(b) — bật/tắt chọn nhiều (vd form Sửa chỉ cho một dòng), laNhieu(),
+    //          chonTiep() — bỏ các mục đã chọn, giữ loại, mở lại bảng để chọn đợt tiếp }
     pickerDoiTuong: function (cfg) {
         PQ._cssPick();
         var $drop = $('#' + cfg.drop), $txt = $('#' + cfg.txt), SZ = cfg.pageSize || 8, NHIEU = !!cfg.multi;
@@ -523,7 +527,9 @@ var PQ = {
             + '<a class="pq-pg" data-p="next" title="Trang sau"><i class="fa fa-angle-right"></i></a>'
             + '<a class="pq-pg" data-p="last" title="Trang cuối"><i class="fa fa-angle-double-right"></i></a>'
             + '<a class="pq-pick-n pq-pick-xong">Xong</a></div></div>');
-        $txt.after($note); $txt.after($panel); $txt.after($sel);   // thứ tự: ô nhập, dòng "đã chọn", bảng, ghi chú
+        var $moc = cfg.noi ? $(cfg.noi).first() : ($txt.parent().hasClass('pq-picker') ? $txt.parent() : $txt);
+        if (!$moc.length) $moc = $txt;
+        $moc.after($note); $moc.after($panel); $moc.after($sel);   // thứ tự: ô nhập (hoặc mốc), dòng "đã chọn", bảng, ghi chú
 
         var so = function (n) { return Number(n).toLocaleString('vi-VN'); };
         var chuan = function (dt) {
@@ -667,6 +673,17 @@ var PQ = {
             nap(false);
         });
         $txt.on('input.pqpick change.pqpick', function () { if (st.open && $panel.is(':visible')) ve(); tomTat(); });
+        // Mở lại bảng (vd sau khi đã Thêm, ô loại vẫn giữ nguyên): bấm vào ô mã
+        var moLai = function () {
+            if ($txt.prop('disabled')) return;
+            var ma = $.trim($drop.val());
+            if (ma === '' || !PQ.nguonDoiTuong(ma)) return;
+            st.open = true;
+            if (ma !== st.loai || !st.rows.length) { st.loai = ma; nap(false); }
+            else { loc(); $panel.show(); ve(); }
+            tomTat();
+        };
+        $txt.on('focus.pqpick click.pqpick', function () { if (!$panel.is(':visible')) moLai(); });
         var tre = null;
         $panel.on('input keyup', '.pq-pick-q', function () {
             clearTimeout(tre);
@@ -719,6 +736,7 @@ var PQ = {
             },
             layDs: layDs,
             datNhieu: datNhieu,
+            chonTiep: function () { $txt.val('').trigger('change'); $panel.find('.pq-pick-q').val(''); moLai(); },
             laNhieu: function () { return NHIEU; }
         };
     },
