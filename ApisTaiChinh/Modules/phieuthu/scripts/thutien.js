@@ -112,9 +112,7 @@ PhieuThu.prototype = {
         /*------------------------------------------
         --Discription: Initial local
         -------------------------------------------*/
-        // Không tự tải toàn bộ SV khi mở màn (UTT ~136 nghìn SV, mỗi lần ~3 giây DB).
-        // Người dùng nhập mã / tên / CCCD rồi Enter hoặc bấm Tìm (để trống vẫn tải hết như cũ).
-        me.showGoiY_HSSV();
+        me.getList_HSSV();
         me.getList_DMLKT();
         me.getList_NguoiThuTien_NTT();
         $(".btnClose").click(function () {
@@ -1290,16 +1288,6 @@ PhieuThu.prototype = {
     --Discription: [1] HoSoSinhVien
     --ULR: Modules
     -------------------------------------------*/
-    showGoiY_HSSV: function () {
-        var $tb = $('#tbldata_HSSV');
-        if (!$tb.length) return;
-        var $body = $tb.find('tbody');
-        if (!$body.length) $body = $('<tbody></tbody>').appendTo($tb);
-        $body.html('<tr><td colspan="10" style="padding:28px 12px;text-align:center;color:#64748b;white-space:normal">'
-            + '<i class="fa fa-search" style="font-size:22px;opacity:.5;display:block;margin-bottom:8px"></i>'
-            + 'Nhập mã sinh viên, họ tên hoặc CCCD rồi nhấn <b>Enter</b> để tìm.</td></tr>');
-        $tb.siblings('.pagination, .dataTables_paginate').empty();
-    },
     getList_HSSV: function () {
         var me = this;
         var obj_list = {
