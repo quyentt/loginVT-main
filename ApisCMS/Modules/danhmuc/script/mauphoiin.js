@@ -1264,26 +1264,58 @@ MauPhoiIn.prototype = {
     --Kích thước nằm trong tên ảnh nền "<userId>_<dàiPx>_<rộngPx>_<...>" (genChonTrang tách theo "_", mm = px * 0.2645833333)
     ---> chép ảnh sang tên mới trên Upload (copyfile.ashx, file cũ giữ nguyên) rồi lưu DUONGDANFILE mới (Sua_MauPhoiIn,
     --   các trường khác lấy nguyên từ dữ liệu đã lưu của mẫu, không lấy từ ô đang sửa dở).
+    --Danh mục DAOTAO.CHUONGTRINH.TRINHDO (THONGTIN3 = file phôi in bằng theo trình độ, cùng dạng tên): dòng nào có ảnh cùng
+    --   kích thước cũ của mẫu thì chép ảnh sang tên kích thước mới và lưu lại THONGTIN3 kèm "?v=" tăng 1.
     -------------------------------------------*/
+    strDM_TrinhDo: "DAOTAO.CHUONGTRINH.TRINHDO",
+    tachTenAnhPhoi: function (strPath) {
+        var strBo = String(strPath || "").split("?")[0];
+        var strTen = strBo.split("/").pop();
+        var m = /^([0-9A-Fa-f]{32})_([\d.]+)_([\d.]+)_(.+)$/.exec(strTen);
+        if (!m) return null;
+        var mV = /[?&]v=(\d+)/.exec(String(strPath || ""));
+        return { path: strBo, thuMuc: strBo.substring(0, strBo.length - strTen.length), ten: strTen, user: m[1], dai: m[2], rong: m[3], v: mV ? parseInt(mV[1], 10) : 0 };
+    },
+    // chép 1 ảnh sang tên "<userId>_<dài>_<rộng>_<hậu tố>_..." — trả đường dẫn mới, "" nếu handler không trả đúng dạng
+    chepAnhTheoKichThuoc: function (oAnh, strPxDai, strPxRong, strHauTo) {
+        var me = this;
+        // copyfile.ashx đặt tên mới = strId + "_" + tênCũ.Substring(40)
+        var strMoi = me.copyFile(oAnh.path, oAnh.user + "_" + strPxDai + "_" + strPxRong + "_" + strHauTo);
+        // chỉ nhận đúng dạng "<cùng thư mục>/<userId>_<dài>_<rộng>_..." (CMC 2026-12-11: handler lỗi trả "what are you doing here?" bị lưu nhầm)
+        var esc = function (s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
+        var re = new RegExp("^" + esc(oAnh.thuMuc + oAnh.user + "_" + strPxDai + "_" + strPxRong + "_") + "[^/]+\\.[A-Za-z0-9]+$");
+        if (!strMoi || strMoi === oAnh.path || !re.test(strMoi)) return "";
+        return strMoi;
+    },
+    layDM_TrinhDo: function (callback) {
+        var me = this;
+        edu.system.makeRequest({
+            success: function (data) { callback(data && data.Success && data.Data ? data.Data : []); },
+            error: function () { callback([]); },
+            type: 'GET',
+            action: 'CMS_DanhMucThuocTinh/LayDanhSachDuLieuTheoBangDM',
+            contentType: true,
+            data: { 'strMaBangDanhMuc': me.strDM_TrinhDo, 'strTieuChiSapXep': '', 'dTrangThai': 1 }
+        }, false, false, false, null);
+    },
     moSuaKichThuoc: function () {
         var me = this;
         var strId = me.strMauPhoiIn_Id || $("#dropSearch_Phoi").val();
         var aData = (me.dtMauPhoiIn || []).find(function (e) { return e.ID === strId; });
         if (!strId || !aData) { edu.system.alert("Bạn cần chọn mẫu phôi"); return; }
-        var strFile = aData.DUONGDANFILE || "";
-        var strTen = strFile.split("/").pop();
-        var m = /^([0-9A-Fa-f]{32})_([\d.]+)_([\d.]+)_(.+)$/.exec(strTen);
-        if (!m) { edu.system.alert("Mẫu này không có ảnh nền theo kích thước, không sửa được kích thước."); return; }
+        var oMau = me.tachTenAnhPhoi(aData.DUONGDANFILE);
+        if (!oMau) { edu.system.alert("Mẫu này không có ảnh nền theo kích thước, không sửa được kích thước."); return; }
         var dMm = function (px) { return (parseFloat(px) * 0.2645833333).toFixed(2); };
         if (!$("#modalSuaKichThuocPhoi").length) {
             $("body").append(
                 '<div class="modal fade" id="modalSuaKichThuocPhoi" tabindex="-1" role="dialog">' +
-                '<div class="modal-dialog modal-sm" role="document"><div class="modal-content">' +
+                '<div class="modal-dialog" role="document" style="max-width:460px"><div class="modal-content">' +
                 '<div class="modal-header"><h4 class="modal-title"><i class="fa fa-expand"></i> Sửa kích thước phôi</h4></div>' +
                 '<div class="modal-body">' +
-                '<div class="form-group"><label>Dài (mm)</label><input id="txtSuaKT_Dai" type="number" step="0.01" min="1" class="form-control"/></div>' +
-                '<div class="form-group"><label>Rộng (mm)</label><input id="txtSuaKT_Rong" type="number" step="0.01" min="1" class="form-control"/></div>' +
+                '<div class="row"><div class="col-6 col-xs-6"><div class="form-group"><label>Dài (mm)</label><input id="txtSuaKT_Dai" type="number" step="0.01" min="1" class="form-control"/></div></div>' +
+                '<div class="col-6 col-xs-6"><div class="form-group"><label>Rộng (mm)</label><input id="txtSuaKT_Rong" type="number" step="0.01" min="1" class="form-control"/></div></div></div>' +
                 '<div id="lblSuaKT_Cu" style="font-size:12.5px;color:#64748b"></div>' +
+                '<div id="lblSuaKT_DanhMuc" style="font-size:12.5px;margin-top:8px"></div>' +
                 '</div>' +
                 '<div class="modal-footer">' +
                 '<button type="button" class="btn btn-default" data-dismiss="modal" data-bs-dismiss="modal"><i class="fa fa-times-circle-o"></i> Đóng</button>' +
@@ -1291,10 +1323,26 @@ MauPhoiIn.prototype = {
                 '</div></div></div></div>');
             $("#btnLuu_SuaKichThuocPhoi").click(function () { me.luuSuaKichThuoc(); });
         }
-        $("#txtSuaKT_Dai").val(dMm(m[2]));
-        $("#txtSuaKT_Rong").val(dMm(m[3]));
-        $("#lblSuaKT_Cu").text("Mẫu " + aData.MAPHOI + " — hiện tại: " + dMm(m[2]) + " x " + dMm(m[3]) + " mm");
+        $("#txtSuaKT_Dai").val(dMm(oMau.dai));
+        $("#txtSuaKT_Rong").val(dMm(oMau.rong));
+        $("#lblSuaKT_Cu").text("Mẫu " + aData.MAPHOI + " — hiện tại: " + dMm(oMau.dai) + " x " + dMm(oMau.rong) + " mm");
+        me._dmSua = [];
+        $("#lblSuaKT_DanhMuc").html('<span style="color:#64748b">Đang kiểm tra danh mục ' + me.strDM_TrinhDo + '…</span>');
         $("#modalSuaKichThuocPhoi").data("mau", strId).modal("show");
+        me.layDM_TrinhDo(function (dt) {
+            if ($("#modalSuaKichThuocPhoi").data("mau") !== strId) return;
+            me._dmSua = dt.filter(function (r) {
+                var o = me.tachTenAnhPhoi(r.THONGTIN3);
+                return o && o.dai === oMau.dai && o.rong === oMau.rong;
+            });
+            if (!me._dmSua.length) {
+                $("#lblSuaKT_DanhMuc").html('<span style="color:#64748b">Danh mục ' + me.strDM_TrinhDo + ': không có file cùng kích thước, không đổi.</span>');
+                return;
+            }
+            $("#lblSuaKT_DanhMuc").html('<div style="padding:8px 10px;border:1px solid #bfdbfe;background:#eff6ff;border-radius:6px;color:#1e3a8a">' +
+                'Sửa cả <b>' + me._dmSua.length + '</b> file phôi theo trình độ (danh mục ' + me.strDM_TrinhDo + ', cùng kích thước): ' +
+                me._dmSua.map(function (r) { return '<b>' + edu.util.returnEmpty(r.MA) + '</b>'; }).join(", ") + ' — đổi đường dẫn và tăng ?v=.</div>');
+        });
     },
     luuSuaKichThuoc: function () {
         var me = this;
@@ -1303,26 +1351,26 @@ MauPhoiIn.prototype = {
         if (!aData) return;
         var dDai = parseFloat($("#txtSuaKT_Dai").val()), dRong = parseFloat($("#txtSuaKT_Rong").val());
         if (!(dDai > 0) || !(dRong > 0)) { edu.system.alert("Dài và Rộng phải là số lớn hơn 0"); return; }
-        var strFile = aData.DUONGDANFILE;
-        var strTen = strFile.split("/").pop();
-        var m = /^([0-9A-Fa-f]{32})_([\d.]+)_([\d.]+)_(.+)$/.exec(strTen);
-        if (!m) return;
+        var oMau = me.tachTenAnhPhoi(aData.DUONGDANFILE);
+        if (!oMau) return;
         var px = function (mm) { return String(+(mm / 0.2645833333).toFixed(2)); };
+        var dMm = function (v) { return (parseFloat(v) * 0.2645833333).toFixed(2); };
         var d = new Date(), p = function (n, l) { n = String(n); while (n.length < (l || 2)) n = "0" + n; return n; };
         var strTg = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + p(d.getMilliseconds(), 3);
-        // copyfile.ashx đặt tên mới = strId + "_" + tênCũ.Substring(40); tên mới vẫn bắt đầu "<userId>_<dài>_<rộng>_" nên genChonTrang đọc đúng
         // ô nào không đổi so với số đang hiện thì giữ nguyên px cũ (mm -> px làm tròn sẽ lệch, vd 1096 -> 1095.98)
-        var dMm = function (v) { return (parseFloat(v) * 0.2645833333).toFixed(2); };
-        var strPxDai = (dDai.toFixed(2) === dMm(m[2])) ? m[2] : px(dDai);
-        var strPxRong = (dRong.toFixed(2) === dMm(m[3])) ? m[3] : px(dRong);
-        var strMoi = me.copyFile(strFile, m[1] + "_" + strPxDai + "_" + strPxRong + "_" + strTg);
-        // chỉ nhận kết quả đúng dạng "<cùng thư mục>/<userId>_<dài>_<rộng>_..." (CMC 2026-12-11: handler trả "what are you doing here?" bị lưu nhầm vào DUONGDANFILE)
-        var strThuMuc = strFile.substring(0, strFile.length - strTen.length);
-        var reMoi = new RegExp("^" + strThuMuc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + m[1] + "_" + strPxDai.replace(".", "\\.") + "_" + strPxRong.replace(".", "\\.") + "_[^/]+\\.[A-Za-z0-9]+$");
-        if (!strMoi || strMoi === strFile || !reMoi.test(strMoi)) {
-            edu.system.alert("Không chép được ảnh nền sang tên mới trên Upload (copyfile.ashx trả: " + String(strMoi || "").substring(0, 120) + "). Chưa lưu gì.", "w");
-            return;
+        var strPxDai = (dDai.toFixed(2) === dMm(oMau.dai)) ? oMau.dai : px(dDai);
+        var strPxRong = (dRong.toFixed(2) === dMm(oMau.rong)) ? oMau.rong : px(dRong);
+        // 1. chép hết ảnh trước (mẫu + danh mục); lỗi ảnh nào thì dừng, chưa lưu gì vào DB
+        var strMoi = me.chepAnhTheoKichThuoc(oMau, strPxDai, strPxRong, strTg);
+        if (!strMoi) { edu.system.alert("Không chép được ảnh nền mẫu sang tên mới trên Upload (copyfile.ashx). Chưa lưu gì.", "w"); return; }
+        var arrDM = [];
+        for (var i = 0; i < (me._dmSua || []).length; i++) {
+            var r = me._dmSua[i], o = me.tachTenAnhPhoi(r.THONGTIN3);
+            var strDMMoi = o ? me.chepAnhTheoKichThuoc(o, strPxDai, strPxRong, strTg + "d" + i) : "";
+            if (!strDMMoi) { edu.system.alert("Không chép được file phôi của trình độ " + r.MA + " (" + r.THONGTIN3 + "). Chưa lưu gì.", "w"); return; }
+            arrDM.push({ r: r, moi: strDMMoi + "?v=" + (o.v + 1) });
         }
+        // 2. lưu mẫu, rồi lưu từng dòng danh mục (THONGTIN3 mới), các cột khác giữ nguyên
         var obj_save = {
             'action': 'CMS_BaoCao_ThongTin_MH/EjQgHgwgNBEpLigILwPP',
             'func': 'CMS_BaoCao_ThongTin_MH/Sua_MauPhoiIn',
@@ -1341,21 +1389,61 @@ MauPhoiIn.prototype = {
         };
         edu.system.makeRequest({
             success: function (data) {
-                if (data.Success) {
+                if (!data.Success) { edu.system.alert("Sửa kích thước (er): " + data.Message, "w"); return; }
+                me.luuDM_TrinhDo(arrDM, 0, [], function (arrLoi) {
                     $("#modalSuaKichThuocPhoi").modal("hide");
-                    edu.system.alert("Đã sửa kích thước phôi " + aData.MAPHOI + ": " + dDai.toFixed(2) + " x " + dRong.toFixed(2) + " mm");
+                    var strTB = "Đã sửa kích thước phôi " + aData.MAPHOI + ": " + dDai.toFixed(2) + " x " + dRong.toFixed(2) + " mm";
+                    if (arrDM.length) strTB += "<br/>Danh mục " + me.strDM_TrinhDo + ": đã đổi " + (arrDM.length - arrLoi.length) + "/" + arrDM.length + " file" +
+                        (arrLoi.length ? " — lỗi: " + arrLoi.join("; ") : "") + ".";
+                    edu.system.alert(strTB, arrLoi.length ? "w" : "s");
                     me.strMauPhoiIn_Id = strId;
                     me._idDaNap = ""; // nạp lại khung phôi theo ảnh nền mới
                     me.getList_MauPhoiIn();
-                } else {
-                    edu.system.alert("Sửa kích thước (er): " + data.Message, "w");
-                }
+                });
             },
             error: function (er) { edu.system.alert("Sửa kích thước (er): " + JSON.stringify(er), "w"); },
             type: "POST",
             action: obj_save.action,
             contentType: true,
             data: obj_save
+        }, false, false, false, null);
+    },
+    // lưu tuần tự từng dòng danh mục: cùng action "Sửa" của màn Danh mục dữ liệu (danhmucdulieu.js), chỉ đổi THONGTIN3
+    luuDM_TrinhDo: function (arrDM, i, arrLoi, done) {
+        var me = this;
+        if (i >= arrDM.length) { done(arrLoi); return; }
+        var r = arrDM[i].r;
+        edu.system.makeRequest({
+            success: function (data) {
+                if (!data.Success) arrLoi.push(r.MA + ": " + data.Message);
+                me.luuDM_TrinhDo(arrDM, i + 1, arrLoi, done);
+            },
+            error: function (er) { arrLoi.push(r.MA + ": " + JSON.stringify(er).substring(0, 100)); me.luuDM_TrinhDo(arrDM, i + 1, arrLoi, done); },
+            type: 'POST',
+            action: 'CMS_DanhMuc_MH/EjQgBTQNKCQ0BSAvKQw0IgPP',
+            contentType: true,
+            data: {
+                'iM': edu.system.iM,
+                'strMa': r.MA,
+                'strTen': r.TEN,
+                'strQuanHeCha_Id': r.QUANHECHA_ID,
+                'strChung_TenDanhMuc_Id': r.CHUNG_TENDANHMUC_ID,
+                'dHeSo1': r.HESO1,
+                'dHeSo2': r.HESO2,
+                'dHeSo3': r.HESO3,
+                'strThongTin1': r.THONGTIN1,
+                'strThongTin2': r.THONGTIN2,
+                'strThongTin3': arrDM[i].moi,
+                'strThongTin4': r.THONGTIN4,
+                'strThongTin5': r.THONGTIN5,
+                'strThongTin6': r.THONGTIN6,
+                'strThongTin7': r.THONGTIN7,
+                'strThongTin8': r.THONGTIN8,
+                'strMoTa': r.MOTA,
+                'strId': r.ID,
+                'dTrangThai': 1,
+                'strNguoiThucHien_Id': edu.system.userId,
+            }
         }, false, false, false, null);
     },
 
