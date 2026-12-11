@@ -391,6 +391,13 @@
                             <a class="btn btn-outline-primary btnSearchDTSV_SinhVien" id="">
                                 <i class="fa fa-plus color-active"></i> Thêm thành viên
                             </a>
+                            <!-- [2026-12-11] UTT: tra lai nut import Excel cua he thong cu — mau IMPORTWITHPROC_PVHK
+                                 (PKG_TOTNGHIEP_IMPORT.Import_TN_KeHoach_PhamVi, cot MaSo + MaLop; ke hoach lay tu
+                                 main_doc.KeHoachXuLy.strKeHoachXuLy_Id). Xu ly click o kehoach.js (.btnImport_SinhVienExcel). -->
+                            <a class="btn btn-outline-success btnImport_SinhVienExcel" name="IMPORTWITHPROC_PVHK"
+                               title="danh sách sinh viên xét tốt nghiệp" callback="main_doc.KeHoachXuLy.getList_SinhVien()" href="#">
+                                <i class="fa fa-cloud-upload color-active"></i> Import từ file excel
+                            </a>
                         </div>
                         <div class="row">
                             <div class="aps-table-select">

@@ -156,6 +156,16 @@ KeHoachXuLy.prototype = {
             me.genModal_SinhVienKeHoach();
             //me.getList_SinhVienMDDKH("SEARCH");
         });
+        // [2026-12-11] Import danh sách sinh viên xét duyệt từ file Excel (mẫu IMPORTWITHPROC_PVHK, cột MaSo + MaLop) như hệ thống cũ.
+        // Kế hoạch đích lấy từ main_doc.KeHoachXuLy.strKeHoachXuLy_Id (THONGTIN5 của mẫu) nên phải lưu kế hoạch trước; import xong tải lại danh sách.
+        $(".btnImport_SinhVienExcel").click(function (e) {
+            e.preventDefault();
+            if (!edu.util.checkValue(me.strKeHoachXuLy_Id)) {
+                edu.system.alert("Vui lòng lưu kế hoạch trước khi import danh sách sinh viên!");
+                return;
+            }
+            edu.system.showImportChungV2($(this).attr("title"), $(this).attr("name"));
+        });
         $("#modal_sinhvien").delegate('.btnSelect', 'click', function () {
             var id = this.id;
             var strNhanSu_Id = edu.util.cutPrefixId(/slnhansu/g, id);
