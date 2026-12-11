@@ -720,7 +720,12 @@ GSPhongThi.prototype = {
             + '.cham{color:#555}'
             + '.ky{margin-top:22px;page-break-inside:avoid}.ky td{text-align:center;vertical-align:top;font-size:12.5pt}.cho-ky{height:80px}'
             + '.chan{margin-top:26px;font-size:9.5pt;color:#555;border-top:1px dashed #aaa;padding-top:4px}';
-        return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Bien ban giam sat phong thi</title><style>' + css + '</style><style id="gs-xem">@media screen{html{background:#e5e7eb}body{padding:0}.trang{width:210mm;min-height:297mm;margin:0 auto;padding:18mm 15mm 18mm 22mm;box-sizing:border-box;box-shadow:0 4px 18px rgba(0,0,0,.18)}}</style></head><body><div class="trang">' + body + '</div></body></html>';
+        return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bien ban giam sat phong thi</title><style>' + css + '</style><style id="gs-xem">@media screen{html{background:#e5e7eb;-webkit-text-size-adjust:100%}body{padding:0}.trang{width:210mm;min-height:297mm;margin:0 auto;padding:18mm 15mm 18mm 22mm;box-sizing:border-box;box-shadow:0 4px 18px rgba(0,0,0,.18)}}'
+            // Dien thoai: trang co theo be rong khung, chu nho lai, khong bi cat ngang
+            + '@media screen and (max-width:820px){html{background:#fff}body{font-size:11.5pt}.trang{width:auto;min-height:0;padding:14px 12px 20px;box-shadow:none}'
+            + 'h1{font-size:14pt;margin-top:14px}.dau td,.ngay{font-size:10.5pt}.dau td{display:block;width:auto!important}.dau td+td{margin-top:8px}'
+            + '.tt2 .k{white-space:normal;width:34%}.dstt{gap:4px 14px}.tt{white-space:normal}'
+            + '.bang{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}.bang th,.bang td{font-size:10.5pt;padding:3px 4px}.ky td{font-size:11pt}}</style></head><body><div class="trang">' + body + '</div></body></html>';
     },
 
     xemBienBan: function (strId) {
