@@ -1,6 +1,6 @@
 /*----------------------------------------------
 --Màn: Thiết lập tham số xếp loại học tập (QLD.TLTSXLHT) - 11/12/2026
---  Tab 1 mức chương trình, tab 2 mức lớp. Mỗi dòng: học kỳ áp dụng, mức xếp loại, xâu công thức, thứ tự xét, ghi chú.
+--  Chọn hệ + khóa (chưa chọn ngành): tham số mức khóa. Chọn ngành: tab 1 mức ngành (chương trình), tab 2 mức lớp. Mỗi dòng: học kỳ áp dụng, mức xếp loại, xâu công thức, thứ tự xét, ghi chú.
 --  Kế thừa: chương trình -> chương trình khác (lọc hệ, khóa) / lớp -> lớp khác (lọc hệ, khóa, chương trình).
 --  DB: AICREATE_DIEM_CHUNG [XLHT_TIEUCHUAN] ghi XLHT_TIEUCHUAN_AD (bảng PKG_XEPLOAIHOCTAP_CHUNG đọc khi xếp loại),
 --      ghi chú AICREATE_XLHT_TIEUCHUAN_GHICHU, nhật ký AICREATE_XLHT_TIEUCHUAN_LOG.
@@ -22,11 +22,13 @@ XepLoaiHocTap.prototype = {
     dtTuKhoa: [],
     dtCT: [],
     dtLop: [],
-    ct: null,            // chương trình đang chọn
+    ct: null,            // chương trình (ngành) đang chọn
+    khoa: null,          // khóa đang chọn (mức khóa)
+    TEN_LOAI: { KHOA: "khóa", CHUONGTRINH: "ngành", LOP: "lớp" },
     lop: null,           // lớp đang chọn
     luoi: {},            // CHUONGTRINH / LOP -> { phamVi, ds }
     kt: {},              // trạng thái popup kế thừa
-    phienCT: 0, phienLop: 0, phienLuoi: { CHUONGTRINH: 0, LOP: 0 }, phienKT: 0,
+    phienCT: 0, phienLop: 0, phienLuoi: { KHOA: 0, CHUONGTRINH: 0, LOP: 0 }, phienKT: 0,
     oDangGo: null,       // ô xâu công thức vừa focus (để chèn từ khóa)
 
     init: function () {
@@ -37,8 +39,10 @@ XepLoaiHocTap.prototype = {
             me.napCombo("KHOA", "#xlht_Khoa", "-- Chọn khóa đào tạo --", { strDaoTao_HeDaoTao_Id: $(this).val() });
             $("#xlht_Khoa").prop("disabled", !$(this).val());
             me.timCT();
+            me.hienKhoa();
         });
-        $("#xlht_Khoa").on("change", function () { me.timCT(); });
+        $("#xlht_Khoa").on("change", function () { me.timCT(); me.hienKhoa(); });
+        $("#xlht_btnVeKhoa").click(function () { me.hienKhoa(true); });
         $("#xlht_btnTim").click(function () { me.timCT(); });
         $("#xlht_TuKhoa").keypress(function (e) { if (e.which === 13) { e.preventDefault(); me.timCT(); } });
         $("#xlht_dsCT").on("click", ".xlht-muc", function () { me.chonCT($(this).data("id")); });
@@ -148,11 +152,12 @@ XepLoaiHocTap.prototype = {
         var ct = me.dtCT.find(function (x) { return x.ID == id; });
         if (!ct) return;
         if (me.coThayDoi("CHUONGTRINH") || me.coThayDoi("LOP")) {
-            if (!confirm("Có dòng chưa lưu. Bỏ thay đổi và chuyển chương trình?")) return;
+            if (!confirm("Có dòng chưa lưu. Bỏ thay đổi và chuyển ngành?")) return;
         }
         me.ct = ct; me.lop = null; me.dtLop = [];
         $("#xlht_dsCT .xlht-muc").removeClass("dang-chon").filter('[data-id="' + id + '"]').addClass("dang-chon");
-        $("#xlht_chuaChon").hide(); $("#xlht_vungSua").show();
+        $("#xlht_chuaChon, #xlht_vungKhoa").hide(); $("#xlht_vungSua").show();
+        $("#xlht_btnVeKhoa").toggle(!!$("#xlht_Khoa").val());
         $("#xlht_lblCT").text(ct.TEN || "");
         $("#xlht_lblCTPhu").text("Khóa: " + (ct.KHOA_TEN || "") + (ct.HE_TEN ? " · Hệ: " + ct.HE_TEN : "") + (ct.MA ? " · Mã: " + ct.MA : ""));
         $("#xlht_dsLop").html(""); $("#xlht_lblTongLop").text(0);
@@ -161,6 +166,31 @@ XepLoaiHocTap.prototype = {
         me.veKhungLuoi("CHUONGTRINH");
         me.napLuoi("CHUONGTRINH");
         if ($("#xlht_tab2").hasClass("active")) me.napLop();
+    },
+
+    /* ---------------- mức khóa ---------------- */
+    // Chọn hệ + khóa mà chưa chọn ngành: hiện tham số mức khóa (khai / sửa / kế thừa sang khóa khác)
+    hienKhoa: function (veLai) {
+        var me = this, khoaId = $("#xlht_Khoa").val();
+        if (!veLai && me.ct && khoaId && me.ct.DAOTAO_KHOADAOTAO_ID == khoaId) return;   // đang xem ngành của chính khóa này
+        if (me.coThayDoi("CHUONGTRINH") || me.coThayDoi("LOP") || me.coThayDoi("KHOA")) {
+            if (!confirm("Có dòng chưa lưu. Bỏ thay đổi?")) return;
+        }
+        me.ct = null; me.lop = null; me.dtLop = [];
+        $("#xlht_dsCT .xlht-muc").removeClass("dang-chon");
+        $("#xlht_vungSua").hide();
+        if (!khoaId) {
+            me.khoa = null; me.luoi.KHOA = null;
+            $("#xlht_vungKhoa").hide(); $("#xlht_chuaChon").show();
+            return;
+        }
+        me.khoa = { ID: khoaId, TEN: $("#xlht_Khoa option:selected").text(), HE_ID: $("#xlht_He").val(), HE_TEN: $("#xlht_He option:selected").text() };
+        $("#xlht_chuaChon").hide(); $("#xlht_vungKhoa").show();
+        $("#xlht_lblKhoa").text("Khóa " + me.khoa.TEN);
+        $("#xlht_lblKhoaPhu").text("Hệ: " + me.khoa.HE_TEN + " · chọn một ngành ở cột trái để khai riêng mức ngành / mức lớp");
+        me.luoi.KHOA = { phamVi: khoaId, ten: me.khoa.TEN, ds: [] };
+        me.veKhungLuoi("KHOA");
+        me.napLuoi("KHOA");
     },
 
     /* ---------------- lớp ---------------- */
@@ -197,10 +227,10 @@ XepLoaiHocTap.prototype = {
     },
 
     /* ---------------- lưới tiêu chuẩn ---------------- */
-    vungLuoi: function (loai) { return loai === "LOP" ? $("#xlht_luoiLop") : $("#xlht_luoiCT"); },
+    vungLuoi: function (loai) { return loai === "LOP" ? $("#xlht_luoiLop") : (loai === "KHOA" ? $("#xlht_luoiKhoa") : $("#xlht_luoiCT")); },
     veKhungLuoi: function (loai) {
         var me = this, L = me.luoi[loai];
-        var ten = loai === "LOP" ? "Lớp " + (L.ten || "") : "Chương trình";
+        var ten = loai === "LOP" ? "Lớp " + (L.ten || "") : (loai === "KHOA" ? "Mức khóa" : "Mức ngành");
         var tk = me.dtTuKhoa.map(function (x) {
             return '<a data-tk="' + me.e(x.MA) + '" title="' + me.e(x.TEN || x.MOTA) + '">' + me.e(x.MA) + '</a>';
         }).join("");
@@ -210,7 +240,7 @@ XepLoaiHocTap.prototype = {
             '<div class="xlht-nut">' +
             '<a class="btn btn-default xlht-btnLog" data-loai="' + loai + '" title="Lịch sử thêm / sửa / xóa / kế thừa"><i class="fa fa-history"></i> Lịch sử</a>' +
             '<a class="btn btn-default xlht-btnTaiLai" data-loai="' + loai + '" title="Tải lại"><i class="fa fa-refresh"></i></a>' +
-            '<a class="btn btn-success xlht-btnKeThua" data-loai="' + loai + '"><i class="fa fa-clone"></i> Kế thừa sang ' + (loai === "LOP" ? "lớp" : "chương trình") + ' khác</a>' +
+            '<a class="btn btn-success xlht-btnKeThua" data-loai="' + loai + '"><i class="fa fa-clone"></i> Kế thừa sang ' + me.TEN_LOAI[loai] + ' khác</a>' +
             '<a class="btn btn-outline-primary xlht-btnThemDu" data-loai="' + loai + '" title="Thêm 1 dòng cho mỗi mức xếp loại"><i class="fa fa-list-ol"></i> Thêm đủ các mức</a>' +
             '<a class="btn btn-outline-primary xlht-btnThem" data-loai="' + loai + '"><i class="fa fa-plus"></i> Thêm dòng</a>' +
             '<a class="btn btn-primary xlht-btnLuu" data-loai="' + loai + '"><i class="fa fa-save"></i> Lưu</a>' +
@@ -252,10 +282,10 @@ XepLoaiHocTap.prototype = {
         var me = this, L = me.luoi[loai], $v = me.vungLuoi(loai), ct = me.ct || {};
         var phien = me.phienLuoi[loai], heId = $("#xlht_He").val();
         var buoc = [];
-        if (loai === "LOP" && ct.ID) buoc.push({ loai: "CHUONGTRINH", id: ct.ID, ten: "chương trình " + (ct.TEN || "") });
-        if (ct.DAOTAO_KHOADAOTAO_ID) buoc.push({ loai: "KHOA", id: ct.DAOTAO_KHOADAOTAO_ID, ten: "khóa " + (ct.KHOA_TEN || "") });
+        if (loai === "LOP" && ct.ID) buoc.push({ loai: "CHUONGTRINH", id: ct.ID, ten: "ngành " + (ct.TEN || "") });
+        if (loai !== "KHOA" && ct.DAOTAO_KHOADAOTAO_ID) buoc.push({ loai: "KHOA", id: ct.DAOTAO_KHOADAOTAO_ID, ten: "khóa " + (ct.KHOA_TEN || "") });
         if (heId) buoc.push({ loai: "HE", id: heId, ten: "hệ " + (ct.HE_TEN || $("#xlht_He option:selected").text()) });
-        var doiTuong = loai === "LOP" ? "lớp" : "chương trình";
+        var doiTuong = me.TEN_LOAI[loai];
         var trong = '<tr><td colspan="7" class="xlht-trong">Chưa khai tiêu chuẩn riêng cho ' + doiTuong + ' này và các mức trên (' +
             me.e(buoc.map(function (x) { return x.ten; }).join(", ")) + ') cũng chưa khai — khi xếp loại hệ thống dùng bộ theo loại lớp (TC/NC). Bấm "Thêm đủ các mức" hoặc "Thêm dòng".</td></tr>';
         $v.find("tbody").html('<tr><td colspan="7" class="xlht-trong"><i class="fa fa-spinner fa-spin"></i> Đang tìm tiêu chuẩn đang áp dụng...</td></tr>');
@@ -267,7 +297,7 @@ XepLoaiHocTap.prototype = {
                 if (!ds.length) { thu(i + 1); return; }
                 L.thamKhao = ds;
                 $v.find(".xlht-thamkhao").html('<div class="xlht-chuakhai"><i class="fa fa-info-circle"></i> ' +
-                    (loai === "LOP" ? "Lớp" : "Chương trình") + ' chưa khai riêng — bảng dưới đang hiện tiêu chuẩn của <b>' + me.e(buoc[i].ten) +
+                    (loai === "LOP" ? "Lớp" : (loai === "KHOA" ? "Khóa" : "Ngành")) + ' chưa khai riêng — bảng dưới đang hiện tiêu chuẩn của <b>' + me.e(buoc[i].ten) +
                     '</b>, là bộ đang được dùng khi xếp loại (chỉ xem). Muốn khai riêng cho ' + doiTuong + ' này: ' +
                     '<a href="javascript:void(0)" class="btn btn-xs btn-warning xlht-btnChep" data-loai="' + loai + '"><i class="fa fa-copy"></i> Chép để sửa riêng</a></div>');
                 var h = "";
@@ -441,7 +471,7 @@ XepLoaiHocTap.prototype = {
     },
     capNhatDemDS: function (loai) {
         var me = this;
-        if (loai === "LOP") me.napLop(); else me.timCT();
+        if (loai === "LOP") me.napLop(); else if (loai === "CHUONGTRINH") me.timCT();
     },
     xoaDong: function ($tr) {
         var me = this, id = String($tr.data("id")), loai = $tr.closest(".xlht-luoi").data("loai");
@@ -572,11 +602,11 @@ XepLoaiHocTap.prototype = {
         if (!(L.ds || []).length) { me.bao("Nguồn chưa có tiêu chuẩn đã lưu để kế thừa."); return; }
         me.phienKT++;
         me.kt = { loai: loai, nguon: L.phamVi, chon: {}, ds: [], daLoc: false, daKeThua: false };
-        var laLop = loai === "LOP";
-        $("#xlhtkt_TieuDe").text(laLop ? "Kế thừa tiêu chuẩn xếp loại sang lớp khác" : "Kế thừa tiêu chuẩn xếp loại sang chương trình khác");
-        $("#xlhtkt_lblNguon").text(laLop ? ("Lớp " + (L.ten || "") + " · " + (me.ct ? me.ct.TEN : "")) : ((me.ct ? me.ct.TEN : "") + (me.ct && me.ct.KHOA_TEN ? " - " + me.ct.KHOA_TEN : "")));
-        $("#xlhtkt_thDich").text(laLop ? "Lớp đích / chương trình" : "Chương trình đích");
-        $("#xlhtkt_lblDoiTuong").text(laLop ? "lớp" : "chương trình");
+        var laLop = loai === "LOP", laKhoa = loai === "KHOA";
+        $("#xlhtkt_TieuDe").text("Kế thừa tiêu chuẩn xếp loại sang " + me.TEN_LOAI[loai] + " khác");
+        $("#xlhtkt_lblNguon").text(laLop ? ("Lớp " + (L.ten || "") + " · " + (me.ct ? me.ct.TEN : "")) : (laKhoa ? ("Khóa " + (L.ten || "") + (me.khoa ? " · " + me.khoa.HE_TEN : "")) : ((me.ct ? me.ct.TEN : "") + (me.ct && me.ct.KHOA_TEN ? " - " + me.ct.KHOA_TEN : ""))));
+        $("#xlhtkt_thDich").text(laLop ? "Lớp đích / ngành" : (laKhoa ? "Khóa đích" : "Ngành đích"));
+        $("#xlhtkt_lblDoiTuong").text(me.TEN_LOAI[loai]);
         $("#xlhtkt_oCT").toggle(laLop);
         // Học kỳ nguồn
         var hk = {}, hkDs = [];
@@ -610,6 +640,8 @@ XepLoaiHocTap.prototype = {
                     $("#xlhtkt_CT").html(hct).val(me.ct.ID).trigger("change.select2");
                     me.locKT();
                 });
+            } else if (laKhoa) {
+                me.locKT();
             } else if (me.ct && heId) {
                 me.boLoc("KHOA", { strDaoTao_HeDaoTao_Id: heId }).then(function (dsK) {
                     if (phien !== me.phienKT) return;
@@ -663,13 +695,15 @@ XepLoaiHocTap.prototype = {
             if (x.TIEUCHUAN_ID) map[x.DICH_ID].dong.push(x);
         });
         me.kt.nhom = map;
-        if (!nhom.length) { $("#xlhtkt_tb").html('<tr><td colspan="9" class="xlht-trong">Không có ' + (me.kt.loai === "LOP" ? "lớp" : "chương trình") + ' phù hợp.</td></tr>'); return; }
+        if (!nhom.length) { $("#xlhtkt_tb").html('<tr><td colspan="9" class="xlht-trong">Không có ' + me.TEN_LOAI[me.kt.loai] + ' phù hợp.</td></tr>'); return; }
         var h = "";
         nhom.forEach(function (n, i) {
             var d = n.d, so = Math.max(n.dong.length, 1), khoa = d.GIONG;
             var ten = me.kt.loai === "LOP"
                 ? '<b>' + me.e(d.DICH_TEN || d.DICH_MA) + '</b><div class="xlht-muc-phu">' + me.e(d.CHUONGTRINH_TEN) + ' · ' + me.e(d.KHOA_TEN) + '</div>'
-                : '<b>' + me.e(d.DICH_TEN) + '</b><div class="xlht-muc-phu">' + me.e(d.KHOA_TEN) + (d.HE_TEN ? ' · ' + me.e(d.HE_TEN) : '') + '</div>';
+                : (me.kt.loai === "KHOA"
+                    ? '<b>' + me.e(d.DICH_TEN) + '</b><div class="xlht-muc-phu">' + me.e(d.HE_TEN) + '</div>'
+                    : '<b>' + me.e(d.DICH_TEN) + '</b><div class="xlht-muc-phu">' + me.e(d.KHOA_TEN) + (d.HE_TEN ? ' · ' + me.e(d.HE_TEN) : '') + '</div>');
             var dis = d.TRANGTHAI === "GIONG";
             for (var j = 0; j < so; j++) {
                 var x = n.dong[j];
@@ -688,7 +722,7 @@ XepLoaiHocTap.prototype = {
     },
     demChonKT: function () {
         var n = Object.keys(this.kt.chon || {}).length;
-        $("#xlhtkt_lblChon").text(n ? ("Đã chọn " + n + " " + (this.kt.loai === "LOP" ? "lớp" : "chương trình")) : "");
+        $("#xlhtkt_lblChon").text(n ? ("Đã chọn " + n + " " + this.TEN_LOAI[this.kt.loai]) : "");
         $("#xlhtkt_btnKeThua").prop("disabled", !n).find("span").text(n ? "Kế thừa (" + n + ")" : "Kế thừa");
     },
     xacNhanKT: function () {
@@ -697,7 +731,7 @@ XepLoaiHocTap.prototype = {
         var dem = { CHUACO: 0, BOSUNG: 0, KHAC: 0, GIONG: 0 }, khac = [];
         ids.forEach(function (id) { var n = me.kt.nhom[id]; if (!n) return; dem[n.d.TRANGTHAI] = (dem[n.d.TRANGTHAI] || 0) + 1; if (n.d.TRANGTHAI === "KHAC") khac.push(n.d.DICH_TEN || n.d.DICH_MA); });
         var hk = $("#xlhtkt_HocKy option:selected").text();
-        var h = '<p>Kế thừa <b>' + me.e($("#xlhtkt_lblNguonDem").text()) + '</b> (' + me.e(hk) + ') sang <b>' + ids.length + '</b> ' + (me.kt.loai === "LOP" ? "lớp" : "chương trình") + ':</p><ul>' +
+        var h = '<p>Kế thừa <b>' + me.e($("#xlhtkt_lblNguonDem").text()) + '</b> (' + me.e(hk) + ') sang <b>' + ids.length + '</b> ' + me.TEN_LOAI[me.kt.loai] + ':</p><ul>' +
             (dem.CHUACO ? '<li>' + dem.CHUACO + ' chưa khai → thêm mới</li>' : '') +
             (dem.BOSUNG ? '<li>' + dem.BOSUNG + ' đã có học kỳ khác → thêm học kỳ của nguồn (giữ nguyên học kỳ khác)</li>' : '') +
             (dem.KHAC ? '<li>' + dem.KHAC + ' đã có <b>cùng học kỳ nhưng khác nguồn</b></li>' : '') + '</ul>';
@@ -727,7 +761,7 @@ XepLoaiHocTap.prototype = {
                 Object.keys(dem).map(function (k) { return '<b>' + dem[k] + '</b> lượt ' + (ten[k] || k); }).join(", ") + ' (mỗi lượt = 1 đích × 1 học kỳ).' +
                 (loi.length ? '<br/><span style="color:#b91c1c">' + loi.map(function (x) { return me.e(x.KETQUA); }).join("<br/>") + '</span>' : ''));
             me.locKT();
-            if (me.kt.loai === "CHUONGTRINH") me.timCT(); else me.napLop();
+            if (me.kt.loai === "CHUONGTRINH") me.timCT(); else if (me.kt.loai === "LOP") me.napLop();
         }).catch(function (er) {
             $b.prop("disabled", false); $("#xlhtkt_XN").hide();
             me.bao("Kế thừa không được: " + er.message);
@@ -738,7 +772,7 @@ XepLoaiHocTap.prototype = {
     moLog: function (loai) {
         var me = this, L = me.luoi[loai];
         if (!L) return;
-        $("#xlhtlog_lbl").text(loai === "LOP" ? ("Lớp " + (L.ten || "")) : ((me.ct && me.ct.TEN) || ""));
+        $("#xlhtlog_lbl").text(loai === "LOP" ? ("Lớp " + (L.ten || "")) : (loai === "KHOA" ? "Khóa " + (L.ten || "") : ((me.ct && me.ct.TEN) || "")));
         $("#xlhtlog_tb").html('<tr><td colspan="9" class="xlht-trong"><i class="fa fa-spinner fa-spin"></i> Đang tải...</td></tr>');
         $("#xlht_mdLog").modal();
         var ten = { THEM: "Thêm", SUA: "Sửa", XOA: "Xóa", KETHUA_THEM: "Kế thừa - thêm", KETHUA_XOA: "Kế thừa - xóa (ghi đè)" };

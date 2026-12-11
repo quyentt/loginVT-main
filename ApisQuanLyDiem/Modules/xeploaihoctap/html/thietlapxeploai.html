@@ -3,7 +3,7 @@
         <!-- Cột trái: chọn chương trình -->
         <div class="col-lg-3 xlht-trai">
             <div class="xlht-the">
-                <div class="xlht-the-dau"><i class="fa fa-filter"></i> Chọn chương trình</div>
+                <div class="xlht-the-dau"><i class="fa fa-filter"></i> Chọn hệ, khóa, ngành</div>
                 <div class="xlht-loc">
                     <select id="xlht_He" class="select-opt"><option value="">-- Chọn hệ đào tạo --</option></select>
                     <select id="xlht_Khoa" class="select-opt" disabled><option value="">-- Chọn khóa đào tạo --</option></select>
@@ -13,7 +13,7 @@
             </div>
             <div class="xlht-the">
                 <div class="xlht-the-dau">
-                    <span><i class="fa fa-list"></i> Chương trình</span>
+                    <span><i class="fa fa-list"></i> Ngành (chương trình)</span>
                     <span class="badge bg-light-blue" id="xlht_lblTongCT">0</span>
                 </div>
                 <div id="xlht_dsCT" class="xlht-ds">
@@ -26,22 +26,37 @@
         <div class="col-lg-9 xlht-phai">
             <div id="xlht_chuaChon" class="xlht-the xlht-chuachon">
                 <i class="fa fa-hand-o-left"></i>
-                <div>Chọn một chương trình ở cột bên trái để thiết lập tham số xếp loại học tập.</div>
+                <div>Chọn hệ và khóa để xem / khai tham số <b>mức khóa</b>; chọn thêm một ngành ở cột trái để khai <b>mức ngành</b> và <b>mức lớp</b>.</div>
             </div>
-            <div id="xlht_vungSua" class="xlht-the" style="display:none">
+            <!-- Mức khóa: đã chọn hệ + khóa, chưa chọn ngành -->
+            <div id="xlht_vungKhoa" class="xlht-the" style="display:none">
                 <div class="xlht-tieude">
-                    <div class="xlht-tieude-chinh">Thiết lập tham số xếp loại học tập</div>
-                    <div class="xlht-tieude-ct" id="xlht_lblCT"></div>
-                    <div class="xlht-tieude-phu" id="xlht_lblCTPhu"></div>
+                    <div class="xlht-tieude-chinh">Thiết lập tham số xếp loại học tập · mức khóa</div>
+                    <div class="xlht-tieude-ct" id="xlht_lblKhoa"></div>
+                    <div class="xlht-tieude-phu" id="xlht_lblKhoaPhu"></div>
                 </div>
                 <div class="xlht-ghichu-chung">
                     <i class="fa fa-info-circle"></i>
-                    Khi xếp loại học tập, hệ thống lấy theo thứ tự ưu tiên: <b>Lớp</b> → <b>Chương trình</b> → Khóa → Khoa → Hệ → Loại lớp.
+                    Tham số mức khóa áp dụng cho mọi ngành, mọi lớp của khóa <b>chưa khai riêng</b> mức ngành / mức lớp.
+                    Thứ tự ưu tiên khi xếp loại: <b>Lớp</b> → <b>Ngành</b> → <b>Khóa</b> → Khoa → Hệ → Loại lớp; trong một mức dùng các dòng của học kỳ áp dụng gần nhất (≤ học kỳ xét), xét theo Thứ tự xét.
+                </div>
+                <div class="xlht-tab-noidung"><div id="xlht_luoiKhoa"></div></div>
+            </div>
+            <div id="xlht_vungSua" class="xlht-the" style="display:none">
+                <div class="xlht-tieude">
+                    <div class="xlht-tieude-chinh">Thiết lập tham số xếp loại học tập · mức ngành / lớp</div>
+                    <div class="xlht-tieude-ct" id="xlht_lblCT"></div>
+                    <div class="xlht-tieude-phu" id="xlht_lblCTPhu"></div>
+                    <a id="xlht_btnVeKhoa" class="btn btn-default btn-sm xlht-vekhoa" style="display:none"><i class="fa fa-arrow-left"></i> Về mức khóa</a>
+                </div>
+                <div class="xlht-ghichu-chung">
+                    <i class="fa fa-info-circle"></i>
+                    Khi xếp loại học tập, hệ thống lấy theo thứ tự ưu tiên: <b>Lớp</b> → <b>Ngành</b> → Khóa → Khoa → Hệ → Loại lớp.
                     Trong một mức, dùng các dòng của <b>học kỳ áp dụng gần nhất</b> (≤ học kỳ xét); các dòng xét theo <b>Thứ tự xét</b> (nhỏ xét trước), dòng đầu tiên thỏa xâu công thức là kết quả.
                     Vì vậy mỗi học kỳ áp dụng nên khai <b>đủ các mức</b> xếp loại.
                 </div>
                 <ul class="nav nav-tabs xlht-tabs">
-                    <li class="active"><a href="#xlht_tab1" data-toggle="tab" id="xlht_btnTab1"><i class="fa fa-graduation-cap"></i> 1) Mức chương trình</a></li>
+                    <li class="active"><a href="#xlht_tab1" data-toggle="tab" id="xlht_btnTab1"><i class="fa fa-graduation-cap"></i> 1) Mức ngành</a></li>
                     <li><a href="#xlht_tab2" data-toggle="tab" id="xlht_btnTab2"><i class="fa fa-users"></i> 2) Mức lớp</a></li>
                 </ul>
                 <div class="tab-content xlht-tab-noidung">
@@ -54,7 +69,7 @@
                         <div class="row">
                             <div class="col-md-3 xlht-lop-trai">
                                 <input type="text" id="xlht_TuKhoaLop" class="form-control" placeholder="Lọc lớp...">
-                                <div class="xlht-lop-dem"><span id="xlht_lblTongLop">0</span> lớp của chương trình</div>
+                                <div class="xlht-lop-dem"><span id="xlht_lblTongLop">0</span> lớp của ngành</div>
                                 <div id="xlht_dsLop" class="xlht-ds xlht-ds-lop"></div>
                             </div>
                             <div class="col-md-9">
@@ -69,7 +84,7 @@
     </div>
 </section>
 
-<script src="modules/xeploaihoctap/script/thietlapxeploai.js?v=1.0.0.2"></script>
+<script src="modules/xeploaihoctap/script/thietlapxeploai.js?v=1.0.0.3"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['XepLoaiHocTap'] = new XepLoaiHocTap();
@@ -100,6 +115,8 @@
     .xlht-tieude-chinh { font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: #64748b; font-weight: 600; }
     .xlht-tieude-ct { font-size: 22px; font-weight: 700; color: #1d4ed8; margin-top: 2px; }
     .xlht-tieude-phu { font-size: 13px; color: #64748b; margin-top: 2px; }
+    .xlht-tieude { position: relative; }
+    .xlht-vekhoa { position: absolute; left: 18px; top: 18px; }
     .xlht-ghichu-chung { margin: 10px 18px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 9px 12px; font-size: 12.5px; color: #475569; line-height: 1.55; }
     .xlht-ghichu-chung .fa { color: #2563eb; margin-right: 4px; }
     .xlht-tabs { padding: 0 18px; }
