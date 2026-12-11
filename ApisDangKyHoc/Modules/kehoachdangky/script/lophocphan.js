@@ -525,7 +525,19 @@ LopHocPhan.prototype = {
         edu.system.loadToCombo_DanhMucDuLieu("DANGKY.XACNHAN.KETQUA", "dropSearch_HanhDong");
         edu.system.loadToCombo_DanhMucDuLieu("KLGD.LOPHOCPHAN.PHANLOAI", "dropPhanLoaiCachTinh");
         edu.system.getList_MauImport("zonebtnBaoCao_LopHocPhan", function (addKeyValue) {
-            addKeyValue("strDaoTao_ThoiGianDaoTao_Id", edu.util.getValById("dropSearch_ThoiGianDaoTao"));
+            // [AICREATE 11/12/2026] Khong chon thoi gian -> lay thoi gian cua cac lop HP da tick
+            // (mau ThongKeKetQuaDangKy_02 bat buoc co thoi gian, bo trong thi bao cao loi "Input string was not in a correct format")
+            var strThoiGian_BC = edu.util.getValById("dropSearch_ThoiGianDaoTao");
+            if (!strThoiGian_BC) {
+                var arrLopTick = edu.util.getArrCheckedIds("tblLopHocPhan", "checkX");
+                var objThoiGian_BC = {};
+                (me.dtLopHocPhan || []).forEach(function (e) {
+                    if (e.DAOTAO_THOIGIANDAOTAO_ID && arrLopTick.indexOf(e.ID) >= 0) objThoiGian_BC[e.DAOTAO_THOIGIANDAOTAO_ID] = 1;
+                });
+                strThoiGian_BC = Object.keys(objThoiGian_BC).join(",");
+                if (!strThoiGian_BC) edu.system.alert("Vui lòng chọn thời gian (hoặc tick lớp học phần) trước khi xuất báo cáo!");
+            }
+            addKeyValue("strDaoTao_ThoiGianDaoTao_Id", strThoiGian_BC);
             addKeyValue("strDaoTao_KhoaDaoTao_Id", edu.util.getValById("dropSearch_KhoaDaoTao"));
             addKeyValue("strDaoTao_ChuongTrinh_Id", edu.util.getValById("dropSearch_ChuongTrinh"));
             addKeyValue("strDaoTao_HocPhan_Id", edu.util.getValById("dropSearch_HocPhan"));
