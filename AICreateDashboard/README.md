@@ -1,0 +1,68 @@
+# AICreateDashboard — trang tổng quan theo vai trò (cổng cán bộ /qtdh)
+
+Làm 2026-12-11 cho Đông Á (qldt.eaut.edu.vn). Chọn vai trò xong mà chưa mở chức năng nào → vùng chính hiện trang tổng quan
+của vai trò (số liệu thật, chỉ đọc). Nút "Danh sách vai trò" quay lại danh sách vai trò cũ.
+
+## Thành phần
+
+| File | Vai trò |
+|---|---|
+| `aidb-boot.js` | Móc vào cổng: nạp từ cuối `Core/systemextend.js` + `Corei/systemextend.js` (theo tên miền). Bảng `ROLE` = mã vai trò (CHUNG_VAITRO.MAVAITRO) → trang. Tắt 1 máy: `localStorage.aidb_off='1'` hoặc `?aidb=0` |
+| `aidb.js` | Bộ vẽ (không thư viện ngoài): ô KPI, cột, thanh ngang, đường/vùng, thanh phân đoạn, tròn, chồng, tiến độ, phễu, bảng; tooltip, xem dạng bảng, tải CSV, in PDF |
+| `aidb.css` | Giao diện, gói trong `.aidb` (không ảnh hưởng màn khác) |
+| `dashboards/<KEY>.js` | Khai báo 1 trang (`AIDB.register({...})`) |
+| `sql/*.sql` | Package chỉ đọc: `AICREATE_DASHBOARD` (điều phối + kiểm quyền), `AICREATE_DB_CHUNG` (học kỳ, bộ lọc), `AICREATE_DB_<MẢNG>` (khối dữ liệu) |
+
+API: `xulyhocvuapi` → `XLHV_AICreate_Dashboard_MH` — `DSA4CikuKAPP` (LayKhoi), `DSA4Ay4NLiIP` (LayBoLoc); body XOR như mọi API `_MH`.
+`LayKhoi(ParamKhoi='<MẢNG>.<KHỐI>')` → kiểm quyền (người dùng có vai trò đang xem, hoặc vai trò Dashboard / Quản trị) → gọi động
+`AICREATE_DB_<MẢNG>.LayKhoi` (mảng lỗi không làm hỏng mảng khác).
+
+## Khai báo trang
+
+```js
+AIDB.register({
+  key: 'TAICHINH', title: '...', subtitle: '...',
+  filters: ['HOCKY', 'DONVI', 'HE', 'KHOANGNGAY', 'NAMHOC'],   // bộ lọc chung (AICREATE_DB_CHUNG.LayBoLoc)
+  // HOCKY mặc định = các kỳ có lớp HP hoặc danh sách điểm (từ 2022); { code: 'HOCKY', thamSo: 'TAICHINH' } = chỉ kỳ có khoản phải nộp,
+  //   thamSo: 'TKB' = chỉ kỳ có lớp học phần (dữ liệu đăng ký/TKB cấu trúc mới chỉ có từ 2025_2026)
+  // mọi bộ lọc nhận thêm: label, all ('Tất cả…' = giá trị rỗng), defaultIndex (vị trí mặc định trong danh sách), defaultValue ('' = tất cả)
+  // bộ lọc riêng của mảng: { code: 'MANG.LOAI', label: 'Đợt tuyển sinh', all: 'Tất cả' } → AICREATE_DB_MANG.LayBoLoc('LOAI')
+  //   trả ID, TEN, MACDINH; giá trị chọn gửi vào ParamThamSo dạng 'LOAI=<ID>' (nhiều bộ lọc nối bằng ';')
+  filterNote: '...', footer: '...',
+  sections: [{ title, note, blocks: [ BLOCK, ... ] }]
+});
+```
+
+BLOCK chung: `khoi:'MẢNG.KHỐI'`, `viz`, `title`, `subtitle`, `subtitleFn(rows, fmt)`, `span` (1–12, mặc định 6; kpis = 12),
+`def` (định nghĩa — nút ⓘ), `nguon`, `note`, `insight(rows, fmt, filters)` → câu nhận xét, `transform(rows)` → rows mới,
+`empty` (chữ khi rỗng — cả với kpis), `hideWhenEmpty: true` (rỗng thì ẩn khối; mục hết khối thì ẩn cả mục), `fmt`, `axisFmt`, `limit`, `tipCols:[{col,label,fmt}]` và `tipExtra(row)→[{label,value}]` (dòng phụ trong tooltip, mọi loại biểu đồ), `thamSo` (chuỗi gửi vào ParamThamSo).
+
+`fmt`: `num` · `dec` · `dec1` · `dec2` · `pct` (giá trị đã là %) · `pct0` · `money` (tỷ/tr rút gọn) · `moneyFull` · `compact` · `text`.
+
+| viz | Khai báo riêng |
+|---|---|
+| `kpis` | `items:[{khoi (tuỳ chọn — lấy ô từ khối khác, vd trang Ban giám hiệu),col,label,icon,fmt,unit,meter:'COT_%',prev:'COT_KY_TRUOC',better:'up'/'down' (không khai = màu trung tính),deltaMode:'pp'/'abs'/'rel' (mặc định: fmt pct → điểm %, dec → tuyệt đối, còn lại → %),prevLabel,sub:'chữ' hoặc fn(row,fmt),def,hero,tone:[nền,chữ]}]`, `hero:false` để không tô ô đầu |
+| `bar` | `x`, `y:[{col,label,fmt,color}]` (≤4 chuỗi), `height` |
+| `hbar` | `label`, `y` (1 chuỗi) hoặc `value`, `statusOf(row)`→'good'/'warn'/'crit' |
+| `line` / `area` | `x`, `y:[...]` |
+| `seg` / `donut` | `label`, `value` (cơ cấu; donut >5 phần tự chuyển seg) |
+| `stacked` | `label`, `y:[...]`, `pct:true` để chuẩn hoá 100% |
+| `progress` | `label`, `value` (%), `thresholds:[đỏ<a, vàng<b]`, `reverse:true` (càng cao càng xấu), `neutral` |
+| `funnel` | `label`, `value` (các bước theo thứ tự) |
+| `table` | `columns:[{col,label,fmt,bar:true,status:fn(row)→['good'|'warn'|'crit'|'info','chữ'],title:'COT_TOOLTIP'}]`, `rank`, `limit` |
+
+Icon: refresh print grid info table download bulb users user cap book money wallet alert check clock cal class chart award home file login exam star bed flask back.
+
+## Thêm / sửa một mảng
+
+1. Viết SQL khối (bind `:p_hocky :p_namhoc :p_donvi :p_he :p_tungay :p_denngay :p_nguoidung :p_thamso`, NULL = mặc định),
+   mỗi khối 1 file `<KHỐI>.sql`.
+2. Sinh package: `python gen_pkg.py <MẢNG> <thư mục khối>` → `sql/20_AICREATE_DB_<MẢNG>.sql` + `21_..._body.sql`; biên dịch (chỉ package AICREATE_*).
+3. Khai báo `dashboards/<KEY>.js`; thêm mã vai trò vào `ROLE` trong `aidb-boot.js`.
+4. Kiểm tra: `node kiemtra.js <KEY>` (gọi thật từng khối, báo cột thiếu / lỗi / rỗng).
+5. Tăng `?v=` trong khối nạp ở `systemextend.js` khi đổi `aidb-boot.js`; đổi `V` trong `aidb-boot.js` khi đổi `aidb.js`/`aidb.css`/trang.
+
+Tải dữ liệu: các khối gọi song song tối đa 6 truy vấn (theo thứ tự trên trang); khối trùng tham số (1 khối dùng cho bảng + biểu đồ) chỉ gọi 1 lần.
+Tải dần: mục đầu tiên tải ngay, các mục khác chỉ truy vấn khi cuộn tới gần (700px); nút In / PDF nạp nốt rồi mới in. Tắt cho 1 trang: `lazy: false` trong spec.
+Khối kpis: `subtitle` / `subtitleFn(rows, fmt)` / `insight(rows, fmt, filters)` → 1 dòng giải thích dưới hàng ô; `empty` khi 0 dòng.
+`tone` của ô chỉ số có thể là hàm `(row) → [nền, chữ]` (vd chỉ tô cam khi có cảnh báo). `empty` có thể là hàm `(filters, filterText) → chuỗi` (filterText.HOCKY = tên học kỳ đang chọn).

@@ -7995,3 +7995,16 @@ systemextend.prototype = {
         document.head.appendChild(s);
     } catch (e) { }
 })();
+
+/*----------------------------------------------
+--[2026-12-11] Trang tổng quan (dashboard) theo vai trò: chọn vai trò xong mà chưa mở chức năng nào thì hiện số liệu tổng quan
+--của vai trò đó (AICreateDashboard/aidb-boot.js; dữ liệu qua xulyhocvuapi XLHV_AICreate_Dashboard_MH, package chỉ đọc AICREATE_DASHBOARD).
+--Chỉ bật ở các tên miền trong danh sách. Tắt trên 1 máy: localStorage.aidb_off = '1'.
+-----------------------------------------------*/
+(function () {
+    var hosts = ["qldt.eaut.edu.vn", "localhost", "127.0.0.1"];
+    if (hosts.indexOf(location.hostname) === -1 || window.__aidbBoot) return;
+    var s = document.createElement("script");
+    s.src = "AICreateDashboard/aidb-boot.js?v=" + Math.floor(Date.now() / 36e5); // đổi mỗi giờ → bản aidb-boot.js mới tự áp dụng trong vòng 1 giờ
+    document.head.appendChild(s);
+})();
