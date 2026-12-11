@@ -18,6 +18,7 @@ var PQB = {
         MAU_DONGBO: { action: 'CMS_QuanTri05_MH/DSA4BRIMIDQFLi8mAy4P', func: 'PKG_CORE_QUANTRI_05.LayDSMauDongBo' },
         AI_CO_QUYEN: { action: 'CMS_QuanTri05_MH/DSA4BRIAKAIuEDQ4JC8P', func: 'PKG_CORE_QUANTRI_05.LayDSAiCoQuyen' },
         TONGQUAN: { action: 'CMS_QuanTri05_MH/DSA4FS4vJhA0IC8P', func: 'PKG_CORE_QUANTRI_05.LayTongQuan' },
+        DIEUHUONG: { action: 'CMS_QuanTri05_MH/DSA4BRIFKCQ0CTQuLyYP', func: 'PKG_CORE_QUANTRI_05.LayDSDieuHuong' },
         NGUOI_QT: { action: 'CMS_QuanTri05_MH/DSA4BRIPJjQuKBA0IC8VMygP', func: 'PKG_CORE_QUANTRI_05.LayDSNguoiQuanTri' },
         DEM_PHU: { action: 'CMS_QuanTri05_MH/BSQsBS4oFTQuLyYRKTQP', func: 'PKG_CORE_QUANTRI_05.DemDoiTuongPhu' },
         LUU: { action: 'CMS_QuanTri05_MH/DTQ0DykoJDQFLi8m', func: 'PKG_CORE_QUANTRI_05.LuuNhieuDong' },
@@ -248,6 +249,22 @@ var PQB = {
         else PQB.baoLoi('Bạn chưa được gán chức năng này (không thấy trong menu).');
     },
 
+    // Ghi chú khi chọn thao tác THÊM (sheet B1.2 / B2.3): THÊM xét ở mức chức năng, không theo đối tượng
+    ghiChuThem: function (dsHanhDong, strHieuLuc) {
+        if ($.inArray('THEM', dsHanhDong || []) < 0) return '';
+        var h = '<div class="pqb-them-note"><i class="fa fa-info-circle"></i> Quyền <b>THÊM mới</b> xét ở mức chức năng: người nhận thêm được bản ghi mới bất kể đối tượng chọn bên dưới, vì bản ghi mới chưa thuộc khoa / lớp nào.</div>';
+        if (String(strHieuLuc || '').toUpperCase() === 'DENY')
+            h += '<div class="pqb-them-note pqb-them-deny"><i class="fa fa-exclamation-triangle"></i> Chặn trên đối tượng cụ thể <b>không</b> chặn quyền THÊM mới. Muốn không cho thêm, hãy thu hồi chức năng / thao tác Thêm.</div>';
+        return h;
+    },
+
+    // Mở màn Kiểm tra quyền, điền sẵn người / chức năng / thao tác / dữ liệu rồi kiểm tra ngay (chuyển qua localStorage, chỉ ID)
+    KEY_MO_KTQ: 'pqb_ktq_mo',
+    moKiemTra: function (p) {
+        try { localStorage.setItem(PQB.KEY_MO_KTQ, JSON.stringify(p || {})); } catch (e) { }
+        PQB.moManHinh('kiemtraquyen.html');
+    },
+
     // Hộp xác nhận chuẩn của hệ thống; fnCo chạy khi bấm Có
     hoi: function (strHtml, fnCo) {
         edu.system.confirm(strHtml, "q");
@@ -329,7 +346,19 @@ var PQB = {
             '.pqb-seg label:last-child{border-right:0}',
             '.pqb-seg input{display:none}',
             '.pqb-seg input:checked+span{color:#fff}',
-            '.pqb-seg label.on{background:#223771;color:#fff}'
+            '.pqb-seg label.on{background:#223771;color:#fff}',
+            '.pqb-dh{margin-top:16px;border:1px dashed #cbd5e1;border-radius:12px;background:#f8fafc;padding:12px 16px}',
+            '.pqb-dh-head{display:flex;align-items:center;gap:8px;font-weight:800;color:#475569;margin-bottom:4px}',
+            '.pqb-dh-sub{font-size:12.5px;color:#64748b;margin-bottom:8px}',
+            '.pqb-dh ul{margin:0;padding:0;list-style:none}',
+            '.pqb-dh li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0;border-top:1px solid #e2e8f0;color:#64748b}',
+            '.pqb-dh li .pqb-dh-cn{min-width:220px;font-weight:600;color:#475569}',
+            '.pqb-dh li .pqb-dh-dt{flex:1 1 260px}',
+            '.pqb-dh li .pqb-btn-i{border:1px solid #dfe6f1;border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;color:#223771;background:#fff;cursor:pointer}',
+            '.pqb-dh li .pqb-btn-i:hover{background:#eef2ff}',
+            '.pqb-tag-grey{background:#e5e7eb;color:#475569}',
+            '.pqb-them-note{margin-top:6px;padding:8px 12px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:12.5px;line-height:1.5}',
+            '.pqb-them-note.pqb-them-deny{background:#fff7ed;border-color:#fed7aa;color:#9a3412}'
         ].join('') + '</style>');
     }
 };

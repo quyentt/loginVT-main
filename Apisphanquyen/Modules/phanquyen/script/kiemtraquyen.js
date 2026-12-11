@@ -26,6 +26,7 @@ KiemTraQuyen.prototype = {
             PQB.mapLoai.TOANTRUONG = 'Toàn trường';
             PQ.loadCombo(['dropKTQ_Loai'], $.map($.grep(kq[1], function (r) { return String(r.MA).toUpperCase() !== 'TOANTRUONG'; }), function (r) { return { ID: r.MA, TEN: r.TEN }; }), '-- Chọn loại dữ liệu --');
             me.veGan();
+            me.moTuManKhac();
         });
         $('#tabKTQ').on('click', 'a', function () { me.datTab($(this).attr('data-tab')); });
         $('#btnKTQ_Kiem').click(function () { me.kiem(); });
@@ -37,15 +38,7 @@ KiemTraQuyen.prototype = {
         });
         $('#zoneKTQ_Gan').on('click', '[data-gan]', function () {
             var g = me.layGan()[+$(this).attr('data-gan')];
-            if (!g) return;
-            me.pickerND.datNguoi(g.ND, g.NDN);
-            edu.util.viewValById('dropKTQ_ChucNang', g.CN);
-            edu.util.viewValById('dropKTQ_HanhDong', g.HD);
-            PQ.setDrop('dropKTQ_Loai', g.LOAI);
-            $('#dropKTQ_Loai').trigger('change');
-            $('#txtKTQ_DoiTuong').val(g.DT).trigger('change');
-            me.datTab('mot');
-            me.kiem();
+            if (g) me.dienVaKiem(g);
         });
         PQ.attachExport({ table: 'tblKTQ_Ai', title: 'DANH SÁCH NGƯỜI CÓ QUYỀN', fileName: 'AiCoQuyen', omit: ['Xem'] });
     },
@@ -56,6 +49,24 @@ KiemTraQuyen.prototype = {
         $('[data-only="mot"]').toggle(this.tab === 'mot');
         $('#zoneKTQ_Mot').toggle(this.tab === 'mot');
         $('#zoneKTQ_Ai').toggle(this.tab === 'ai');
+    },
+
+    // Màn khác (Người dùng – quyền, nút (i) ở mục "Chỉ để lọc") gửi sẵn tham số qua localStorage → điền và kiểm tra ngay
+    moTuManKhac: function () {
+        var g = null;
+        try { g = JSON.parse(localStorage.getItem(PQB.KEY_MO_KTQ) || 'null'); localStorage.removeItem(PQB.KEY_MO_KTQ); } catch (e) { g = null; }
+        if (!g || !g.ND || !g.CN) return;
+        this.dienVaKiem(g);
+    },
+    dienVaKiem: function (g) {
+        this.pickerND.datNguoi(g.ND, g.NDN);
+        edu.util.viewValById('dropKTQ_ChucNang', g.CN);
+        edu.util.viewValById('dropKTQ_HanhDong', g.HD || 'XEM');
+        PQ.setDrop('dropKTQ_Loai', g.LOAI);
+        $('#dropKTQ_Loai').trigger('change');
+        $('#txtKTQ_DoiTuong').val(g.DT).trigger('change');
+        this.datTab('mot');
+        this.kiem();
     },
 
     layGan: function () {
@@ -116,6 +127,9 @@ KiemTraQuyen.prototype = {
             if (!loc) b.push(['info', 'Chức năng này <b>chưa bật lọc dữ liệu</b> theo quyền — ai có chức năng đều thấy toàn bộ dữ liệu.']);
             if (khoa) b.push(['no', 'Người này đang bị <b>tạm khóa</b> mọi quyền dữ liệu.']);
             var coAllow = false, coDeny = false;
+            // Dòng "DIEU_HUONG" (V8): chỉ giải thích vì sao mục hiện trong ô chọn — không phải quyền, không tính vào kết quả
+            var dh = $.grep(dt, function (r) { return String(PQ.g(r, 'CACH_AP')).toUpperCase() === 'DIEU_HUONG'; });
+            dt = $.grep(dt, function (r) { return String(PQ.g(r, 'CACH_AP')).toUpperCase() !== 'DIEU_HUONG'; });
             $.each(dt, function (i, r) {
                 var deny = String(PQ.g(r, 'LOAI_HIEULUC')).toUpperCase() === 'DENY', ngoai = PQ.isTrue(PQ.g(r, 'NGOAI_THOIHAN'));
                 if (!ngoai) { if (deny) coDeny = true; else coAllow = true; }
@@ -132,6 +146,16 @@ KiemTraQuyen.prototype = {
             h += '<div class="box box-solid" style="border:1px solid #e2e8f0;border-radius:12px"><div class="box-header with-border"><h3 class="box-title" style="font-size:15px">Vì sao?</h3></div><ul class="pqb-steps">'
                 + $.map(b, function (x) { return '<li><span class="pqb-st-ico ' + ico[x[0]][0] + '"><i class="fa ' + ico[x[0]][1] + '"></i></span><div class="pqb-sentence">' + x[1] + '</div></li>'; }).join('')
                 + '</ul></div>';
+            if (dh.length) {
+                var ten = PQB.mapDT[String(p.LOAI).toUpperCase() + '|' + p.DT] || 'mục này';
+                h += '<div class="pqb-dh"><div class="pqb-dh-head"><i class="fa fa-filter"></i> Chỉ hiện trong ô chọn</div>'
+                    + '<div class="pqb-dh-sub">' + (kq ? 'Ngoài quyền ở trên, “' : '“') + PQ.esc(ten) + '” vẫn <b>hiện trong ô chọn</b> của chức năng này vì người dùng có quyền trên dữ liệu bên trong (hiện do quyền trên khoa / chương trình / lớp… bên trong). '
+                    + 'Đây không phải quyền trên chính “' + PQ.esc(ten) + '” và không được tính vào kết quả.</div><ul>'
+                    + $.map(dh, function (r) {
+                        return '<li><span class="pqb-tag pqb-tag-grey" style="margin-left:0">Chỉ để lọc</span><span class="pqb-dh-dt">' + PQB.nguonHtml(PQ.g(r, 'NGUON_LOAI'), PQ.g(r, 'VAITRO_MA'))
+                            + ' — ' + PQ.esc(PQB.tenHanhDong(PQ.g(r, 'HANHDONG_MA'))).toLowerCase() + ' trên ' + PQB.phamViHtml(PQ.g(r, 'LOAIDOITUONG_MA'), PQ.g(r, 'DOITUONG_ID')) + '</span></li>';
+                    }).join('') + '</ul></div>';
+            }
             $('#zoneKTQ_Mot').html(h);
     },
 

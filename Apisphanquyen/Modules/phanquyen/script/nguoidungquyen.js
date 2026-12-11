@@ -1,6 +1,6 @@
 /*----------------------------------------------
 --Màn hình : Quyền dữ liệu theo người dùng (bản nghiệp vụ B1.1 + B1.2)
---Hàm gọi  : PKG_CORE_QUANTRI_05.LayDSQuyenNguoiDung / LayTongQuan / DemDoiTuongPhu / LuuNhieuDong / KhoaNguoiDung / MoKhoaNguoiDung
+--Hàm gọi  : PKG_CORE_QUANTRI_05.LayDSQuyenNguoiDung / LayDSDieuHuong / LayTongQuan / DemDoiTuongPhu / LuuNhieuDong / KhoaNguoiDung / MoKhoaNguoiDung
 --            + AICREATE_PQDL_HIENTHI.LayDSNguoiDungTheoId (tên người cấp) + danh mục chức năng / loại đối tượng / phân hệ (pqcommon)
 --Phụ thuộc: pqcommon.js, pqb.js
 --Ghi chú  : - Mọi thay đổi (thêm / sửa / gia hạn / thu hồi / chặn bớt) gom lại, bấm "Lưu thay đổi" gửi 1 lần LuuNhieuDong (1 giao dịch,
@@ -17,6 +17,7 @@ NguoiDungQuyen.prototype = {
     strND: '',           // người đang xem
     strNDNhan: '',
     dtGoc: [],           // kết quả LayDSQuyenNguoiDung
+    dtDH: [],            // kết quả LayDSDieuHuong — dữ liệu chỉ hiện trong ô chọn ("lần ngược"), không phải quyền
     xoa: {},             // nguon_id → true (sẽ thu hồi)
     them: [],            // dòng mới chờ lưu {k, CN, HD, HL, LOAI, DT, TU, DEN, THAYCHO}
     iK: 0,
@@ -73,6 +74,7 @@ NguoiDungQuyen.prototype = {
         $('#btnNDQ_Khoa').click(function () { me.khoaHoacMo(); });
         $('#btnNDQ_KhoaOk').click(function () { me.khoa(); });
         $('#segNDQ_HieuLuc').on('click', 'label', function () { me.datHL($(this).attr('data-v')); });
+        $('#dropNDQ_HanhDong').on('change', function () { me.veGhiChuThem(); });
         $('#dropNDQ_Loai').on('change', function () {
             var la = String($(this).val()).toUpperCase() === 'TOANTRUONG';
             $('#rowNDQ_DoiTuong').toggle(!la);
@@ -113,7 +115,7 @@ NguoiDungQuyen.prototype = {
         var me = this;
         me.strND = id || '';
         me.strNDNhan = id ? $('#dropNDQ_NguoiDung option:selected').text() : '';
-        me.xoa = {}; me.them = []; me.dtGoc = [];
+        me.xoa = {}; me.them = []; me.dtGoc = []; me.dtDH = [];
         if (!id) { $('#zoneNDQ_Chinh').hide(); $('#zoneNDQ_Trong').show(); $('#btnNDQ_Them,#btnNDQ_Khoa').hide(); return; }
         $('#zoneNDQ_Trong').hide(); $('#zoneNDQ_Chinh').show(); $('#btnNDQ_Them,#btnNDQ_Khoa').show();
         var ten = me.strNDNhan.replace(/\s*\(.*\)\s*$/, '');
@@ -124,12 +126,14 @@ NguoiDungQuyen.prototype = {
     },
 
     tai: function () {
-        var me = this, id = me.strND, con = 2, dt = null;
+        var me = this, id = me.strND, con = 3, dt = null, dh = null;
         $('#tblNDQ tbody').html(PQB.dangTai(8));
         var xong = function () {
             if (--con > 0 || id !== me.strND) return;
             me.dtGoc = dt || [];
+            me.dtDH = dh || [];
             var cap = [], nguoi = [];
+            $.each(me.dtDH, function (i, r) { cap.push([PQ.g(r, 'LOAIDOITUONG_MA'), PQ.g(r, 'DOITUONG_ID')]); });
             $.each(me.dtGoc, function (i, r) {
                 cap.push([PQ.g(r, 'LOAIDOITUONG_MA'), PQ.g(r, 'DOITUONG_ID')]);
                 nguoi.push(PQ.g(r, 'NGUOI_CAP_ID'));
@@ -138,6 +142,9 @@ NguoiDungQuyen.prototype = {
         };
         PQB.goi(PQB.API.QUYEN_ND, { 'strNguoiDung_Id': id, 'strUngDung_Id': '' }, function (d) { dt = d; xong(); },
             function (s) { dt = []; PQB.baoLoi(s); xong(); });
+        // Dữ liệu chỉ để lọc: lỗi thì bỏ qua (không chặn bảng quyền chính)
+        PQB.goi(PQB.API.DIEUHUONG, { 'strNguoiDung_Id': id, 'strUngDung_Id': '', 'strChucNang_Id': '' }, function (d) { dh = d; xong(); },
+            function () { dh = []; xong(); });
         PQB.goi(PQB.API.TONGQUAN, { 'strNguoiDung_Id': id, 'strUngDung_Id': '' }, function (d) {
             var khoa = 0;
             $.each(d, function (i, r) { if (PQ.g(r, 'MA_CHISO') === 'DANG_TAM_KHOA') khoa = +PQ.g(r, 'SO_LUONG') || 0; });
@@ -247,9 +254,39 @@ NguoiDungQuyen.prototype = {
             function () { return ''; }
         ]);
         $('#lblNDQ_Count').text(ds.length ? PQB.soVN(ds.length) + ' dòng' : '');
+        me.veDieuHuong(strPH);
         var n = me.soThayDoi();
         $('#barNDQ').toggle(n > 0);
         $('#lblNDQ_SoThayDoi').text(n + ' thay đổi chưa lưu');
+    },
+
+    // Mục "Chỉ để lọc" (sheet B1.1): dữ liệu cấp trên hiện trong ô chọn vì người này có quyền trên dữ liệu bên trong.
+    // Không phải quyền → chữ xám, không có nút sửa; nút (i) mở Kiểm tra quyền điền sẵn.
+    veDieuHuong: function (strPH) {
+        var me = this;
+        var ds = $.grep(me.dtDH || [], function (r) {
+            var c = me.mapCN[PQ.g(r, 'CHUCNANG_ID')];
+            return !strPH || (c && c.UD === strPH);
+        });
+        if (!ds.length) { $('#zoneNDQ_DieuHuong').empty(); return; }
+        var h = '<div class="pqb-dh"><div class="pqb-dh-head"><i class="fa fa-filter"></i> Chỉ để lọc — hiện trong ô chọn (' + PQB.soVN(ds.length) + ')</div>'
+            + '<div class="pqb-dh-sub">Các dữ liệu cấp trên này chỉ hiện trong ô chọn (hệ, khóa, khoa, chương trình…) để người dùng chọn tới được dữ liệu bên trong mà họ có quyền. Đây <b>không</b> phải quyền: không xem / sửa được dữ liệu của chính mục đó.</div><ul>';
+        $.each(ds, function (i, r) {
+            var loai = PQ.g(r, 'LOAIDOITUONG_MA'), dt = PQ.g(r, 'DOITUONG_ID'), cn = PQ.g(r, 'CHUCNANG_ID');
+            var c = me.mapCN[cn], tenCN = PQ.g(r, 'TENCHUCNANG') || (c ? c.TEN : '');
+            var ten = PQB.mapDT[String(loai).toUpperCase() + '|' + dt] || dt;
+            var tip = 'Người này thấy "' + ten + '" trong ô chọn vì có quyền trên dữ liệu bên trong. KHÔNG có quyền trên chính "' + ten + '".';
+            h += '<li title="' + PQ.esc(tip) + '"><span class="pqb-dh-cn">' + PQ.esc(tenCN) + '</span>'
+                + '<span class="pqb-dh-dt">' + PQB.phamViHtml(loai, dt) + '</span>'
+                + (+PQ.g(r, 'DA_BAT_LOC') === 0 ? '<span class="pqb-tag pqb-tag-grey" title="Chức năng chưa bật lọc dữ liệu theo quyền — hiện tại ai có chức năng đều thấy hết">Chưa áp dụng</span>' : '')
+                + '<a class="pqb-btn-i" href="javascript:void(0)" data-dh="' + i + '" title="Kiểm tra quyền của người này trên mục này"><i class="fa fa-info"></i></a></li>';
+        });
+        h += '</ul></div>';
+        $('#zoneNDQ_DieuHuong').html(h).find('[data-dh]').on('click', function () {
+            var r = ds[+$(this).attr('data-dh')];
+            if (!r) return;
+            PQB.moKiemTra({ ND: me.strND, NDN: me.strNDNhan, CN: PQ.g(r, 'CHUCNANG_ID'), HD: 'XEM', LOAI: PQ.g(r, 'LOAIDOITUONG_MA'), DT: PQ.g(r, 'DOITUONG_ID') });
+        });
     },
 
     nutDong: function (d) {
@@ -311,6 +348,10 @@ NguoiDungQuyen.prototype = {
     datHL: function (v) {
         this.hl = v === 'DENY' ? 'DENY' : 'ALLOW';
         $('#segNDQ_HieuLuc label').removeClass('on').filter('[data-v="' + this.hl + '"]').addClass('on');
+        this.veGhiChuThem();
+    },
+    veGhiChuThem: function () {
+        $('#noteNDQ_Them').html(PQB.ghiChuThem([$('#dropNDQ_HanhDong').val()], this.hl));
     },
 
     // suaK: null = thêm mới; d: dữ liệu điền sẵn

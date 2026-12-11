@@ -192,6 +192,7 @@ PhanQuyenNhieuNguoi.prototype = {
         var me = this, nN = me.nguoi.length, nC = me.soCN(), hd = me.hanhDong(), nD = me.dt.length;
         var moiNguoi = nC * hd.length * nD, tong = nN * moiNguoi;
         $('#lblPQN_SoCN').text(nC ? nC + ' chức năng' : '');
+        $('#notePQN_Them').html(PQB.ghiChuThem(hd, me.hl));
         $('#lblPQN_Tong').text(PQB.soVN(tong));
         if (!nN || !nC || !nD || !hd.length) {
             $('#lblPQN_Cau').html('Chọn người, chức năng, thao tác và dữ liệu ở bên trái.');
