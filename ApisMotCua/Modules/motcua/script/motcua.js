@@ -11,7 +11,7 @@
 ----------------------------------------------*/
 var MC = window.MC || {};
 window.MC = MC;
-MC.v = '1.0.0.2';
+MC.v = '1.0.0.3';
 MC.goc = 'ApisMotCua/modules/motcua/';
 
 (function () {
@@ -175,8 +175,24 @@ MC.urlTep = function (p) {
     if (/^https?:\/\//i.test(p)) return p;
     return (edu.system.rootPathUpload || '') + '/' + String(p).replace(/^\/+/, '');
 };
+// Hop thong bao / xac nhan he thong (#myModalAlert) luon noi tren cac modal dang mo (chi tiet de nghi...)
+MC.noiAlert = function () {
+    var $m = $("#myModalAlert");
+    if (!$m.length) return;
+    var z = 1050;
+    $(".modal.show, .modal.in").not($m).each(function () { var v = parseInt($(this).css("z-index"), 10) || 1050; if (v > z) z = v; });
+    $m.css("z-index", z + 20);
+    var $bd = $(".modal-backdrop");
+    if ($bd.length > 1) $bd.last().css("z-index", z + 10);
+};
+if (!MC.ganNoiAlert) {
+    MC.ganNoiAlert = true;
+    $(document).on("show.bs.modal shown.bs.modal", "#myModalAlert", function () { MC.noiAlert(); setTimeout(MC.noiAlert, 0); });
+}
 MC.xacNhan = function (strNoiDung, fn) {
+    $("#myModalAlert #alert_content").empty(); // tranh lap noi dung khi bam 2 lan
     edu.system.confirm(strNoiDung);
+    MC.noiAlert(); setTimeout(MC.noiAlert, 0);
     $("#btnYes").off("click").one("click", function () {
         $("#btnYes").prop("disabled", true).hide();
         var $m = $("#myModalAlert");
