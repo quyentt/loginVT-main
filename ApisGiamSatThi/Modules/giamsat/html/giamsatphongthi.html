@@ -192,6 +192,11 @@
             <div class="gs-bb-xem"><iframe id="ifrGSBB" title="Xem trước biên bản"></iframe></div>
             <div class="gs-chan">
                 <span class="gs-mo" style="margin-right:auto;font-size:12.5px"><i class="fa fa-info-circle"></i> Chọn "In / Lưu PDF" rồi chọn máy in <b>Lưu dưới dạng PDF</b> để xuất file PDF.</span>
+                <span class="gs-bb-zoom" role="group" aria-label="Phóng to / thu nhỏ biên bản">
+                    <button type="button" id="btnGSBB_ZoomGiam" title="Thu nhỏ" aria-label="Thu nhỏ"><i class="fa fa-search-minus"></i></button>
+                    <button type="button" id="lblGSBB_Zoom" title="Về 100%">100%</button>
+                    <button type="button" id="btnGSBB_ZoomTang" title="Phóng to" aria-label="Phóng to"><i class="fa fa-search-plus"></i></button>
+                </span>
                 <button type="button" class="gs-nut gs-nut-phu" data-dismiss="modal" data-bs-dismiss="modal">Đóng</button>
                 <button type="button" class="gs-nut gs-nut-phu" id="btnGSBB_Word"><i class="fa fa-file-word-o" style="color:#1d4ed8"></i> Tải Word</button>
                 <button type="button" class="gs-nut gs-nut-chinh" id="btnGSBB_In"><i class="fa fa-print"></i> In / Lưu PDF</button>
@@ -200,8 +205,8 @@
     </div>
 </div>
 
-<script src="modules/giamsat/script/giamsatchung.js?v=1.0.1.25"></script>
-<script src="modules/giamsat/script/giamsatphongthi.js?v=1.0.1.12"></script>
+<script src="modules/giamsat/script/giamsatchung.js?v=1.0.1.26"></script>
+<script src="modules/giamsat/script/giamsatphongthi.js?v=1.0.1.13"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['GSPhongThi'] = new GSPhongThi();

@@ -75,6 +75,9 @@ GSPhongThi.prototype = {
         $("#zoneGSPhong_BienBan").delegate(".btnXemBB", "click", function () { me.xemBienBan(this.getAttribute("data-id")); });
         $("#btnGSBB_In").click(function () { me.inBienBan(); });
         $("#btnGSBB_Word").click(function () { me.taiWord(); });
+        $("#btnGSBB_ZoomGiam").click(function () { me.zoomBienBan(-0.2); });
+        $("#btnGSBB_ZoomTang").click(function () { me.zoomBienBan(0.2); });
+        $("#lblGSBB_Zoom").click(function () { me.zoomBienBan(0); });
         $("#modalGSBB").on("shown.bs.modal", function () { $(".modal-backdrop").last().css("z-index", 1065); });
         $("#modalGSBB").on("hidden.bs.modal", function () { if ($("#modalGSPhong").hasClass("show") || $("#modalGSPhong").hasClass("in")) $("body").addClass("modal-open"); });
         $("#zoneGSPhong_BienBan").delegate(".btnXoaVPSV", "click", function () { me.delete_ViPhamSV(this.getAttribute("data-id")); });
@@ -722,10 +725,23 @@ GSPhongThi.prototype = {
             + '.chan{margin-top:26px;font-size:9.5pt;color:#555;border-top:1px dashed #aaa;padding-top:4px}';
         return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bien ban giam sat phong thi</title><style>' + css + '</style><style id="gs-xem">@media screen{html{background:#e5e7eb;-webkit-text-size-adjust:100%}body{padding:0}.trang{width:210mm;min-height:297mm;margin:0 auto;padding:18mm 15mm 18mm 22mm;box-sizing:border-box;box-shadow:0 4px 18px rgba(0,0,0,.18)}}'
             // Dien thoai: trang co theo be rong khung, chu nho lai, khong bi cat ngang
-            + '@media screen and (max-width:820px){html{background:#fff}body{font-size:11.5pt}.trang{width:auto;min-height:0;padding:14px 12px 20px;box-shadow:none}'
+            + (me.laDienThoai() ? '@media screen{' : '@media screen and (max-width:820px){') + 'html{background:#fff}body{font-size:11.5pt}.trang{width:auto;min-height:0;padding:14px 12px 20px;box-shadow:none}'
             + 'h1{font-size:14pt;margin-top:14px}.dau td,.ngay{font-size:10.5pt}.dau td{display:block;width:auto!important}.dau td+td{margin-top:8px}'
             + '.tt2 .k{white-space:normal;width:34%}.dstt{gap:4px 14px}.tt{white-space:normal}'
             + '.bang{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}.bang th,.bang td{font-size:10.5pt;padding:3px 4px}.ky td{font-size:11pt}}</style></head><body><div class="trang">' + body + '</div></body></html>';
+    },
+
+    // iPhone tu noi iframe theo noi dung nen media query trong iframe khong dung -> xet theo man hinh cha
+    laDienThoai: function () { return Math.min(window.innerWidth || 9999, (window.screen && window.screen.width) || 9999) <= 820; },
+
+    // Phong to / thu nho noi dung bien ban (dien thoai khong pinch-zoom trong iframe duoc)
+    zoomBienBan: function (d) {
+        this.bbZoom = d === 0 ? 1 : Math.max(0.6, Math.min(2.5, Math.round(((this.bbZoom || 1) + d) * 10) / 10));
+        $("#lblGSBB_Zoom").text(Math.round(this.bbZoom * 100) + '%');
+        try {
+            var t = document.getElementById("ifrGSBB").contentWindow.document.querySelector(".trang");
+            if (t) t.style.zoom = this.bbZoom;
+        } catch (ex) { }
     },
 
     xemBienBan: function (strId) {
@@ -741,6 +757,7 @@ GSPhongThi.prototype = {
             + '<span><i class="fa fa-clock-o"></i> ' + GSThi.esc(me.hienThiGio(b.THOIDIEMGIAMSAT)) + '</span>');
         $("#modalGSBB").modal("show");
         var f = document.getElementById("ifrGSBB");
+        me.bbZoom = 1; $("#lblGSBB_Zoom").text('100%');
         f.srcdoc = html;
     },
 
