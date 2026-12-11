@@ -53,7 +53,16 @@ GSPhongThi.prototype = {
         $("#zoneGS_DSPhong").delegate(".gs-the", "keypress", function (e) {
             if (e.which === 13 || e.which === 32) { e.preventDefault(); me.moPhong(this.getAttribute("data-id")); }
         });
-        $("#zoneGSPhong_TinhTrang").delegate("input", "change", function () { me.bNguoiDungChon = true; me.danhDauTinhTrang(); me.bNguoiDungChon = false; });
+        $("#zoneGSPhong_TinhTrang").delegate("input", "change", function () {
+            // "Binh thuong" va cac loai bat thuong loai tru nhau; cac loai bat thuong chon duoc nhieu
+            if (this.checked) {
+                var bOk = $(this).closest("label").hasClass("ok");
+                $("#zoneGSPhong_TinhTrang input").not(this).each(function () {
+                    if (bOk || $(this).closest("label").hasClass("ok")) this.checked = false;
+                });
+            }
+            me.bNguoiDungChon = true; me.danhDauTinhTrang(); me.bNguoiDungChon = false;
+        });
         $("#btnGSPhong_ThemVP").click(function () { me.themDongViPham(); });
         $("#zoneGSPhong_ViPham").delegate(".btnXoaDongVP", "click", function () { $(this).closest(".gs-vp-dong").remove(); });
         $("#btnGSPhong_ThemSV").click(function () { me.themDongSV(); });
@@ -199,21 +208,28 @@ GSPhongThi.prototype = {
     genTinhTrang: function () {
         var lab = function (e) {
             var ok = e.HESO1 == 1;
-            return '<label class="' + (ok ? 'ok' : 'bad') + '"><input type="radio" name="gsTinhTrang" value="' + GSThi.esc(e.ID) + '" />'
+            return '<label class="' + (ok ? 'ok' : 'bad') + '"><input type="checkbox" name="gsTinhTrang" value="' + GSThi.esc(e.ID) + '" />'
                 + '<i class="fa ' + (ok ? 'fa-check-circle' : 'fa-exclamation-triangle') + '"></i><span>' + GSThi.esc(e.TEN) + '</span></label>';
         };
         var dsOK = this.dtTinhTrang.filter(function (e) { return e.HESO1 == 1; });
         var dsBad = this.dtTinhTrang.filter(function (e) { return e.HESO1 != 1; });
         var html = '';
         if (dsOK.length) html += '<div class="gs-tt-nhom"><div class="gs-tt-nhom-ten luc">Không có vấn đề</div><div class="gs-chon-tt">' + dsOK.map(lab).join('') + '</div></div>';
-        if (dsBad.length) html += '<div class="gs-tt-nhom"><div class="gs-tt-nhom-ten do">Có bất thường – chọn loại phù hợp</div><div class="gs-chon-tt">' + dsBad.map(lab).join('') + '</div></div>';
+        if (dsBad.length) html += '<div class="gs-tt-nhom"><div class="gs-tt-nhom-ten do">Có bất thường – chọn một hoặc nhiều loại</div><div class="gs-chon-tt">' + dsBad.map(lab).join('') + '</div></div>';
         $("#zoneGSPhong_TinhTrang").html(html || '<div class="gs-trong-nho">Chưa khai báo danh mục THI.GIAMSAT.TINHTRANGPHONG.</div>');
     },
 
-    getTinhTrang: function () { return $("#zoneGSPhong_TinhTrang input:checked").val() || ''; },
+    // Danh sach id tinh trang da chon, ngan cach dau phay (muc dau = tinh trang chinh)
+    getTinhTrang: function () { return $("#zoneGSPhong_TinhTrang input:checked").map(function () { return this.value; }).get().join(','); },
 
-    setTinhTrang: function (strId) {
-        $("#zoneGSPhong_TinhTrang input").each(function () { this.checked = this.value === strId; });
+    dsTinhTrangChon: function () {
+        var arr = this.getTinhTrang().split(',');
+        return (this.dtTinhTrang || []).filter(function (x) { return arr.indexOf(String(x.ID)) >= 0; });
+    },
+
+    setTinhTrang: function (strDS) {
+        var arr = String(strDS || '').split(',');
+        $("#zoneGSPhong_TinhTrang input").each(function () { this.checked = arr.indexOf(this.value) >= 0; });
         this.danhDauTinhTrang();
     },
 
@@ -221,9 +237,7 @@ GSPhongThi.prototype = {
         $("#zoneGSPhong_TinhTrang label").each(function () { $(this).toggleClass("on", $(this).find("input")[0].checked); });
         var bad = $("#zoneGSPhong_TinhTrang label.on.bad").length > 0;
         $("#lblGSPhong_GhiChuGoiY").text(bad ? '(nên mô tả rõ bất thường)' : '(không bắt buộc)').css('color', bad ? '#c2560c' : '');
-        var strTT = this.getTinhTrang();
-        var objTT = (this.dtTinhTrang || []).find(function (x) { return x.ID == strTT; }) || {};
-        var bSV = objTT.MA == 'SVVIPHAM';
+        var bSV = this.dsTinhTrangChon().some(function (x) { return x.MA == 'SVVIPHAM'; });
         $("#zoneGSPhong_BuocSV").toggleClass("nhac", bSV);
         $("#lblGSPhong_SVGoiY").text(bSV ? '(chọn sinh viên vi phạm)' : '(nếu có)');
         if (bSV && this.bNguoiDungChon && !$("#zoneGSPhong_ViPhamSV .gs-vpsv-dong").length) this.themDongSV();
@@ -511,7 +525,7 @@ GSPhongThi.prototype = {
         var b = (this.dtBienBan || []).find(function (x) { return x.ID == strId; });
         if (!b) return;
         this.strBienBan_Id = strId;
-        this.setTinhTrang(b.TINHTRANGPHONG_ID);
+        this.setTinhTrang(b.DSTINHTRANGPHONG_ID || b.TINHTRANGPHONG_ID);
         $("#txtGSPhong_SoSV").val(b.SOSVCOMAT == null ? '' : b.SOSVCOMAT);
         $("#txtGSPhong_GhiChu").val(b.GHICHU || '');
         $("#zoneGSPhong_ViPham").html('');
@@ -550,13 +564,15 @@ GSPhongThi.prototype = {
         });
         if (bThieuSV) { edu.system.alert("Mỗi dòng sinh viên vi phạm cần chọn đủ sinh viên và loại vi phạm."); return; }
         if (bTrung) { edu.system.alert("Có sinh viên bị ghi trùng cùng một loại vi phạm."); return; }
-        var objTT = me.dtTinhTrang.find(function (x) { return x.ID == strTT; }) || {};
+        var dsChon = me.dsTinhTrangChon();
+        var objTT = dsChon[0] || {};
+        var bCoSVVP = dsChon.some(function (x) { return x.MA == 'SVVIPHAM'; });
         if (objTT.HESO1 == 1 && arrSV.length) {
             edu.system.alert("Có sinh viên vi phạm nhưng tình trạng đang chọn là \"" + objTT.TEN + "\". Vui lòng chọn \"Có sinh viên vi phạm quy chế\" hoặc tình trạng phù hợp.");
             return;
         }
-        if (objTT.MA == 'SVVIPHAM' && !arrSV.length && !me.strBienBan_Id) {
-            edu.system.alert("Tình trạng \"" + objTT.TEN + "\": vui lòng chọn ít nhất một sinh viên vi phạm ở bước 4.");
+        if (bCoSVVP && !arrSV.length && !me.strBienBan_Id) {
+            edu.system.alert("Tình trạng \"" + dsChon.filter(function (x) { return x.MA == 'SVVIPHAM'; })[0].TEN + "\": vui lòng chọn ít nhất một sinh viên vi phạm ở bước 4.");
             return;
         }
         if (objTT.HESO1 == 1 && arrVP.length) {
@@ -635,8 +651,9 @@ GSPhongThi.prototype = {
         var gio = s.length >= 12 ? s.substr(8, 2) + ' giờ ' + s.substr(10, 2) : '';
         var ngay = s.length >= 8 ? s.substr(6, 2) : '...', thang = s.length >= 8 ? s.substr(4, 2) : '...', nam = s.length >= 8 ? s.substr(0, 4) : '......';
         var o = function (v) { return v ? e(v) : '<span class="cham">……………………</span>'; };
+        var arrTTBB = String(b.DSTINHTRANGPHONG_ID || b.TINHTRANGPHONG_ID || '').split(',');
         var dsTT = (me.dtTinhTrang || []).map(function (x) {
-            return '<span class="tt"><span class="hop">' + (x.ID == b.TINHTRANGPHONG_ID ? '&#10004;' : '') + '</span> ' + e(x.TEN) + '</span>';
+            return '<span class="tt"><span class="hop">' + (arrTTBB.indexOf(String(x.ID)) >= 0 ? '&#10004;' : '') + '</span> ' + e(x.TEN) + '</span>';
         }).join('');
         var bang = function (cot, dong, trong) {
             if (!dong.length) return '<p class="trong">' + trong + '</p>';
