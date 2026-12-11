@@ -465,6 +465,14 @@ CongThucDiemKeThuaHP.prototype = {
             '#myModal_KeThuaCTDHP .ktctd-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}' +
             '#myModal_KeThuaCTDHP .ktctd-dem{color:#475569;font-size:13px;margin-right:auto}' +
             '#myModal_KeThuaCTDHP .modal-content{position:relative}' +
+            // Vừa khung màn hình: header/footer luôn hiện, phần thân tự cuộn (màn hình thấp, zoom trình duyệt)
+            '#myModal_KeThuaCTDHP{overflow-y:auto !important}' +
+            '#myModal_KeThuaCTDHP .ktctd-dialog{margin:10px auto}' +
+            '#myModal_KeThuaCTDHP .modal-content{max-height:calc(100vh - 20px);display:flex;flex-direction:column}' +
+            '#myModal_KeThuaCTDHP .modal-content>.modal-header,#myModal_KeThuaCTDHP .modal-content>.modal-footer{flex:0 0 auto}' +
+            '#myModal_KeThuaCTDHP .modal-content>.modal-body{flex:1 1 auto;min-height:0;overflow-y:auto}' +
+            '#myModal_KeThuaCTDHP #ktctd_tbl thead th,#myModal_KeThuaCTDHP .ktctd-xn-bang thead th{background-color:#f1f5f9 !important;z-index:5 !important;box-shadow:inset 0 -1px 0 #cbd5e1}' +
+            '#myModal_KeThuaCTDHP .ktctd-nguon-bang thead th{background-color:#dbeafe !important;z-index:5 !important}' +
             '#myModal_KeThuaCTDHP .ktctd-nguon{border:1px solid #bfdbfe;background:#eff6ff;border-radius:8px;padding:10px 12px;margin-bottom:12px}' +
             '#myModal_KeThuaCTDHP .ktctd-nguon-dau{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13px;margin-bottom:8px}' +
             '#myModal_KeThuaCTDHP .ktctd-nhan{background:#2563eb;color:#fff;border-radius:4px;padding:1px 8px;font-size:11px;font-weight:700;letter-spacing:.5px}' +
