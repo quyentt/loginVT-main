@@ -764,7 +764,7 @@ systemroot.prototype = {
             error: function (x, t, m) {
                 me.iSoLuong--;
                 try {
-                    var logLoi = Object.assign({ ham: (dtShow && dtShow.func) || op.func || op.action }, JSON.parse(JSON.stringify(x)));
+                    var logLoi = Object.assign({ ham: (dtShow && dtShow.func) || op.func || op.action, url: String(strUrl || "").split("?")[0], kieu: op.type, loiJq: t }, JSON.parse(JSON.stringify(x)));
                     me.makeLog("ERRORAPI", JSON.stringify(logLoi));
                 } catch (e) { } // [2026-12-02] goi API loi -> ghi log ERRORAPI (bang logError tren SystemCall)
                 if (x.status === 401) {
