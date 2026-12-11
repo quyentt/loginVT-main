@@ -19,6 +19,9 @@ CongThucDiemKeThuaHP.prototype = {
     chon: {},
     strNguon: "",
     strHPNguon: "",
+    // Đếm lượt: mở lại popup / đổi HP nguồn / bấm Lọc lần nữa thì bỏ kết quả của lượt cũ về muộn
+    phien: 0,
+    phienLoc: 0,
 
     init: function () {
         var me = this;
@@ -124,6 +127,7 @@ CongThucDiemKeThuaHP.prototype = {
         var ids = me.layHPNguon();
         me.strNguon = cha.strChuongTrinh_Id;
         me.strHPNguon = ids.join(",");
+        me.phien++; me.phienLoc++;
         me.dtDS = []; me.chon = {};
         $("#ktctd_lblCT").text(me.tenCT() || "đang chọn");
         $("#ktctd_lblHPNguon").text(ids.length ? (ids.length + " học phần đang tích") : "tất cả học phần đã khai công thức");
@@ -155,10 +159,11 @@ CongThucDiemKeThuaHP.prototype = {
 
     /* ---------- thông tin nguồn ---------- */
     napNguon: function () {
-        var me = this;
+        var me = this, p = me.phien;
         return me.goi(me.ACT.BOLOC, $.extend(me.thamSoNguon(), {
             strLoai: "NGUON", strDaoTao_HeDaoTao_Id: "", strDaoTao_KhoaDaoTao_Id: "", strDaoTao_ToChucCT_Id: ""
         })).then(function (ds) {
+            if (p !== me.phien) return;
             me.dtNguon = ds || [];
             me.veNguon(me.dtNguon);
         }).catch(function (er) {
@@ -189,7 +194,7 @@ CongThucDiemKeThuaHP.prototype = {
     },
 
     napBoLoc: function (loai, sel, tieuDe) {
-        var me = this;
+        var me = this, p = me.phien;
         var thamSo = $.extend(me.thamSoNguon(), {
             strLoai: loai,
             strDaoTao_HeDaoTao_Id: loai == "HE" ? "" : ($("#ktctd_He").val() || ""),
@@ -200,6 +205,7 @@ CongThucDiemKeThuaHP.prototype = {
         $(sel).html('<option value="">Đang tải…</option>');
         var donVi = { HE: "CT", KHOA: "CT", CHUONGTRINH: "HP", HOCPHAN: "CT" }[loai];
         return me.goi(me.ACT.BOLOC, thamSo).then(function (ds) {
+            if (p !== me.phien) return;
             var h = '<option value="">' + me.e(tieuDe) + '</option>';
             (ds || []).forEach(function (r) {
                 var ma = (r.MA && r.MA != r.ID) ? r.MA + " - " : "";
@@ -219,6 +225,7 @@ CongThucDiemKeThuaHP.prototype = {
         var he = $("#ktctd_He").val();
         if (!he) { edu.system.alert("Chọn hệ đào tạo của chương trình đích trước khi lọc."); return Promise.resolve(); }
         me.chon = {};
+        var p = ++me.phienLoc;
         $("#ktctd_tbl tbody").html('<tr><td colspan="10" class="ktctd-trong"><i class="fa fa-spinner fa-spin"></i> Đang tải…</td></tr>');
         return me.goi(me.ACT.DS, $.extend(me.thamSoNguon(), {
             strDaoTao_HeDaoTao_Id: he,
@@ -227,9 +234,11 @@ CongThucDiemKeThuaHP.prototype = {
             strDaoTao_HocPhan_Ids: $("#ktctd_HocPhan").val() || "",
             strTuKhoa: $.trim($("#ktctd_TuKhoa").val() || "")
         })).then(function (ds) {
+            if (p !== me.phienLoc) return;
             me.dtDS = ds || [];
             me.veBang();
         }).catch(function (er) {
+            if (p !== me.phienLoc) return;
             me.dtDS = [];
             me.veBang();
             edu.system.alert("Không lấy được danh sách: " + er.message, "w");

@@ -20,6 +20,9 @@ ThamSoDGKeThuaHP.prototype = {
     chon: {},
     strNguon: "",
     strHPNguon: "",
+    // Đếm lượt: mở lại popup / đổi HP nguồn / bấm Lọc lần nữa thì bỏ kết quả của lượt cũ về muộn
+    phien: 0,
+    phienLoc: 0,
 
     init: function () {
         var me = this;
@@ -181,16 +184,18 @@ ThamSoDGKeThuaHP.prototype = {
     datHPNguon: function () {
         var ids = this.layHPNguon();
         this.strHPNguon = ids.join(",");
+        this.phien++; this.phienLoc++;
         this.dtDS = []; this.chon = {};
         $("#kttsd_lblHPNguon").text(ids.length ? "1 học phần đang chọn" : "tất cả học phần đã khai tham số");
     },
 
     /* ---------- thông tin nguồn ---------- */
     napNguon: function () {
-        var me = this;
+        var me = this, p = me.phien;
         return me.goi(me.ACT.BOLOC, $.extend(me.thamSoNguon(), {
             strLoai: "NGUON", strDaoTao_HeDaoTao_Id: "", strDaoTao_KhoaDaoTao_Id: "", strDaoTao_ToChucCT_Id: ""
         })).then(function (ds) {
+            if (p !== me.phien) return;
             me.dtNguon = ds || [];
             me.veNguon(me.dtNguon);
         }).catch(function (er) {
@@ -221,7 +226,7 @@ ThamSoDGKeThuaHP.prototype = {
     },
 
     napBoLoc: function (loai, sel, tieuDe) {
-        var me = this;
+        var me = this, p = me.phien;
         var thamSo = $.extend(me.thamSoNguon(), {
             strLoai: loai,
             strDaoTao_HeDaoTao_Id: loai == "HE" ? "" : ($("#kttsd_He").val() || ""),
@@ -232,6 +237,7 @@ ThamSoDGKeThuaHP.prototype = {
         $(sel).html('<option value="">Đang tải…</option>');
         var donVi = { HE: "CT", KHOA: "CT", CHUONGTRINH: "HP", HOCPHAN: "CT" }[loai];
         return me.goi(me.ACT.BOLOC, thamSo).then(function (ds) {
+            if (p !== me.phien) return;
             var h = '<option value="">' + me.e(tieuDe) + '</option>';
             (ds || []).forEach(function (r) {
                 var ma = (r.MA && r.MA != r.ID) ? r.MA + " - " : "";
@@ -251,6 +257,7 @@ ThamSoDGKeThuaHP.prototype = {
         var he = $("#kttsd_He").val();
         if (!he) { edu.system.alert("Chọn hệ đào tạo của chương trình đích trước khi lọc."); return Promise.resolve(); }
         me.chon = {};
+        var p = ++me.phienLoc;
         $("#kttsd_tbl tbody").html('<tr><td colspan="10" class="kttsd-trong"><i class="fa fa-spinner fa-spin"></i> Đang tải…</td></tr>');
         return me.goi(me.ACT.DS, $.extend(me.thamSoNguon(), {
             strDaoTao_HeDaoTao_Id: he,
@@ -259,9 +266,11 @@ ThamSoDGKeThuaHP.prototype = {
             strDaoTao_HocPhan_Ids: $("#kttsd_HocPhan").val() || "",
             strTuKhoa: $.trim($("#kttsd_TuKhoa").val() || "")
         })).then(function (ds) {
+            if (p !== me.phienLoc) return;
             me.dtDS = ds || [];
             me.veBang();
         }).catch(function (er) {
+            if (p !== me.phienLoc) return;
             me.dtDS = [];
             me.veBang();
             edu.system.alert("Không lấy được danh sách: " + er.message, "w");
