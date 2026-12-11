@@ -321,6 +321,7 @@ RutHocPhan.prototype = {
             'strDaoTao_HocPhan_Id': aData.DAOTAO_HOCPHAN_ID,
             'strQLSV_NguoiHoc_Id': aData.QLSV_NGUOIHOC_ID,
             'strDaoTao_ThoiGianDaoTao_Id': aData.DAOTAO_THOIGIANDAOTAO_ID,
+            'strDSIdLopHocPhan': aData.DSIDLOPHOCPHAN,
             'strNguoiThucHien_Id': edu.system.userId,
         };
         //default
@@ -472,6 +473,7 @@ RutHocPhan.prototype = {
             'strDaoTao_HocPhan_Id': aData.DAOTAO_HOCPHAN_ID,
             'strQLSV_NguoiHoc_Id': aData.QLSV_NGUOIHOC_ID,
             'strDaoTao_ThoiGianDaoTao_Id': aData.DAOTAO_THOIGIANDAOTAO_ID,
+            'strDSIdLopHocPhan': aData.DSIDLOPHOCPHAN,
             'dPhanTramTinhPhi': edu.util.getValById('txtTinhPhi' + strDaoTao_HocPhan_Id),
             'strMoTa': edu.util.getValById('txtMoTa' + strDaoTao_HocPhan_Id),
             'strNguoiThucHien_Id': edu.system.userId,
