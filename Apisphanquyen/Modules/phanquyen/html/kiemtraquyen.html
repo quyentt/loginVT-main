@@ -227,7 +227,9 @@
     @media (max-width: 768px) {
         .aps-pq-kiemtraquyen .pq-filter .pq-f.pq-ktq-cn,
         .aps-pq-kiemtraquyen .pq-filter .pq-f.pq-ktq-dt { flex: 1 1 100%; max-width: none; }
-        .aps-pq-kiemtraquyen .pqb-tabs { overflow-x: auto; white-space: nowrap; }
+        /* 2 tab chia đôi bề ngang, chữ xuống dòng — không phải vuốt ngang mới thấy tab "Ai được làm?" */
+        .aps-pq-kiemtraquyen .pqb-tabs { gap: 0; }
+        .aps-pq-kiemtraquyen .pqb-tabs > a { flex: 1 1 0; min-width: 0; text-align: center; padding: 9px 8px; line-height: 1.3; white-space: normal; }
     }
 </style>
 
@@ -246,9 +248,9 @@
     })();
 </script>
 <!-- page script -->
-<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.21"></script>
-<script src="modules/phanquyen/script/pqb.js?v=1.0.0.5"></script>
-<script src="modules/phanquyen/script/kiemtraquyen.js?v=1.0.0.4"></script>
+<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.22"></script>
+<script src="modules/phanquyen/script/pqb.js?v=1.0.0.6"></script>
+<script src="modules/phanquyen/script/kiemtraquyen.js?v=1.0.0.5"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['KiemTraQuyen'] = new KiemTraQuyen();

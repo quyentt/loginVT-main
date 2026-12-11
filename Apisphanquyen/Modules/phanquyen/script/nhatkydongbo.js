@@ -63,7 +63,8 @@ NhatKyDongBo.prototype = {
             colOptions: {
                 1: { render: function (row) { return me._tenNguon(me._c(row, 'NGUON_LOAI')) + ' / ' + me._c(row, 'NGUON_ID'); } },
                 2: { type: 'number', render: function (row) { return me._soXuat(me._c(row, 'THEM')); } },
-                3: { type: 'number', render: function (row) { return me._soXuat(me._c(row, 'XOA')); } }
+                3: { type: 'number', render: function (row) { return me._soXuat(me._c(row, 'XOA')); } },
+                5: { render: function (row) { return me._chiTietViet(me._c(row, 'CHITIET')); } }
             }
         });
         var homNay = PQ.homNay();
@@ -108,7 +109,53 @@ NhatKyDongBo.prototype = {
         return (s !== '' && isFinite(Number(s))) ? Number(s) : s;
     },
     // Mã loại nguồn (NGUON_LOAI) → tên hiển thị; mã lạ hiện nguyên
-    TEN_NGUON: { VAITRO: 'Vai trò', UYQUYEN: 'Ủy quyền cá nhân', NGHIEPVU: 'Nguồn tự sinh', THUCONG: 'Thủ công', CHUCVU: 'Chức vụ' },
+    TEN_NGUON: { VAITRO: 'Vai trò', UYQUYEN: 'Ủy quyền cá nhân', NGHIEPVU: 'Nguồn tự sinh', THUCONG: 'Thủ công', CHUCVU: 'Chức vụ', CLOSURE: 'Bảng phân cấp' },
+    // Mã nguồn dạng chữ quen thuộc → chữ hiển thị (mã GUID thì rút gọn)
+    TEN_MA_NGUON: { JOB_DINHKY: 'đồng bộ định kỳ', BUILD_ALL: 'dựng lại toàn bộ' },
+    _maNguonHien: function (strId) {
+        var k = String(strId || '').toUpperCase();
+        return Object.prototype.hasOwnProperty.call(this.TEN_MA_NGUON, k) ? this.TEN_MA_NGUON[k] : PQ.maNgan(strId);
+    },
+    // Người thực hiện trong câu chi tiết: ID (GUID) → "Tên (tài khoản)" nếu đã tra được; tài khoản chữ (JOB, QTDHDA...) giữ nguyên
+    _tenNguoiTH: function (s) {
+        if (/^JOB$/i.test(s)) return 'tác vụ định kỳ (JOB)';
+        var o = /^[0-9A-F]{32}$/i.test(s) ? PQ.cacheTenND[s] : null;
+        if (o && o.TEN) return o.TEN + (o.TK ? ' (' + o.TK + ')' : '');
+        return /^[0-9A-F]{32}$/i.test(s) ? PQ.maNgan(s) : s;
+    },
+    // Câu chi tiết do BE ghi (không dấu) → tiếng Việt có dấu; câu lạ giữ nguyên. Trả chữ thường (không html).
+    _chiTietViet: function (s) {
+        var me = this, m;
+        s = String(s || '');
+        if ((m = /^Gan quyen - thuc hien boi: (\S+)$/i.exec(s))) return 'Gán quyền — người thực hiện: ' + me._tenNguoiTH(m[1]);
+        if ((m = /^Thu hoi quyen - thuc hien boi: (\S+)$/i.exec(s))) return 'Thu hồi quyền — người thực hiện: ' + me._tenNguoiTH(m[1]);
+        if ((m = /^Thuc hien boi: (\S+) - nguon OK: (\d+), nguon loi \(giu ket qua lan truoc\): (\d+)$/i.exec(s)))
+            return 'Người thực hiện: ' + me._tenNguoiTH(m[1]) + ' — ' + m[2] + ' nguồn thành công, ' + m[3] + ' nguồn lỗi (giữ kết quả lần trước)';
+        if ((m = /^Thuc hien boi: (\S+) - (\d+) dong truc tiep, (\d+) dong bac cau$/i.exec(s)))
+            return 'Người thực hiện: ' + me._tenNguoiTH(m[1]) + ' — ' + m[2] + ' dòng trực tiếp, ' + m[3] + ' dòng bắc cầu';
+        if ((m = /^(ORA-00942)\b/.exec(s))) return 'Lỗi CSDL: bảng hoặc view không tồn tại (' + m[1] + ')';
+        if ((m = /^(ORA-00001): unique constraint \(([^)]+)\) violated/i.exec(s))) return 'Lỗi CSDL: trùng khóa ' + m[2] + ' (' + m[1] + ')';
+        return s;
+    },
+    // Tra tên các người thực hiện (GUID trong câu chi tiết) rồi vẽ lại bảng + chữ tìm kiếm
+    _napNguoiTH: function () {
+        var me = this, seen = {}, ds = [];
+        $.each(me.dtAll, function (i, r) {
+            var m = /thuc hien boi: ([0-9A-F]{32})\b/i.exec(me._c(r, 'CHITIET'));
+            if (m && !seen[m[1]]) { seen[m[1]] = 1; ds.push({ ID: m[1] }); }
+        });
+        if (!ds.length) return;
+        PQ.napTenND(ds, 'ID', function (bCo) {
+            if (!bCo) return;
+            $.each(me.dtAll, function (i, r) { me.vanBan[i] += ' ' + me._chiTietViet(me._c(r, 'CHITIET')).toLowerCase(); });
+            me.render_NhatKy();
+        });
+    },
+    _chiTietHtml: function (s) {
+        if (s === '') return '<span class="pq-sub">—</span>';
+        var v = this._chiTietViet(s);
+        return v === s ? PQ.esc(s) : '<span title="' + PQ.esc(s) + '">' + PQ.esc(v) + '</span>';
+    },
     _tenNguon: function (strMa) {
         var k = String(strMa).toUpperCase();
         return Object.prototype.hasOwnProperty.call(this.TEN_NGUON, k) ? this.TEN_NGUON[k] : String(strMa);
@@ -149,7 +196,7 @@ NhatKyDongBo.prototype = {
     _nguonHtml: function (row) {
         var ma = this._c(row, 'NGUON_LOAI'), id = this._c(row, 'NGUON_ID');
         return '<span class="pq-nk-nguon" title="' + PQ.esc(ma + (id !== '' ? ' / ' + id : '')) + '"><b>' + PQ.esc(this._tenNguon(ma) || '—') + '</b>'
-            + (id !== '' ? '<span class="pq-mono">' + PQ.esc(id) + '</span>' : '') + '</span>';
+            + (id !== '' ? '<span class="pq-mono">' + PQ.esc(this._maNguonHien(id)) + '</span>' : '') + '</span>';
     },
     _kiemTraCot: function (row) {
         var me = this;
@@ -211,13 +258,14 @@ NhatKyDongBo.prototype = {
             me.vanBan = $.map(me.dtAll, function (r) {
                 var a = [];
                 $.each(r, function (k, v) { if (v !== null && v !== undefined && typeof v !== 'object') a.push(String(v)); });
-                a.push(me._tenNguon(me._c(r, 'NGUON_LOAI')), me._nhanTT(me._c(r, 'TRANGTHAI')));   // tìm được theo chữ đang hiển thị
+                a.push(me._tenNguon(me._c(r, 'NGUON_LOAI')), me._nhanTT(me._c(r, 'TRANGTHAI')), me._chiTietViet(me._c(r, 'CHITIET')));   // tìm được theo chữ đang hiển thị
                 return a.join(' ').toLowerCase();
             });
             me.capNhatLoc();
             me.render_Kpi();
             me.render_BieuDo();
             me.render_NhatKy();
+            me._napNguoiTH();
         }, function (er) {
             edu.system.alert(PQ.msgLoi(er), "w");
         });
@@ -307,8 +355,7 @@ NhatKyDongBo.prototype = {
                 },
                 {
                     "mRender": function (nRow, aData) {
-                        var s = me._c(aData, 'CHITIET');
-                        return s === '' ? '<span class="pq-sub">—</span>' : PQ.esc(s);
+                        return me._chiTietHtml(me._c(aData, 'CHITIET'));
                     }
                 },
                 {
@@ -421,16 +468,16 @@ NhatKyDongBo.prototype = {
         var lay = function (strKey) { var v = me._c(d, strKey); return v !== '' ? v : me._c(rowList, strKey); };
         var kv = function (strKey, strHtml) { return '<tr><td>' + PQ.esc(strKey) + '</td><td>' + strHtml + '</td></tr>'; };
         var strTg = PQ.dmyHms(lay('THOIGIAN'));
-        var strNguon = me._tenNguon(lay('NGUON_LOAI')) + ' / ' + lay('NGUON_ID');
+        var strNguon = me._tenNguon(lay('NGUON_LOAI')) + (lay('NGUON_ID') !== '' ? ' · ' + me._maNguonHien(lay('NGUON_ID')) : '');
         var strChiTiet = lay('CHITIET');
 
         var tong = '';
         tong += kv('Thời điểm', '<span class="pq-mono">' + PQ.esc(strTg) + '</span>');
-        tong += kv('Nguồn', PQ.esc(me._tenNguon(lay('NGUON_LOAI'))) + (lay('NGUON_ID') !== '' ? ' <span class="pq-mono">' + PQ.esc(lay('NGUON_ID')) + '</span>' : ''));
+        tong += kv('Nguồn', PQ.esc(me._tenNguon(lay('NGUON_LOAI'))) + (lay('NGUON_ID') !== '' ? ' <span class="pq-mono" title="' + PQ.esc(lay('NGUON_ID')) + '">' + PQ.esc(me._maNguonHien(lay('NGUON_ID'))) + '</span>' : ''));
         tong += kv('+ Thêm', PQ.esc(me._soHien(lay('THEM'))));
         tong += kv('− Xóa', PQ.esc(me._soHien(lay('XOA'))));
         tong += kv('Trạng thái', me._pillTT(lay('TRANGTHAI')));
-        tong += kv('Chi tiết', strChiTiet === '' ? '<span class="pq-sub">—</span>' : PQ.esc(strChiTiet));
+        tong += kv('Chi tiết', me._chiTietHtml(strChiTiet) + (strChiTiet !== '' && me._chiTietViet(strChiTiet) !== strChiTiet ? '<div class="pq-sub pq-mono">' + PQ.esc(strChiTiet) + '</div>' : ''));
         $("#tblNK_TongHop tbody").html(tong);
 
         var goc = '';

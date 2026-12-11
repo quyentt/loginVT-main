@@ -18,7 +18,7 @@ KiemTraQuyen.prototype = {
         PQB.css();
         me.pickerND = PQ.pickerNguoiDung({ txt: 'txtKTQ_TimND', btn: 'btnKTQ_TimND', drop: 'dropKTQ_NguoiDung', hint: 'hintKTQ_ND' });
         me.pickerND.reset();
-        PQ.pickerDoiTuong({ drop: 'dropKTQ_Loai', txt: 'txtKTQ_DoiTuong' });
+        me.pickerDT = PQ.pickerDoiTuong({ drop: 'dropKTQ_Loai', txt: 'txtKTQ_DoiTuong' });
         PQ.whenAll([PQ.loadChucNang, PQ.loadLoaiDoiTuong], function (kq) {
             $.each(kq[0], function (i, r) { me.mapCN[r.ID] = r; });
             PQ.loadCombo(['dropKTQ_ChucNang'], $.map(kq[0], function (r) { return { ID: r.ID, TEN: r.LABEL }; }), '-- Chọn chức năng --');
@@ -65,6 +65,8 @@ KiemTraQuyen.prototype = {
         PQ.setDrop('dropKTQ_Loai', g.LOAI);
         $('#dropKTQ_Loai').trigger('change');
         $('#txtKTQ_DoiTuong').val(g.DT).trigger('change');
+        // Đã có đối tượng → đóng bảng chọn (đổi loại tự mở bảng); muốn đổi thì bấm "Chọn lại"
+        if (g.DT && this.pickerDT && this.pickerDT.dongBo) this.pickerDT.dongBo();
         this.datTab('mot');
         this.kiem();
     },
@@ -154,7 +156,7 @@ KiemTraQuyen.prototype = {
             var dhCon = String(p.LOAI).toUpperCase() === 'TOANTRUONG' ? [] : $.grep(dh, function (r) { return !PQ.isTrue(PQ.g(r, 'NGOAI_THOIHAN')); });
             if (dhCon.length) {
                 dh = dhCon.concat($.grep(dh, function (r) { return PQ.isTrue(PQ.g(r, 'NGOAI_THOIHAN')); }));
-                var ten = PQB.mapDT[String(p.LOAI).toUpperCase() + '|' + p.DT] || 'mục này';
+                var ten = PQ.tenDT(p.LOAI, p.DT) || 'mục này';
                 h += '<div class="pqb-dh"><div class="pqb-dh-head"><i class="fa fa-filter"></i> Chỉ hiện trong ô chọn</div>'
                     + '<div class="pqb-dh-sub">' + (kq ? 'Ngoài quyền ở trên, “' : '“') + PQ.esc(ten) + '” vẫn <b>hiện trong ô chọn</b> của chức năng này vì người dùng có quyền trên một phần dữ liệu thuộc mục này — '
                     + 'gán thẳng bên trong, hoặc qua dữ liệu khác như hệ đào tạo có lớp thuộc mục này (các dòng dưới). '

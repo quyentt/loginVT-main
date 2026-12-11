@@ -43,6 +43,8 @@ ApDungPhanHe.prototype = {
         // Thanh trên bảng (tiêu đề + số chức năng) có sẵn trong html; nút Xuất Excel gắn vào bên phải thanh
         PQ.attachExport({ table: 'tblADP_CN', title: 'CHỨC NĂNG ÁP DỤNG PHÂN QUYỀN DỮ LIỆU', fileName: 'ChucNangApDung', omit: ['Xử lý'],
             filters: [[{ label: 'Phân hệ', id: 'dropADP_PhanHe' }]] });
+        PQ.attachExport({ table: 'tblADP_QT', title: 'NGƯỜI PHÂN QUYỀN CỦA PHÂN HỆ', fileName: 'NguoiPhanQuyenPhanHe',
+            filters: [[{ label: 'Phân hệ', id: 'dropADP_PhanHe' }]] });
     },
 
     tenPH: function () { return this.strPH ? $.trim($('#dropADP_PhanHe option:selected').text()) : ''; },
@@ -117,6 +119,7 @@ ApDungPhanHe.prototype = {
     taiQT: function () {
         var me = this, id = me.strPH;
         $('#tblADP_QT tbody').html(PQB.dangTai(7));
+        delete PQ.bang.tblADP_QT;   // xuất Excel không lấy nhầm danh sách của phân hệ trước khi đang tải / tải lỗi
         $('#lblADP_QT_Count').text('');
         $('#btnADP_GiaoDau').hide(); $('#lblADP_GiaoDau').text('');
         PQB.goi(PQB.API.NGUOI_QT, { 'strUngDung_Id': id }, function (dt) {
@@ -137,6 +140,18 @@ ApDungPhanHe.prototype = {
                             + '<td class="pqb-left">' + PQ.esc(PQ.g(r, 'LY_DO')) + '</td></tr>';
                     });
                     $('#tblADP_QT tbody').html(h || PQB.dongTrong(7, 'Phân hệ chưa có người phân quyền nào.'));
+                    PQB.bangXuat('tblADP_QT', dt, [
+                        function (r) { return PQB.tenND(PQ.g(r, 'NGUOIDUNG_ID')) + (PQ.isTrue(PQ.g(r, 'TOAN_TRUONG')) ? ' — Toàn trường' : ''); },
+                        function (r) {
+                            var L = PQ.g(r, 'LOAIDOITUONG_MA'), id = PQ.g(r, 'DOITUONG_ID');
+                            if (!L || String(L).toUpperCase() === 'TOANTRUONG') return 'Toàn trường';
+                            return (PQB.mapLoai[String(L).toUpperCase()] || PQB.mapLoai[L] || L) + ': ' + (PQ.tenDT(L, id) || id);
+                        },
+                        function (r) { return String(PQ.g(r, 'LOAI_HIEULUC')).toUpperCase() === 'DENY' ? 'Chặn' : 'Cho phép'; },
+                        function (r) { var tu = PQ.dmy(PQ.g(r, 'TUNGAY')), den = PQ.dmy(PQ.g(r, 'DENNGAY')); return (tu || den) ? (tu || '…') + ' – ' + (den || 'không hạn') : 'Không thời hạn'; },
+                        function (r) { return PQB.tenND(PQ.g(r, 'NGUOI_CAP_ID')) + (PQ.g(r, 'NGAY_CAP') ? ' (' + PQ.dmy(PQ.g(r, 'NGAY_CAP')) + ')' : ''); },
+                        function (r) { return PQ.g(r, 'LY_DO'); }
+                    ]);
                     $('#lblADP_QT_Count').text(dt.length ? PQB.soVN(dt.length) + ' dòng' : '');
                 });
             });

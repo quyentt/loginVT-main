@@ -35,9 +35,6 @@ QuanLyThuTay.prototype = {
     strTuKhoaDK: '',
     strNguonLoaiDK: '',
     iTongDK: undefined,
-    _mapDT: {},         // mã loại (hoa) → { ds: danh sách chuẩn đã nạp, id: { ID → đối tượng } } — tra tên đối tượng
-    _dangNapDT: {},     // mã loại (hoa) → các hàm chờ, khi danh sách loại đó đang nạp dở
-    _loiDT: {},         // mã loại (hoa) → 1 khi nạp danh sách loại đó bị lỗi / quá hạn: không tự nạp lại trong phiên (giữ mã như cũ)
     // Tên hiển thị của loại nguồn (mã gửi BE giữ nguyên) — khớp chữ trong ô chọn "Loại nguồn"
     NHAN_NGUON: {
         VAITRO: 'Kênh 2 · Theo vai trò',
@@ -132,71 +129,14 @@ QuanLyThuTay.prototype = {
         var strLoai = PQ.g(row, 'LOAIDOITUONG_MA');
         return '<span class="pq-sub" title="' + PQ.esc(strLoai) + '">' + PQ.esc(this._tenLoai(strLoai)) + ':</span> ' + this._doiTuongHtml(strLoai, PQ.g(row, 'DOITUONG_ID'));
     },
-    // Tên đối tượng cho cột Phạm vi: tra trong danh sách CHUẨN của từng loại — đúng danh sách mà ô chọn đối tượng của form
-    // (PQ.pickerDoiTuong) nạp, dùng chung bộ nhớ PQ.cacheDoiTuong (mở form sau đó không nạp lại). Chỉ đọc, chỉ để hiển thị.
-    // Loại chưa có danh sách chuẩn / không tìm thấy → giữ nguyên mã như cũ. fnDone(true) khi vừa nạp thêm danh sách (vẽ lại bảng).
-    // Loại đang được nạp dở (lời gọi trước chưa xong) thì chờ chung, không nạp lần 2.
-    // Loại đã lỗi / quá hạn (_loiDT) thì không tự nạp lại trong phiên — vẫn hiện mã; mở ô chọn đối tượng của form vẫn nạp như cũ.
-    _napTenDT: function (dt, fnDone) {
-        var me = this, can = {};
-        $.each(dt || [], function (i, r) {
-            var k = String(PQ.g(r, 'LOAIDOITUONG_MA')).toUpperCase();
-            if (k && !me._loiDT[k] && $.trim(PQ.g(r, 'DOITUONG_ID')) !== '' && PQ.nguonDoiTuong(k) && !PQ.cacheDoiTuong[k]) can[k] = 1;
-        });
-        var ds = $.map(can, function (v, k) { return k; });
-        if (!ds.length) { fnDone(false); return; }
-        var con = ds.length, xong = false, hen = null, hVe = null;
-        // Loại nào nạp xong là vẽ lại NGAY (gom các loại về cùng lúc thành 1 lần vẽ) — không chờ cả nhóm: hàm chuẩn lỗi
-        // không gọi lại, chờ chung thì loại đã có tên cũng phải đợi tới 45 giây
-        var ve = function () { clearTimeout(hVe); hVe = setTimeout(function () { fnDone(true); }, 50); };
-        var het = function () {
-            if (xong) return;
-            xong = true; clearTimeout(hen);
-        };
-        // Hàm chuẩn lỗi thì tự báo lỗi và KHÔNG gọi lại → hết 45 giây: bỏ hàng chờ của loại chưa xong + đánh dấu lỗi
-        // (lần Tìm kiếm sau không treo thêm hàm chờ, không chờ lại 45 giây), rồi kết thúc
-        hen = setTimeout(function () {
-            $.each(ds, function (i, k) {
-                if (!PQ.cacheDoiTuong[k]) { delete me._dangNapDT[k]; me._loiDT[k] = 1; }
-            });
-            het();
-        }, 45000);
-        $.each(ds, function (i, k) {
-            var mot = function () { if (PQ.cacheDoiTuong[k]) ve(); if (--con === 0) het(); };
-            if (me._dangNapDT[k]) { me._dangNapDT[k].push(mot); return; }
-            me._dangNapDT[k] = [mot];
-            var xongLoai = function () {
-                var fns = me._dangNapDT[k] || [];
-                delete me._dangNapDT[k];
-                $.each(fns, function (j, f) { f(); });
-            };
-            try {
-                PQ.nguonDoiTuong(k)(function (rows) {
-                    PQ.cacheDoiTuong[k] = $.map(rows || [], function (r) { var o = PQ.cotDanhMuc(r); o.s = PQ.boDau(o.MA + ' ' + o.TEN); return [o]; });
-                    delete me._loiDT[k];
-                    xongLoai();
-                });
-            } catch (e) { me._loiDT[k] = 1; xongLoai(); }
-        });
+    // Tên đối tượng cho cột Phạm vi: dùng hàm CHUNG PQ.napTenDT / PQ.doiTuong / PQ.tenDTHtml (pqcommon.js) — cùng danh sách chuẩn
+    // và bộ nhớ với ô chọn đối tượng của form. Loại nào nạp xong là vẽ lại ngay; loại lỗi → dòng báo nhẹ trên thanh bảng strBang.
+    _napTenDT: function (dt, fnDone, strBang) {
+        var cap = $.map(dt || [], function (r) { return [[PQ.g(r, 'LOAIDOITUONG_MA'), PQ.g(r, 'DOITUONG_ID')]]; });
+        PQ.napTenDT(cap, function () { fnDone(true); }, function (loi) { if (strBang) PQ.baoLoiTenDT(strBang, loi); });
     },
-    // {ID, MA, TEN} của đối tượng nếu đã có trong danh sách chuẩn; chưa có → null
-    _doiTuong: function (strLoai, strId) {
-        var k = String(strLoai || '').toUpperCase(), ds = PQ.cacheDoiTuong[k], id = $.trim(strId);
-        if (!ds || !id) return null;
-        var m = this._mapDT[k];
-        if (!m || m.ds !== ds) {
-            m = { ds: ds, id: {} };
-            $.each(ds, function (i, r) { m.id[r.ID] = r; });
-            this._mapDT[k] = m;
-        }
-        return PQ.has(m.id, id) ? m.id[id] : null;
-    },
-    _doiTuongHtml: function (strLoai, strId) {
-        var o = this._doiTuong(strLoai, strId);
-        if (!o) return '<span class="pq-mono" title="Chưa tra được tên đối tượng">' + PQ.esc(strId) + '</span>';
-        return '<span title="Mã: ' + PQ.esc(strId) + '">' + PQ.esc(o.TEN) + '</span>'
-            + (o.MA && o.MA !== o.TEN ? ' <span class="pq-mono pq-sub">(' + PQ.esc(o.MA) + ')</span>' : '');
-    },
+    _doiTuong: function (strLoai, strId) { return PQ.doiTuong(strLoai, strId); },
+    _doiTuongHtml: function (strLoai, strId) { return PQ.tenDTHtml(strLoai, strId); },
 
     /*------------------------------------------
     --[1] Danh sách (LayDS, nguon_loai = THUCONG)
@@ -221,7 +161,7 @@ QuanLyThuTay.prototype = {
             me.genTable_GanThang(me.dtAll);
             PQ.napTenND(me.dtAll, 'NGUOIDUNG_ID', function (bCo) { if (bCo) me.genTable_GanThang(me.dtAll); });
             // Tên đối tượng (cột Phạm vi) nạp xong thì vẽ lại
-            me._napTenDT(me.dtAll, function (bMoi) { if (bMoi) me.genTable_GanThang(me.dtAll); });
+            me._napTenDT(me.dtAll, function (bMoi) { if (bMoi) me.genTable_GanThang(me.dtAll); }, 'tblGanThang');
         }, function (er) {
             edu.system.alert(PQ.msgLoi(er), "w");
         });
@@ -496,7 +436,7 @@ QuanLyThuTay.prototype = {
                 : me.dtDK.length + ' bản ghi');
             me.genTable_DieuKien(me.dtDK);
             // Tên đối tượng (cột Điều kiện) nạp xong thì vẽ lại
-            me._napTenDT(me.dtDK, function (bMoi) { if (bMoi) me.genTable_DieuKien(me.dtDK); });
+            me._napTenDT(me.dtDK, function (bMoi) { if (bMoi) me.genTable_DieuKien(me.dtDK); }, 'tblDieuKienBoSung');
         }, function (er) {
             edu.system.alert(PQ.msgLoi(er), "w");
         });

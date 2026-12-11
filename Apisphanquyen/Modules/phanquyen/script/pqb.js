@@ -130,43 +130,19 @@ var PQB = {
         return PQ.esc(o.TEN || o.TK) + (o.TEN && o.TK ? ' <span class="pq-sub">(' + PQ.esc(o.TK) + ')</span>' : '');
     },
 
-    // ===== Tên đối tượng theo loại + ID (dùng danh sách chuẩn của pqcommon, cache theo loại) =====
+    // ===== Tên đối tượng theo loại + ID: dùng hàm CHUNG của pqcommon (PQ.napTenDT / PQ.tenDT / PQ.tenDTHtml) =====
     mapLoai: {},          // mã loại → tên loại
-    mapDT: {},            // 'LOAI|ID' → tên
-    // dsCap: mảng [loại, id]; nạp danh sách của từng loại có trong dsCap (1 lần) rồi gọi fnDone
+    // dsCap: mảng [loại, id]; nạp danh sách của từng loại có trong dsCap (1 lần, không bật hộp lỗi) rồi gọi fnDone(mảng loại lỗi)
     napTenDoiTuong: function (dsCap, fnDone) {
-        var loai = {};
-        $.each(dsCap || [], function (i, c) {
-            var k = String(c[0] || '').toUpperCase();
-            if (k && PQ.nguonDoiTuong(k) && !PQ.cacheDoiTuong[k]) loai[k] = 1;
-        });
-        var ds = $.map(loai, function (v, k) { return k; });
-        var xong = function () {
-            $.each(PQ.cacheDoiTuong, function (k, rows) {
-                $.each(rows || [], function (i, r) { PQB.mapDT[k + '|' + r.ID] = r.TEN + (r.MA && r.MA !== r.TEN ? ' (' + r.MA + ')' : ''); });
-            });
-            fnDone();
-        };
-        if (!ds.length) { xong(); return; }
-        var con = ds.length;
-        var hen = setTimeout(function () { con = -1; xong(); }, 45000);   // hàm chuẩn lỗi thì không gọi lại → không chờ mãi
-        $.each(ds, function (i, k) {
-            try {
-                PQ.nguonDoiTuong(k)(function (dt) {
-                    PQ.cacheDoiTuong[k] = $.map(dt || [], function (r) { var o = PQ.cotDanhMuc(r); o.s = PQ.boDau(o.MA + ' ' + o.TEN); return [o]; });
-                    if (--con === 0) { clearTimeout(hen); xong(); }
-                });
-            } catch (e) { if (--con === 0) { clearTimeout(hen); xong(); } }
-        });
+        PQ.napTenDT(dsCap, null, function (loi) { fnDone(loi); });
     },
+    tenDT: function (loai, id) { return PQ.tenDT(loai, id); },
     // "Lớp quản lý: K17-CNTT1"; toàn trường / không giới hạn → "Toàn trường"
     phamViHtml: function (loai, id) {
         var L = String(loai || '').toUpperCase();
         if (!L || L === 'TOANTRUONG') return '<span class="pqb-toan"><i class="fa fa-globe"></i> Toàn trường</span>';
         var tenLoai = PQB.mapLoai[L] || PQB.mapLoai[loai] || L;
-        var ten = PQB.mapDT[L + '|' + id];
-        return '<span class="pq-sub">' + PQ.esc(tenLoai) + ':</span> '
-            + (ten ? PQ.esc(ten) : '<span class="pq-mono" title="Chưa tra được tên">' + PQ.esc(id || '—') + '</span>');
+        return '<span class="pq-sub">' + PQ.esc(tenLoai) + ':</span> ' + PQ.tenDTHtml(L, id);
     },
     // Điều kiện bổ sung 'LOAI=ID;LOAI=ID' → "và Hệ: ..., Khóa: ..."
     dieuKienHtml: function (s) {

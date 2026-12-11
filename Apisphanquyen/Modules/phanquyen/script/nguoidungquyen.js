@@ -285,7 +285,7 @@ NguoiDungQuyen.prototype = {
         $.each(ds, function (i, r) {
             var loai = PQ.g(r, 'LOAIDOITUONG_MA'), dt = PQ.g(r, 'DOITUONG_ID'), cn = PQ.g(r, 'CHUCNANG_ID');
             var c = me.mapCN[cn], tenCN = PQ.g(r, 'TENCHUCNANG') || (c ? c.TEN : '');
-            var ten = PQB.mapDT[String(loai).toUpperCase() + '|' + dt] || dt;
+            var ten = PQ.tenDT(loai, dt) || PQ.maNgan(dt);
             var tip = 'Hiện trong ô chọn vì có quyền trên một phần dữ liệu thuộc "' + ten + '" (gán thẳng bên trong, hoặc qua dữ liệu khác như hệ đào tạo có lớp thuộc mục này). KHÔNG có quyền trên chính mục này.';
             h += '<li title="' + PQ.esc(tip) + '"><span class="pqb-dh-cn">' + PQ.esc(tenCN) + '</span>'
                 + '<span class="pqb-dh-dt">' + PQB.phamViHtml(loai, dt) + '</span>'

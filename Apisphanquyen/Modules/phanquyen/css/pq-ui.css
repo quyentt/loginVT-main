@@ -71,6 +71,12 @@ html body.skin-blue #main-content-wrapper section.aps-phanquyen .pq-mono { font-
 .aps-phanquyen .pq-start > span { max-width: 560px; }
 
 /* ═══ G. Màn hẹp (≤768px): xếp dọc, không tràn ngang, vùng bấm ≥40px ═══ */
+/* G. Tên đối tượng không tìm thấy + dòng báo nhẹ trên thanh bảng khi chưa tra được tên (PQ.tenDTHtml / PQ.baoLoiTenDT) */
+html body.skin-blue #main-content-wrapper section.aps-phanquyen .pq-dt-miss { color: #9a3412; cursor: help; white-space: nowrap; }
+html body.skin-blue #main-content-wrapper section.aps-phanquyen .pq-dt-miss .fa { margin-right: 2px; }
+html body.skin-blue #main-content-wrapper section.aps-phanquyen .pq-dt-miss .pq-mono { color: #9ca3af; font-size: 11.5px; }
+html body.skin-blue #main-content-wrapper section.aps-phanquyen .pq-tablebar .pq-tb-warn { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; font-size: 12px; font-weight: 600; cursor: help; }
+
 @media (max-width: 768px) {
     html body.skin-blue #main-content-wrapper section.aps-phanquyen .box-header.with-border { padding: 12px 14px !important; }
     html body.skin-blue #main-content-wrapper section.aps-phanquyen .box-header .pull-right { width: 100%; margin-left: 0; }

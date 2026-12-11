@@ -452,16 +452,37 @@ var PQ = {
     /*------------------------------------------
     --Chọn ĐỐI TƯỢNG từ bảng danh sách (thay cho việc gõ "Mã đối tượng" là chuỗi ID mà người dùng không thể biết)
     -------------------------------------------*/
-    // Nguồn danh sách theo MÃ LOẠI đối tượng (dm_loaidoituong.MA, không phân biệt hoa/thường). Dùng đúng các hàm CHUẨN của hệ thống
-    // (edu.system.getList_*, Corei/systemroot.js): nạp 1 lần cho mỗi loại, tìm + phân trang ngay trên trình duyệt như các ô chọn khác.
-    // Mỗi hàm gọi done(mảng dòng có ID, MA, TEN). Loại chưa khai ở đây (chưa có hàm chuẩn) → không hiện bảng, người dùng nhập mã tay như cũ.
+    // Nguồn danh sách theo MÃ LOẠI đối tượng (dm_loaidoituong.MA, không phân biệt hoa/thường) — ĐÚNG action/func của các hàm chuẩn
+    // edu.system.getList_CoSoDaoTao / _ChuongTrinhDaoTao / _HeDaoTao / _KhoaDaoTao / _LopQuanLy / _CoCauToChuc (Corei/systemroot.js),
+    // nhưng gọi thẳng makeRequest để tự xử lý lỗi: hàm chuẩn lỗi thì bật hộp cảnh báo và KHÔNG gọi lại (màn chỉ tra tên để hiển thị
+    // thì không nên bật hộp lỗi, cũng không phải chờ quá hạn). Nạp 1 lần cho mỗi loại, tìm + phân trang ngay trên trình duyệt.
+    // Loại chưa khai ở đây (chưa có hàm chuẩn) → không hiện bảng, người dùng nhập mã tay như cũ.
     NGUON_DOITUONG: {
-        CSDT: function (done) { edu.system.getList_CoSoDaoTao({ strNguoiThucHien_Id: '', strTuKhoa: '', pageIndex: 1, pageSize: 100000 }, done); },
-        CTDT: function (done) { edu.system.getList_ChuongTrinhDaoTao({ strNguoiThucHien_Id: '', strTuKhoa: '', pageIndex: 1, pageSize: 100000 }, done); },
-        DAOTAO_HEDAOTAO: function (done) { edu.system.getList_HeDaoTao({ strTuKhoa: '', pageIndex: 1, pageSize: 100000 }, done); },
-        DAOTAO_KHOADAOTAO: function (done) { edu.system.getList_KhoaDaoTao({ strTuKhoa: '', pageIndex: 1, pageSize: 100000 }, done); },
-        DAOTAO_LOPQUANLY: function (done) { edu.system.getList_LopQuanLy({ strNguoiThucHien_Id: '', strTuKhoa: '', pageIndex: 1, pageSize: 100000 }, done); },
-        DONVI: function (done) { edu.system.getList_CoCauToChuc({ strCCTC_Loai_Id: '', strCCTC_Cha_Id: '', iTrangThai: 1 }, done); }
+        CSDT: { ten: 'Cơ sở đào tạo', action: 'KHCT_ThongTin_MH/DSA4BRIFIC4VIC4eAi4SLgUgLhUgLgPP', func: 'pkg_kehoach_thongtin.LayDSDaoTao_CoSoDaoTao',
+            p: { strNguoiThucHien_Id: '', strTuKhoa: '', pageIndex: 1, pageSize: 100000 } },
+        CTDT: { ten: 'Chương trình học', action: 'KHCT_ThongTin_MH/DSA4BRIKEh4FIC4VIC4eFS4CKTQiAhUP', func: 'pkg_kehoach_thongtin.LayDSKS_DaoTao_ToChucCT',
+            p: { strDaoTao_HeDaoTao_Id: '', strDaoTao_KhoaDaoTao_Id: '', strDaoTao_N_CN_Id: '', strDaoTao_KhoaQuanLy_Id: '', strDaoTao_ToChucCT_Cha_Id: '', strNguoiThucHien_Id: '', strTuKhoa: '', pageIndex: 1, pageSize: 100000 } },
+        DAOTAO_HEDAOTAO: { ten: 'Hệ đào tạo', action: 'KHCT_ThongTin_MH/DSA4BRIFIC4VIC4eCSQFIC4VIC4P', func: 'pkg_kehoach_thongtin.LayDSDaoTao_HeDaoTao',
+            p: { strDAOTAO_HinhThucDaoTao_Id: '', strDaoTao_BacDaoTao_Id: '', strNguoiThucHien_Id: '', strTuKhoa: '', pageIndex: 1, pageSize: 100000 } },
+        DAOTAO_KHOADAOTAO: { ten: 'Khóa đào tạo', action: 'KHCT_ThongTin_MH/DSA4BRIKEh4FIC4VIC4eCikuIAUgLhUgLgPP', func: 'pkg_kehoach_thongtin.LayDSKS_DaoTao_KhoaDaoTao',
+            p: { strDAOTAO_HeDaoTao_Id: '', strDaoTao_CoSoDaoTao_Id: '', strNguoiThucHien_Id: '', strTuKhoa: '', pageIndex: 1, pageSize: 100000 } },
+        DAOTAO_LOPQUANLY: { ten: 'Lớp quản lý', action: 'KHCT_ThongTin_MH/DSA4BRIKEh4FIC4VIC4eDS4xEDQgLw04', func: 'pkg_kehoach_thongtin.LayDSKS_DaoTao_LopQuanLy',
+            p: { strDaoTao_CoSoDaoTao_Id: '', strDaoTao_HeDaoTao_Id: '', strDaoTao_KhoaDaoTao_Id: '', strDaoTao_KhoaQuanLy_Id: '', strDaoTao_Nganh_Id: '', strDaoTao_LoaiLop_Id: '', strDaoTao_ToChucCT_Id: '', strNguoiThucHien_Id: '', strTuKhoa: '', pageIndex: 1, pageSize: 100000 } },
+        DONVI: { ten: 'Đơn vị', action: 'NS_HoSo_V2_MH/DSA4BSAvKRIgIikVLiAvAy4P', func: 'pkg_nhansu_hoso_v2.LayDanhSachToanBo',
+            p: { dTrangThai: 1, strLoaiCoCauToChuc_Id: '', strCoCauToChucCha_Id: '' } }
+    },
+    // Gọi 1 nguồn: done(mảng dòng) khi được; fail(chuỗi lỗi) khi API báo lỗi / lỗi kết nối — không bật hộp cảnh báo
+    _goiNguon: function (d, done, fail) {
+        var data = $.extend({ action: d.action, func: d.func, iM: edu.system.iM }, d.p);
+        var loi = function (s) { if (typeof fail === 'function') fail(s); };
+        edu.system.makeRequest({
+            success: function (r) {
+                if (r && r.Success) done($.isArray(r.Data) ? r.Data : []);
+                else loi((r && r.Message) || 'API báo lỗi');
+            },
+            error: function () { loi('Lỗi kết nối'); },
+            type: 'POST', action: d.action, contentType: true, data: data, fakedb: []
+        }, false, false, false, null);
     },
     // Mỗi hàm chuẩn của hệ thống đặt tên cột mã/tên khác nhau (MA/TEN, MAKHOA/TENKHOA, MACHUONGTRINH/TENCHUONGTRINH, TENHEDAOTAO, TENLOP...)
     // nên không đọc cứng MA/TEN: lấy theo thứ tự cột đúng chuẩn → cột bắt đầu bằng MA/TEN → cột kết thúc bằng _MA/_TEN (bỏ cột *ID).
@@ -486,9 +507,110 @@ var PQ = {
         return { ID: id, MA: ma, TEN: ten || ma || id };
     },
     cacheDoiTuong: {},   // mã loại (hoa) → danh sách đã chuẩn hóa, giữ trong phiên làm việc (nút "tải lại" để nạp mới)
+    // Hàm nạp danh sách của loại: f(done, fail); loại chưa có nguồn → null
     nguonDoiTuong: function (strMaLoai) {
         var k = String(strMaLoai === null || strMaLoai === undefined ? '' : strMaLoai).toUpperCase();
-        return Object.prototype.hasOwnProperty.call(PQ.NGUON_DOITUONG, k) ? PQ.NGUON_DOITUONG[k] : null;
+        if (!Object.prototype.hasOwnProperty.call(PQ.NGUON_DOITUONG, k)) return null;
+        var d = PQ.NGUON_DOITUONG[k];
+        return function (done, fail) { PQ._goiNguon(d, done, fail); };
+    },
+    chuanDanhMuc: function (dt) {
+        return $.map(dt || [], function (r) { var o = PQ.cotDanhMuc(r); o.s = PQ.boDau(o.MA + ' ' + o.TEN); return [o]; });
+    },
+
+    // ===== Tên đối tượng theo loại + ID — DÙNG CHUNG mọi màn (cột Phạm vi, nhật ký, giải thích...) =====
+    // Cùng bộ nhớ PQ.cacheDoiTuong với ô chọn đối tượng (nạp ở màn này thì màn khác / form không nạp lại).
+    _dangNapDT: {},   // loại (hoa) → các hàm chờ khi đang nạp dở (không nạp 2 lần)
+    _loiDT: {},       // loại (hoa) → chuỗi lỗi: nạp lỗi trong phiên → không tự nạp lại (ô chọn của form vẫn nạp khi mở)
+    _idxDT: {},       // loại (hoa) → { ds, id: {ID → đối tượng} }
+    tenLoaiDT: function (strLoai) {
+        var k = String(strLoai || '').toUpperCase();
+        return PQ.has(PQ.NGUON_DOITUONG, k) ? PQ.NGUON_DOITUONG[k].ten : k;
+    },
+    // Nạp danh sách 1 loại; fn(bOk) — gọi ngay nếu đã có / đã lỗi / không có nguồn
+    napLoaiDT: function (strLoai, fn) {
+        var k = String(strLoai || '').toUpperCase(), src = PQ.nguonDoiTuong(k);
+        fn = fn || function () { };
+        if (PQ.cacheDoiTuong[k]) { fn(true); return; }
+        if (!src || PQ._loiDT[k]) { fn(false); return; }
+        if (PQ._dangNapDT[k]) { PQ._dangNapDT[k].fns.push(fn); return; }
+        var st = PQ._dangNapDT[k] = { fns: [fn] };
+        var ket = function (bOk, strLoi) {
+            if (PQ._dangNapDT[k] !== st) return;
+            clearTimeout(st.hen);
+            delete PQ._dangNapDT[k];
+            if (bOk) delete PQ._loiDT[k]; else PQ._loiDT[k] = strLoi || 'Không tải được';
+            $.each(st.fns, function (i, f) { try { f(bOk); } catch (e) { if (window.console) console.error(e); } });
+        };
+        // Phòng API treo (không về cả success lẫn error): 60 giây thì coi là lỗi; về muộn vẫn nhận danh sách cho lần vẽ sau
+        st.hen = setTimeout(function () { ket(false, 'Quá thời gian chờ'); }, 60000);
+        try {
+            src(function (dt) { PQ.cacheDoiTuong[k] = PQ.chuanDanhMuc(dt); delete PQ._loiDT[k]; ket(true); },
+                function (s) { ket(false, s); });
+        } catch (e) { ket(false, e.message); }
+    },
+    // Nạp các loại có trong dsCap ([[loại, id], ...]). fnVe(): gọi mỗi khi có thêm tên (gom 50ms thành 1 lần vẽ) — loại nào về là vẽ ngay.
+    // fnXong(mảng mã loại lỗi): gọi 1 lần khi mọi loại đã về (được hoặc lỗi). Trả về số loại phải nạp (0 = không cần vẽ lại).
+    napTenDT: function (dsCap, fnVe, fnXong) {
+        var can = {}, loi = [];
+        $.each(dsCap || [], function (i, c) {
+            var k = String(c && c[0] || '').toUpperCase();
+            if (!k || $.trim(c[1] || '') === '' || PQ.cacheDoiTuong[k] || !PQ.nguonDoiTuong(k)) return;
+            if (PQ._loiDT[k]) { if ($.inArray(k, loi) < 0) loi.push(k); return; }
+            can[k] = 1;
+        });
+        var ds = $.map(can, function (v, k) { return k; }), con = ds.length, hVe = null;
+        if (!con) { if (fnXong) fnXong(loi); return 0; }
+        $.each(ds, function (i, k) {
+            PQ.napLoaiDT(k, function (bOk) {
+                if (bOk) { if (fnVe) { clearTimeout(hVe); hVe = setTimeout(fnVe, 50); } }
+                else if ($.inArray(k, loi) < 0) loi.push(k);
+                if (--con === 0 && fnXong) fnXong(loi);
+            });
+        });
+        return ds.length;
+    },
+    // {ID, MA, TEN} nếu đã có trong danh sách chuẩn; chưa có → null
+    doiTuong: function (strLoai, strId) {
+        var k = String(strLoai || '').toUpperCase(), ds = PQ.cacheDoiTuong[k], id = $.trim(strId === null || strId === undefined ? '' : strId);
+        if (!ds || !id) return null;
+        var m = PQ._idxDT[k];
+        if (!m || m.ds !== ds) {
+            m = PQ._idxDT[k] = { ds: ds, id: {} };
+            $.each(ds, function (i, r) { m.id[r.ID] = r; });
+        }
+        return PQ.has(m.id, id) ? m.id[id] : null;
+    },
+    // "Tên (MÃ)" dạng chữ; chưa có → ''
+    tenDT: function (strLoai, strId) {
+        var o = PQ.doiTuong(strLoai, strId);
+        return o ? o.TEN + (o.MA && o.MA !== o.TEN ? ' (' + o.MA + ')' : '') : '';
+    },
+    // Mã dài (GUID) → 8 ký tự đầu + "…"
+    maNgan: function (s) { s = String(s === null || s === undefined ? '' : s); return s.length > 14 ? s.substring(0, 8) + '…' : s; },
+    // Html tên đối tượng: có tên → Tên (MÃ), rê chuột thấy ID; danh sách đã nạp mà không có → "Không tìm thấy" + mã rút gọn;
+    // chưa tra được (loại chưa có nguồn / nạp lỗi / đang nạp) → mã rút gọn, đủ mã ở tooltip
+    tenDTHtml: function (strLoai, strId) {
+        var id = String(strId === null || strId === undefined ? '' : strId), o = PQ.doiTuong(strLoai, id);
+        if (o) return '<span title="Mã: ' + PQ.esc(id) + '">' + PQ.esc(o.TEN) + '</span>'
+            + (o.MA && o.MA !== o.TEN ? ' <span class="pq-mono pq-sub">(' + PQ.esc(o.MA) + ')</span>' : '');
+        if (!id) return '<span class="pq-sub">—</span>';
+        var k = String(strLoai || '').toUpperCase();
+        if (PQ.cacheDoiTuong[k]) return '<span class="pq-dt-miss" title="Không có trong danh sách hiện tại (có thể đã xóa) — mã: ' + PQ.esc(id) + '">'
+            + '<i class="fa fa-question-circle"></i> Không tìm thấy <span class="pq-mono">' + PQ.esc(PQ.maNgan(id)) + '</span></span>';
+        return '<span class="pq-mono" title="Chưa tra được tên — mã: ' + PQ.esc(id) + '">' + PQ.esc(PQ.maNgan(id)) + '</span>';
+    },
+    // Dòng báo nhẹ trên thanh bảng khi có loại không tra được tên (thay hộp lỗi); mảng rỗng → gỡ dòng báo
+    baoLoiTenDT: function (strTable, arrLoai) {
+        var $bar = PQ.thanhBang(strTable);
+        if (!$bar) return;
+        var $w = $bar.find('.pq-tb-warn');
+        if (!arrLoai || !arrLoai.length) { $w.remove(); return; }
+        var ten = $.map(arrLoai, function (k) { return PQ.tenLoaiDT(k); }).join(', ');
+        var strTip = $.map(arrLoai, function (k) { return PQ.tenLoaiDT(k) + ': ' + (PQ._loiDT[k] || 'không tải được'); }).join('\n');
+        if (!$w.length) $w = $('<span class="pq-tb-warn"></span>').appendTo($bar.children('.pq-tablebar-l'));
+        $w.attr('title', strTip + '\nCột Phạm vi tạm hiện mã. Tải lại trang để thử lại.')
+            .html('<i class="fa fa-exclamation-triangle"></i> Chưa tra được tên: ' + PQ.esc(ten));
     },
     // Chữ thường, bỏ dấu — để tìm "lop" ra "Lớp", "dao tao" ra "Đào tạo"
     boDau: function (s) {
@@ -658,8 +780,13 @@ var PQ = {
             $panel.find('.pq-pick-count').text(''); $panel.find('.pq-pick-pg').text('');
             $panel.toggle(st.open);
             clearTimeout(st.timer);
-            // Hàm chuẩn của hệ thống tự báo lỗi (edu.system.alert) và KHÔNG gọi lại done → có hạn chờ để bảng không quay mãi
+            // Phòng API treo: có hạn chờ để bảng không quay mãi
             st.timer = setTimeout(function () { if (tok === st.token) bao('Không tải được danh sách — kiểm tra kết nối hoặc nhập mã tay ở ô trên.'); }, 60000);
+            var fail = function (s) {
+                if (tok !== st.token) return;
+                clearTimeout(st.timer);
+                bao('Không tải được danh sách (' + s + ') — bấm tải lại hoặc nhập mã tay ở ô trên.');
+            };
             try {
                 src(function (dt) {
                     if (tok !== st.token) return;   // đã đổi sang loại khác
@@ -669,8 +796,9 @@ var PQ = {
                         if (f0.ID === '' || f0.TEN === '' || f0.TEN === f0.ID) console.warn('[pq] Danh sách đối tượng "' + st.loai + '": không nhận ra cột ID/tên — các cột nhận được:', Object.keys(dt[0]));
                     }
                     PQ.cacheDoiTuong[key] = chuan(dt);
+                    delete PQ._loiDT[key];
                     dat(PQ.cacheDoiTuong[key]);
-                });
+                }, fail);
             } catch (e) { clearTimeout(st.timer); bao('Không tải được danh sách: ' + e.message); }
         };
         var dongBang = function () { st.open = false; $panel.hide(); tomTat(); };
@@ -968,7 +1096,7 @@ var PQ = {
         var l = document.createElement('link');
         l.id = 'pq-ui-css';
         l.rel = 'stylesheet';
-        l.href = ((window.edu && edu.system && edu.system.appCode) ? edu.system.appCode + '/' : '') + 'modules/phanquyen/css/pq-ui.css?v=1.0.0.0';
+        l.href = ((window.edu && edu.system && edu.system.appCode) ? edu.system.appCode + '/' : '') + 'modules/phanquyen/css/pq-ui.css?v=1.0.0.1';
         document.head.appendChild(l);
     }
     $('#main-content-wrapper .aps-phanquyen .box-header .pq-tbl').each(function () {
