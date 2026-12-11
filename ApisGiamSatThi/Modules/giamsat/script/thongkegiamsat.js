@@ -29,9 +29,10 @@ GSThongKe.prototype = {
             { id: 'tblTK_ViPham', ten: 'Cán bộ coi thi vi phạm' },
             { id: 'tblTK_ViPhamSV', ten: 'Sinh viên vi phạm quy chế' },
             { id: 'tblTK_CauHoi', ten: 'Kết quả khảo sát sinh viên' },
+            { id: 'tblTK_YKien', ten: 'Ý kiến của sinh viên' },
             { id: 'tblTK_TinhTrang', ten: 'Tình trạng phòng thi (theo biên bản)' }
         ];
-        if (strChon !== 'all') ds = ds.filter(function (b) { return b.id === strChon; });
+        if (strChon !== 'all') ds = ds.filter(function (b) { return b.id === strChon || (strChon === 'tblTK_CauHoi' && b.id === 'tblTK_YKien'); });
         var tt = [];
         var strDot = $("#dropTK_DotThi").val() ? $("#dropTK_DotThi option:selected").text() : '';
         if (strDot) tt.push('Đợt thi: ' + strDot);
@@ -170,7 +171,30 @@ GSThongKe.prototype = {
             me.dtPhong = ds.rsPhong || [];
             me.goiYLoc(me.dtPhong.length);
             me.getViPhamSV(objLoc);
+            me.getYKien(objLoc);
         });
+    },
+
+    /*------------------------------------------
+    --Discription: Noi dung y kien sinh vien (cau hoi tu luan) — lay tu bao cao khao sat (rsYKien)
+    -------------------------------------------*/
+    getYKien: function (objLoc) {
+        var me = this;
+        $("#tblTK_YKien tbody").html('<tr><td colspan="4"><div class="gs-trong-nho">Đang tải ý kiến...</div></td></tr>');
+        GSThi.goi('LayBaoCaoKhaoSat', objLoc, function (ds) {
+            me.genYKien((ds && ds.rsYKien) || []);
+        }, function (err) {
+            me.genYKien([]);
+            edu.system.alert(GSThi.loi(err), "w");
+        });
+    },
+
+    genYKien: function (dt) {
+        var html = dt.filter(function (y) { return $.trim(y.YKIEN || ''); }).map(function (y, i) {
+            return '<tr><td class="so">' + (i + 1) + '</td><td>' + GSThi.esc(y.CAUHOI || '') + '</td><td style="white-space:pre-wrap">' + GSThi.esc(y.YKIEN) + '</td>'
+                + '<td>' + GSThi.esc([y.TENPHONGHOC, y.TENCATHI, y.NGAYTHI].filter(Boolean).join(' · ')) + '</td></tr>';
+        }).join('');
+        $("#tblTK_YKien tbody").html(html || '<tr><td colspan="4"><div class="gs-trong-nho">Không có ý kiến.</div></td></tr>');
     },
 
     goiYLoc: function (iSo) {

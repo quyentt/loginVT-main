@@ -12,7 +12,7 @@
                     <button type="button" role="menuitem" data-chon="tblTK_Phong"><i class="fa fa-table"></i><span><b>Chi tiết theo phòng thi</b><small>Mỗi phòng một dòng</small></span></button>
                     <button type="button" role="menuitem" data-chon="tblTK_ViPham"><i class="fa fa-user-times"></i><span><b>Cán bộ coi thi vi phạm</b></span></button>
                     <button type="button" role="menuitem" data-chon="tblTK_ViPhamSV"><i class="fa fa-user-secret"></i><span><b>Sinh viên vi phạm quy chế</b><small>Mỗi lượt vi phạm một dòng</small></span></button>
-                    <button type="button" role="menuitem" data-chon="tblTK_CauHoi"><i class="fa fa-comments-o"></i><span><b>Kết quả khảo sát sinh viên</b></span></button>
+                    <button type="button" role="menuitem" data-chon="tblTK_CauHoi"><i class="fa fa-comments-o"></i><span><b>Kết quả khảo sát sinh viên</b><small>Kèm nội dung ý kiến của sinh viên</small></span></button>
                     <button type="button" role="menuitem" data-chon="tblTK_TinhTrang"><i class="fa fa-clipboard"></i><span><b>Tình trạng phòng thi</b></span></button>
                 </div>
             </div>
@@ -103,6 +103,15 @@
                 </table>
             </div>
         </div>
+        <div class="gs-hop" style="grid-column:1 / -1">
+            <div class="gs-hop-dau"><h3><i class="fa fa-commenting-o"></i> Ý kiến của sinh viên</h3></div>
+            <div class="gs-bang-boc">
+                <table id="tblTK_YKien" class="gs-bang" data-tieude="Ý kiến của sinh viên">
+                    <thead><tr><th class="so" style="width:50px">#</th><th style="width:22%">Câu hỏi</th><th>Ý kiến</th><th style="width:26%">Phòng · ca · ngày thi</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
     </div>
 
     <div class="gs-hop">
@@ -146,7 +155,7 @@
 </section>
 
 <script src="modules/giamsat/script/giamsatchung.js?v=1.0.1.22"></script>
-<script src="modules/giamsat/script/thongkegiamsat.js?v=1.0.1.4"></script>
+<script src="modules/giamsat/script/thongkegiamsat.js?v=1.0.1.5"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['GSThongKe'] = new GSThongKe();
