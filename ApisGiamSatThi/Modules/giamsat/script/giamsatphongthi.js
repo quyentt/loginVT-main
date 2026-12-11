@@ -186,6 +186,7 @@ GSPhongThi.prototype = {
             + '<div class="gs-the-dau"><div><div class="gs-phong">' + GSThi.esc(e.TENPHONGHOC || e.MAPHONGHOC || '(Chưa xếp phòng)') + '</div>'
             + (e.TENTOANHA ? '<div class="gs-toanha"><i class="fa fa-building-o"></i> ' + GSThi.esc(e.TENTOANHA) + '</div>' : '') + '</div>' + nhan + '</div>'
             + '<div class="gs-hocphan">' + GSThi.esc(e.TENHOCPHAN || '') + (e.MAHOCPHAN ? ' <span class="gs-ma">· ' + GSThi.esc(e.MAHOCPHAN) + '</span>' : '') + '</div>'
+            + (e.TENHINHTHUCTHI ? '<div class="gs-hinhthuc"><i class="fa fa-pencil-square-o"></i> Hình thức thi: <b>' + GSThi.esc(e.TENHINHTHUCTHI) + '</b></div>' : '')
             + '<div class="gs-cbct">' + cbct + '</div>'
             + (phu.length ? '<div class="gs-nhan-hang">' + phu.join('') + '</div>' : '')
             + '<div class="gs-the-cuoi"><span class="gs-sv"><i class="fa fa-users"></i> ' + (e.SOSV || 0) + ' sinh viên</span>'
@@ -269,6 +270,7 @@ GSPhongThi.prototype = {
             $("#zoneGSPhong_ThongTin").html(
                 o('Học phần', GSThi.esc(tt.TENHOCPHAN || '') + (tt.MAHOCPHAN ? ' <span class="gs-mo">(' + GSThi.esc(tt.MAHOCPHAN) + ')</span>' : ''))
                 + o('Đợt thi', GSThi.esc(tt.TENDOTTHI || ''))
+                + o('Hình thức thi', GSThi.esc(tt.TENHINHTHUCTHI || '—'))
                 + o('Phòng / tòa nhà', GSThi.esc(tt.TENPHONGHOC || '') + (tt.TENTOANHA ? ' – ' + GSThi.esc(tt.TENTOANHA) : ''))
                 + o('Số sinh viên · Mã DS', (tt.SOSV || 0) + ' SV' + (tt.MADANHSACHTHI ? ' · ' + GSThi.esc(tt.MADANHSACHTHI) : ''))
                 + '<div style="grid-column:1/-1"><div class="k">Cán bộ coi thi</div><div class="v">'

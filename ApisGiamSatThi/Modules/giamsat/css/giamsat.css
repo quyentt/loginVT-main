@@ -96,6 +96,9 @@
 .gs-trang .gs-toanha { font-size: 12.5px; color: var(--gs-phu); margin-top: 2px; }
 .gs-trang .gs-hocphan { font-size: 13.5px; color: #374151; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 39px; }
 .gs-trang .gs-hocphan .gs-ma { color: var(--gs-phu); font-size: 12px; }
+.gs-trang .gs-hinhthuc { font-size: 12.5px; color: #4b5563; margin-top: 4px; }
+.gs-trang .gs-hinhthuc i { color: #2457d6; margin-right: 3px; }
+.gs-trang .gs-hinhthuc b { color: #1f2937; font-weight: 600; }
 .gs-trang .gs-cbct { display: flex; flex-direction: column; gap: 6px; }
 .gs-trang .gs-nguoi { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #374151; min-width: 0; }
 .gs-trang .gs-nguoi span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
