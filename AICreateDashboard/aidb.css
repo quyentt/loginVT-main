@@ -233,9 +233,44 @@
 /* Bảng */
 .aidb-tw { overflow-x: auto; margin: 0 -2px; }
 .aidb-t { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
-.aidb-t th { text-align: left; font-weight: 600; color: var(--aidb-ink-2); font-size: 12px; padding: 8px 10px; border-bottom: 1px solid var(--aidb-hair); white-space: nowrap; background: #fafbfd; position: sticky; top: 0; cursor: pointer; user-select: none; }
+.aidb-t th { text-align: left; font-weight: 600; color: var(--aidb-ink-2); font-size: 12px; padding: 0; border-bottom: 1px solid var(--aidb-hair); white-space: nowrap; background: #fafbfd; position: sticky; top: 0; user-select: none; }
+.aidb-t th.rk { padding: 8px 10px; }
+.aidb-t th .aidb-th { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 4px; width: 100%; padding: 9px 10px; cursor: pointer; font: inherit; color: inherit; }
+.aidb-t th.num .aidb-th { justify-content: flex-end; }
+.aidb-t th .aidb-th:hover { color: var(--aidb-ink); background: #f1f4f9; }
+.aidb-t th .aidb-th:focus-visible { outline: 2px solid var(--aidb-accent); outline-offset: -2px; border-radius: 4px; }
+.aidb-t th.is-sort { color: var(--aidb-navy); }
+.aidb-t th.is-sort .s { opacity: 1; color: var(--aidb-accent); }
+.aidb-t td.aidb-tnone { text-align: center; color: var(--aidb-ink-3); padding: 22px 10px; }
+/* thanh công cụ bảng + phân trang */
+.aidb-tbar { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; margin: 0 0 10px; }
+.aidb-tsearch { position: relative; display: flex; align-items: center; gap: 8px; flex: 0 1 320px; min-width: 200px; height: 36px; padding: 0 10px; border: 1px solid #d5dae3; border-radius: 10px; background: #fff; color: var(--aidb-ink-3); transition: border-color .15s, box-shadow .15s; }
+.aidb-tsearch:focus-within { border-color: var(--aidb-accent); box-shadow: 0 0 0 3px rgba(37,125,224,.15); }
+.aidb-tsearch svg { width: 15px; height: 15px; flex: none; }
+.aidb-tsearch input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 13.5px; color: var(--aidb-ink); height: 34px; padding: 0; box-shadow: none; }
+.aidb-tsearch input::-webkit-search-cancel-button { display: none; }
+.aidb-tclear { flex: none; width: 22px; height: 22px; border: 0; border-radius: 50%; background: #eef0f4; color: var(--aidb-ink-2); font-size: 15px; line-height: 1; cursor: pointer; padding: 0; }
+.aidb-tclear:hover { background: #e2e6ed; color: var(--aidb-ink); }
+.aidb-tinfo { margin-left: auto; font-size: 12.5px; color: var(--aidb-ink-2); font-variant-numeric: tabular-nums; }
+.aidb-pager { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--aidb-hair); font-size: 13px; color: var(--aidb-ink-2); }
+.aidb-pager:empty { display: none; }
+.aidb-psize { display: flex; align-items: center; gap: 8px; }
+.aidb-psize .aidb-dd-btn { min-width: 118px; height: 34px; }
+.aidb-pinfo { font-variant-numeric: tabular-nums; }
+.aidb-pnav { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.aidb-pg { min-width: 34px; height: 34px; padding: 0 10px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--aidb-ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; justify-content: center; transition: background .12s, border-color .12s; }
+.aidb-pg:hover:not(:disabled):not(.is-cur) { background: #f1f4f9; border-color: #e2e6ed; }
+.aidb-pg.is-cur { background: var(--aidb-navy); color: #fff; cursor: default; }
+.aidb-pg.ico { padding: 0; width: 34px; color: var(--aidb-ink-2); border-color: #e2e6ed; background: #fff; }
+.aidb-pg.ico svg { width: 15px; height: 15px; }
+.aidb-pg:disabled { opacity: .38; cursor: default; }
+.aidb-pg:focus-visible { outline: 2px solid var(--aidb-accent); outline-offset: 1px; }
+.aidb-pgap { min-width: 22px; text-align: center; color: var(--aidb-ink-3); }
+.aidb-pgo { display: flex; align-items: center; gap: 6px; }
+.aidb-pgo input { width: 58px; height: 34px; border: 1px solid #d5dae3; border-radius: 9px; padding: 0 8px; font: inherit; font-size: 13px; text-align: center; color: var(--aidb-ink); }
+.aidb-pgo input:focus { outline: none; border-color: var(--aidb-accent); box-shadow: 0 0 0 3px rgba(37,125,224,.15); }
 .aidb-t th.num, .aidb-t td.num { text-align: right; font-variant-numeric: tabular-nums; }
-.aidb-t th .s { opacity: .5; margin-left: 3px; font-size: 10px; }
+.aidb-t th .s { opacity: .45; margin-left: 2px; font-size: 10px; }
 .aidb-t td { padding: 8px 10px; border-bottom: 1px solid #f1f3f7; color: var(--aidb-ink); vertical-align: middle; }
 .aidb-t tbody tr:hover td { background: #f7f9fc; }
 .aidb-t td .mb { display: inline-block; height: 6px; border-radius: 99px; background: var(--aidb-accent); vertical-align: middle; margin-right: 6px; opacity: .85; }
@@ -285,7 +320,11 @@
   .aidb-head { padding: 18px 16px; }
   .aidb-head h1 { font-size: 20px; }
   .aidb-f { width: 100%; } .aidb-f select, .aidb-f input { flex: 1; max-width: none; }
-  .aidb-dd, .aidb-dd-btn { flex: 1; max-width: none; width: 100%; }
+  .aidb-tsearch { flex: 1 1 100%; } .aidb-tinfo { margin-left: 0; }
+  .aidb-pnav { margin-left: 0; width: 100%; justify-content: center; flex-wrap: wrap; gap: 2px; } .aidb-pinfo { display: none; }
+  .aidb-pnav > .aidb-pg.ico:first-child, .aidb-pnav > .aidb-pg.ico:last-child { display: none; } /* màn hẹp: bỏ nút đầu/cuối, đã có số trang 1 và N */
+  .aidb-pg { min-width: 30px; height: 32px; padding: 0 6px; } .aidb-pg.ico { width: 32px; }
+  .aidb-f .aidb-dd, .aidb-f .aidb-dd-btn { flex: 1; max-width: none; width: 100%; }
   .aidb-kpi-v { font-size: 24px; }
 }
 
@@ -295,7 +334,7 @@
   .aidb, .aidb * { visibility: visible !important; }
   .aidb { position: absolute; left: 0; top: 0; width: 100%; background: #fff; padding: 0; }
   .aidb-head { background: #14375f !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .aidb-head-r, .aidb-card-act, .aidb-more, .aidb-filters select { display: none !important; }
+  .aidb-head-r, .aidb-card-act, .aidb-more, .aidb-filters select, .aidb-tbar, .aidb-pnav, .aidb-psize, .aidb-pgo { display: none !important; }
   .aidb-dd-chev { display: none !important; } .aidb-dd-btn { box-shadow: none; }
   .aidb-card, .aidb-kpi { break-inside: avoid; box-shadow: none; }
   .aidb * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
