@@ -246,26 +246,41 @@ XepLoaiHocTap.prototype = {
             if (phien === me.phienLuoi[loai]) $v.find("tbody").html('<tr><td colspan="7" class="xlht-trong">Lỗi: ' + me.e(er.message) + '</td></tr>');
         });
     },
-    // Phạm vi chưa khai riêng: hiện tiêu chuẩn đang dùng ở mức trên (chương trình -> khóa; lớp -> chương trình) để tham khảo / chép
+    // Phạm vi chưa khai riêng: hiện luôn trong bảng tiêu chuẩn đang được dùng khi xếp loại, lấy từ mức trên gần nhất có dữ liệu
+    //   chương trình -> khóa -> hệ ; lớp -> chương trình -> khóa -> hệ (cuối cùng là loại lớp TC/NC)
     hienThamKhao: function (loai) {
-        var me = this, L = me.luoi[loai], $v = me.vungLuoi(loai);
-        var trenId = loai === "LOP" ? (me.ct && me.ct.ID) : L.khoaId;
-        var trenTen = loai === "LOP" ? "chương trình" : "khóa " + ((me.ct && me.ct.KHOA_TEN) || "");
-        var phien = me.phienLuoi[loai];
-        $v.find("tbody").html('<tr><td colspan="7" class="xlht-trong">Chưa khai tiêu chuẩn riêng cho ' + (loai === "LOP" ? "lớp" : "chương trình") + ' này. Bấm "Thêm đủ các mức" hoặc "Thêm dòng".</td></tr>');
-        if (!trenId) return;
-        me.goi(me.ACT.DS, { strLoai: loai === "LOP" ? "CHUONGTRINH" : "KHOA", strPhamViApDung_Id: trenId }).then(function (ds) {
-            if (phien !== me.phienLuoi[loai] || !ds.length) return;
-            L.thamKhao = ds;
-            var h = '<div class="xlht-chuakhai"><i class="fa fa-exclamation-triangle"></i> ' +
-                (loai === "LOP" ? "Lớp" : "Chương trình") + ' chưa khai riêng nên khi xếp loại đang dùng tiêu chuẩn của <b>' + me.e(trenTen) + '</b> (hoặc mức trên nữa). ' +
-                '<a href="javascript:void(0)" class="btn btn-xs btn-warning xlht-btnChep" data-loai="' + loai + '"><i class="fa fa-copy"></i> Chép vào bảng để sửa</a>' +
-                '<table class="table table-bordered table-condensed"><thead><tr><th>Học kỳ áp dụng</th><th>Mức</th><th>Xâu công thức</th><th>Thứ tự</th></tr></thead><tbody>';
-            ds.forEach(function (x) {
-                h += '<tr><td>' + me.e(x.HOCKY_TEN) + '</td><td>' + me.e(x.XEPLOAI_TEN) + '</td><td><span class="xlht-ma">' + me.e(x.XAUDIEUKIEN) + '</span></td><td class="td-center">' + me.e(x.THUBAC) + '</td></tr>';
-            });
-            $v.find(".xlht-thamkhao").html(h + '</tbody></table></div>');
-        }).catch(function () { });
+        var me = this, L = me.luoi[loai], $v = me.vungLuoi(loai), ct = me.ct || {};
+        var phien = me.phienLuoi[loai], heId = $("#xlht_He").val();
+        var buoc = [];
+        if (loai === "LOP" && ct.ID) buoc.push({ loai: "CHUONGTRINH", id: ct.ID, ten: "chương trình " + (ct.TEN || "") });
+        if (ct.DAOTAO_KHOADAOTAO_ID) buoc.push({ loai: "KHOA", id: ct.DAOTAO_KHOADAOTAO_ID, ten: "khóa " + (ct.KHOA_TEN || "") });
+        if (heId) buoc.push({ loai: "HE", id: heId, ten: "hệ " + (ct.HE_TEN || $("#xlht_He option:selected").text()) });
+        var doiTuong = loai === "LOP" ? "lớp" : "chương trình";
+        var trong = '<tr><td colspan="7" class="xlht-trong">Chưa khai tiêu chuẩn riêng cho ' + doiTuong + ' này và các mức trên (' +
+            me.e(buoc.map(function (x) { return x.ten; }).join(", ")) + ') cũng chưa khai — khi xếp loại hệ thống dùng bộ theo loại lớp (TC/NC). Bấm "Thêm đủ các mức" hoặc "Thêm dòng".</td></tr>';
+        $v.find("tbody").html('<tr><td colspan="7" class="xlht-trong"><i class="fa fa-spinner fa-spin"></i> Đang tìm tiêu chuẩn đang áp dụng...</td></tr>');
+        var thu = function (i) {
+            if (phien !== me.phienLuoi[loai]) return;
+            if (i >= buoc.length) { $v.find("tbody").html(trong); return; }
+            me.goi(me.ACT.DS, { strLoai: buoc[i].loai, strPhamViApDung_Id: buoc[i].id }).then(function (ds) {
+                if (phien !== me.phienLuoi[loai]) return;
+                if (!ds.length) { thu(i + 1); return; }
+                L.thamKhao = ds;
+                $v.find(".xlht-thamkhao").html('<div class="xlht-chuakhai"><i class="fa fa-info-circle"></i> ' +
+                    (loai === "LOP" ? "Lớp" : "Chương trình") + ' chưa khai riêng — bảng dưới đang hiện tiêu chuẩn của <b>' + me.e(buoc[i].ten) +
+                    '</b>, là bộ đang được dùng khi xếp loại (chỉ xem). Muốn khai riêng cho ' + doiTuong + ' này: ' +
+                    '<a href="javascript:void(0)" class="btn btn-xs btn-warning xlht-btnChep" data-loai="' + loai + '"><i class="fa fa-copy"></i> Chép để sửa riêng</a></div>');
+                var h = "";
+                ds.forEach(function (x, j) {
+                    h += '<tr class="xlht-thua"><td class="td-center">' + (j + 1) + '</td><td>' + me.e(x.HOCKY_TEN) + '</td><td>' + me.e(x.XEPLOAI_TEN) + '</td>' +
+                        '<td><span class="xlht-ma">' + me.e(x.XAUDIEUKIEN) + '</span></td><td class="td-center">' + me.e(x.THUBAC) + '</td>' +
+                        '<td><span class="xlht-tt xlht-tt-lam">Theo ' + me.e(buoc[i].ten) + '</span></td><td></td></tr>';
+                });
+                $v.find("tbody").html(h);
+                $v.find(".xlht-lblDem").text("(chưa khai riêng · đang dùng " + ds.length + " dòng của " + buoc[i].ten + ")");
+            }).catch(function () { thu(i + 1); });
+        };
+        thu(0);
     },
     chepTuThamKhao: function (loai) {
         var me = this, L = me.luoi[loai];
@@ -327,7 +342,7 @@ XepLoaiHocTap.prototype = {
     themDong: function (loai, x) {
         var me = this, $tb = me.vungLuoi(loai).find("tbody");
         if (!me.luoi[loai]) return;
-        if (!$tb.find("tr[data-id]").length) $tb.html("");
+        if (!$tb.find("tr[data-id]").length) { $tb.html(""); me.vungLuoi(loai).find(".xlht-thamkhao").html(""); }
         var $tr = $(me.htmlDong(x || {}, true));
         $tb.append($tr);
         me.ganSelect2($tr);
