@@ -1311,8 +1311,18 @@ MauPhoiIn.prototype = {
         var d = new Date(), p = function (n, l) { n = String(n); while (n.length < (l || 2)) n = "0" + n; return n; };
         var strTg = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + p(d.getMilliseconds(), 3);
         // copyfile.ashx đặt tên mới = strId + "_" + tênCũ.Substring(40); tên mới vẫn bắt đầu "<userId>_<dài>_<rộng>_" nên genChonTrang đọc đúng
-        var strMoi = me.copyFile(strFile, m[1] + "_" + px(dDai) + "_" + px(dRong) + "_" + strTg);
-        if (!strMoi || strMoi === strFile) { edu.system.alert("Không chép được ảnh nền sang tên mới trên Upload"); return; }
+        // ô nào không đổi so với số đang hiện thì giữ nguyên px cũ (mm -> px làm tròn sẽ lệch, vd 1096 -> 1095.98)
+        var dMm = function (v) { return (parseFloat(v) * 0.2645833333).toFixed(2); };
+        var strPxDai = (dDai.toFixed(2) === dMm(m[2])) ? m[2] : px(dDai);
+        var strPxRong = (dRong.toFixed(2) === dMm(m[3])) ? m[3] : px(dRong);
+        var strMoi = me.copyFile(strFile, m[1] + "_" + strPxDai + "_" + strPxRong + "_" + strTg);
+        // chỉ nhận kết quả đúng dạng "<cùng thư mục>/<userId>_<dài>_<rộng>_..." (CMC 2026-12-11: handler trả "what are you doing here?" bị lưu nhầm vào DUONGDANFILE)
+        var strThuMuc = strFile.substring(0, strFile.length - strTen.length);
+        var reMoi = new RegExp("^" + strThuMuc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + m[1] + "_" + strPxDai.replace(".", "\\.") + "_" + strPxRong.replace(".", "\\.") + "_[^/]+\\.[A-Za-z0-9]+$");
+        if (!strMoi || strMoi === strFile || !reMoi.test(strMoi)) {
+            edu.system.alert("Không chép được ảnh nền sang tên mới trên Upload (copyfile.ashx trả: " + String(strMoi || "").substring(0, 120) + "). Chưa lưu gì.", "w");
+            return;
+        }
         var obj_save = {
             'action': 'CMS_BaoCao_ThongTin_MH/EjQgHgwgNBEpLigILwPP',
             'func': 'CMS_BaoCao_ThongTin_MH/Sua_MauPhoiIn',
