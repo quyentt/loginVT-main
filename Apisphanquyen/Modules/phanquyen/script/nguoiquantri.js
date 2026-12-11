@@ -20,7 +20,7 @@ NguoiQuanTri.prototype = {
         var me = this;
         PQB.css();
         me.pickerND = PQ.pickerNguoiDung({ txt: 'txtNQT_TimND', btn: 'btnNQT_TimND', drop: 'dropNQT_NguoiDung', hint: 'hintNQT_ND', notify: 'notifyNQT' });
-        me.pickDT = PQ.pickerDoiTuong({ drop: 'dropNQT_Loai', txt: 'txtNQT_DoiTuong' });
+        me.pickDT = PQ.pickerDoiTuong({ drop: 'dropNQT_Loai', txt: 'txtNQT_DoiTuong', multi: true });
         PQ.whenAll([PQB.napPhanHe, PQ.loadLoaiDoiTuong, PQ.loadChucNang], function (kq) {
             PQ.loadCombo(['dropNQT_PhanHe'], kq[0], '-- Chọn phân hệ --');
             PQB.mapLoai = PQ.mapOf(kq[1], 'MA', 'TEN');
@@ -191,22 +191,25 @@ NguoiQuanTri.prototype = {
     luu: function () {
         var me = this, nd = me.strNguoiForm || me.pickerND.layId();
         var loai = $('#dropNQT_Loai').val() || '', id = $.trim($('#txtNQT_DoiTuong').val());
+        var dsDT = me.pickDT && me.pickDT.layDs ? me.pickDT.layDs() : (id ? [id] : []);
         var tu = $.trim($('#txtNQT_TuNgay').val()), den = $.trim($('#txtNQT_DenNgay').val()), lyDo = $.trim($('#txtNQT_LyDo').val());
         if (!nd) { me.canhBao('Hãy tìm và chọn người nhận.'); return; }
         if (me.laToi(nd)) { me.canhBao('Bạn không thể tự thay đổi quyền của chính mình.'); return; }
         if (!loai) { me.canhBao('Hãy chọn loại dữ liệu.'); return; }
         if (String(loai).toUpperCase() === 'TOANTRUONG') {
             if (!me.toanTruong) { me.canhBao('Chỉ người phân quyền toàn trường mới giao được quyền quản trị toàn trường.'); return; }
-            loai = 'TOANTRUONG'; id = 'TOANTRUONG';
+            loai = 'TOANTRUONG'; id = 'TOANTRUONG'; dsDT = ['TOANTRUONG'];
         }
-        if (!id) { me.canhBao('Hãy chọn dữ liệu cụ thể.'); return; }
+        if (!dsDT.length) { me.canhBao('Hãy chọn dữ liệu cụ thể.'); return; }
+        if ($.grep(dsDT, function (x) { return /[|\r\n]/.test(x); }).length) { me.canhBao('Mã dữ liệu không được chứa ký tự | hoặc xuống dòng.'); return; }
         if ((tu && !edu.util.dateValid(tu)) || (den && !edu.util.dateValid(den))) { me.canhBao('Ngày phải có dạng dd/mm/yyyy.'); return; }
         if (tu && den && PQ.parseNgay(tu) > PQ.parseNgay(den)) { me.canhBao('Từ ngày không được sau đến ngày.'); return; }
         if (!lyDo) { me.canhBao('Vui lòng nhập lý do.'); return; }
-        var dong = ['GAN', 'NGUOIDUNG', nd, me.strCNQT, loai, id, me.hl, PQB.iso(tu), PQB.iso(den), '', '', ''].join('|');
-        PQB.goi(PQB.API.LUU, { 'strDsDong': dong, 'strLyDo': lyDo }, function (dt, data) {
+        var dong = $.map(dsDT, function (x) { return ['GAN', 'NGUOIDUNG', nd, me.strCNQT, loai, x, me.hl, PQB.iso(tu), PQB.iso(den), '', '', ''].join('|'); });
+        var strSo = dsDT.length > 1 ? ' (' + dsDT.length + ' mục dữ liệu)' : '';
+        PQB.goi(PQB.API.LUU, { 'strDsDong': dong.join('\n'), 'strLyDo': lyDo }, function (dt, data) {
             $('#myModalNQT').modal('hide');
-            PQB.toastHoanTac(PQB.out(data, 0), me.hl === 'DENY' ? 'Đã chặn bớt phạm vi quản trị.' : 'Đã giao quyền quản trị.', function () { me.tai(); });
+            PQB.toastHoanTac(PQB.out(data, 0), (me.hl === 'DENY' ? 'Đã chặn bớt phạm vi quản trị' : 'Đã giao quyền quản trị') + strSo + '.', function () { me.tai(); });
             me.tai();
         }, function (s) { me.canhBao(s); });
     },

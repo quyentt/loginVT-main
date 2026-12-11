@@ -23,7 +23,7 @@ PhanQuyenNhieuNguoi.prototype = {
         PQB.css();
         me.pickerND = PQ.pickerNguoiDung({ txt: 'txtPQN_TimND', btn: 'btnPQN_TimND', drop: 'dropPQN_NguoiDung', hint: 'hintPQN_ND' });
         me.pickerND.reset();
-        me.pickDT = PQ.pickerDoiTuong({ drop: 'dropPQN_Loai', txt: 'txtPQN_DoiTuong' });
+        me.pickDT = PQ.pickerDoiTuong({ drop: 'dropPQN_Loai', txt: 'txtPQN_DoiTuong', multi: true });
         PQ.whenAll([PQB.napPhanHe, PQ.loadLoaiDoiTuong, PQB.napVaiTro], function (kq) {
             PQ.loadCombo(['dropPQN_PhanHe'], kq[0], '-- Chọn phân hệ --');
             PQB.mapLoai = PQ.mapOf(kq[1], 'MA', 'TEN');
@@ -38,7 +38,7 @@ PhanQuyenNhieuNguoi.prototype = {
         });
         $('#dropPQN_Loai').on('change', function () {
             var la = String($(this).val()).toUpperCase() === 'TOANTRUONG';
-            $('#txtPQN_DoiTuong').prop('disabled', la).val('').attr('placeholder', la ? 'Toàn trường — không cần chọn' : 'Chọn trong danh sách bên dưới');
+            $('#txtPQN_DoiTuong').prop('disabled', la).val('').attr('placeholder', la ? 'Toàn trường — không cần chọn' : 'Tick chọn một hoặc nhiều dòng bên dưới');
         });
         $('#btnPQN_ThemND').click(function () { me.themNguoi(); });
         $('#btnPQN_ThemVT').click(function () { me.themNhom(); });
@@ -143,21 +143,34 @@ PhanQuyenNhieuNguoi.prototype = {
         $('#chkPQN_TatCa').prop('checked', $c.length > 0 && $c.filter(':checked').length === $c.length);
     },
 
+    // Thêm MỘT hoặc NHIỀU dữ liệu (bảng chọn cho tick nhiều dòng) — bỏ qua mục đã có trong danh sách
     themDT: function () {
-        var me = this, loai = $('#dropPQN_Loai').val() || '', id = $.trim($('#txtPQN_DoiTuong').val());
+        var me = this, loai = $('#dropPQN_Loai').val() || '';
+        var ds = me.pickDT && me.pickDT.layDs ? me.pickDT.layDs() : [$.trim($('#txtPQN_DoiTuong').val())];
         if (!loai) { PQB.baoLoi('Hãy chọn loại dữ liệu.'); return; }
-        if (String(loai).toUpperCase() === 'TOANTRUONG') { loai = 'TOANTRUONG'; id = 'TOANTRUONG'; }
-        if (!id) { PQB.baoLoi('Hãy chọn dữ liệu cụ thể trong danh sách.'); return; }
-        if ($.grep(me.dt, function (d) { return d.LOAI === loai && d.DT === id; }).length) { PQB.baoLoi('Dữ liệu này đã có trong danh sách.'); return; }
-        var d = { LOAI: loai, DT: id, SO: null };
-        me.dt.push(d);
+        if (String(loai).toUpperCase() === 'TOANTRUONG') { loai = 'TOANTRUONG'; ds = ['TOANTRUONG']; }
+        ds = $.grep(ds, function (x) { return x !== ''; });
+        if (!ds.length) { PQB.baoLoi('Hãy tick chọn dữ liệu cụ thể trong danh sách.'); return; }
+        if ($.grep(ds, function (x) { return /[|\r\n]/.test(x); }).length) { PQB.baoLoi('Mã dữ liệu không được chứa ký tự | hoặc xuống dòng.'); return; }
+        var moi = [], trung = 0;
+        $.each(ds, function (i, id) {
+            if ($.grep(me.dt, function (d) { return d.LOAI === loai && d.DT === id; }).length) { trung++; return; }
+            var d = { LOAI: loai, DT: id, SO: null };
+            me.dt.push(d);
+            moi.push(d);
+        });
+        if (!moi.length) { PQB.baoLoi(ds.length > 1 ? 'Các dữ liệu đã chọn đều đã có trong danh sách.' : 'Dữ liệu này đã có trong danh sách.'); return; }
         if (me.pickDT && me.pickDT.dong) me.pickDT.dong();
         $('#txtPQN_DoiTuong').val('');
-        PQB.napTenDoiTuong([[loai, id]], function () { me.veDT(); });
+        PQ.setDrop('dropPQN_Loai', '');   // về trống để chọn loại / đợt tiếp theo
+        PQB.napTenDoiTuong($.map(moi, function (d) { return [[d.LOAI, d.DT]]; }), function () { me.veDT(); });
+        if (trung) PQB.baoOk('Đã thêm ' + moi.length + ' mục; bỏ qua ' + trung + ' mục đã có trong danh sách.');
         if (loai !== 'TOANTRUONG' && String(loai).toUpperCase() !== 'NGUOIHOC') {
-            PQB.goi(PQB.API.DEM_PHU, { 'strLoaiDoiTuong_Ma': loai, 'strDoiTuong_Id': id, 'strLoaiCon_Ma': 'NGUOIHOC' }, function (x, data) {
-                d.SO = +PQB.out(data, 0) || 0; me.veDT();
-            }, function () { });
+            $.each(moi, function (i, d) {
+                PQB.goi(PQB.API.DEM_PHU, { 'strLoaiDoiTuong_Ma': loai, 'strDoiTuong_Id': d.DT, 'strLoaiCon_Ma': 'NGUOIHOC' }, function (x, data) {
+                    d.SO = +PQB.out(data, 0) || 0; me.veDT();
+                }, function () { });
+            });
         }
     },
     veDT: function () {

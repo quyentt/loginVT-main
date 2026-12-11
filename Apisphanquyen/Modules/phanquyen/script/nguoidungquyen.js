@@ -31,7 +31,7 @@ NguoiDungQuyen.prototype = {
         PQB.css();
         me.pickerND = PQ.pickerNguoiDung({ txt: 'txtNDQ_TimND', btn: 'btnNDQ_TimND', drop: 'dropNDQ_NguoiDung', hint: 'hintNDQ_ND' });
         me.pickerND.reset();
-        me.pickDT = PQ.pickerDoiTuong({ drop: 'dropNDQ_Loai', txt: 'txtNDQ_DoiTuong' });
+        me.pickDT = PQ.pickerDoiTuong({ drop: 'dropNDQ_Loai', txt: 'txtNDQ_DoiTuong', multi: true });
 
         PQ.whenAll([PQ.loadChucNang, PQ.loadLoaiDoiTuong, PQB.napPhanHe], function (kq) {
             $.each(kq[0], function (i, r) { me.mapCN[r.ID] = r; });
@@ -328,6 +328,7 @@ NguoiDungQuyen.prototype = {
         me.datHL(d.HL || 'ALLOW');
         var loai = String(d.LOAI || '').toUpperCase() === 'TOANTRUONG' ? 'TOANTRUONG' : (d.LOAI || '');
         if (me.pickDT && me.pickDT.dong) me.pickDT.dong();
+        if (me.pickDT && me.pickDT.datNhieu) me.pickDT.datNhieu(!suaK);   // thêm mới: tick nhiều; sửa: một dòng
         PQ.setDrop('dropNDQ_Loai', loai);
         $('#dropNDQ_Loai').trigger('change');
         $('#txtNDQ_DoiTuong').val(loai === 'TOANTRUONG' ? '' : (d.DT || ''));
@@ -341,6 +342,8 @@ NguoiDungQuyen.prototype = {
 
     demPhu: function () {
         var loai = $('#dropNDQ_Loai').val(), id = $.trim($('#txtNDQ_DoiTuong').val());
+        var ds = this.pickDT && this.pickDT.layDs ? this.pickDT.layDs() : [id];
+        if (ds.length > 1) { id = ''; }   // chọn nhiều: không ước lượng từng mục ở đây (dòng "Đã chọn n mục" đã đủ)
         if (!loai || !id || String(loai).toUpperCase() === 'NGUOIHOC') { $('#lblNDQ_Dem').text(''); return; }
         $('#lblNDQ_Dem').html('<i class="fa fa-spinner fa-spin"></i> Đang ước lượng số người học...');
         PQB.goi(PQB.API.DEM_PHU, { 'strLoaiDoiTuong_Ma': loai, 'strDoiTuong_Id': id, 'strLoaiCon_Ma': 'NGUOIHOC' }, function (dt, data) {
@@ -359,11 +362,14 @@ NguoiDungQuyen.prototype = {
             LOAI: $('#dropNDQ_Loai').val() || '', DT: $.trim($('#txtNDQ_DoiTuong').val()),
             TU: $.trim($('#txtNDQ_TuNgay').val()), DEN: $.trim($('#txtNDQ_DenNgay').val())
         };
-        if (String(t.LOAI).toUpperCase() === 'TOANTRUONG') { t.LOAI = 'TOANTRUONG'; t.DT = 'TOANTRUONG'; }
+        var dsDT = me.pickDT && me.pickDT.layDs ? me.pickDT.layDs() : [t.DT];
+        if (String(t.LOAI).toUpperCase() === 'TOANTRUONG') { t.LOAI = 'TOANTRUONG'; t.DT = 'TOANTRUONG'; dsDT = ['TOANTRUONG']; }
         if (!t.CN) { me.canhBao('Vui lòng chọn chức năng.'); return; }
         if (!t.LOAI) { me.canhBao('Vui lòng chọn loại dữ liệu.'); return; }
-        if (!t.DT) { me.canhBao('Vui lòng chọn dữ liệu cụ thể trong danh sách.'); return; }
-        if (/[|\r\n]/.test(t.DT)) { me.canhBao('Mã dữ liệu không được chứa ký tự | hoặc xuống dòng.'); return; }
+        if (!dsDT.length) { me.canhBao('Vui lòng chọn dữ liệu cụ thể trong danh sách.'); return; }
+        if ($.grep(dsDT, function (x) { return /[|\r\n]/.test(x); }).length) { me.canhBao('Mã dữ liệu không được chứa ký tự | hoặc xuống dòng.'); return; }
+        if (dsDT.length > 1) { me.dongYNhieu(t, dsDT); return; }
+        t.DT = dsDT[0];
         if ((t.TU && !edu.util.dateValid(t.TU)) || (t.DEN && !edu.util.dateValid(t.DEN))) { me.canhBao('Ngày phải có dạng dd/mm/yyyy.'); return; }
         var dTu = PQ.parseNgay(t.TU), dDen = PQ.parseNgay(t.DEN);
         if ((dTu && dDen && dTu > dDen) || (dDen && dDen < PQ.homNay())) { me.canhBao('Khoảng thời gian không hợp lệ.'); return; }
@@ -391,6 +397,28 @@ NguoiDungQuyen.prototype = {
             me.them.push($.extend({ k: ++me.iK, THAYCHO: me.suaK.id }, t));
         } else {
             me.them.push($.extend({ k: ++me.iK }, t));
+        }
+        $('#myModalNDQ').modal('hide');
+        me.ve();
+        if (ghiChu) setTimeout(function () { edu.system.alert(ghiChu); }, 400);
+    },
+
+    // Thêm mới cho NHIỀU dữ liệu đã tick: mỗi dữ liệu một dòng chờ lưu; dòng trùng hệt dòng đang có thì bỏ qua
+    dongYNhieu: function (t, dsDT) {
+        var me = this, dang = me.dongHienThi(), them = 0, trung = 0;
+        $.each(dsDT, function (i, id) {
+            var co = $.grep(dang, function (d) {
+                return !d.XOA && d.CN === t.CN && String(d.HD || 'XEM') === t.HD && String(d.LOAI).toUpperCase() === String(t.LOAI).toUpperCase()
+                    && String(d.DT) === id && String(d.HL).toUpperCase() === t.HL && PQ.dmy(d.TU) === t.TU && PQ.dmy(d.DEN) === t.DEN;
+            }).length;
+            if (co) { trung++; return; }
+            me.them.push($.extend({ k: ++me.iK }, t, { DT: id }));
+            them++;
+        });
+        if (!them) { me.canhBao('Các dòng phạm vi đã chọn đều trùng với dòng đã có nên không thêm nữa.'); return; }
+        var ghiChu = trung ? 'Đã thêm ' + them + ' dòng; bỏ qua ' + trung + ' dòng trùng với dòng đã có.' : '';
+        if (t.HL === 'DENY' && !$.grep(dang, function (d) { return !d.XOA && d.CN === t.CN && String(d.HL).toUpperCase() !== 'DENY'; }).length) {
+            ghiChu += (ghiChu ? '<br/>' : '') + 'Người này chưa có quyền nào với chức năng này; quy tắc Chặn sẽ chưa có tác dụng.';
         }
         $('#myModalNDQ').modal('hide');
         me.ve();

@@ -483,29 +483,46 @@ var PQ = {
             '.pq-pick .pq-pg:hover{background:#eef3ff}.pq-pick .pq-pg.off{opacity:.4;pointer-events:none}',
             '.pq-pick-sel{margin-top:8px;padding:7px 12px;border:1px solid #abefc6;border-radius:8px;background:#ecfdf3;color:#067647;font-size:13px}',
             '.pq-pick-sel .pq-pick-again{margin-left:10px;color:#223771;font-weight:600;cursor:pointer}',
-            '.pq-pick-note{margin-top:6px;font-size:12px;color:#b45309}'
+            '.pq-pick-note{margin-top:6px;font-size:12px;color:#b45309}',
+            '.pq-pick .pq-pick-ck,.pq-pick .pq-pick-n{display:none}',
+            '.pq-pick.pq-pick-multi .pq-pick-act{display:none}',
+            '.pq-pick.pq-pick-multi .pq-pick-ck{display:table-cell;width:38px;text-align:center !important;padding-left:12px !important;padding-right:4px !important}',
+            '.pq-pick.pq-pick-multi .pq-pick-n{display:inline-block}',
+            '.pq-pick .pq-pick-ck input{width:16px;height:16px;margin:0;vertical-align:middle;cursor:pointer;accent-color:#223771}',
+            '.pq-pick .pq-pick-dem{color:#334155}.pq-pick .pq-pick-dem b{color:#067647}',
+            '.pq-pick .pq-pick-bo{margin-left:8px;color:#b42318;cursor:pointer;font-weight:600}',
+            '.pq-pick .pq-pick-gian{flex:1 1 auto}',
+            '.pq-pick .pq-pick-xong{margin-left:8px;padding:4px 14px;border-radius:6px;background:#223771;color:#fff !important;font-weight:700;cursor:pointer}',
+            '.pq-pick .pq-pick-xong:hover{background:#1a2b5c}'
         ].join('') + '</style>');
     },
     // Bảng chọn đối tượng đặt ngay dưới ô "Mã đối tượng": chọn LOẠI đối tượng → hiện bảng (ô tìm theo mã/tên + phân trang) → bấm dòng
     // để điền giá trị khóa (ID) vào ô. Đổi loại thì xóa mã cũ (mã của loại khác không còn đúng). Vẫn nhập tay được.
-    //   cfg: drop (id ô chọn loại), txt (id ô mã đối tượng), pageSize (mặc định 8)
+    //   cfg: drop (id ô chọn loại), txt (id ô mã đối tượng), pageSize (mặc định 8),
+    //        multi (true = tick chọn NHIỀU dòng, có ô chọn tất cả; ô mã giữ các ID cách nhau dấu phẩy — đọc bằng layDs())
     // Trả về { dong() — đưa về trạng thái trống khi mở form mới, dongBo() — gọi sau khi form Sửa đã điền loại + mã bằng code:
-    //          thu gọn bảng, chỉ hiện dòng "Đã chọn: tên (mã)" }
+    //          thu gọn bảng, chỉ hiện dòng "Đã chọn: ...", layDs() — mảng ID đang chọn (bỏ trùng, bỏ rỗng),
+    //          datNhieu(b) — bật/tắt chọn nhiều (vd form Sửa chỉ cho một dòng), laNhieu() }
     pickerDoiTuong: function (cfg) {
         PQ._cssPick();
-        var $drop = $('#' + cfg.drop), $txt = $('#' + cfg.txt), SZ = cfg.pageSize || 8;
+        var $drop = $('#' + cfg.drop), $txt = $('#' + cfg.txt), SZ = cfg.pageSize || 8, NHIEU = !!cfg.multi;
         var st = { loai: '', rows: [], list: [], byId: {}, page: 1, token: 0, open: false, timer: null };
         var $sel = $('<div class="pq-pick-sel" style="display:none"></div>');
-        var $note = $('<div class="pq-pick-note" style="display:none"><i class="fa fa-info-circle"></i> Loại này chưa có danh sách để chọn — nhập mã (giá trị khóa) của đối tượng vào ô trên.</div>');
+        var $note = $('<div class="pq-pick-note" style="display:none"><i class="fa fa-info-circle"></i> Loại này chưa có danh sách để chọn — nhập mã (giá trị khóa) của đối tượng vào ô trên<span class="pq-pick-note-n"> (nhiều mã cách nhau dấu phẩy)</span>.</div>');
         var $panel = $('<div class="pq-pick" style="display:none">'
             + '<div class="pq-pick-head"><div class="pq-pick-search">'
             + '<input type="text" class="form-control pq-pick-q" placeholder="Tìm theo mã hoặc tên..." autocomplete="off" /></div>'
             + '<span class="pq-pick-count"></span><a class="pq-pick-reload" title="Tải lại danh sách"><i class="fa fa-refresh"></i></a></div>'
-            + '<div class="pq-pick-box"><table class="pq-pick-tbl"><thead><tr><th style="width:30%">Mã</th><th>Tên</th><th style="width:80px"></th></tr></thead><tbody></tbody></table></div>'
-            + '<div class="pq-pick-foot"><a class="pq-pg" data-p="first" title="Trang đầu"><i class="fa fa-angle-double-left"></i></a>'
+            + '<div class="pq-pick-box"><table class="pq-pick-tbl"><thead><tr>'
+            + '<th class="pq-pick-ck"><input type="checkbox" class="pq-pick-all" title="Chọn / bỏ chọn tất cả kết quả đang lọc (mọi trang)" /></th>'
+            + '<th style="width:30%">Mã</th><th>Tên</th><th class="pq-pick-act" style="width:80px"></th></tr></thead><tbody></tbody></table></div>'
+            + '<div class="pq-pick-foot">'
+            + '<span class="pq-pick-n pq-pick-dem"></span><a class="pq-pick-n pq-pick-bo">Bỏ chọn hết</a><span class="pq-pick-n pq-pick-gian"></span>'
+            + '<a class="pq-pg" data-p="first" title="Trang đầu"><i class="fa fa-angle-double-left"></i></a>'
             + '<a class="pq-pg" data-p="prev" title="Trang trước"><i class="fa fa-angle-left"></i></a><span class="pq-pick-pg"></span>'
             + '<a class="pq-pg" data-p="next" title="Trang sau"><i class="fa fa-angle-right"></i></a>'
-            + '<a class="pq-pg" data-p="last" title="Trang cuối"><i class="fa fa-angle-double-right"></i></a></div></div>');
+            + '<a class="pq-pg" data-p="last" title="Trang cuối"><i class="fa fa-angle-double-right"></i></a>'
+            + '<a class="pq-pick-n pq-pick-xong">Xong</a></div></div>');
         $txt.after($note); $txt.after($panel); $txt.after($sel);   // thứ tự: ô nhập, dòng "đã chọn", bảng, ghi chú
 
         var so = function (n) { return Number(n).toLocaleString('vi-VN'); };
@@ -516,27 +533,55 @@ var PQ = {
                 return [o];
             });
         };
+        // Các ID đang chọn: một mã, hoặc (chọn nhiều) nhiều mã cách nhau dấu phẩy
+        var layDs = function () {
+            var v = $.trim($txt.val()), kq = [], co = {};
+            if (v === '') return kq;
+            $.each(NHIEU ? v.split(',') : [v], function (i, x) {
+                x = $.trim(x);
+                if (x !== '' && !co[x]) { co[x] = 1; kq.push(x); }
+            });
+            return kq;
+        };
+        var datDs = function (ds) { $txt.val(ds.join(',')).trigger('change'); };
+        var tenCua = function (id) { return Object.prototype.hasOwnProperty.call(st.byId, id) ? st.byId[id] : null; };
         var tomTat = function () {
-            var id = $.trim($txt.val());
-            var r = (id !== '' && Object.prototype.hasOwnProperty.call(st.byId, id)) ? st.byId[id] : null;
-            if (!r) { $sel.hide().empty(); return; }
-            $sel.html('<i class="fa fa-check-circle"></i> Đã chọn: <b>' + PQ.esc(r.TEN) + '</b> <span class="pq-mono">' + PQ.esc(r.MA)
-                + '</span> <a class="pq-pick-again">Chọn lại</a>').show();
+            var ds = layDs(), mo = $panel.is(':visible');
+            if (!NHIEU) {
+                var r = ds.length ? tenCua(ds[0]) : null;
+                if (!r) { $sel.hide().empty(); return; }
+                $sel.html('<i class="fa fa-check-circle"></i> Đã chọn: <b>' + PQ.esc(r.TEN) + '</b> <span class="pq-mono">' + PQ.esc(r.MA)
+                    + '</span> <a class="pq-pick-again">Chọn lại</a>').show();
+                return;
+            }
+            if (!ds.length) { $sel.hide().empty(); return; }
+            var ten = $.map(ds.slice(0, 5), function (x) { var r = tenCua(x); return '<b>' + PQ.esc(r ? r.TEN : x) + '</b>'; }).join(', ');
+            $sel.html('<i class="fa fa-check-circle"></i> Đã chọn <b>' + so(ds.length) + '</b> mục: ' + ten
+                + (ds.length > 5 ? ' và ' + so(ds.length - 5) + ' mục khác' : '')
+                + (mo ? '' : ' <a class="pq-pick-again">Chọn thêm / bớt</a>')).show();
         };
         var ve = function () {
-            var tong = st.list.length, soTrang = Math.max(1, Math.ceil(tong / SZ)), cur = $.trim($txt.val()), h = '', i;
+            var tong = st.list.length, soTrang = Math.max(1, Math.ceil(tong / SZ)), h = '', i, ds = layDs(), on = {};
+            $.each(ds, function (j, x) { on[x] = 1; });
             if (st.page > soTrang) st.page = soTrang;
             if (st.page < 1) st.page = 1;
             for (i = (st.page - 1) * SZ; i < Math.min(tong, st.page * SZ); i++) {
-                var r = st.list[i];
-                h += '<tr class="pq-pick-r' + (cur !== '' && r.ID === cur ? ' pq-pick-on' : '') + '" data-id="' + PQ.esc(r.ID) + '"><td>' + (r.MA !== '' ? '<span class="pq-mono">' + PQ.esc(r.MA) + '</span>' : '<span class="pq-sub">—</span>') + '</td><td>' + PQ.esc(r.TEN) + '</td><td class="pq-pick-act"><a class="pq-pick-do">Chọn</a></td></tr>';
+                var r = st.list[i], bat = !!on[r.ID];
+                h += '<tr class="pq-pick-r' + (bat ? ' pq-pick-on' : '') + '" data-id="' + PQ.esc(r.ID) + '">'
+                    + '<td class="pq-pick-ck"><input type="checkbox" tabindex="-1"' + (bat ? ' checked' : '') + ' /></td>'
+                    + '<td>' + (r.MA !== '' ? '<span class="pq-mono">' + PQ.esc(r.MA) + '</span>' : '<span class="pq-sub">—</span>') + '</td><td>' + PQ.esc(r.TEN) + '</td>'
+                    + '<td class="pq-pick-act"><a class="pq-pick-do">Chọn</a></td></tr>';
             }
-            if (!h) h = '<tr><td colspan="3" class="pq-pick-empty">' + (st.rows.length ? 'Không tìm thấy đối tượng phù hợp.' : 'Loại này chưa có đối tượng nào.') + '</td></tr>';
+            if (!h) h = '<tr><td colspan="4" class="pq-pick-empty">' + (st.rows.length ? 'Không tìm thấy đối tượng phù hợp.' : 'Loại này chưa có đối tượng nào.') + '</td></tr>';
             $panel.find('tbody').html(h);
             $panel.find('.pq-pick-count').text(tong === st.rows.length ? so(tong) + ' đối tượng' : so(tong) + ' / ' + so(st.rows.length) + ' đối tượng');
             $panel.find('.pq-pick-pg').text('Trang ' + so(st.page) + ' / ' + so(soTrang));
             $panel.find('[data-p="first"],[data-p="prev"]').toggleClass('off', st.page <= 1);
             $panel.find('[data-p="next"],[data-p="last"]').toggleClass('off', st.page >= soTrang);
+            var nLoc = $.grep(st.list, function (x) { return !!on[x.ID]; }).length;
+            $panel.find('.pq-pick-all').prop('checked', tong > 0 && nLoc === tong).prop('indeterminate', nLoc > 0 && nLoc < tong);
+            $panel.find('.pq-pick-dem').html(ds.length ? 'Đã chọn <b>' + so(ds.length) + '</b>' : 'Tick để chọn nhiều');
+            $panel.find('.pq-pick-bo').css('visibility', ds.length ? '' : 'hidden');
         };
         var loc = function () {
             var q = PQ.boDau($.trim($panel.find('.pq-pick-q').val()));
@@ -549,12 +594,12 @@ var PQ = {
             $.each(rows, function (i, r) { st.byId[r.ID] = r; });
             loc();
             ve();
-            tomTat();
             $panel.toggle(st.open);
+            tomTat();
         };
         var bao = function (strLoi) {
             st.rows = []; st.list = []; st.byId = {};
-            $panel.find('tbody').html('<tr><td colspan="3" class="pq-pick-empty">' + PQ.esc(strLoi) + '</td></tr>');
+            $panel.find('tbody').html('<tr><td colspan="4" class="pq-pick-empty">' + PQ.esc(strLoi) + '</td></tr>');
             $panel.find('.pq-pick-count').text(''); $panel.find('.pq-pick-pg').text('');
             $panel.toggle(st.open);
         };
@@ -563,7 +608,7 @@ var PQ = {
             st.rows = []; st.list = []; st.byId = {};
             $panel.find('.pq-pick-q').val('');
             if (!bEp && PQ.cacheDoiTuong[key]) { dat(PQ.cacheDoiTuong[key]); return; }
-            $panel.find('tbody').html('<tr><td colspan="3" class="pq-pick-empty"><i class="fa fa-spinner fa-spin"></i> Đang tải danh sách...</td></tr>');
+            $panel.find('tbody').html('<tr><td colspan="4" class="pq-pick-empty"><i class="fa fa-spinner fa-spin"></i> Đang tải danh sách...</td></tr>');
             $panel.find('.pq-pick-count').text(''); $panel.find('.pq-pick-pg').text('');
             $panel.toggle(st.open);
             clearTimeout(st.timer);
@@ -582,12 +627,26 @@ var PQ = {
                 });
             } catch (e) { clearTimeout(st.timer); bao('Không tải được danh sách: ' + e.message); }
         };
+        var dongBang = function () { st.open = false; $panel.hide(); tomTat(); };
         var chon = function (id) {
+            if (NHIEU) {   // tick / bỏ tick; bảng vẫn mở để chọn tiếp
+                var ds = layDs(), i = $.inArray(id, ds);
+                if (i >= 0) ds.splice(i, 1); else ds.push(id);
+                datDs(ds);
+                return;
+            }
             $txt.val(id).trigger('change');
-            st.open = false;
-            $panel.hide();
+            dongBang();
+        };
+        var datNhieu = function (b) {
+            NHIEU = !!b;
+            $panel.toggleClass('pq-pick-multi', NHIEU);
+            $note.find('.pq-pick-note-n').toggle(NHIEU);
+            if (!NHIEU) { var ds = layDs(); if (ds.length > 1) $txt.val(ds[0]); }
+            if ($panel.is(':visible')) ve();
             tomTat();
         };
+        datNhieu(NHIEU);
 
         // select2 4.0.3 gắn khóa cuộn (scroll.select2) lên các khung cha; chọn loại làm bảng hiện ra/nội dung đổi độ cao nên lúc đóng không gỡ
         // được khóa → modal "kéo xuống không được". Gỡ ngay khi đóng danh sách (xem reference-select2-scroll-lock).
@@ -607,7 +666,7 @@ var PQ = {
             $note.hide();
             nap(false);
         });
-        $txt.on('input.pqpick change.pqpick', function () { tomTat(); if (st.open && $panel.is(':visible')) ve(); });
+        $txt.on('input.pqpick change.pqpick', function () { if (st.open && $panel.is(':visible')) ve(); tomTat(); });
         var tre = null;
         $panel.on('input keyup', '.pq-pick-q', function () {
             clearTimeout(tre);
@@ -623,10 +682,25 @@ var PQ = {
             else st.page = soTrang;
             ve();
         });
+        // Ô tiêu đề: chọn / bỏ chọn TẤT CẢ kết quả đang lọc (mọi trang); các mục đã chọn nằm ngoài kết quả lọc được giữ nguyên
+        $panel.on('click', '.pq-pick-all', function () {
+            var ds = layDs(), co = {}, bat = $(this).is(':checked');
+            if (bat) {
+                $.each(ds, function (i, x) { co[x] = 1; });
+                $.each(st.list, function (i, r) { if (!co[r.ID]) { co[r.ID] = 1; ds.push(r.ID); } });
+            } else {
+                $.each(st.list, function (i, r) { co[r.ID] = 1; });
+                ds = $.grep(ds, function (x) { return !co[x]; });
+            }
+            datDs(ds);
+        });
+        $panel.on('click', '.pq-pick-bo', function () { datDs([]); });
+        $panel.on('click', '.pq-pick-xong', dongBang);
         $sel.on('click', '.pq-pick-again', function () {
             st.open = true;
             $panel.show();
             ve();
+            tomTat();
             $panel.find('.pq-pick-q').trigger('focus');
         });
 
@@ -642,7 +716,10 @@ var PQ = {
                 tomTat();
                 var ma = $.trim($drop.val());
                 if (ma !== '' && !PQ.nguonDoiTuong(ma)) $note.show();
-            }
+            },
+            layDs: layDs,
+            datNhieu: datNhieu,
+            laNhieu: function () { return NHIEU; }
         };
     },
 
