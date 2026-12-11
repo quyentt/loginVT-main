@@ -509,7 +509,8 @@ systemroot.prototype = {
         //    vong lap 5 phut bi comment nen chi chay 1 lan).
         //  - Khong tai lai khi nguoi dung dang thao tac tren tab: danh dau, cho ho chuyen tab roi quay lai.
         setTimeout(function () {
-            if (me.strhost.indexOf("https") != 0) return;
+            // [2026-12-11] Chay ca trang http (truoc chi https -> truong http khong tu tai lai, het token sau 2 ngay); chi bo qua may dev.
+            if (/^(localhost|127\.0\.0\.1)$/i.test(location.hostname)) return;
             me["isActive"] = !document.hidden;
             me.versionMainJS();
             document.addEventListener("visibilitychange", function () {
@@ -522,6 +523,7 @@ systemroot.prototype = {
                     me.loadPage($(me.ctPlacehoder), me.urlPage, null, null, me.appCode);
                 }
                 me.versionMainJS();
+                me.versionPageJS(); // [2026-12-11] quay lai tab: kiem tra ca man html dang mo
             });
             me["iMoTrangLuc"] = Date.now();
             (function kiemTraDinhKy() {
@@ -529,7 +531,7 @@ systemroot.prototype = {
                     me.kiemTraTaiLaiHangNgay();
                     me.versionMainJS();
                     kiemTraDinhKy();
-                }, 300000);
+                }, 60000); // [2026-12-11] 5 phut -> 1 phut
             })();
         }, 1000);
         
@@ -1155,7 +1157,7 @@ systemroot.prototype = {
             setTimeout(function () {
                 me.versionPageJS();
                 checkChangeHtml();
-            }, 300000)
+            }, 60000) // [2026-12-11] -> 1 phut
         }
     },
     /*--------------------------------------
