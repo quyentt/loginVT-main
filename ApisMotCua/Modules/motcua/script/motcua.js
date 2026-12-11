@@ -181,9 +181,9 @@ MC.noiAlert = function () {
     if (!$m.length) return;
     var z = 1050;
     $(".modal.show, .modal.in").not($m).each(function () { var v = parseInt($(this).css("z-index"), 10) || 1050; if (v > z) z = v; });
-    $m.css("z-index", z + 20);
+    $m[0].style.setProperty("z-index", String(z + 20), "important"); // giao dien truong ep .modal z-index !important
     var $bd = $(".modal-backdrop");
-    if ($bd.length > 1) $bd.last().css("z-index", z + 10);
+    if ($bd.length > 1) $bd.last()[0].style.setProperty("z-index", String(z + 10), "important");
 };
 if (!MC.ganNoiAlert) {
     MC.ganNoiAlert = true;
