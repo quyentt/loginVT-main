@@ -610,7 +610,7 @@ NhapDiem.prototype = {
         if ($("#ndGonGhiChuXN").length === 0) {
             $("#modal_XacNhan .modal-body").prepend('<div id="ndGonGhiChuXN" class="mb-3" style="font-size:13.5px;padding:10px 12px;border-radius:8px;background:#eff6ff;color:#1e3a8a">'
                 + 'Chọn <b>Hoàn thành nhập điểm</b> rồi bấm <b>Đồng ý</b>: hệ thống <b>khóa nhập điểm</b> của danh sách và <b>công bố điểm</b> cho sinh viên xem. '
-                + 'Sau khi khóa, muốn sửa điểm phải đề nghị phòng Đào tạo mở khóa.</div>');
+                + 'Sau khi khóa, muốn sửa điểm phải thực hiện quy trình sửa điểm: GV đề nghị &rarr; Bộ môn phê duyệt &rarr; Đề nghị P. Khảo thí &amp; ĐBCLĐT mở quyền (thực hiện trên Hệ thống QLĐT).</div>');
         }
         $("#dropLoaiXacNhan").html("");
         $("#tblModal_XacNhan tbody").html("");
@@ -689,8 +689,15 @@ NhapDiem.prototype = {
             + 'Dòng sinh viên hiện nhãn <span class="nd-f-badge">Không đủ ĐK thi</span>. Muốn bỏ: xóa chữ F, nhập lại điểm rồi Lưu.</li>'
             + '<li>Bấm <b>Lưu</b>. Hệ thống tự tính lại điểm tổng kết, điểm chữ.</li>'
             + '<li>Kiểm tra xong bấm <b>Xác nhận hoàn thành</b>: khóa nhập điểm và công bố điểm cho sinh viên. '
-            + 'Sau khi khóa, muốn sửa phải đề nghị phòng Đào tạo mở khóa.</li>'
+            + 'Sau khi khóa, muốn sửa điểm phải thực hiện quy trình sửa điểm (mục dưới).</li>'
             + '</ol>'
+            + '<h5>Quy trình sửa điểm</h5>'
+            + '<ol>'
+            + '<li><b>Giảng viên</b> đề nghị sửa điểm.</li>'
+            + '<li><b>Bộ môn</b> phê duyệt.</li>'
+            + '<li>Đề nghị <b>P. Khảo thí &amp; ĐBCLĐT</b> mở quyền sửa điểm.</li>'
+            + '</ol>'
+            + '<div style="margin:-2px 0 8px;font-size:13px;color:#475569">Thực hiện trên Hệ thống QLĐT. Khi được mở quyền, giảng viên sửa điểm, bấm <b>Lưu</b> rồi <b>Xác nhận hoàn thành</b> lại.</div>'
             + '<h5>Nhập điểm qua file</h5>'
             + '<ol>'
             + '<li><b>Tải file mẫu</b>: tải bảng điểm đang hiển thị về Excel.</li>'
