@@ -1552,7 +1552,7 @@ KeHoachXuLy.prototype = {
                         me.getList_DaXuLy('QUAHANLEPHI', function (dtXL) {
                             var arrXL = me._locTuKhoaXL(dtXL, edu.util.getValById('txtSearch_SV')).map(me._dongXL_DaDangKy);
                             if (arrXL.length === 0) return;
-                            me["dtKetQua"] = dtResult.concat(arrXL);
+                            me["dtKetQua"] = arrXL.concat(dtResult);
                             me.genTable_SinhVien(me["dtKetQua"], iPager);
                         });
                     }
@@ -4756,7 +4756,7 @@ KeHoachXuLy.prototype = {
                     dtResult = data.Data;
                     me.dtChuaDangKy = dtResult || [];//dùng cho Xử lý vi phạm / Hủy (tra dòng tick theo ID)
                     me.genTable_ChuaDangKy(me.dtChuaDangKy);
-                    //Tình trạng xử lý: SV đã Xử lý vi phạm (đã chuyển Học lại) không còn trong danh sách → ghép lại cuối bảng
+                    //Tình trạng xử lý: SV đã Xử lý vi phạm (đã chuyển Học lại) không còn trong danh sách → ghép lại đầu bảng
                     me.getList_DaXuLy('CHUADANGKY', function (dtXL) {
                         if (!dtXL.length) return;
                         var key = function (r) { return [r.QLSV_NGUOIHOC_ID, r.DAOTAO_HOCPHAN_ID, r.LANHOC, r.LANTHI].join('|'); };
@@ -4768,7 +4768,7 @@ KeHoachXuLy.prototype = {
                             if (x) { r._XL = x; delete mapXL[key(r)]; }
                         });
                         var arrXL = Object.keys(mapXL).map(function (k) { return me._dongXL_ChuaDangKy(mapXL[k]); });
-                        me.dtChuaDangKy = me.dtChuaDangKy.concat(arrXL);
+                        me.dtChuaDangKy = arrXL.concat(me.dtChuaDangKy);
                         me.genTable_ChuaDangKy(me.dtChuaDangKy);
                     });
                 }
@@ -4894,9 +4894,9 @@ KeHoachXuLy.prototype = {
         if (!x) return '';
         var strNguoi = v(x.NGUOIXULY) ? ' - ' + v(x.NGUOIXULY) : '';
         if (x.CONHIEULUC == 0) {
-            return '<span class="text-warning fw-bold">Đã xử lý, đánh giá đã bị tính lại</span><br/><small>' + v(x.NGAYXULY) + strNguoi + '</small>';
+            return '<div style="min-width:170px"><span class="text-warning fw-bold">Đã xử lý, đánh giá đã bị tính lại</span><br/><small>' + v(x.NGAYXULY) + strNguoi + '</small></div>';
         }
-        return '<span class="text-danger fw-bold">Đã xử lý - ' + v(x.DANHGIA_MOI_TEN || 'Học lại') + '</span><br/><small>' + v(x.NGAYXULY) + strNguoi + '</small>';
+        return '<div style="min-width:170px"><span class="text-danger fw-bold">Đã xử lý - ' + v(x.DANHGIA_MOI_TEN || 'Học lại') + '</span><br/><small>' + v(x.NGAYXULY) + strNguoi + '</small></div>';
     },
     _locTuKhoaXL: function (dt, strTuKhoa) {
         var tk = (strTuKhoa || '').trim().toLowerCase();
