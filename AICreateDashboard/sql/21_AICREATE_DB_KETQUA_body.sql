@@ -374,7 +374,7 @@ create or replace package body AICREATE_DB_KETQUA is
              where x.loaixacnhan_id='7F5DC18993A94560AE52E4D1946EA028'   -- XACNHAN_CONGBODIEM
                and x.dulieuxacnhan in (select id from lop) group by x.dulieuxacnhan),
             dk as (select distinct svl.sv, lop.hp_id from svl join lop on lop.id=svl.lop),   -- luot SV - hoc phan hieu luc (= trang Dao tao)
-            tk as (select distinct d.qlsv_nguoihoc_id sv, d.daotao_hocphan_id hp_id from diem_nguoihoc_tongketmon d
+            tk as (select /*+ materialize */ distinct d.qlsv_nguoihoc_id sv, d.daotao_hocphan_id hp_id from diem_nguoihoc_tongketmon d
              where d.daotao_thoigiandaotao_id in (select id from tgs)),
             l1 as (select max(ht.ten) ky, count(*) tong_lop, sum(case when xn.hs=1 then 1 else 0 end) lop_hoanthanh_nhapdiem,
                sum(case when cb.hs=1 then 1 else 0 end) lop_da_congbo, sum(case when lop.co_dsd=0 then 1 else 0 end) lop_chua_co_dsd
@@ -429,7 +429,7 @@ create or replace package body AICREATE_DB_KETQUA is
              where x.loaixacnhan_id='7F5DC18993A94560AE52E4D1946EA028'   -- XACNHAN_CONGBODIEM
                and x.dulieuxacnhan in (select id from lop) group by x.dulieuxacnhan),
             dk as (select distinct svl.sv, lop.hp_id from svl join lop on lop.id=svl.lop),   -- luot SV - hoc phan hieu luc (= trang Dao tao)
-            tk as (select distinct d.qlsv_nguoihoc_id sv, d.daotao_hocphan_id hp_id from diem_nguoihoc_tongketmon d
+            tk as (select /*+ materialize */ distinct d.qlsv_nguoihoc_id sv, d.daotao_hocphan_id hp_id from diem_nguoihoc_tongketmon d
              where d.daotao_thoigiandaotao_id in (select id from tgs)),
             l1 as (select lop.khoa_id, count(*) tong_lop, sum(case when xn.hs=1 then 1 else 0 end) lop_hoanthanh,
                sum(case when cb.hs=1 then 1 else 0 end) lop_congbo
@@ -750,7 +750,8 @@ create or replace package body AICREATE_DB_KETQUA is
                WHERE NOT EXISTS (SELECT 1 FROM rut WHERE rut.sv = x.sv AND rut.lop = x.lop)
                  AND NOT EXISTS (SELECT 1 FROM rut WHERE rut.sv = x.sv AND rut.nhom = lop0.nhom)),
         dk AS (SELECT DISTINCT svl.sv, lop0.hp FROM svl JOIN lop0 ON lop0.id = svl.lop),
-        tk AS (SELECT DISTINCT d.qlsv_nguoihoc_id sv, d.daotao_hocphan_id hp
+        -- materialize: khong cho Oracle day dieu kien vao tk (lap 100 nghin lan do chi muc, 2-3 s) -> doc 1 lan roi noi bam (12-12: ~3,5 s -> ~1,3 s)
+        tk AS (SELECT /*+ materialize */ DISTINCT d.qlsv_nguoihoc_id sv, d.daotao_hocphan_id hp
                FROM diem_nguoihoc_tongketmon d WHERE d.daotao_thoigiandaotao_id IN (SELECT id FROM tg))
         SELECT CASE WHEN COUNT(*) > 0 THEN ROUND(100 * COUNT(tk.sv) / COUNT(*), 1) END INTO v
         FROM dk LEFT JOIN tk ON tk.sv = dk.sv AND tk.hp = dk.hp;

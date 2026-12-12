@@ -244,65 +244,67 @@ create or replace package body AICREATE_DB_HETHONG is
               from dual),
             k as (select to_char(d_tu,'yyyymmdd') tu, to_char(d_den+1,'yyyymmdd') den,
                          to_char(d_tu - (d_den - d_tu + 1),'yyyymmdd') tu_truoc from ts),
+            -- moi bang nhat ky chi doc 1 lan cho ca ky nay + ky truoc (dem co dieu kien), thay vi 3 cau con / bang (12-12: 4,2 s -> ~1,5 s)
             hdx as (select /*+ materialize */ d.id from chung_dulieudanhmuc d where d.ma like 'HOANTHANH%'),
+            dn as (
+              select /*+ materialize */ count(case when l.thoigian >= k.tu then 1 end) a,
+                     count(distinct case when l.thoigian >= k.tu then l.nguoidung_id end) b,
+                     count(case when l.thoigian < k.tu then 1 end) c
+              from chung_luucachoatdongvaohethong l, k
+              where l.hoatdong = 'LOGINSUCESS' and l.thoigian >= k.tu_truoc and l.thoigian < k.den),
+            dk as (
+              select /*+ materialize index(x IDX_X1376) */ count(case when x.ngaytao >= k.tu then 1 end) a,
+                     count(distinct case when x.ngaytao >= k.tu then x.qlsv_nguoihoc_id end) b,
+                     count(case when x.ngaytao < k.tu then 1 end) c
+              from dangky_tructiep_lichsu1 x, k
+              where x.ngaytao >= k.tu_truoc and x.ngaytao < k.den and x.err is null and x.nguoithuchien_id = x.qlsv_nguoihoc_id),
+            dd as (
+              select /*+ materialize full(c) parallel(c 4) */ count(case when c.ngaytao >= k.tu then 1 end) a,
+                     count(distinct case when c.ngaytao >= k.tu then c.nguoitao_id end) b,
+                     count(case when c.ngaytao < k.tu then 1 end) c
+              from qlsv_nguoihoc_chuyencan_lichsu c, k
+              where c.ngaytao >= k.tu_truoc and c.ngaytao < k.den and c.err is null),
             nd as (
               -- chi dong thao tac that cua nguoi dung: bang NHAN_DIEM_NGUOIHOC_LICHSU con ghi kem nhieu dong vet tinh diem (Nhan_..., Tinh_Diem_...)
-              select /*+ materialize */ n.ngaytao, n.nguoitao_id from nhan_diem_nguoihoc_lichsu n, k
+              select /*+ materialize index(n IDX_A37830) */ count(case when n.ngaytao >= k.tu then 1 end) a,
+                     count(distinct case when n.ngaytao >= k.tu then n.nguoitao_id end) b,
+                     count(case when n.ngaytao < k.tu then 1 end) c
+              from nhan_diem_nguoihoc_lichsu n, k
               where n.ngaytao >= k.tu_truoc and n.ngaytao < k.den
                 and n.ghichu in ('Nhap_Diem_NguoiHoc_ThanhPhan','Sua_Diem_NguoiHoc_ThanhPhan','Xoa_Diem_NguoiHoc_ThanhPhan')),
-            tt as (
+            xn as (
+              select /*+ materialize index(x IDX_3389) */ count(case when x.ngaytao >= k.tu then 1 end) a,
+                     count(distinct case when x.ngaytao >= k.tu then x.nguoitao_id end) b,
+                     count(case when x.ngaytao < k.tu then 1 end) c
+              from diem_xacnhan x, k
+              where x.ngaytao >= k.tu_truoc and x.ngaytao < k.den and x.hanhdong_id in (select id from hdx)),
+            tt0 as (
               -- MASINHVIEN co 3 dang: Id nguoi (32), ma SV (8, tbl_stu_user.NAME), CCCD tan SV (12, PERSON_IDENTIFIER) -> quy ve Id nguoi de dem nguoi
-              select /*+ materialize */ t.ngaythanhtoandonhang ngaytao,
+              select t.ngaythanhtoandonhang ngaytao,
                      case when length(t.masinhvien) = 32 then t.masinhvien
                           when length(t.masinhvien) = 12 then (select max(p.person_id) from person_identifier p where p.identifier_no = t.masinhvien)
                           else (select max(u.id) from tbl_stu_user u where upper(trim(u.name)) = upper(trim(t.masinhvien))) end pid
               from thanhtoan_donhang t, k
               where t.tinhtranggachno = 1 and t.ngaythanhtoandonhang >= k.tu_truoc and t.ngaythanhtoandonhang < k.den),
+            tt as (
+              select /*+ materialize */ count(case when tt0.ngaytao >= k.tu then 1 end) a,
+                     count(distinct case when tt0.ngaytao >= k.tu then tt0.pid end) b,
+                     count(case when tt0.ngaytao < k.tu then 1 end) c
+              from tt0, k),
+            xem as (
+              select /*+ materialize */ count(case when v.ngaytao >= k.tu then 1 end) a,
+                     count(distinct case when v.ngaytao >= k.tu then v.nguoitao_id end) b,
+                     count(case when v.ngaytao < k.tu then 1 end) c
+              from tintuc_bangtin_luotxem v, k
+              where v.ngaytao >= k.tu_truoc and v.ngaytao < k.den),
             g as (
-              select 1 thu_tu, 'Đăng nhập hệ thống qua trang web' hoat_dong, 'Cổng cán bộ / Cổng SV cũ' phan_he,
-                (select count(*) from chung_luucachoatdongvaohethong l where l.hoatdong = 'LOGINSUCESS' and l.thoigian >= k.tu and l.thoigian < k.den) so_luot,
-                (select count(distinct l.nguoidung_id) from chung_luucachoatdongvaohethong l where l.hoatdong = 'LOGINSUCESS' and l.thoigian >= k.tu and l.thoigian < k.den) so_nguoi,
-                (select count(*) from chung_luucachoatdongvaohethong l where l.hoatdong = 'LOGINSUCESS' and l.thoigian >= k.tu_truoc and l.thoigian < k.tu) so_luot_ky_truoc
-              from k
-              union all
-              select 2, 'SV tự đăng ký / hủy / đổi lớp học phần (thành công)', 'Đăng ký học',
-                (select count(*) from dangky_tructiep_lichsu1 x where x.ngaytao >= k.tu and x.ngaytao < k.den and x.err is null and x.nguoithuchien_id = x.qlsv_nguoihoc_id),
-                (select count(distinct x.qlsv_nguoihoc_id) from dangky_tructiep_lichsu1 x where x.ngaytao >= k.tu and x.ngaytao < k.den and x.err is null and x.nguoithuchien_id = x.qlsv_nguoihoc_id),
-                (select count(*) from dangky_tructiep_lichsu1 x where x.ngaytao >= k.tu_truoc and x.ngaytao < k.tu and x.err is null and x.nguoithuchien_id = x.qlsv_nguoihoc_id)
-              from k
-              union all
-              -- luot thanh cong = moi luot - luot co ERR (ERR co index, chi vai tram dong/thang) de dem bang index NGAYTAO, khong doc bang
-              select 3, 'Điểm danh trực tuyến (lượt ghi nhận chuyên cần thành công)', 'Chuyên cần',
-                (select count(*) from qlsv_nguoihoc_chuyencan_lichsu c where c.ngaytao >= k.tu and c.ngaytao < k.den)
-                  - (select count(*) from qlsv_nguoihoc_chuyencan_lichsu c where c.err is not null and c.ngaytao >= k.tu and c.ngaytao < k.den),
-                (select count(distinct c.nguoitao_id) from qlsv_nguoihoc_chuyencan_lichsu c where c.ngaytao >= k.tu and c.ngaytao < k.den and c.err is null),
-                (select count(*) from qlsv_nguoihoc_chuyencan_lichsu c where c.ngaytao >= k.tu_truoc and c.ngaytao < k.tu)
-                  - (select count(*) from qlsv_nguoihoc_chuyencan_lichsu c where c.err is not null and c.ngaytao >= k.tu_truoc and c.ngaytao < k.tu)
-              from k
-              union all
-              select 4, 'Nhập / sửa / xóa điểm thành phần (lượt theo sinh viên)', 'Quản lý điểm',
-                (select count(*) from nd where nd.ngaytao >= k.tu),
-                (select count(distinct nd.nguoitao_id) from nd where nd.ngaytao >= k.tu),
-                (select count(*) from nd where nd.ngaytao < k.tu)
-              from k
-              union all
-              select 5, 'Xác nhận hoàn thành nhập điểm / điểm danh / điểm thi', 'Quản lý điểm',
-                (select count(*) from diem_xacnhan x where x.ngaytao >= k.tu and x.ngaytao < k.den and x.hanhdong_id in (select id from hdx)),
-                (select count(distinct x.nguoitao_id) from diem_xacnhan x where x.ngaytao >= k.tu and x.ngaytao < k.den and x.hanhdong_id in (select id from hdx)),
-                (select count(*) from diem_xacnhan x where x.ngaytao >= k.tu_truoc and x.ngaytao < k.tu and x.hanhdong_id in (select id from hdx))
-              from k
-              union all
-              select 6, 'Thanh toán học phí trực tuyến thành công', 'Tài chính',
-                (select count(*) from tt where tt.ngaytao >= k.tu),
-                (select count(distinct tt.pid) from tt where tt.ngaytao >= k.tu),
-                (select count(*) from tt where tt.ngaytao < k.tu)
-              from k
-              union all
-              select 7, 'Lượt mở xem chi tiết thông báo của trường', 'Tin tức - Thông báo',
-                (select count(*) from tintuc_bangtin_luotxem v where v.ngaytao >= k.tu and v.ngaytao < k.den),
-                (select count(distinct v.nguoitao_id) from tintuc_bangtin_luotxem v where v.ngaytao >= k.tu and v.ngaytao < k.den),
-                (select count(*) from tintuc_bangtin_luotxem v where v.ngaytao >= k.tu_truoc and v.ngaytao < k.tu)
-              from k)
+              select 1 thu_tu, 'Đăng nhập hệ thống qua trang web' hoat_dong, 'Cổng cán bộ / Cổng SV cũ' phan_he, a so_luot, b so_nguoi, c so_luot_ky_truoc from dn
+              union all select 2, 'SV tự đăng ký / hủy / đổi lớp học phần (thành công)', 'Đăng ký học', a, b, c from dk
+              union all select 3, 'Điểm danh trực tuyến (lượt ghi nhận chuyên cần thành công)', 'Chuyên cần', a, b, c from dd
+              union all select 4, 'Nhập / sửa / xóa điểm thành phần (lượt theo sinh viên)', 'Quản lý điểm', a, b, c from nd
+              union all select 5, 'Xác nhận hoàn thành nhập điểm / điểm danh / điểm thi', 'Quản lý điểm', a, b, c from xn
+              union all select 6, 'Thanh toán học phí trực tuyến thành công', 'Tài chính', a, b, c from tt
+              union all select 7, 'Lượt mở xem chi tiết thông báo của trường', 'Tin tức - Thông báo', a, b, c from xem)
             select g.thu_tu, g.hoat_dong, g.phan_he, g.so_luot, g.so_nguoi, g.so_luot_ky_truoc,
                    round(100 * (g.so_luot - g.so_luot_ky_truoc) / nullif(g.so_luot_ky_truoc, 0), 1) tang_giam_pct
             from g
@@ -453,12 +455,12 @@ create or replace package body AICREATE_DB_HETHONG is
               where t.tinhtranggachno = 1 and t.ngaythanhtoandonhang >= k.tu_truoc and t.ngaythanhtoandonhang < k.den),
             dn  as (select /*+ materialize */ distinct l.nguoidung_id id from chung_luucachoatdongvaohethong l, k
                     where l.hoatdong = 'LOGINSUCESS' and l.thoigian >= k.tu and l.thoigian < k.den),
-            dk  as (select /*+ materialize */ distinct x.nguoithuchien_id id from dangky_tructiep_lichsu1 x, k
+            dk  as (select /*+ materialize index(x IDX_X1376) */ distinct x.nguoithuchien_id id from dangky_tructiep_lichsu1 x, k
                     where x.ngaytao >= k.tu and x.ngaytao < k.den),
             tt  as (select /*+ materialize */ distinct t0.pid id from t0, k where t0.ngaythanhtoandonhang >= k.tu and t0.pid is not null),
             xem as (select /*+ materialize */ distinct v.nguoitao_id id from tintuc_bangtin_luotxem v, k
                     where v.ngaytao >= k.tu and v.ngaytao < k.den),
-            dd  as (select /*+ materialize */ distinct c.nguoitao_id id from qlsv_nguoihoc_chuyencan_lichsu c, k
+            dd  as (select /*+ materialize full(c) parallel(c 4) */ distinct c.nguoitao_id id from qlsv_nguoihoc_chuyencan_lichsu c, k
                     where c.ngaytao >= k.tu and c.ngaytao < k.den and c.err is null),
             nd  as (  -- chi thao tac nhap/sua/xoa that (bang con ghi nhieu dong vet tinh diem)
                     select /*+ materialize */ distinct n.nguoitao_id id from nhan_diem_nguoihoc_lichsu n, k
@@ -632,13 +634,13 @@ create or replace package body AICREATE_DB_HETHONG is
               -- co hoat dong co ghi vet trong ky (cung nguon voi o "SV co su dung" / "Can bo co hoat dong"); moi nguon lay distinct truoc roi gop
               select /*+ materialize */ distinct id from (
                 select distinct l.nguoidung_id id from chung_luucachoatdongvaohethong l, k where l.hoatdong = 'LOGINSUCESS' and l.thoigian >= k.tu and l.thoigian < k.den
-                union all select distinct x.nguoithuchien_id from dangky_tructiep_lichsu1 x, k where x.ngaytao >= k.tu and x.ngaytao < k.den
+                union all select /*+ index(x IDX_X1376) */ distinct x.nguoithuchien_id from dangky_tructiep_lichsu1 x, k where x.ngaytao >= k.tu and x.ngaytao < k.den
                 union all select distinct case when length(t.masinhvien) = 32 then t.masinhvien
                                   when length(t.masinhvien) = 12 then (select max(p.person_id) from person_identifier p where p.identifier_no = t.masinhvien)
                                   else (select max(u.id) from tbl_stu_user u where upper(trim(u.name)) = upper(trim(t.masinhvien))) end
                       from thanhtoan_donhang t, k where t.tinhtranggachno = 1 and t.ngaythanhtoandonhang >= k.tu and t.ngaythanhtoandonhang < k.den
                 union all select distinct v.nguoitao_id from tintuc_bangtin_luotxem v, k where v.ngaytao >= k.tu and v.ngaytao < k.den
-                union all select distinct c.nguoitao_id from qlsv_nguoihoc_chuyencan_lichsu c, k where c.ngaytao >= k.tu and c.ngaytao < k.den and c.err is null
+                union all select /*+ full(c) parallel(c 4) */ distinct c.nguoitao_id from qlsv_nguoihoc_chuyencan_lichsu c, k where c.ngaytao >= k.tu and c.ngaytao < k.den and c.err is null
                 union all select distinct x.nguoitao_id from diem_xacnhan x, k where x.ngaytao >= k.tu and x.ngaytao < k.den
                         and x.hanhdong_id in (select d.id from chung_dulieudanhmuc d where d.ma like 'HOANTHANH%' or d.ma like 'MOKHOA%')
                 union all select distinct n.nguoitao_id from nhan_diem_nguoihoc_lichsu n, k where n.ngaytao >= k.tu and n.ngaytao < k.den
