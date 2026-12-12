@@ -3,7 +3,7 @@ Dung: python -X utf8 q.py "select ..."      (hoac q.py file.sql)
       them --json de in JSON, --kh <KH> de doi truong (mac dinh DongA)
 In: cac dong (cot cach nhau ' | '), so dong, thoi gian ms."""
 import json,sys,subprocess,time,re
-C=r"D:/Code/Apis/Education/frontend/Apps/AzzTool/RoseTool/cloud-cli.py"
+C=__import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)),"cli.py")
 def vpdata(sql):
     import os,urllib.parse; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import vp
     D=vp.goi('http://127.0.0.1/kehoachchuongtrinhapi/api/KHCT_OraDBTableName/ExcuteData','POST',urllib.parse.urlencode({'strA':sql,'strB':vp.pin}),'application/x-www-form-urlencoded; charset=UTF-8')

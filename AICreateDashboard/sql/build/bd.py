@@ -5,7 +5,7 @@ Sau khi chay in trang thai + loi (user_errors)."""
 import sys,re,subprocess,json,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from q import q
-C=r"D:/Code/Apis/Education/frontend/Apps/AzzTool/RoseTool/cloud-cli.py"
+C=__import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)),"cli.py")
 a=sys.argv[1:]; kh="DongA"
 if "--kh" in a: k=a.index("--kh"); kh=a[k+1]; del a[k:k+2]
 f=a[0]; src=open(f,encoding="utf-8").read().strip()

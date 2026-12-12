@@ -4,7 +4,7 @@ import re,sys,os,glob,time,subprocess,json
 from concurrent.futures import ThreadPoolExecutor
 H=os.path.dirname(os.path.abspath(__file__)); Q=os.path.dirname(H)
 sys.path.insert(0,H); import q as QQ
-C=r"D:/Code/Apis/Education/frontend/Apps/AzzTool/RoseTool/cloud-cli.py"
+C=__import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)),"cli.py")
 kh=sys.argv[1]; chon=sys.argv[2].split(',') if len(sys.argv)>2 else None
 viec=[]
 for f in sorted(glob.glob(os.path.join(Q,'21_AICREATE_DB_*_body.sql'))):

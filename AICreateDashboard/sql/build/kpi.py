@@ -11,5 +11,5 @@ for k in sys.argv[1:]:
         try: QQ.vpdata(B); out=''
         except SystemExit as x: out=str(x)
     else:
-        p=subprocess.run([sys.executable,'-X','utf8',r'D:/Code/Apis/Education/frontend/Apps/AzzTool/RoseTool/cloud-cli.py','data','--kh',k,'--json','--text',B],capture_output=True,text=True,encoding='utf-8',timeout=400); out=p.stdout+p.stderr
+        p=subprocess.run([sys.executable,'-X','utf8',__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'cli.py'),'data','--kh',k,'--json','--text',B],capture_output=True,text=True,encoding='utf-8',timeout=400); out=p.stdout+p.stderr
     m=re.search(r'KQ ([A-Z_]+=.*?)(\\n|\n|ORA-06512)',out); print(k, m.group(1) if m else out[-300:])
