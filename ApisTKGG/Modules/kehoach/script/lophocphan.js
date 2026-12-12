@@ -1348,6 +1348,7 @@ LopHocPhan.prototype = {
         var TT = "Thông tin lớp học phần", ST = "Số tiết", TG = "Thời gian", KH = "Khoa / khóa", KL = "Khối lượng";
         var cols = [
             { header: "Mã học phần", field: "DAOTAO_HOCPHAN_MA", group: TT },
+            { header: "Số TC", render: function (e) { return so(e.SOTINCHI); }, group: TT, type: "number", align: "center" },
             { header: "Tên học phần", field: "DAOTAO_HOCPHAN_TEN", group: TT, width: 32 },
             { header: "Lớp học phần", field: "DAOTAO_LOPHOCPHAN_TEN", group: TT, width: 32 },
             { header: "Hình thức học", field: "HINHTHUCHOC_MA", group: TT, align: "center" },
@@ -1367,6 +1368,7 @@ LopHocPhan.prototype = {
             { header: "Số lượng", render: function (e) { return so(e.QUYMO); }, group: KL, type: "number", sum: true },
             { header: "Số giờ chuẩn", render: function (e) { return so(e.TONGSOGIOCHUAN); }, group: KL, type: "number", format: "dec2", sum: true },
             { header: "Khóa dữ liệu", render: function (e) { return e.KHOADULIEU == "1" ? "Khóa" : ""; }, group: KL, align: "center" },
+            { header: "GV xác nhận", render: function (e) { return v(e.KETQUA_GV_XACNHAN_TEN); }, group: KL },
             { header: "Không tính theo TKB", render: function (e) { return parseFloat(e.KHONGTINHTHEOTKB) > 0 ? "Không tính theo TKB" : ""; }, group: KL }
         ];
         var dsPL = bCoPL ? (me.dtPhanLoai || []) : [];
@@ -1581,11 +1583,15 @@ LopHocPhan.prototype = {
             },
             aaData: data,
             colPos: {
-                center: [0],
+                center: [0, 2],
             },
             aoColumns: [
                 {
                     "mDataProp": "DAOTAO_HOCPHAN_MA"
+                },
+                {
+                    // [2026-12-12] Đông Á: số tín chỉ học phần (SOTINCHI)
+                    "mRender": function (nRow, aData) { return edu.util.returnEmpty(aData.SOTINCHI); }
                 },
                 {
                     //"mDataProp": "DAOTAO_HOCPHAN_TEN",
@@ -1668,6 +1674,13 @@ LopHocPhan.prototype = {
                     }
                 },
                 {
+                    // [2026-12-12] Đông Á: giảng viên xác nhận kết quả khối lượng (KETQUA_GV_XACNHAN_TEN)
+                    "mRender": function (nRow, aData) {
+                        if (!window.XacNhanKQ_KLGD) return edu.util.returnEmpty(aData.KETQUA_GV_XACNHAN_TEN);
+                        return XacNhanKQ_KLGD.nhanTrangThai(aData.KETQUA_GV_XACNHAN_TEN, XacNhanKQ_KLGD.laDaXacNhan(aData.KETQUA_GV_XACNHAN_TEN, ''));
+                    }
+                },
+                {
                     "mRender": function (nRow, aData) {
                         return '<span><a class="btn btn-default btnDuyet" id="' + aData.ID + '" title="Sửa">Duyệt buổi học</a></span>';
                     }
@@ -1707,7 +1720,7 @@ LopHocPhan.prototype = {
         );
         edu.system.loadToTable_data(jsonForm);
         data.forEach(e => me.dtPhanLoai.forEach(ele => me.getData_XacNhan(e, ele.ID)));
-        edu.system.insertSumAfterTable("tblLopHocPhan", [6, 7, 8, 9, 17, 18]);
+        edu.system.insertSumAfterTable("tblLopHocPhan", [7, 8, 9, 10, 18, 19]);   // [2026-12-12] +1 do thêm cột Số TC
         data.forEach(e => {
             if (e.TONGSOTIETGIANG != e.TONGSOTIETGIANGXACNHAN || e.TONGSOTIETGIANG != e.TONGSOTIETTKBMO) $('#tblLopHocPhan [id="' + e.ID + '"]').css({backgroundColor: 'yellow'})
         });

@@ -124,28 +124,30 @@
        Lưu ý: chỉ áp lên thead tr:first-child th (tránh đè vào hàng phụ #zonePhanLoai) */
     #tblLopHocPhan thead tr:first-child th:nth-child(1),  #tblLopHocPhan tbody td:nth-child(1),  #tblLopHocPhan tfoot td:nth-child(1)  { min-width: 44px;  text-align: center; white-space: nowrap !important; } /* Stt */
     #tblLopHocPhan thead tr:first-child th:nth-child(2),  #tblLopHocPhan tbody td:nth-child(2),  #tblLopHocPhan tfoot td:nth-child(2)  { min-width: 82px;  white-space: nowrap !important; } /* Mã HP */
-    #tblLopHocPhan thead tr:first-child th:nth-child(3),  #tblLopHocPhan tbody td:nth-child(3),  #tblLopHocPhan tfoot td:nth-child(3)  { min-width: 135px; max-width: 190px; } /* Tên học phần */
-    #tblLopHocPhan thead tr:first-child th:nth-child(4),  #tblLopHocPhan tbody td:nth-child(4),  #tblLopHocPhan tfoot td:nth-child(4)  { min-width: 135px; max-width: 190px; } /* Lớp học phần */
-    #tblLopHocPhan thead tr:first-child th:nth-child(5),  #tblLopHocPhan tbody td:nth-child(5),  #tblLopHocPhan tfoot td:nth-child(5)  { min-width: 72px;  max-width: 110px; text-align: center; } /* Hình thức học */
-    #tblLopHocPhan thead tr:first-child th:nth-child(6),  #tblLopHocPhan tbody td:nth-child(6),  #tblLopHocPhan tfoot td:nth-child(6)  { min-width: 290px; max-width: 400px; } /* Giảng viên — [2026-12-08] rộng ra: 1 lớp có thể 2-3 GV */
+    #tblLopHocPhan thead tr:first-child th:nth-child(3), #tblLopHocPhan tbody td:nth-child(3), #tblLopHocPhan tfoot td:nth-child(3) { min-width: 46px;  text-align: center; } /* Số TC [2026-12-12] */
+    #tblLopHocPhan thead tr:first-child th:nth-child(4),  #tblLopHocPhan tbody td:nth-child(4),  #tblLopHocPhan tfoot td:nth-child(4)  { min-width: 135px; max-width: 190px; } /* Tên học phần */
+    #tblLopHocPhan thead tr:first-child th:nth-child(5),  #tblLopHocPhan tbody td:nth-child(5),  #tblLopHocPhan tfoot td:nth-child(5)  { min-width: 135px; max-width: 190px; } /* Lớp học phần */
+    #tblLopHocPhan thead tr:first-child th:nth-child(6),  #tblLopHocPhan tbody td:nth-child(6),  #tblLopHocPhan tfoot td:nth-child(6)  { min-width: 72px;  max-width: 110px; text-align: center; } /* Hình thức học */
+    #tblLopHocPhan thead tr:first-child th:nth-child(7),  #tblLopHocPhan tbody td:nth-child(7),  #tblLopHocPhan tfoot td:nth-child(7)  { min-width: 290px; max-width: 400px; } /* Giảng viên — [2026-12-08] rộng ra: 1 lớp có thể 2-3 GV */
     #tblLopHocPhan tbody td:has(> .btnKhoiLuongCaNhan) { min-width: 290px; max-width: 400px; } /* giữ đúng khi ẩn/kéo cột */
     #zonebatdau .aps-list-data #tblLopHocPhan tbody td .btnKhoiLuongCaNhan + .btnKhoiLuongCaNhan { border-top: 1px dashed #e2e8f0 !important; border-radius: 0; }
-    #tblLopHocPhan thead tr:first-child th:nth-child(7),  #tblLopHocPhan tbody td:nth-child(7),  #tblLopHocPhan tfoot td:nth-child(7)  { min-width: 155px; max-width: 210px; } /* Phân bổ theo CTDT */
-    #tblLopHocPhan thead tr:first-child th:nth-child(8),  #tblLopHocPhan tbody td:nth-child(8),  #tblLopHocPhan tfoot td:nth-child(8),
+    #tblLopHocPhan thead tr:first-child th:nth-child(8),  #tblLopHocPhan tbody td:nth-child(8),  #tblLopHocPhan tfoot td:nth-child(8)  { min-width: 155px; max-width: 210px; } /* Phân bổ theo CTDT */
     #tblLopHocPhan thead tr:first-child th:nth-child(9),  #tblLopHocPhan tbody td:nth-child(9),  #tblLopHocPhan tfoot td:nth-child(9),
-    #tblLopHocPhan thead tr:first-child th:nth-child(10), #tblLopHocPhan tbody td:nth-child(10), #tblLopHocPhan tfoot td:nth-child(10) { min-width: 62px;  text-align: center; } /* 3 cột số tiết */
-    #tblLopHocPhan thead tr:first-child th:nth-child(11), #tblLopHocPhan tbody td:nth-child(11), #tblLopHocPhan tfoot td:nth-child(11) { min-width: 66px;  text-align: center; white-space: nowrap !important; } /* Năm học */
-    #tblLopHocPhan thead tr:first-child th:nth-child(12), #tblLopHocPhan tbody td:nth-child(12), #tblLopHocPhan tfoot td:nth-child(12) { min-width: 56px;  text-align: center; } /* Học kỳ */
-    #tblLopHocPhan thead tr:first-child th:nth-child(13), #tblLopHocPhan tbody td:nth-child(13), #tblLopHocPhan tfoot td:nth-child(13) { min-width: 48px;  text-align: center; } /* Đợt */
-    #tblLopHocPhan thead tr:first-child th:nth-child(14), #tblLopHocPhan tbody td:nth-child(14), #tblLopHocPhan tfoot td:nth-child(14),
-    #tblLopHocPhan thead tr:first-child th:nth-child(15), #tblLopHocPhan tbody td:nth-child(15), #tblLopHocPhan tfoot td:nth-child(15) { min-width: 92px;  text-align: center; white-space: nowrap !important; } /* Buổi BĐ / KT */
-    #tblLopHocPhan thead tr:first-child th:nth-child(16), #tblLopHocPhan tbody td:nth-child(16), #tblLopHocPhan tfoot td:nth-child(16) { min-width: 90px;  max-width: 130px; } /* Khóa */
-    #tblLopHocPhan thead tr:first-child th:nth-child(17), #tblLopHocPhan tbody td:nth-child(17), #tblLopHocPhan tfoot td:nth-child(17) { min-width: 115px; max-width: 165px; } /* Khoa QLCM */
-    #tblLopHocPhan thead tr:first-child th:nth-child(18), #tblLopHocPhan tbody td:nth-child(18), #tblLopHocPhan tfoot td:nth-child(18) { min-width: 66px;  text-align: center; } /* Số lượng */
-    #tblLopHocPhan thead tr:first-child th:nth-child(19), #tblLopHocPhan tbody td:nth-child(19), #tblLopHocPhan tfoot td:nth-child(19) { min-width: 74px;  text-align: center; } /* Số giờ chuẩn */
-    #tblLopHocPhan thead tr:first-child th:nth-child(20), #tblLopHocPhan tbody td:nth-child(20), #tblLopHocPhan tfoot td:nth-child(20) { min-width: 64px;  text-align: center; } /* Khóa DL */
-    #tblLopHocPhan thead tr:first-child th:nth-child(21), #tblLopHocPhan tbody td:nth-child(21), #tblLopHocPhan tfoot td:nth-child(21) { min-width: 96px;  text-align: center; } /* Duyệt buổi */
-    #tblLopHocPhan thead tr:first-child th:nth-child(22), #tblLopHocPhan tbody td:nth-child(22), #tblLopHocPhan tfoot td:nth-child(22) { min-width: 86px;  max-width: 115px; text-align: center; } /* Không tính TKB */
+    #tblLopHocPhan thead tr:first-child th:nth-child(10),  #tblLopHocPhan tbody td:nth-child(10),  #tblLopHocPhan tfoot td:nth-child(10),
+    #tblLopHocPhan thead tr:first-child th:nth-child(11), #tblLopHocPhan tbody td:nth-child(11), #tblLopHocPhan tfoot td:nth-child(11) { min-width: 62px;  text-align: center; } /* 3 cột số tiết */
+    #tblLopHocPhan thead tr:first-child th:nth-child(12), #tblLopHocPhan tbody td:nth-child(12), #tblLopHocPhan tfoot td:nth-child(12) { min-width: 66px;  text-align: center; white-space: nowrap !important; } /* Năm học */
+    #tblLopHocPhan thead tr:first-child th:nth-child(13), #tblLopHocPhan tbody td:nth-child(13), #tblLopHocPhan tfoot td:nth-child(13) { min-width: 56px;  text-align: center; } /* Học kỳ */
+    #tblLopHocPhan thead tr:first-child th:nth-child(14), #tblLopHocPhan tbody td:nth-child(14), #tblLopHocPhan tfoot td:nth-child(14) { min-width: 48px;  text-align: center; } /* Đợt */
+    #tblLopHocPhan thead tr:first-child th:nth-child(15), #tblLopHocPhan tbody td:nth-child(15), #tblLopHocPhan tfoot td:nth-child(15),
+    #tblLopHocPhan thead tr:first-child th:nth-child(16), #tblLopHocPhan tbody td:nth-child(16), #tblLopHocPhan tfoot td:nth-child(16) { min-width: 92px;  text-align: center; white-space: nowrap !important; } /* Buổi BĐ / KT */
+    #tblLopHocPhan thead tr:first-child th:nth-child(17), #tblLopHocPhan tbody td:nth-child(17), #tblLopHocPhan tfoot td:nth-child(17) { min-width: 90px;  max-width: 130px; } /* Khóa */
+    #tblLopHocPhan thead tr:first-child th:nth-child(18), #tblLopHocPhan tbody td:nth-child(18), #tblLopHocPhan tfoot td:nth-child(18) { min-width: 115px; max-width: 165px; } /* Khoa QLCM */
+    #tblLopHocPhan thead tr:first-child th:nth-child(19), #tblLopHocPhan tbody td:nth-child(19), #tblLopHocPhan tfoot td:nth-child(19) { min-width: 66px;  text-align: center; } /* Số lượng */
+    #tblLopHocPhan thead tr:first-child th:nth-child(20), #tblLopHocPhan tbody td:nth-child(20), #tblLopHocPhan tfoot td:nth-child(20) { min-width: 74px;  text-align: center; } /* Số giờ chuẩn */
+    #tblLopHocPhan thead tr:first-child th:nth-child(21), #tblLopHocPhan tbody td:nth-child(21), #tblLopHocPhan tfoot td:nth-child(21) { min-width: 64px;  text-align: center; } /* Khóa DL */
+    #tblLopHocPhan thead tr:first-child th:nth-child(22), #tblLopHocPhan tbody td:nth-child(22), #tblLopHocPhan tfoot td:nth-child(22) { min-width: 110px; max-width: 150px; text-align: center; } /* GV xác nhận [2026-12-12] */
+    #tblLopHocPhan thead tr:first-child th:nth-child(23), #tblLopHocPhan tbody td:nth-child(23), #tblLopHocPhan tfoot td:nth-child(23) { min-width: 96px;  text-align: center; } /* Duyệt buổi */
+    #tblLopHocPhan thead tr:first-child th:nth-child(24), #tblLopHocPhan tbody td:nth-child(24), #tblLopHocPhan tfoot td:nth-child(24) { min-width: 86px;  max-width: 115px; text-align: center; } /* Không tính TKB */
     #tblLopHocPhan thead tr#zonePhanLoai th { min-width: 96px; max-width: 150px; text-align: center; }
     #tblLopHocPhan thead tr:first-child th:last-child,    #tblLopHocPhan tbody td:last-child,    #tblLopHocPhan tfoot td:last-child    { min-width: 38px;  text-align: center; } /* Checkbox */
 
@@ -324,6 +326,7 @@
                                 <tr>
                                     <th class="td-center" rowspan="2">Stt</th>
                                     <th class="td-center" rowspan="2">Mã học phần</th>
+                                    <th class="td-center" rowspan="2">Số TC</th>
                                     <th class="td-center" rowspan="2">Tên học phần</th>
                                     <th class="td-center" rowspan="2">Lớp học phần</th>
                                     <th class="td-center" rowspan="2">Hình thức học</th>
@@ -342,6 +345,7 @@
                                     <th class="td-center" rowspan="2">Số lượng</th>
                                     <th class="td-center" rowspan="2">Số giờ chuẩn</th>
                                     <th class="td-center" rowspan="2">Khóa dữ liệu</th>
+                                    <th class="td-center" rowspan="2">GV xác nhận</th>
                                     <th class="td-center" rowspan="2">Duyệt buổi học</th>
                                     <th class="td-center" rowspan="2">Không tính theo TKB</th>
                                     <th class="td-center" id="lblPhanLoai">Phân loại theo nhóm lớp</th>
@@ -990,7 +994,7 @@
 <!-- page script -->
 <!-- [2026-12-02] Xuất Excel dùng bộ xuất chung edu.exporter (Corei/exportexcel.js) - bỏ nạp thư viện XLSX từ CDN -->
 <script src="modules/kehoach/script/xacnhankq.js?v=1.0.0.1"></script>
-<script src="modules/kehoach/script/lophocphan.js?v=1.0.0.21"></script>
+<script src="modules/kehoach/script/lophocphan.js?v=1.0.0.22"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['LopHocPhan'] = new LopHocPhan();
