@@ -1,0 +1,157 @@
+== CN_GT
+   BO   APPSINHVIEN | App Sinh viên | {'APPSINHVIEN': 32.0}
+   -> CANBO | ApisCongCanBoAdmin | Cổng cán bộ(admin) | {'CANBO': 496.0, 'HETHONG': 4.0}
+   BO   ApisCongSinhVien | Cổng sinh viên | {'ApisCongSinhVien': 192.0}
+   BO   ApisGiaDinh | Gia Đình | {'ApisGiaDinh': 8.0}
+   BO   ApisGiamSatThi | Giám sát thi (cán bộ giám sát) | {'ApisGiamSatThi': 12.0}
+   BO   ApisGiamSatThi | Giám sát thi | {'ApisGiamSatThi': 20.0}
+   BO   ApisKhoaQuanLy | Hệ thống thông tin | {'ApisKhoaQuanLy': 36.0}
+   BO   ApisMotCua | Một cửa (cán bộ xử lý) | {'ApisMotCua': 12.0}
+   BO   ApisMotCua | Một cửa (quản trị) | {'ApisMotCua': 20.0}
+   -> NGUOIHOC | ApisUTTDTAOChinhSach | UTT_DTAO_ChinhSach | {'NGUOIHOC': 50.0}
+   -> NGUOIHOC | ApisUTTDTAOQuyetDinh | UTT_DTAO_QuyetDinh | {'NGUOIHOC': 6.0, 'TAICHINH': 2.0, 'KETQUA': 2.0}
+   -> KETQUA | ApisUTTDTAOXulyHocvu | UTT_DTAO_XulyHocvu | {'TOTNGHIEP': 8.0, 'KETQUA': 32.0, 'NGUOIHOC': 16.0, 'CANBO': 3.0}
+   -> KHAOTHI | ApisUTTKhoaVienQLThiVPK | UTT_KhoaVien_QLThiVPK | {'KHAOTHI': 26.0}
+   -> KETQUA | ApisUTTKhoaVienQuanLyDiem | UTT_KhoaVien_QLDiem | {'KETQUA': 8.0}
+   -> DAOTAO | ApisUTTSDHVP | UTT_SDH_VP | {'DAOTAO': 57.0}
+   -> KHAOTHI | ApisUTTTCHUCMod | UTT_TCHUC_Mod | {'KETQUA': 6.0, 'HETHONG': 6.0, 'NGUOIHOC': 18.0, 'TUYENSINH': 27.0, 'KHAOTHI': 34.0}
+   -> CANBO | ApisUTTTCHUCSDHVP | UTT_TCHUC_SDH_VP | {'NGUOIHOC': 42.0, 'DAOTAO': 36.0, 'KHAOTHI': 10.0, 'CTSV': 4.0, 'CANBO': 126.0, 'KETQUA': 23.0, 'TOTNGHIEP': 18.0}
+   -> TOTNGHIEP | ApisUTTTNVYMod | UTT_TN_VY_Mod | {'TOTNGHIEP': 52.0, 'NGUOIHOC': 12.0, 'DAOTAO': 6.0, 'KETQUA': 28.0, 'KHAOTHI': 32.0}
+   -> KETQUA | ApisUTTTraCuuDiemDKH | UTT_Tra cứu điểm và ĐKH | {'CTSV': 2.0, 'KETQUA': 6.0}
+   -> KETQUA | ApisUttDtaoQLDiem | UTT_DTAO_QLDiem | {'KETQUA': 30.0}
+   -> DAOTAO | Apis_UTT_DTAO_TKB_DKH | UTT_DTAO_TKB_DKH | {'NGUOIHOC': 4.0, 'DAOTAO': 10.0}
+   -> TAICHINH | BCTC | Báo cáo tài chính | {'TAICHINH': 20.0}
+   BO   CSV | Cổng sinh viên mặc định phục vụ nhập học | {'ApisCongSinhVien': 104.0}
+   -> KHAOTHI | Cập nhật vi phạm quy chế thi | VPQCT | {'KHAOTHI': 4.0}
+   -> CANBO | DYCMC | Duyệt yêu cầu một cửa | {'CANBO': 4.0}
+   -> DAOTAO | LKDKTL | Lập kế hoạch đăng ký thi lại | {'DAOTAO': 8.0}
+   -> KETQUA | NDTP_MIEN_INBD | Nhập điểm thành phần & điểm miễn & In bảng điểm | {'KETQUA': 16.0}
+   -> TUYENSINH | NH_InPhieu | In Phiếu TTSV | {'TUYENSINH': 4.0}
+   -> CANBO | PHANCHAMTHI | Phân chấm thi | {'CANBO': 32.0}
+   -> CANBO | PHANCOITHI | Phân coi thi | {'CANBO': 8.0}
+   -> HETHONG | RESETPASS | Thực hiện reset pass | {'HETHONG': 8.0}
+   -> CANBO | STHEODOICTCT | Sổ theo dõi chấm thi, coi thi | {'CANBO': 20.0}
+   -> TAICHINH | TCTCNH | Tra cứu tài chính người học | {'TAICHINH': 8.0}
+   -> TUYENSINH | TKHNH | Tạo kế hoạch nhập học | {'TUYENSINH': 4.0}
+   -> NGUOIHOC | TQD | Tạo quyết định | {'NGUOIHOC': 8.0}
+   -> DAOTAO | UTT_DTAO_CTDT | UTT_DTAO_CTDT | {'DAOTAO': 6.0}
+   -> NGUOIHOC | UTT_tracuuSV | UTT_tracuuSV | {'NGUOIHOC': 3.0}
+   -> TOTNGHIEP | XKQTN | Xem kết quả xét TN - theo kế hoạch | {'TOTNGHIEP': 4.0}
+== CMC
+   BO   APPSINHVIEN | App Sinh viên | {'APPSINHVIEN': 32.0}
+   -> CANBO | ApisCongCanBo(admin) | Cổng cán bộ (admin) | {'CANBO': 328.0}
+   BO   ApisCongSinhVien | Cổng sinh viên - thủ vai | {'ApisCongSinhVien': 168.0}
+   BO   ApisGiaDinh | Gia Đình | {'ApisGiaDinh': 8.0}
+   BO   CSV | Cổng sinh viên gán quyền mặc định khi nhập học | {'ApisCongSinhVien': 88.0}
+   -> HETHONG | INVBCC | In VBC-CC | {'HETHONG': 12.0}
+   -> KHAOTHI | PQNDLHP | Phân quyền nhập điểm theo lớp học phần | {'KHAOTHI': 8.0}
+   -> CANBO | TCKS | Tổ chức khảo sát | {'CANBO': 12.0}
+== LN_XuanMai_Cong
+   BO   ApisCongSinhVien | Cổng sinh viên | {'ApisCongSinhVien': 148.0}
+   BO   ApisDanhHieu | Xét Danh Hiệu | {'ApisDanhHieu': 12.0}
+   BO   ApisGiaDinh | Gia Đình | {'ApisGiaDinh': 8.0}
+   -> HETHONG | CCBADMIN | Cổng cán bộ admin | {'HETHONG': 192.0}
+   -> KETQUA | CH.QLD | Quản lý điểm(Cao học) | {'KETQUA': 84.0}
+   -> NGUOIHOC | CSHT | Chính sách hỗ trợ | {'NGUOIHOC': 40.0}
+   BO   CSV | Cổng sinh viên gán quyền mặc định khi nhập học | {'ApisCongSinhVien': 60.0}
+   -> DAOTAO | HTSV | Hỗ trợ sinh viên đăng ký học | {'DAOTAO': 12.0}
+   -> DAOTAO | ND01 | Nội dung cấu thành chương trình đào tạo | {'DAOTAO': 25.0}
+   -> NGUOIHOC | QLHS | Quản lý hồ sơ sinh viên | {'NGUOIHOC': 48.0}
+   -> KETQUA | TCD_IBD | Tra cứu điểm & in bảng điểm | {'KETQUA': 8.0}
+   -> TAICHINH | TCHP | Tra cứu học phí | {'TAICHINH': 8.0}
+   -> DAOTAO | TCLSDKH | Tra cứu lịch sử đăng ký học | {'DAOTAO': 4.0}
+   -> DAOTAO | TKKH | Triển khai kế hoạch học | {'DAOTAO': 20.0}
+   -> NGUOIHOC | TTSV | Thông tin sinh viên | {'NGUOIHOC': 20.0}
+== CONG_GTVT
+   BO   APPSINHVIEN | App Sinh viên | {'APPSINHVIEN': 32.0}
+   BO   ApisCongSinhVien | Cổng sinh viên | {'ApisCongSinhVien': 140.0}
+   -> CANBO | BMCCB | Cổng cán bộ | {'CANBO': 40.0}
+   -> CANBO | CCB.SOLIENLACDIENTU | Sổ liên lạc điện tử | {'CANBO': 4.0}
+   -> CANBO | CCBVPK | Cổng cán bộ | {'CANBO': 24.0, 'DAOTAO': 4.0}
+   -> NGUOIHOC | CTSV.DTCS | Đối tượng chính sách | {'NGUOIHOC': 36.0}
+   -> NGUOIHOC | CTSV.HSSV | Sinh viên | {'NGUOIHOC': 40.0}
+   -> TAICHINH | CTSV.TAICHINH | Tài chính | {'TAICHINH': 8.0}
+   -> CANBO | CVHTCCB | Cổng cán bộ | {'CANBO': 8.0}
+   -> HETHONG | DIEM.QTHT | Quản trị hệ thống | {'HETHONG': 8.0}
+   -> CANBO | PCTSV.CCB | Cổng cán bộ | {'CANBO': 8.0}
+   -> CTSV | PCTSV.DRL | Điểm rèn luyện | {'CTSV': 32.0}
+   -> KETQUA | PCTSV.QLD | Quản lý điểm | {'KETQUA': 4.0}
+   -> HETHONG | PCTSV.TINTUC | Tin tức | {'HETHONG': 4.0}
+   -> CANBO | QLKH.CCB | Cổng cán bộ | {'CANBO': 8.0}
+   BO   QLKH.CSVIEN | Cổng sinh viên | {'ApisCongSinhVien': 4.0}
+   -> DAOTAO | QLKH.DKH | Đăng ký học | {'DAOTAO': 68.0}
+   -> DAOTAO | QLKH.DKHQTRI | Đăng ký học(Quản trị) | {'DAOTAO': 4.0}
+   -> DAOTAO | QLKH.KHCT | Kế hoạch chương trình | {'DAOTAO': 92.0}
+   -> NHANSU | QLKH.NHANSU | Nhân sự | {'NHANSU': 12.0}
+   -> KETQUA | QLKH.QLDIEM | Quản lý điểm | {'KETQUA': 8.0}
+   -> CANBO | QLKH.QLKLGD | Quản lý khối lượng giảng dạy | {'CANBO': 20.0}
+   -> CANBO | QLKH.QLKLGDADMIN | Quản lý khối lượng giảng dạy(Admin) | {'CANBO': 72.0}
+   -> NGUOIHOC | QLKH.SINHVIEN | Sinh viên | {'NGUOIHOC': 36.0}
+   -> TAICHINH | QLKH.TAICHINH | Tài chính | {'TAICHINH': 84.0}
+   -> KHAOTHI | QLKH.THIPHACH | Thi phách | {'KHAOTHI': 16.0}
+   -> HETHONG | QLKH.TINTUC | Tin tức | {'HETHONG': 4.0}
+   -> CANBO | QLNCKH | Nghiên cứu khoa học | {'CANBO': 8.0}
+   -> CANBO | QLTCCB | Tổ chức cán bộ | {'CANBO': 40.0}
+   -> CANBO | QT.DTTX | Quản trị (ĐTTX) | {'CANBO': 8.0}
+   -> CANBO | TAICHINH.TTGD | Thanh toán giảng dạy | {'CANBO': 16.0}
+   -> DAOTAO | TAODOTTHOIGIAN | Tạo đợt, thời gian | {'DAOTAO': 8.0}
+   -> CANBO | TC.CCB | Cổng cán bộ | {'CANBO': 8.0}
+   -> NGUOIHOC | TC.SINHVIEN | Sinh Viên | {'NGUOIHOC': 24.0}
+   -> KHAOTHI | TDS_PQD | Tạo DS điểm & phân quyền nhập điểm  | {'KHAOTHI': 8.0}
+   -> TAICHINH | THUVIEN | Thư viện | {'TAICHINH': 16.0}
+   -> CANBO | TTCNTT | TTCNTT | {'TAICHINH': 8.0, 'CANBO': 24.0, 'NGUOIHOC': 8.0}
+   -> CTSV | VPKDRL | Điểm rèn luyện | {'CTSV': 8.0}
+   -> CTSV | VPKHOA | Văn Phòng Khoa | {'CTSV': 16.0, 'CANBO': 8.0}
+   -> KETQUA | VPKQLD | Quản lý điểm | {'KETQUA': 32.0}
+   -> NGUOIHOC | VPKSV | Sinh Viên | {'NGUOIHOC': 16.0}
+   -> TOTNGHIEP | VPKXDVBCC | Xét duyệt văn bằng chứng chỉ | {'TOTNGHIEP': 16.0}
+   -> KETQUA | VPKXDXLHV | Xét duyệt xử lý học vụ | {'KETQUA': 20.0}
+   -> CTSV | VPKXHB | Xét duyệt học bổng | {'CTSV': 16.0}
+   -> DAOTAO | VT.QLKQHT..DKH | Đăng ký học | {'DAOTAO': 8.0}
+   -> CANBO | VT.QLKQHT.CCB | Cổng cán bộ | {'CANBO': 40.0, 'DAOTAO': 8.0}
+   -> CTSV | VT.QLKQHT.DRL | Điểm rèn luyện | {'CTSV': 8.0}
+   -> KETQUA | VT.QLKQHT.QLD | Quản lý điểm | {'KETQUA': 56.0}
+   -> KETQUA | VT.QLKQHT.QLDQT | Quản lý điểm quản trị | {'KETQUA': 188.0}
+   -> NGUOIHOC | VT.QLKQHT.SINHVIEN | Sinh Viên | {'NGUOIHOC': 116.0}
+   -> TAICHINH | VT.QLKQHT.TC | Tài chính | {'TAICHINH': 20.0}
+   -> KHAOTHI | VT.QLKQHT.THIPHAC | Thi- phách | {'KHAOTHI': 20.0}
+   -> TOTNGHIEP | VT.QLKQHT.VBCC | Xét duyệt văn bằng chứng chỉ | {'TOTNGHIEP': 28.0}
+   -> CTSV | VT.QLKQHT.XHB | Xét duyệt học bổng | {'CTSV': 16.0}
+   -> KETQUA | VT.QLKQHT.XLHV | Xét duyệt xử lý học vụ | {'KETQUA': 20.0}
+== SPTN
+   BO   Apis.CongKhaoSat | Cổng khảo sát | {'Apis.CongKhaoSat': 5.0}
+   BO   Apis.HTQT | Hợp tác quốc tế | {'Apis.HTQT': 80.0}
+   BO   Apis.Help | Help | {'Apis.Help': 5.0}
+   -> CANBO | Apis.KhaoSat | Khảo sát | {'CANBO': 20.0}
+   BO   Apis.TKGG | Thống kê giờ giảng | {'Apis.TKGG': 125.0}
+   BO   ApisCongSinhVien | Cổng sinh viên | {'ApisCongSinhVien': 240.0}
+   -> CTSV | CDLKTX | Chuyển dữ liệu KTX | {'CTSV': 10.0}
+   BO   CSV | Cổng sinh viên - phục vụ gán quyền tự động | {'ApisCongSinhVien': 115.0}
+   -> HETHONG | GVTCCB | Gán vai trò cho Cổng cán bộ | {'HETHONG': 10.0}
+   -> HETHONG | RSPASS | Reset mật khẩu | {'HETHONG': 10.0}
+== VinhPhuc
+   BO   ApisCongKhaoSat | Cổng khảo sát | {'ApisCongKhaoSat': 4.0}
+   BO   ApisCongSinhVien | Cổng sinh viên - thủ vai | {'ApisCongSinhVien': 104.0}
+   BO   ApisHTQT | Hợp tác quốc tế | {'ApisHTQT': 64.0}
+   BO   ApisHelp | Help | {'ApisHelp': 4.0}
+   BO   ApisKhaoSat | Khảo sát | {'ApisKhaoSat': 52.0}
+   -> DAOTAO | CL | Chuyển lớp | {'DAOTAO': 16.0}
+   -> TUYENSINH | KMPNH | Khai mức phí nhập học | {'TUYENSINH': 12.0}
+   -> KHAOTHI | PQNDLHP | Phân quyền nhập điểm theo lớp học phần | {'KHAOTHI': 18.0}
+   -> TUYENSINH | THSNH | Thu hồ sơ nhập học | {'TUYENSINH': 4.0}
+== PHENIKAA
+   BO   APPSINHVIEN | App Sinh viên | {'APPSINHVIEN': 32.0}
+   -> CANBO | ApisCongCanBoAdmin | Cổng cán bộ(admin) | {'CANBO': 400.0}
+   BO   ApisCongSinhVien | Cổng sinh viên | {'ApisCongSinhVien': 180.0}
+   BO   ApisKhoaQuanLy | Hệ thống thông tin | {'ApisKhoaQuanLy': 36.0}
+   BO   CSV | Cổng sinh viên vai trò mặc định | {'ApisCongSinhVien': 92.0}
+   -> CANBO | DTDDLICH | Đào tạo duyệt đổi lịch | {'CANBO': 8.0}
+   -> KETQUA | KT.QLD | Quản lý điểm(Khảo thí) | {'KETQUA': 61.0}
+   -> CANBO | LDK_VPK | Vai trò lãnh đạo Khoa,VP Khoa | {'CANBO': 113.0}
+   -> HETHONG | MPINBANG | Quản lý mẫu phôi In bằng | {'HETHONG': 8.0}
+   -> HETHONG | QLTKSV | Quản lý tài khoản sinh viên | {'HETHONG': 8.0}
+   -> CANBO | TCKS | Tổ chức khảo sát | {'CANBO': 13.0}
+   -> KETQUA | TCTTDIEM | Tra cứu thông tin điểm | {'KETQUA': 41.0}
+   -> TAICHINH | TDCN_IMPORT | Theo dõi công nợ - Import dữ liệu từ file | {'TAICHINH': 16.0}
+   -> TAICHINH | TTTCNH | Tra cứu thông tin tài chính người học | {'TAICHINH': 8.0}
+JSON {"ApisCongCanBoAdmin": "CANBO", "ApisUTTDTAOChinhSach": "NGUOIHOC", "ApisUTTDTAOQuyetDinh": "NGUOIHOC", "ApisUTTDTAOXulyHocvu": "KETQUA", "ApisUTTKhoaVienQLThiVPK": "KHAOTHI", "ApisUTTKhoaVienQuanLyDiem": "KETQUA", "ApisUTTSDHVP": "DAOTAO", "ApisUTTTCHUCMod": "KHAOTHI", "ApisUTTTCHUCSDHVP": "CANBO", "ApisUTTTNVYMod": "TOTNGHIEP", "ApisUTTTraCuuDiemDKH": "KETQUA", "ApisUttDtaoQLDiem": "KETQUA", "Apis_UTT_DTAO_TKB_DKH": "DAOTAO", "BCTC": "TAICHINH", "Cập nhật vi phạm quy chế thi": "KHAOTHI", "DYCMC": "CANBO", "LKDKTL": "DAOTAO", "NDTP_MIEN_INBD": "KETQUA", "NH_InPhieu": "TUYENSINH", "PHANCHAMTHI": "CANBO", "PHANCOITHI": "CANBO", "RESETPASS": "HETHONG", "STHEODOICTCT": "CANBO", "TCTCNH": "TAICHINH", "TKHNH": "TUYENSINH", "TQD": "NGUOIHOC", "UTT_DTAO_CTDT": "DAOTAO", "UTT_tracuuSV": "NGUOIHOC", "XKQTN": "TOTNGHIEP", "ApisCongCanBo(admin)": "CANBO", "INVBCC": "HETHONG", "PQNDLHP": "KHAOTHI", "TCKS": "CANBO", "CCBADMIN": "HETHONG", "CH.QLD": "KETQUA", "CSHT": "NGUOIHOC", "HTSV": "DAOTAO", "ND01": "DAOTAO", "QLHS": "NGUOIHOC", "TCD_IBD": "KETQUA", "TCHP": "TAICHINH", "TCLSDKH": "DAOTAO", "TKKH": "DAOTAO", "TTSV": "NGUOIHOC", "BMCCB": "CANBO", "CCB.SOLIENLACDIENTU": "CANBO", "CCBVPK": "CANBO", "CTSV.DTCS": "NGUOIHOC", "CTSV.HSSV": "NGUOIHOC", "CTSV.TAICHINH": "TAICHINH", "CVHTCCB": "CANBO", "DIEM.QTHT": "HETHONG", "PCTSV.CCB": "CANBO", "PCTSV.DRL": "CTSV", "PCTSV.QLD": "KETQUA", "PCTSV.TINTUC": "HETHONG", "QLKH.CCB": "CANBO", "QLKH.DKH": "DAOTAO", "QLKH.DKHQTRI": "DAOTAO", "QLKH.KHCT": "DAOTAO", "QLKH.NHANSU": "NHANSU", "QLKH.QLDIEM": "KETQUA", "QLKH.QLKLGD": "CANBO", "QLKH.QLKLGDADMIN": "CANBO", "QLKH.SINHVIEN": "NGUOIHOC", "QLKH.TAICHINH": "TAICHINH", "QLKH.THIPHACH": "KHAOTHI", "QLKH.TINTUC": "HETHONG", "QLNCKH": "CANBO", "QLTCCB": "CANBO", "QT.DTTX": "CANBO", "TAICHINH.TTGD": "CANBO", "TAODOTTHOIGIAN": "DAOTAO", "TC.CCB": "CANBO", "TC.SINHVIEN": "NGUOIHOC", "TDS_PQD": "KHAOTHI", "THUVIEN": "TAICHINH", "TTCNTT": "CANBO", "VPKDRL": "CTSV", "VPKHOA": "CTSV", "VPKQLD": "KETQUA", "VPKSV": "NGUOIHOC", "VPKXDVBCC": "TOTNGHIEP", "VPKXDXLHV": "KETQUA", "VPKXHB": "CTSV", "VT.QLKQHT..DKH": "DAOTAO", "VT.QLKQHT.CCB": "CANBO", "VT.QLKQHT.DRL": "CTSV", "VT.QLKQHT.QLD": "KETQUA", "VT.QLKQHT.QLDQT": "KETQUA", "VT.QLKQHT.SINHVIEN": "NGUOIHOC", "VT.QLKQHT.TC": "TAICHINH", "VT.QLKQHT.THIPHAC": "KHAOTHI", "VT.QLKQHT.VBCC": "TOTNGHIEP", "VT.QLKQHT.XHB": "CTSV", "VT.QLKQHT.XLHV": "KETQUA", "Apis.KhaoSat": "CANBO", "CDLKTX": "CTSV", "GVTCCB": "HETHONG", "RSPASS": "HETHONG", "CL": "DAOTAO", "KMPNH": "TUYENSINH", "THSNH": "TUYENSINH", "DTDDLICH": "CANBO", "KT.QLD": "KETQUA", "LDK_VPK": "CANBO", "MPINBANG": "HETHONG", "QLTKSV": "HETHONG", "TCTTDIEM": "KETQUA", "TDCN_IMPORT": "TAICHINH", "TTTCNH": "TAICHINH"}
