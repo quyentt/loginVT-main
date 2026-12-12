@@ -1,0 +1,166 @@
+﻿<style>
+    #zoneLSND { --l-primary:#1d4ed8; --l-muted:#64748b; --l-border:#e2e8f0; --l-bg:#f8fafc; }
+    #zoneLSND .l-card { background:#fff; border:1px solid var(--l-border); border-radius:12px; padding:16px 18px; margin-bottom:14px; box-shadow:0 1px 2px rgba(15,23,42,.04); }
+    #zoneLSND .l-title { font-size:18px; font-weight:700; color:#0f172a; margin:0; }
+    #zoneLSND .l-sub { color:var(--l-muted); font-size:13px; margin-top:2px; }
+    #zoneLSND .l-tabs { display:flex; gap:4px; border-bottom:1px solid var(--l-border); margin:14px 0 0; }
+    #zoneLSND .l-tab { border:0; background:none; padding:9px 16px; font-weight:600; font-size:14px; color:var(--l-muted); border-bottom:3px solid transparent; cursor:pointer; margin-bottom:-1px; }
+    #zoneLSND .l-tab.on { color:var(--l-primary); border-bottom-color:var(--l-primary); }
+    #zoneLSND .l-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:12px 14px; }
+    #zoneLSND .l-f label { display:block; font-size:12.5px; font-weight:600; color:#334155; margin-bottom:4px; }
+    #zoneLSND .l-f input[type=text], #zoneLSND .l-f input[type=date], #zoneLSND .l-f input[type=number], #zoneLSND .l-f select { width:100%; height:36px; border:1px solid #cbd5e1; border-radius:8px; padding:0 10px; font-size:13.5px; background:#fff; }
+    #zoneLSND .l-f select:disabled { background:#f1f5f9; color:#94a3b8; }
+    #zoneLSND .l-loai { display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; min-height:36px; }
+    #zoneLSND .l-loai label { font-weight:500; font-size:13px; margin:0; display:inline-flex; align-items:center; gap:5px; cursor:pointer; }
+    #zoneLSND .l-loai input { width:15px; height:15px; margin:0; }
+    #zoneLSND .l-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:14px; }
+    #zoneLSND .l-btn { height:36px; border-radius:8px; padding:0 16px; font-weight:600; font-size:13.5px; border:1px solid transparent; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+    #zoneLSND .l-btn-pri { background:var(--l-primary); color:#fff; }
+    #zoneLSND .l-btn-pri:hover { background:#1e40af; }
+    #zoneLSND .l-btn-sec { background:#fff; color:#334155; border-color:#cbd5e1; }
+    #zoneLSND .l-btn-sec:hover { background:#f1f5f9; }
+    #zoneLSND .l-btn:disabled { opacity:.55; cursor:not-allowed; }
+    #zoneLSND .l-hint { color:var(--l-muted); font-size:12.5px; }
+    #zoneLSND .l-kpis { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-bottom:14px; }
+    #zoneLSND .l-kpi { background:#fff; border:1px solid var(--l-border); border-radius:12px; padding:12px 14px; }
+    #zoneLSND .l-kpi .k-n { font-size:22px; font-weight:700; color:#0f172a; line-height:1.2; }
+    #zoneLSND .l-kpi .k-t { font-size:12.5px; color:var(--l-muted); }
+    #zoneLSND .l-kpi.k-them .k-n { color:#15803d; } #zoneLSND .l-kpi.k-sua .k-n { color:#b45309; } #zoneLSND .l-kpi.k-xoa .k-n { color:#b91c1c; }
+    #zoneLSND .l-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+    #zoneLSND .l-chips { display:flex; flex-wrap:wrap; gap:6px; }
+    #zoneLSND .l-chip { border:1px solid var(--l-border); background:var(--l-bg); border-radius:999px; padding:3px 10px; font-size:12.5px; cursor:pointer; color:#334155; }
+    #zoneLSND .l-chip.on { background:#dbeafe; border-color:#93c5fd; color:#1e3a8a; font-weight:600; }
+    #zoneLSND .l-tbl-wrap { overflow:auto; max-height:calc(100vh - 260px); border:1px solid var(--l-border); border-radius:10px; }
+    #zoneLSND table.l-tbl { width:100%; border-collapse:separate; border-spacing:0; font-size:13px; }
+    #zoneLSND table.l-tbl th { position:sticky; top:0; background:#f1f5f9; color:#334155; font-weight:600; text-align:left; padding:8px 10px; border-bottom:1px solid var(--l-border); white-space:nowrap; z-index:1; }
+    #zoneLSND table.l-tbl th.r, #zoneLSND table.l-tbl td.r { text-align:right; }
+    #zoneLSND table.l-tbl td { padding:7px 10px; border-bottom:1px solid #f1f5f9; vertical-align:top; }
+    #zoneLSND table.l-tbl tr:hover td { background:#f8fafc; }
+    #zoneLSND table.l-tbl tfoot td { position:sticky; bottom:0; background:#f8fafc; font-weight:700; border-top:1px solid var(--l-border); }
+    #zoneLSND .l-b { display:inline-block; border-radius:6px; padding:1px 8px; font-size:12px; font-weight:600; white-space:nowrap; }
+    #zoneLSND .b-them { background:#dcfce7; color:#166534; } #zoneLSND .b-sua { background:#fef3c7; color:#92400e; } #zoneLSND .b-xoa { background:#fee2e2; color:#991b1b; }
+    #zoneLSND .b-cc { background:#e0f2fe; color:#075985; } #zoneLSND .b-kt { background:#ede9fe; color:#5b21b6; } #zoneLSND .b-thi { background:#ffedd5; color:#9a3412; } #zoneLSND .b-khac { background:#f1f5f9; color:#475569; }
+    #zoneLSND .l-diem { white-space:nowrap; font-variant-numeric:tabular-nums; }
+    #zoneLSND .l-diem .cu { color:#94a3b8; text-decoration:line-through; } #zoneLSND .l-diem .moi { font-weight:700; color:#0f172a; }
+    #zoneLSND .l-diem .kd { color:#94a3b8; font-size:12px; }
+    #zoneLSND .l-m { color:var(--l-muted); font-size:12px; }
+    #zoneLSND .l-n { font-variant-numeric:tabular-nums; }
+    #zoneLSND .l-n.z { color:#cbd5e1; }
+    #zoneLSND a.l-n { color:var(--l-primary); cursor:pointer; font-weight:600; }
+    #zoneLSND a.l-n:hover { text-decoration:underline; }
+    #zoneLSND .l-empty { text-align:center; padding:36px 10px; color:var(--l-muted); }
+    #zoneLSND .l-more { text-align:center; padding:10px; }
+    @media (max-width: 768px) { #zoneLSND .l-grid { grid-template-columns:1fr 1fr; } }
+</style>
+
+<div id="zoneLSND">
+    <div class="l-card" style="padding-bottom:0;">
+        <h3 class="l-title"><i class="fa fa-history"></i> Lịch sử nhập điểm &amp; thống kê sửa điểm</h3>
+        <div class="l-sub">Điểm chuyên cần, kiểm tra, thi: ai nhập / sửa / xóa, lúc nào, điểm cũ → mới. Thống kê số lượt sửa điểm của từng học phần theo học kỳ, đợt thi.</div>
+        <div class="l-tabs">
+            <button type="button" class="l-tab on" data-tab="LS"><i class="fa fa-search"></i> Tra cứu lịch sử nhập điểm</button>
+            <button type="button" class="l-tab" data-tab="TK"><i class="fa fa-bar-chart"></i> Thống kê sửa điểm</button>
+        </div>
+    </div>
+
+    <!-- ===== Tab tra cứu ===== -->
+    <div id="zoneLSND_LS">
+        <div class="l-card">
+            <div class="l-grid">
+                <div class="l-f"><label for="dropLSND_HocKy">Học kỳ</label><select id="dropLSND_HocKy"><option value="">-- Tất cả học kỳ --</option></select></div>
+                <div class="l-f"><label for="txtLSND_MaHP">Mã học phần</label><input type="text" id="txtLSND_MaHP" placeholder="VD: DC2CK62" /></div>
+                <div class="l-f"><label for="txtLSND_MaSV">Mã sinh viên</label><input type="text" id="txtLSND_MaSV" placeholder="VD: 73DCOT22392" /></div>
+                <div class="l-f"><label for="dropLSND_HanhDong">Hành động</label>
+                    <select id="dropLSND_HanhDong"><option value="">-- Tất cả --</option><option value="THEM">Nhập</option><option value="SUA">Sửa</option><option value="XOA">Xóa</option></select></div>
+                <div class="l-f"><label for="txtLSND_TuNgay">Từ ngày</label><input type="date" id="txtLSND_TuNgay" /></div>
+                <div class="l-f"><label for="txtLSND_DenNgay">Đến ngày</label><input type="date" id="txtLSND_DenNgay" /></div>
+                <div class="l-f"><label for="txtLSND_SoDong">Số dòng tối đa</label><input type="number" id="txtLSND_SoDong" value="3000" min="100" max="20000" step="100" /></div>
+            </div>
+            <div class="l-grid" style="margin-top:12px; grid-template-columns:1fr;">
+                <div class="l-f"><label>Loại điểm</label>
+                    <div class="l-loai">
+                        <label><input type="checkbox" class="chkLSND_Loai" value="CC" checked /> Chuyên cần</label>
+                        <label><input type="checkbox" class="chkLSND_Loai" value="KT" checked /> Kiểm tra</label>
+                        <label title="Điểm thi thành phần, nhập theo danh sách thi, nhập theo phách"><input type="checkbox" class="chkLSND_Loai" value="THI" checked /> Thi</label>
+                        <label><input type="checkbox" class="chkLSND_Loai" value="KHAC" /> Thành phần khác</label>
+                    </div>
+                </div>
+            </div>
+            <div class="l-actions">
+                <button type="button" class="l-btn l-btn-pri" id="btnLSND_TraCuu"><i class="fa fa-search"></i> Tra cứu</button>
+                <button type="button" class="l-btn l-btn-sec" id="btnLSND_Excel" disabled><i class="fa fa-file-excel-o"></i> Xuất Excel</button>
+                <button type="button" class="l-btn l-btn-sec" id="btnLSND_XoaLoc"><i class="fa fa-eraser"></i> Xóa điều kiện</button>
+                <span class="l-hint">Cần chọn học kỳ, mã học phần hoặc mã sinh viên.</span>
+            </div>
+        </div>
+
+        <div id="zoneLSND_KetQua" style="display:none;">
+            <div class="l-kpis" id="zoneLSND_Kpi"></div>
+            <div class="l-card">
+                <div class="l-bar">
+                    <div class="l-chips" id="zoneLSND_Chip"></div>
+                    <div class="l-f" style="min-width:240px;"><input type="text" id="txtLSND_LocNhanh" placeholder="Lọc nhanh trong kết quả…" style="width:100%;height:34px;border:1px solid #cbd5e1;border-radius:8px;padding:0 10px;" /></div>
+                </div>
+                <div class="l-tbl-wrap">
+                    <table class="l-tbl" id="tblLSND">
+                        <thead><tr>
+                            <th>#</th><th>Thời gian</th><th>Hành động</th><th>Người cập nhật</th><th>Sinh viên</th>
+                            <th>Học phần</th><th>Loại điểm</th><th>Điểm cũ → mới</th><th>Lần học/thi</th><th>Lớp / DS thi</th><th>Học kỳ</th>
+                        </tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="l-more" id="zoneLSND_More"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Tab thống kê ===== -->
+    <div id="zoneLSND_TK" style="display:none;">
+        <div class="l-card">
+            <div class="l-grid">
+                <div class="l-f"><label for="dropLSND_TK_HocKy">Học kỳ</label><select id="dropLSND_TK_HocKy"><option value="">-- Chọn học kỳ --</option></select></div>
+                <div class="l-f"><label for="dropLSND_TK_DotThi">Đợt thi</label><select id="dropLSND_TK_DotThi" disabled><option value="">-- Chọn học kỳ trước --</option></select></div>
+                <div class="l-f"><label for="txtLSND_TK_MaHP">Mã học phần</label><input type="text" id="txtLSND_TK_MaHP" placeholder="Để trống = tất cả" /></div>
+            </div>
+            <div class="l-actions">
+                <button type="button" class="l-btn l-btn-pri" id="btnLSND_ThongKe"><i class="fa fa-bar-chart"></i> Thống kê</button>
+                <button type="button" class="l-btn l-btn-sec" id="btnLSND_TK_Excel" disabled><i class="fa fa-file-excel-o"></i> Xuất Excel</button>
+                <span class="l-hint">Chỉ đếm lượt sửa có thay đổi điểm. Bấm vào con số để xem chi tiết từng lượt.</span>
+            </div>
+        </div>
+
+        <div id="zoneLSND_TK_KetQua" style="display:none;">
+            <div class="l-kpis" id="zoneLSND_TK_Kpi"></div>
+            <div class="l-card">
+                <div class="l-bar">
+                    <div class="l-m" id="lblLSND_TK_Dem"></div>
+                    <div class="l-f" style="min-width:240px;"><input type="text" id="txtLSND_TK_LocNhanh" placeholder="Lọc học phần, tài khoản…" style="width:100%;height:34px;border:1px solid #cbd5e1;border-radius:8px;padding:0 10px;" /></div>
+                </div>
+                <div class="l-tbl-wrap">
+                    <table class="l-tbl" id="tblLSND_TK">
+                        <thead><tr>
+                            <th>#</th><th>Học phần</th>
+                            <th class="r" title="Sửa điểm chuyên cần">Sửa CC</th><th class="r" title="Sửa điểm kiểm tra">Sửa KT</th>
+                            <th class="r" title="Sửa điểm thi thành phần">Sửa điểm thi</th><th class="r" title="Sửa điểm thi gốc: nhập theo danh sách thi / theo phách">Sửa điểm thi gốc</th>
+                            <th class="r" title="Sửa thành phần khác">Khác</th><th class="r">Xóa</th><th class="r">Tổng</th>
+                            <th class="r">Số SV</th><th>Tài khoản sửa</th><th>Lần sửa cuối</th>
+                        </tr></thead>
+                        <tbody></tbody>
+                        <tfoot></tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- page script -->
+<script src="modules/tracuudiem/script/lichsunhapdiem.js?v=1.0.0.1"></script>
+<script type="text/javascript">
+    var main_doc = main_doc || {};
+    main_doc['LichSuNhapDiem'] = new LichSuNhapDiem();
+    $(document).ready(function () {
+        main_doc.LichSuNhapDiem.init();
+    });
+</script>
