@@ -512,6 +512,8 @@ HoSoTuyenSinh.prototype = {
 
             data: {
                 'func': 'pkg_kehoach_thongtin.LayDSDaoTao_HeDaoTao',
+                'pageIndex': 1,
+                'pageSize': 1000000,
                 'iM': edu.system.iM,
                 'strChucNang_Id': edu.system.strChucNang_Id,
                 'strTS_KeHoachTuyenSinh_Id': edu.util.getValById("dropSearch_KeHoachTuyenSinh"),
@@ -569,6 +571,8 @@ HoSoTuyenSinh.prototype = {
 
             data: {
                 'func': 'pkg_kehoach_thongtin.LayDSDaoTao_HeDaoTao',
+                'pageIndex': 1,
+                'pageSize': 1000000,
                 'iM': edu.system.iM,
                 'strChucNang_Id': edu.system.strChucNang_Id,
                 'strTS_KeHoachTuyenSinh_Id': edu.util.getValById("dropKeHoachTuyenSinh"),
@@ -606,6 +610,8 @@ HoSoTuyenSinh.prototype = {
         var obj_list = {
             'action': 'KHCT_ThongTin_MH/DSA4BRIKEh4FIC4VIC4eCikuIAUgLhUgLgPP',
             'func': 'pkg_kehoach_thongtin.LayDSKS_DaoTao_KhoaDaoTao',
+            'pageIndex': 1,
+            'pageSize': 1000000,
             'iM': edu.system.iM,
             
             'strChucNang_Id': edu.system.strChucNang_Id,
@@ -669,6 +675,8 @@ HoSoTuyenSinh.prototype = {
         var obj_list = {
             'action': 'KHCT_ThongTin_MH/DSA4BRIKEh4FIC4VIC4eCikuIAUgLhUgLgPP',
             'func': 'pkg_kehoach_thongtin.LayDSKS_DaoTao_KhoaDaoTao',
+            'pageIndex': 1,
+            'pageSize': 1000000,
             'iM': edu.system.iM,
 
             'strChucNang_Id': edu.system.strChucNang_Id,

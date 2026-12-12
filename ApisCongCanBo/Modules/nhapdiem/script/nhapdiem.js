@@ -1379,6 +1379,8 @@ NhapDiem.prototype = {
         var obj_list = {
             'action': 'KHCT_ThongTin_MH/DSA4BRIKEh4FIC4VIC4eDS4xEDQgLw04',
             'func': 'pkg_kehoach_thongtin.LayDSKS_DaoTao_LopQuanLy',
+            'pageIndex': 1,
+            'pageSize': 1000000,
             'iM': edu.system.iM,
             'strChucNang_Id': edu.system.strChucNang_Id,
             'strNguoiThucHien_Id': edu.system.userId,

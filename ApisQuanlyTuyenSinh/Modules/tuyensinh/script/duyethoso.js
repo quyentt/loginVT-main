@@ -491,6 +491,8 @@ DuyetHoSo.prototype = {
 
             data: {
                 'func': 'pkg_kehoach_thongtin.LayDSDaoTao_HeDaoTao',
+                'pageIndex': 1,
+                'pageSize': 1000000,
                 'iM': edu.system.iM,
                 'strChucNang_Id': edu.system.strChucNang_Id,
                 'strTS_KeHoachTuyenSinh_Id': edu.util.getValById("dropSearch_KeHoachTuyenSinh"),
@@ -552,6 +554,8 @@ DuyetHoSo.prototype = {
 
             data: {
                 'func': 'pkg_kehoach_thongtin.LayDSKS_DaoTao_KhoaDaoTao',
+                'pageIndex': 1,
+                'pageSize': 1000000,
                 'iM': edu.system.iM,
                 'strChucNang_Id': edu.system.strChucNang_Id,
                 'strNguoiThucHien_Id': edu.system.userId,

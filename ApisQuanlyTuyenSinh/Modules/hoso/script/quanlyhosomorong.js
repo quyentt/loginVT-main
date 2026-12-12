@@ -587,6 +587,8 @@ QuanLyHoSoMoRong.prototype = {
         var obj_list = {
             'action': 'KHCT_ThongTin_MH/DSA4BRIFIC4VIC4eCSQFIC4VIC4P',
             'func': 'pkg_kehoach_thongtin.LayDSDaoTao_HeDaoTao',
+            'pageIndex': 1,
+            'pageSize': 1000000,
             'iM': edu.system.iM,
             'strChucNang_Id': edu.system.strChucNang_Id,
             'strNguoiThucHien_Id': edu.system.userId,
@@ -648,6 +650,8 @@ QuanLyHoSoMoRong.prototype = {
         var obj_list = {
             'action': 'KHCT_ThongTin_MH/DSA4BRIKEh4FIC4VIC4eCikuIAUgLhUgLgPP',
             'func': 'pkg_kehoach_thongtin.LayDSKS_DaoTao_KhoaDaoTao',
+            'pageIndex': 1,
+            'pageSize': 1000000,
             'iM': edu.system.iM,
             'strChucNang_Id': edu.system.strChucNang_Id,
             'strNguoiThucHien_Id': edu.system.userId,
