@@ -1547,6 +1547,15 @@ KeHoachXuLy.prototype = {
                     }
                     me["dtKetQua"] = dtResult;
                     me.genTable_SinhVien(dtResult, iPager);
+                    //Tình trạng xử lý: lượt đã Xử lý vi phạm (quá hạn lệ phí) bị hủy khỏi danh sách → ghép lại ở trang 1
+                    if (edu.system.pageIndex_default == 1 && edu.util.getValById('dropTinhTrangNop') != '1') {
+                        me.getList_DaXuLy('QUAHANLEPHI', function (dtXL) {
+                            var arrXL = me._locTuKhoaXL(dtXL, edu.util.getValById('txtSearch_SV')).map(me._dongXL_DaDangKy);
+                            if (arrXL.length === 0) return;
+                            me["dtKetQua"] = dtResult.concat(arrXL);
+                            me.genTable_SinhVien(me["dtKetQua"], iPager);
+                        });
+                    }
                 }
                 else {
                     edu.system.alert(obj_list.action + ": " + data.Message, "w");
@@ -1737,6 +1746,7 @@ KeHoachXuLy.prototype = {
                 },
                 {
                     "mRender": function (nRow, aData) {
+                        if (aData._DAXULY) return edu.util.returnEmpty(aData.DIEM);
                         return edu.util.returnEmpty(aData.DIEM) + '<a title="Chi tiết điểm"  class="text-decoration-underline btnEdit" id="' + aData.ID + '" href="#" >Xem chi tiết</a>';
                     }
                 },
@@ -1767,6 +1777,9 @@ KeHoachXuLy.prototype = {
                 },
                 {
                     "mDataProp": "TINHTRANG_NGAYDUYET"
+                },
+                {
+                    "mRender": function (nRow, aData) { return me._htmlTinhTrangXL(aData); }
                 }
                 , {
                     "mRender": function (nRow, aData) {
@@ -4742,7 +4755,22 @@ KeHoachXuLy.prototype = {
                     var iPager = 0;
                     dtResult = data.Data;
                     me.dtChuaDangKy = dtResult || [];//dùng cho Xử lý vi phạm / Hủy (tra dòng tick theo ID)
-                    me.genTable_ChuaDangKy(dtResult);
+                    me.genTable_ChuaDangKy(me.dtChuaDangKy);
+                    //Tình trạng xử lý: SV đã Xử lý vi phạm (đã chuyển Học lại) không còn trong danh sách → ghép lại cuối bảng
+                    me.getList_DaXuLy('CHUADANGKY', function (dtXL) {
+                        if (!dtXL.length) return;
+                        var key = function (r) { return [r.QLSV_NGUOIHOC_ID, r.DAOTAO_HOCPHAN_ID, r.LANHOC, r.LANTHI].join('|'); };
+                        var mapXL = {};
+                        dtXL.forEach(function (x) { mapXL[key(x)] = x; });
+                        //SV vẫn còn trong danh sách (đánh giá bị tính lại về Thi lại): chỉ gắn tình trạng
+                        me.dtChuaDangKy.forEach(function (r) {
+                            var x = mapXL[key(r)];
+                            if (x) { r._XL = x; delete mapXL[key(r)]; }
+                        });
+                        var arrXL = Object.keys(mapXL).map(function (k) { return me._dongXL_ChuaDangKy(mapXL[k]); });
+                        me.dtChuaDangKy = me.dtChuaDangKy.concat(arrXL);
+                        me.genTable_ChuaDangKy(me.dtChuaDangKy);
+                    });
                 }
                 else {
                     edu.system.alert(data.Message, "w");
@@ -4820,6 +4848,9 @@ KeHoachXuLy.prototype = {
                 },
                 {
                     "mDataProp": "THOIGIAN"
+                },
+                {
+                    "mRender": function (nRow, aData) { return me._htmlTinhTrangXL(aData); }
                 }
                 , {
                     "mRender": function (nRow, aData) {
@@ -4829,6 +4860,84 @@ KeHoachXuLy.prototype = {
             ]
         };
         edu.system.loadToTable_data(jsonForm);
+    },
+    /*------------------------------------------
+    --Discription: Cột "Tình trạng xử lý" (12/12/2026) — đọc nhật ký Xử lý vi phạm còn hiệu lực
+    --  AICREATE_DKT_XLVP_TT.LayDSDaXuLy (chỉ đọc), strLoai = CHUADANGKY | QUAHANLEPHI
+    -------------------------------------------*/
+    getList_DaXuLy: function (strLoai, callback) {
+        var me = this;
+        var obj_list = {
+            'action': 'D_AICreate_DKTXLVP_MH/DSA4BRIFIBk0DTgP',
+            'func': 'AICREATE_DKT_XLVP_TT.LayDSDaXuLy',
+            'iM': edu.system.iM,
+            'strDangKy_Thi_HP_KeHoach_Id': me.strKeHoachXuLy_Id,
+            'strLoai': strLoai,
+            'strNguoiThucHien_Id': edu.system.userId,
+        };
+        edu.system.makeRequest({
+            success: function (data) {
+                if (data.Success) callback(data.Data || []);
+                else edu.system.alert("Tình trạng xử lý: " + data.Message, "w");
+            },
+            error: function (er) { },
+            type: "POST",
+            action: obj_list.action,
+            contentType: true,
+            data: obj_list,
+            fakedb: []
+        }, false, false, false, null);
+    },
+    _htmlTinhTrangXL: function (aData) {
+        var v = edu.util.returnEmpty;
+        var x = aData._XL;
+        if (!x) return '';
+        var strNguoi = v(x.NGUOIXULY) ? ' - ' + v(x.NGUOIXULY) : '';
+        if (x.CONHIEULUC == 0) {
+            return '<span class="text-warning fw-bold">Đã xử lý, đánh giá đã bị tính lại</span><br/><small>' + v(x.NGAYXULY) + strNguoi + '</small>';
+        }
+        return '<span class="text-danger fw-bold">Đã xử lý - ' + v(x.DANHGIA_MOI_TEN || 'Học lại') + '</span><br/><small>' + v(x.NGAYXULY) + strNguoi + '</small>';
+    },
+    _locTuKhoaXL: function (dt, strTuKhoa) {
+        var tk = (strTuKhoa || '').trim().toLowerCase();
+        if (!tk) return dt || [];
+        return (dt || []).filter(function (x) {
+            return [x.MASO, x.HODEM + ' ' + x.TEN, x.MAHOCPHAN, x.TENHOCPHAN].join(' ').toLowerCase().indexOf(tk) >= 0;
+        });
+    },
+    //Dòng nhật ký → dòng bảng "Danh sách đã đăng ký" (tên cột như LayDSDK_Nganh_Thi_HP_KetQua_PT)
+    _dongXL_DaDangKy: function (x) {
+        var phaiNop = Number(x.SOTIENPHAINOP) || 0, conNo = Number(x.SOTIENCONNO) || 0;
+        return {
+            ID: 'XL' + x.ID, _DAXULY: 1, _XL: x,
+            DANGKY_THI_HOCPHAN_KEHOACH_ID: x.DANGKY_THI_HOCPHAN_KEHOACH_ID,
+            DAOTAO_THOIGIANDAOTAO_ID: x.DAOTAO_THOIGIANDAOTAO_ID,
+            DAOTAO_TOCHUCCHUONGTRINH_ID: x.DAOTAO_CHUONGTRINH_ID,
+            QLSV_NGUOIHOC_ID: x.QLSV_NGUOIHOC_ID,
+            DAOTAO_HOCPHAN_ID: x.DAOTAO_HOCPHAN_ID,
+            LANHOC: x.LANHOC, LANTHI: x.LANTHI,
+            QLSV_NGUOIHOC_MASO: x.MASO, QLSV_NGUOIHOC_HODEM: x.HODEM, QLSV_NGUOIHOC_TEN: x.TEN,
+            DAOTAO_CHUONGTRINH_TEN: x.CHUONGTRINH, DAOTAO_KHOADAOTAO_TEN: x.KHOAHOC,
+            DAOTAO_HOCPHAN_MA: x.MAHOCPHAN, DAOTAO_HOCPHAN_TEN: x.TENHOCPHAN, HOCTRINH: x.SOTINCHI,
+            DIEM: x.DIEM, DANHGIA_TEN: x.DANHGIA_TEN, THOIGIAN: x.THOIGIAN,
+            SOTIEN: phaiNop, SOTIENDANOP: phaiNop - conNo,
+            TINHTRANG_TEN: 'Đã hủy đăng ký'
+        };
+    },
+    //Dòng nhật ký → dòng bảng "Danh sách Chưa đăng ký" (tên cột như LayDSDKTrongPhamViNhungChuaDK)
+    _dongXL_ChuaDangKy: function (x) {
+        return {
+            ID: 'XL' + x.ID, _DAXULY: 1, _XL: x,
+            DANGKY_THI_HOCPHAN_KEHOACH_ID: x.DANGKY_THI_HOCPHAN_KEHOACH_ID,
+            DAOTAO_THOIGIANDAOTAO_ID: x.DAOTAO_THOIGIANDAOTAO_ID,
+            DAOTAO_CHUONGTRINH_ID: x.DAOTAO_CHUONGTRINH_ID,
+            QLSV_NGUOIHOC_ID: x.QLSV_NGUOIHOC_ID,
+            DAOTAO_HOCPHAN_ID: x.DAOTAO_HOCPHAN_ID,
+            LANHOC: x.LANHOC, LANTHI: x.LANTHI,
+            MASO: x.MASO, HODEM: x.HODEM, TEN: x.TEN, CHUONGTRINH: x.CHUONGTRINH, KHOAHOC: x.KHOAHOC,
+            TENHOCPHAN: x.TENHOCPHAN, MAHOCPHAN: x.MAHOCPHAN, SOTINCHI: x.SOTINCHI, LOPDANGKY: x.LOPDANGKY,
+            DIEM: x.DIEM, DANHGIA_TEN: x.DANHGIA_TEN, DIEMQUYDOI: x.DIEMQUYDOI, DIEMCHU: x.DIEMCHU, THOIGIAN: x.THOIGIAN
+        };
     },
 
     save_HPDangKy: function (strPhamViApDung_Id) {
