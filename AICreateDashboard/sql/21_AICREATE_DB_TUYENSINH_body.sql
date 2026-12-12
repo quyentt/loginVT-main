@@ -17,7 +17,7 @@ create or replace package body AICREATE_DB_TUYENSINH is
         IF ParamKhoi = 'CANHBAO' THEN
             OPEN rs FOR
             with kh as (  -- ke hoach nhap hoc dang xem: nam tuyen sinh = 4 ky tu dau v_namhoc, NULL = nam moi nhat co ke hoach hieu luc
-              select k.id, k.ten_kehoach, k.ngay_batdau, k.ngay_ketthuc, t.nam_tuyensinh, t.nam_hoc, t.hoc_ky, t.id ts_id
+              select k.id, k.ten_kehoach, k.ngay_batdau, k.ngay_ketthuc, t.nam_tuyensinh, substr(t.nam_hoc,1,4) nam_hoc, t.hoc_ky, t.id ts_id
                 from nh_kehoach_nhaphoc k
                 join ts_kehoach_tuyensinh t on t.id = k.ts_kehoach_tuyensinh_id
                where nvl(k.is_active,1) = 1
@@ -174,7 +174,7 @@ create or replace package body AICREATE_DB_TUYENSINH is
         ELSIF ParamKhoi = 'COCAU' THEN
             OPEN rs FOR
             with kh as (  -- ke hoach nhap hoc dang xem: nam tuyen sinh = 4 ky tu dau v_namhoc, NULL = nam moi nhat co ke hoach hieu luc
-              select k.id, k.ten_kehoach, k.ngay_batdau, k.ngay_ketthuc, t.nam_tuyensinh, t.nam_hoc, t.hoc_ky, t.id ts_id
+              select k.id, k.ten_kehoach, k.ngay_batdau, k.ngay_ketthuc, t.nam_tuyensinh, substr(t.nam_hoc,1,4) nam_hoc, t.hoc_ky, t.id ts_id
                 from nh_kehoach_nhaphoc k
                 join ts_kehoach_tuyensinh t on t.id = k.ts_kehoach_tuyensinh_id
                where nvl(k.is_active,1) = 1
@@ -233,7 +233,7 @@ create or replace package body AICREATE_DB_TUYENSINH is
         ELSIF ParamKhoi = 'HOSO_GIAY' THEN
             OPEN rs FOR
             with kh as (  -- ke hoach nhap hoc dang xem: nam tuyen sinh = 4 ky tu dau v_namhoc, NULL = nam moi nhat co ke hoach hieu luc
-              select k.id, k.ten_kehoach, k.ngay_batdau, k.ngay_ketthuc, t.nam_tuyensinh, t.nam_hoc, t.hoc_ky, t.id ts_id
+              select k.id, k.ten_kehoach, k.ngay_batdau, k.ngay_ketthuc, t.nam_tuyensinh, substr(t.nam_hoc,1,4) nam_hoc, t.hoc_ky, t.id ts_id
                 from nh_kehoach_nhaphoc k
                 join ts_kehoach_tuyensinh t on t.id = k.ts_kehoach_tuyensinh_id
                where nvl(k.is_active,1) = 1
@@ -289,7 +289,7 @@ create or replace package body AICREATE_DB_TUYENSINH is
         ELSIF ParamKhoi = 'KENH_THU' THEN
             OPEN rs FOR
             with kh as (  -- ke hoach nhap hoc dang xem: nam tuyen sinh = 4 ky tu dau v_namhoc, NULL = nam moi nhat co ke hoach hieu luc
-              select k.id, k.ten_kehoach, k.ngay_batdau, k.ngay_ketthuc, t.nam_tuyensinh, t.nam_hoc, t.hoc_ky, t.id ts_id
+              select k.id, k.ten_kehoach, k.ngay_batdau, k.ngay_ketthuc, t.nam_tuyensinh, substr(t.nam_hoc,1,4) nam_hoc, t.hoc_ky, t.id ts_id
                 from nh_kehoach_nhaphoc k
                 join ts_kehoach_tuyensinh t on t.id = k.ts_kehoach_tuyensinh_id
                where nvl(k.is_active,1) = 1
@@ -366,7 +366,7 @@ create or replace package body AICREATE_DB_TUYENSINH is
         ELSIF ParamKhoi = 'KPI' THEN
             OPEN rs FOR
             with kh as (  -- ke hoach nhap hoc dang xem: nam tuyen sinh = 4 ky tu dau v_namhoc, NULL = nam moi nhat co ke hoach hieu luc
-              select k.id, k.ten_kehoach, k.ngay_batdau, k.ngay_ketthuc, t.nam_tuyensinh, t.nam_hoc, t.hoc_ky, t.id ts_id
+              select k.id, k.ten_kehoach, k.ngay_batdau, k.ngay_ketthuc, t.nam_tuyensinh, substr(t.nam_hoc,1,4) nam_hoc, t.hoc_ky, t.id ts_id
                 from nh_kehoach_nhaphoc k
                 join ts_kehoach_tuyensinh t on t.id = k.ts_kehoach_tuyensinh_id
                where nvl(k.is_active,1) = 1
@@ -536,7 +536,7 @@ create or replace package body AICREATE_DB_TUYENSINH is
         ELSIF ParamKhoi = 'LOP_LAPDAY' THEN
             OPEN rs FOR
             with kh as (  -- ke hoach nhap hoc dang xem: nam tuyen sinh = 4 ky tu dau v_namhoc, NULL = nam moi nhat co ke hoach hieu luc
-              select k.id, k.ten_kehoach, k.ngay_batdau, k.ngay_ketthuc, t.nam_tuyensinh, t.nam_hoc, t.hoc_ky, t.id ts_id
+              select k.id, k.ten_kehoach, k.ngay_batdau, k.ngay_ketthuc, t.nam_tuyensinh, substr(t.nam_hoc,1,4) nam_hoc, t.hoc_ky, t.id ts_id
                 from nh_kehoach_nhaphoc k
                 join ts_kehoach_tuyensinh t on t.id = k.ts_kehoach_tuyensinh_id
                where nvl(k.is_active,1) = 1
@@ -587,7 +587,7 @@ create or replace package body AICREATE_DB_TUYENSINH is
         ELSIF ParamKhoi = 'NGHIAVU_TAICHINH' THEN
             OPEN rs FOR
             with kh as (
-              select k.id, k.ten_kehoach, t.nam_tuyensinh, t.nam_hoc, t.hoc_ky
+              select k.id, k.ten_kehoach, t.nam_tuyensinh, substr(t.nam_hoc,1,4) nam_hoc, t.hoc_ky
                 from nh_kehoach_nhaphoc k
                 join ts_kehoach_tuyensinh t on t.id = k.ts_kehoach_tuyensinh_id
                where nvl(k.is_active,1) = 1
@@ -665,7 +665,7 @@ create or replace package body AICREATE_DB_TUYENSINH is
         ELSIF ParamKhoi = 'PHEU' THEN
             OPEN rs FOR
             with kh as (  -- ke hoach nhap hoc dang xem: nam tuyen sinh = 4 ky tu dau v_namhoc, NULL = nam moi nhat co ke hoach hieu luc
-              select k.id, k.ten_kehoach, k.ngay_batdau, k.ngay_ketthuc, t.nam_tuyensinh, t.nam_hoc, t.hoc_ky, t.id ts_id
+              select k.id, k.ten_kehoach, k.ngay_batdau, k.ngay_ketthuc, t.nam_tuyensinh, substr(t.nam_hoc,1,4) nam_hoc, t.hoc_ky, t.id ts_id
                 from nh_kehoach_nhaphoc k
                 join ts_kehoach_tuyensinh t on t.id = k.ts_kehoach_tuyensinh_id
                where nvl(k.is_active,1) = 1
@@ -806,7 +806,7 @@ create or replace package body AICREATE_DB_TUYENSINH is
         ELSIF ParamKhoi = 'THEO_KHOA' THEN
             OPEN rs FOR
             with kh as (  -- ke hoach nhap hoc dang xem: nam tuyen sinh = 4 ky tu dau v_namhoc, NULL = nam moi nhat co ke hoach hieu luc
-              select k.id, k.ten_kehoach, k.ngay_batdau, k.ngay_ketthuc, t.nam_tuyensinh, t.nam_hoc, t.hoc_ky, t.id ts_id
+              select k.id, k.ten_kehoach, k.ngay_batdau, k.ngay_ketthuc, t.nam_tuyensinh, substr(t.nam_hoc,1,4) nam_hoc, t.hoc_ky, t.id ts_id
                 from nh_kehoach_nhaphoc k
                 join ts_kehoach_tuyensinh t on t.id = k.ts_kehoach_tuyensinh_id
                where nvl(k.is_active,1) = 1
@@ -883,7 +883,7 @@ create or replace package body AICREATE_DB_TUYENSINH is
         ELSIF ParamKhoi = 'THEO_NGANH' THEN
             OPEN rs FOR
             with kh as (  -- ke hoach nhap hoc dang xem: nam tuyen sinh = 4 ky tu dau v_namhoc, NULL = nam moi nhat co ke hoach hieu luc
-              select k.id, k.ten_kehoach, k.ngay_batdau, k.ngay_ketthuc, t.nam_tuyensinh, t.nam_hoc, t.hoc_ky, t.id ts_id
+              select k.id, k.ten_kehoach, k.ngay_batdau, k.ngay_ketthuc, t.nam_tuyensinh, substr(t.nam_hoc,1,4) nam_hoc, t.hoc_ky, t.id ts_id
                 from nh_kehoach_nhaphoc k
                 join ts_kehoach_tuyensinh t on t.id = k.ts_kehoach_tuyensinh_id
                where nvl(k.is_active,1) = 1
@@ -1015,7 +1015,7 @@ create or replace package body AICREATE_DB_TUYENSINH is
         ELSIF ParamKhoi = 'THU_KHOAN' THEN
             OPEN rs FOR
             with kh as (  -- ke hoach nhap hoc dang xem: nam tuyen sinh = 4 ky tu dau v_namhoc, NULL = nam moi nhat co ke hoach hieu luc
-              select k.id, k.ten_kehoach, k.ngay_batdau, k.ngay_ketthuc, t.nam_tuyensinh, t.nam_hoc, t.hoc_ky, t.id ts_id
+              select k.id, k.ten_kehoach, k.ngay_batdau, k.ngay_ketthuc, t.nam_tuyensinh, substr(t.nam_hoc,1,4) nam_hoc, t.hoc_ky, t.id ts_id
                 from nh_kehoach_nhaphoc k
                 join ts_kehoach_tuyensinh t on t.id = k.ts_kehoach_tuyensinh_id
                where nvl(k.is_active,1) = 1
@@ -1092,7 +1092,7 @@ create or replace package body AICREATE_DB_TUYENSINH is
         ELSIF ParamKhoi = 'TIENDO_TUAN' THEN
             OPEN rs FOR
             with kh as (  -- ke hoach nhap hoc dang xem: nam tuyen sinh = 4 ky tu dau v_namhoc, NULL = nam moi nhat co ke hoach hieu luc
-              select k.id, k.ten_kehoach, k.ngay_batdau, k.ngay_ketthuc, t.nam_tuyensinh, t.nam_hoc, t.hoc_ky, t.id ts_id
+              select k.id, k.ten_kehoach, k.ngay_batdau, k.ngay_ketthuc, t.nam_tuyensinh, substr(t.nam_hoc,1,4) nam_hoc, t.hoc_ky, t.id ts_id
                 from nh_kehoach_nhaphoc k
                 join ts_kehoach_tuyensinh t on t.id = k.ts_kehoach_tuyensinh_id
                where nvl(k.is_active,1) = 1
@@ -1189,7 +1189,7 @@ create or replace package body AICREATE_DB_TUYENSINH is
         ELSIF ParamKhoi = 'TINH_THANH' THEN
             OPEN rs FOR
             with kh as (  -- ke hoach nhap hoc dang xem: nam tuyen sinh = 4 ky tu dau v_namhoc, NULL = nam moi nhat co ke hoach hieu luc
-              select k.id, k.ten_kehoach, k.ngay_batdau, k.ngay_ketthuc, t.nam_tuyensinh, t.nam_hoc, t.hoc_ky, t.id ts_id
+              select k.id, k.ten_kehoach, k.ngay_batdau, k.ngay_ketthuc, t.nam_tuyensinh, substr(t.nam_hoc,1,4) nam_hoc, t.hoc_ky, t.id ts_id
                 from nh_kehoach_nhaphoc k
                 join ts_kehoach_tuyensinh t on t.id = k.ts_kehoach_tuyensinh_id
                where nvl(k.is_active,1) = 1

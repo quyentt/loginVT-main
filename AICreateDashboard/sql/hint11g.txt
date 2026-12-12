@@ -1,0 +1,2 @@
+# Oracle 11.2.0.1 rot phien ORA-03113 o ~30/165 khoi (CMC 12-12) -> them hint OPTIMIZER_FEATURES_ENABLE('10.2.0.4') cho MOI khoi (*), hoac liet ke MANG.KHOI
+*

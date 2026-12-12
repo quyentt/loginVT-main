@@ -1,0 +1,3 @@
+# <KH>:<MANG>.<KHOI>[=TAT] — khoi doi sang SQL dong, hoac =TAT: tat khoi (11.2.0.1 sap ORA-03113 khi chay trong package)
+CN_GT:HETHONG.GIAODICH_SO=TAT
+CN_GT:HETHONG.PHANQUYEN_TONGQUAN=TAT
