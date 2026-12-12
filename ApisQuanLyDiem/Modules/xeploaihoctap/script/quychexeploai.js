@@ -44,9 +44,12 @@ QuyCheXepLoai.prototype = {
         $(document).on("click.qcxl", "#qcxl_btnThemDu", function () { me.themDuMuc(); });
         $(document).on("click.qcxl", "#qcxl_btnTaiLai", function () { if (me.qc) me.chon(me.qc.ID, true); });
         $(document).on("click.qcxl", "#qcxl_bang .xlht-xoa", function () { me.xoaDong($(this).closest("tr")); });
+        $(document).on("change.qcxl", "#qcxl_bang .xlht-chon", function () { me.demChon(); });
+        $(document).on("change.qcxl", "#qcxl_bang .xlht-chonAll", function () { $("#qcxl_bang tbody .xlht-chon").prop("checked", this.checked); me.demChon(); });
+        $(document).on("click.qcxl", "#qcxl_btnXoaChon", function () { me.xoaDong($("#qcxl_bang tbody tr[data-id]").filter(function () { return $(this).find(".xlht-chon").is(":checked"); })); });
         $(document).on("focus.qcxl", "#qcxl_bang textarea", function () { me.oDangGo = this; });
         $(document).on("click.qcxl", "#qcxl_tk a", function () { me.chenTuKhoa($(this).data("tk")); });
-        $(document).on("input.qcxl change.qcxl", "#qcxl_bang tbody input, #qcxl_bang tbody textarea, #qcxl_bang tbody select", function () {
+        $(document).on("input.qcxl change.qcxl", "#qcxl_bang tbody input:not(.xlht-chon), #qcxl_bang tbody textarea, #qcxl_bang tbody select", function () {
             var $tr = $(this).closest("tr"); if (!$tr.hasClass("xlht-moi")) $tr.addClass("xlht-sua");
         });
         $(document).on("input.qcxl change.qcxl", "#qcxl_form input, #qcxl_form textarea, #qcxl_form select", function () { $("#qcxl_form").addClass("da-sua"); });
@@ -166,10 +169,11 @@ QuyCheXepLoai.prototype = {
                 '<a class="btn btn-outline-danger" id="qcxl_btnXoa"><i class="fa fa-trash"></i> Xóa quy chế</a>' +
                 '<a class="btn btn-outline-primary" id="qcxl_btnThemDu" title="Thêm 1 dòng cho mỗi mức xếp loại còn thiếu"><i class="fa fa-list-ol"></i> Thêm đủ các mức</a>' +
                 '<a class="btn btn-outline-primary" id="qcxl_btnThemDong"><i class="fa fa-plus"></i> Thêm dòng</a>') +
+            (laMoi ? '' : '<a class="btn btn-outline-danger" id="qcxl_btnXoaChon" style="display:none"><i class="fa fa-trash"></i> Xóa đã chọn (<span>0</span>)</a>') +
             '<a class="btn btn-primary" id="qcxl_btnLuu"><i class="fa fa-save"></i> Lưu</a>' +
             '</div></div>' +
             '<div class="xlht-bang-khung"><table class="table table-bordered xlht-bang" id="qcxl_bang"><thead><tr>' +
-            '<th style="width:44px">Stt</th><th style="width:170px">Mức xếp loại</th><th>Xâu công thức</th>' +
+            '<th style="width:70px"><input type="checkbox" class="xlht-chonAll" title="Chọn tất cả"> Stt</th><th style="width:170px">Mức xếp loại</th><th>Xâu công thức</th>' +
             '<th style="width:76px" title="Nhỏ xét trước">Thứ tự xét</th><th style="width:260px">Ghi chú</th><th style="width:48px">Xóa</th>' +
             '</tr></thead><tbody></tbody></table></div>' +
             '<div class="xlht-tk" id="qcxl_tk"></div>' +
@@ -201,7 +205,7 @@ QuyCheXepLoai.prototype = {
         $("#qcxl_bang tbody tr.qcxl-trong").remove();
         var id = moi ? ("moi_" + Date.now() + Math.random().toString(36).slice(2, 6)) : x.ID;
         var $tr = $('<tr data-id="' + me.e(id) + '" class="' + (moi ? 'xlht-moi' : '') + '">' +
-            '<td class="td-center qcxl-stt"></td>' +
+            '<td class="td-center xlht-o-stt"><input type="checkbox" class="xlht-chon" title="Chọn để xóa nhiều dòng"> <span class="qcxl-stt"></span></td>' +
             '<td><select class="form-control qcxl-xl">' + me.optXepLoai(x.XEPLOAI_ID) + '</select></td>' +
             '<td><textarea class="form-control qcxl-xau" rows="1">' + me.e(x.XAUDIEUKIEN) + '</textarea></td>' +
             '<td><input type="number" class="form-control qcxl-tb" value="' + me.e(x.THUBAC) + '"></td>' +
@@ -222,11 +226,32 @@ QuyCheXepLoai.prototype = {
         var n = 0;
         $("#qcxl_bang tbody tr[data-id]").each(function () { $(this).find(".qcxl-stt").text(++n); });
         $("#qcxl_lblDem").text(n ? "(" + n + " mức)" : "");
+        this.demChon();
     },
-    xoaDong: function ($tr) {
-        var id = String($tr.data("id"));
-        if (id.indexOf("moi_") !== 0) this.dongXoa.push(id);
-        $tr.remove(); this.danhStt();
+    demChon: function () {
+        var n = $("#qcxl_bang tbody .xlht-chon:checked").length, tong = $("#qcxl_bang tbody .xlht-chon").length;
+        $("#qcxl_btnXoaChon").toggle(n > 0).find("span").text(n);
+        $("#qcxl_bang .xlht-chonAll").prop("checked", n > 0 && n === tong);
+    },
+    // Xóa 1 hoặc nhiều dòng: dòng mới chưa lưu bỏ ngay; dòng đã lưu hỏi rồi xóa luôn trên DB (các dòng khác đang sửa giữ nguyên)
+    xoaDong: function ($trs) {
+        var me = this, ids = [], ten = [];
+        $trs.each(function () {
+            var id = String($(this).data("id"));
+            if (id.indexOf("moi_") === 0) return;
+            ids.push(id);
+            ten.push($(this).find(".qcxl-xl option:selected").text() + ": " + $.trim($(this).find(".qcxl-xau").val()));
+        });
+        var boDong = function () { $trs.remove(); me.danhStt(); };
+        if (!ids.length) { boDong(); return; }
+        if (!confirm("Xóa " + ids.length + " mức xếp loại đã lưu khỏi quy chế?\n\n- " + ten.slice(0, 15).join("\n- ") + (ten.length > 15 ? "\n…" : "") +
+            "\n\nTham số đã áp dụng cho khóa / ngành / lớp không bị ảnh hưởng.")) return;
+        me.goi(me.ACT.XOACT, { strIds: ids.join(",") }).then(function () {
+            boDong();
+            me.bao("Đã xóa " + ids.length + " mức.", "s");
+            var q = me.ds.filter(function (x) { return me.qc && x.ID == me.qc.ID; })[0];
+            if (q) q.SODONG = Math.max(0, Number(q.SODONG || 0) - ids.length);
+        }).catch(function (er) { me.bao("Xóa không được: " + er.message); });
     },
     chenTuKhoa: function (tk) {
         var o = this.oDangGo;

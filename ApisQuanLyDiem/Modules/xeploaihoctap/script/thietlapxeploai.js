@@ -68,9 +68,16 @@ XepLoaiHocTap.prototype = {
         $(document).on("click.xlht", ".xlht-btnTaiLai", function () { me.napLuoi($(this).data("loai")); });
         $(document).on("click.xlht", ".xlht-btnChep", function () { me.chepTuThamKhao($(this).data("loai")); });
         $(document).on("click.xlht", ".xlht-xoa", function () { me.xoaDong($(this).closest("tr")); });
+        $(document).on("change.xlht", ".xlht-bang .xlht-chon", function () { me.demChon($(this).closest(".xlht-luoi").data("loai")); });
+        $(document).on("change.xlht", ".xlht-bang .xlht-chonAll", function () {
+            var $l = $(this).closest(".xlht-luoi");
+            $l.find("tbody .xlht-chon").prop("checked", this.checked);
+            me.demChon($l.data("loai"));
+        });
+        $(document).on("click.xlht", ".xlht-btnXoaChon", function () { me.xoaNhieu($(this).data("loai")); });
         $(document).on("focus.xlht", ".xlht-bang textarea", function () { me.oDangGo = this; });
         $(document).on("click.xlht", ".xlht-tk a", function () { me.chenTuKhoa($(this).data("tk"), $(this).closest(".xlht-luoi")); });
-        $(document).on("input.xlht change.xlht", ".xlht-bang tbody input, .xlht-bang tbody textarea, .xlht-bang tbody select", function () {
+        $(document).on("input.xlht change.xlht", ".xlht-bang tbody input:not(.xlht-chon), .xlht-bang tbody textarea, .xlht-bang tbody select", function () {
             me.danhDauSua($(this).closest("tr"));
         });
         me.napNen();
@@ -250,11 +257,12 @@ XepLoaiHocTap.prototype = {
             '<a class="btn btn-success xlht-btnKeThua" data-loai="' + loai + '"><i class="fa fa-clone"></i> Kế thừa sang ' + me.TEN_LOAI[loai] + ' khác</a>' +
             '<a class="btn btn-outline-primary xlht-btnThemDu" data-loai="' + loai + '" title="Thêm 1 dòng cho mỗi mức xếp loại"><i class="fa fa-list-ol"></i> Thêm đủ các mức</a>' +
             '<a class="btn btn-outline-primary xlht-btnThem" data-loai="' + loai + '"><i class="fa fa-plus"></i> Thêm dòng</a>' +
+            '<a class="btn btn-outline-danger xlht-btnXoaChon" data-loai="' + loai + '" style="display:none"><i class="fa fa-trash"></i> Xóa đã chọn (<span>0</span>)</a>' +
             '<a class="btn btn-primary xlht-btnLuu" data-loai="' + loai + '"><i class="fa fa-save"></i> Lưu</a>' +
             '</div></div>' +
             '<div class="xlht-thamkhao"></div>' +
             '<div class="xlht-bang-khung"><table class="table table-bordered xlht-bang"><thead><tr>' +
-            '<th style="width:44px">Stt</th>' +
+            '<th style="width:70px"><input type="checkbox" class="xlht-chonAll" title="Chọn tất cả"> Stt</th>' +
             '<th style="width:150px">Học kỳ áp dụng</th>' +
             '<th style="width:160px">Mức xếp loại</th>' +
             '<th>Xâu công thức</th>' +
@@ -349,7 +357,7 @@ XepLoaiHocTap.prototype = {
         var goc = moi ? "" : JSON.stringify([x.DAOTAO_THOIGIANDAOTAO_ID || "", x.XEPLOAI_ID || "", x.XAUDIEUKIEN || "", (x.THUBAC === null || x.THUBAC === undefined) ? "" : String(x.THUBAC), x.GHICHU || ""]);
         var tip = moi ? "" : ("Tạo: " + (x.NGAYTAO_HT || "") + " " + (x.NGUOITAO_TAIKHOAN || "") + (x.NGAYCAPNHAT_HT ? " · Sửa: " + x.NGAYCAPNHAT_HT + " " + (x.NGUOICAPNHAT_TAIKHOAN || "") : ""));
         return '<tr data-id="' + me.e(id) + '" data-goc="' + me.e(goc) + '"' + (moi ? ' class="xlht-moi"' : '') + ' title="' + me.e(tip) + '">' +
-            '<td class="td-center xlht-stt"></td>' +
+            '<td class="td-center xlht-o-stt"><input type="checkbox" class="xlht-chon" title="Chọn để xóa nhiều dòng"> <span class="xlht-stt"></span></td>' +
             '<td><select class="xlht-hk">' + me.opts(me.dtHocKy, x.DAOTAO_THOIGIANDAOTAO_ID, "-- Học kỳ --") + '</select></td>' +
             '<td><select class="xlht-xl">' + me.opts(me.dtXepLoai, x.XEPLOAI_ID, "-- Mức --") + '</select></td>' +
             '<td><textarea class="form-control xlht-xau" rows="1" placeholder="#DIEMCHUNGBINHCHUNGHE4#>=3.6">' + me.e(x.XAUDIEUKIEN) + '</textarea></td>' +
@@ -373,6 +381,7 @@ XepLoaiHocTap.prototype = {
     },
     danhStt: function (loai) {
         this.vungLuoi(loai).find("tbody tr[data-id]").each(function (i) { $(this).find(".xlht-stt").text(i + 1); });
+        this.demChon(loai);
     },
     capNhatDem: function (loai) {
         var L = this.luoi[loai];
@@ -483,6 +492,39 @@ XepLoaiHocTap.prototype = {
     capNhatDemDS: function (loai) {
         var me = this;
         if (loai === "LOP") me.napLop(); else if (loai === "CHUONGTRINH") me.timCT();
+    },
+    demChon: function (loai) {
+        var $v = this.vungLuoi(loai), n = $v.find("tbody .xlht-chon:checked").length, tong = $v.find("tbody .xlht-chon").length;
+        $v.find(".xlht-btnXoaChon").toggle(n > 0).find("span").text(n);
+        $v.find(".xlht-chonAll").prop("checked", n > 0 && n === tong);
+    },
+    xoaNhieu: function (loai) {
+        var me = this, $v = me.vungLuoi(loai), ids = [], moi = 0, tom = [];
+        $v.find("tbody tr[data-id]").each(function () {
+            var $tr = $(this);
+            if (!$tr.find(".xlht-chon").is(":checked")) return;
+            var id = String($tr.data("id"));
+            if (id.indexOf("moi_") === 0) { moi++; return; }
+            ids.push(id);
+            var g = me.giaTriDong($tr);
+            tom.push(((me.dtHocKy.find(function (x) { return x.ID == g[0]; }) || {}).TEN || "") + " · " + ((me.dtXepLoai.find(function (x) { return x.ID == g[1]; }) || {}).TEN || ""));
+        });
+        var boMoi = function () {
+            $v.find("tbody tr[data-id]").filter(function () { return String($(this).data("id")).indexOf("moi_") === 0 && $(this).find(".xlht-chon").is(":checked"); }).remove();
+            me.danhStt(loai); me.demChon(loai);
+        };
+        if (!ids.length) { boMoi(); return; }
+        var sua = $v.find("tbody tr.xlht-sua, tbody tr.xlht-moi").filter(function () { return !$(this).find(".xlht-chon").is(":checked"); }).length;
+        me.xacNhan("Xóa nhiều dòng tiêu chuẩn", "Xóa <b>" + ids.length + "</b> dòng đã lưu" + (moi ? " (và bỏ " + moi + " dòng mới chưa lưu)" : "") + "?<ul style='max-height:220px;overflow:auto'>" +
+            tom.map(function (t) { return "<li>" + me.e(t) + "</li>"; }).join("") + "</ul>" +
+            (sua ? "<div class='xlht-canh'>Có " + sua + " dòng khác đang sửa chưa lưu, sẽ bị tải lại (mất thay đổi). Muốn giữ thì Hủy, bấm Lưu trước.</div>" : "") +
+            "Thao tác được ghi vào lịch sử.", "Xóa " + ids.length + " dòng", "btn-danger").then(function (dongY) {
+            if (!dongY) return;
+            me.goi(me.ACT.XOA, { strIds: ids.join(",") }).then(function () {
+                me.bao("Đã xóa " + ids.length + " dòng.", "s");
+                me.napLuoi(loai); me.capNhatDemDS(loai);
+            }).catch(function (er) { me.bao("Xóa không được: " + er.message); });
+        });
     },
     xoaDong: function ($tr) {
         var me = this, id = String($tr.data("id")), loai = $tr.closest(".xlht-luoi").data("loai");
