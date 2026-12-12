@@ -87,14 +87,13 @@ create or replace package body AICREATE_DB_HETHONG is
               where nvl(h.hieuluc,1) = 1
                 and exists (select 1 from tbl_stu_user u where u.id = h.id and u.trangthai = 1)
                 and (v_donvi is null or h.daotao_cocautochuc_id = v_donvi)),
-            dn as (select /*+ materialize */ distinct l.nguoidung_id id from chung_luucachoatdongvaohethong l, k
-                   where l.hoatdong = 'LOGINSUCESS' and l.thoigian >= k.tu and l.thoigian < k.den),
+            dn as (select /*+ materialize */ distinct case when l.hoatdong = 'LOGINSUCESS' then l.nguoidung_id end id from chung_luucachoatdongvaohethong l, k
+                   where case when l.hoatdong = 'LOGINSUCESS' then l.thoigian end >= k.tu and case when l.hoatdong = 'LOGINSUCESS' then l.thoigian end < k.den),
             dd as (select /*+ materialize */ distinct c.nguoitao_id id from qlsv_nguoihoc_chuyencan_lichsu c, k
-                   where c.ngaytao >= k.tu and c.ngaytao < k.den and c.err is null),
+                   where c.ngaytao >= k.tu and c.ngaytao < k.den and nvl2(c.err, 1, 0) = 0),
             nd as (  -- chi thao tac nhap/sua/xoa that (bang con ghi nhieu dong vet tinh diem)
-                   select /*+ materialize */ distinct n.nguoitao_id id from nhan_diem_nguoihoc_lichsu n, k
-                   where n.ngaytao >= k.tu and n.ngaytao < k.den
-                     and n.ghichu in ('Nhap_Diem_NguoiHoc_ThanhPhan','Sua_Diem_NguoiHoc_ThanhPhan','Xoa_Diem_NguoiHoc_ThanhPhan')),
+                   select /*+ materialize */ distinct case when n.ghichu in ('Nhap_Diem_NguoiHoc_ThanhPhan','Sua_Diem_NguoiHoc_ThanhPhan','Xoa_Diem_NguoiHoc_ThanhPhan') then n.nguoitao_id end id from nhan_diem_nguoihoc_lichsu n, k
+                   where case when n.ghichu in ('Nhap_Diem_NguoiHoc_ThanhPhan','Sua_Diem_NguoiHoc_ThanhPhan','Xoa_Diem_NguoiHoc_ThanhPhan') then n.ngaytao end >= k.tu and case when n.ghichu in ('Nhap_Diem_NguoiHoc_ThanhPhan','Sua_Diem_NguoiHoc_ThanhPhan','Xoa_Diem_NguoiHoc_ThanhPhan') then n.ngaytao end < k.den),
             xn as (  -- xac nhan hoan thanh / mo khoa (khong tinh cong bo diem: 02/12/2026 co dot ghi hang loat)
                    select /*+ materialize */ distinct x.nguoitao_id id from diem_xacnhan x, k
                    where x.ngaytao >= k.tu and x.ngaytao < k.den
@@ -247,31 +246,30 @@ create or replace package body AICREATE_DB_HETHONG is
             -- moi bang nhat ky chi doc 1 lan cho ca ky nay + ky truoc (dem co dieu kien), thay vi 3 cau con / bang (12-12: 4,2 s -> ~1,5 s)
             hdx as (select /*+ materialize */ d.id from chung_dulieudanhmuc d where d.ma like 'HOANTHANH%'),
             dn as (
-              select /*+ materialize */ count(case when l.thoigian >= k.tu then 1 end) a,
-                     count(distinct case when l.thoigian >= k.tu then l.nguoidung_id end) b,
-                     count(case when l.thoigian < k.tu then 1 end) c
+              select /*+ materialize */ count(case when case when l.hoatdong = 'LOGINSUCESS' then l.thoigian end >= k.tu then 1 end) a,
+                     count(distinct case when case when l.hoatdong = 'LOGINSUCESS' then l.thoigian end >= k.tu then case when l.hoatdong = 'LOGINSUCESS' then l.nguoidung_id end end) b,
+                     count(case when case when l.hoatdong = 'LOGINSUCESS' then l.thoigian end < k.tu then 1 end) c
               from chung_luucachoatdongvaohethong l, k
-              where l.hoatdong = 'LOGINSUCESS' and l.thoigian >= k.tu_truoc and l.thoigian < k.den),
+              where case when l.hoatdong = 'LOGINSUCESS' then l.thoigian end >= k.tu_truoc and case when l.hoatdong = 'LOGINSUCESS' then l.thoigian end < k.den),
             dk as (
-              select /*+ materialize index(x IDX_X1376) */ count(case when x.ngaytao >= k.tu then 1 end) a,
+              select /*+ materialize index(x AICREATE_IX_DKLS1_NGAY_NTH) */ count(case when x.ngaytao >= k.tu then 1 end) a,
                      count(distinct case when x.ngaytao >= k.tu then x.qlsv_nguoihoc_id end) b,
                      count(case when x.ngaytao < k.tu then 1 end) c
               from dangky_tructiep_lichsu1 x, k
-              where x.ngaytao >= k.tu_truoc and x.ngaytao < k.den and x.err is null and x.nguoithuchien_id = x.qlsv_nguoihoc_id),
+              where x.ngaytao >= k.tu_truoc and x.ngaytao < k.den and nvl2(x.err, 1, 0) = 0 and x.nguoithuchien_id = x.qlsv_nguoihoc_id),
             dd as (
-              select /*+ materialize full(c) parallel(c 4) */ count(case when c.ngaytao >= k.tu then 1 end) a,
+              select /*+ materialize */ count(case when c.ngaytao >= k.tu then 1 end) a,
                      count(distinct case when c.ngaytao >= k.tu then c.nguoitao_id end) b,
                      count(case when c.ngaytao < k.tu then 1 end) c
               from qlsv_nguoihoc_chuyencan_lichsu c, k
-              where c.ngaytao >= k.tu_truoc and c.ngaytao < k.den and c.err is null),
+              where c.ngaytao >= k.tu_truoc and c.ngaytao < k.den and nvl2(c.err, 1, 0) = 0),
             nd as (
               -- chi dong thao tac that cua nguoi dung: bang NHAN_DIEM_NGUOIHOC_LICHSU con ghi kem nhieu dong vet tinh diem (Nhan_..., Tinh_Diem_...)
-              select /*+ materialize index(n IDX_A37830) */ count(case when n.ngaytao >= k.tu then 1 end) a,
-                     count(distinct case when n.ngaytao >= k.tu then n.nguoitao_id end) b,
-                     count(case when n.ngaytao < k.tu then 1 end) c
+              select /*+ materialize */ count(case when case when n.ghichu in ('Nhap_Diem_NguoiHoc_ThanhPhan','Sua_Diem_NguoiHoc_ThanhPhan','Xoa_Diem_NguoiHoc_ThanhPhan') then n.ngaytao end >= k.tu then 1 end) a,
+                     count(distinct case when case when n.ghichu in ('Nhap_Diem_NguoiHoc_ThanhPhan','Sua_Diem_NguoiHoc_ThanhPhan','Xoa_Diem_NguoiHoc_ThanhPhan') then n.ngaytao end >= k.tu then case when n.ghichu in ('Nhap_Diem_NguoiHoc_ThanhPhan','Sua_Diem_NguoiHoc_ThanhPhan','Xoa_Diem_NguoiHoc_ThanhPhan') then n.nguoitao_id end end) b,
+                     count(case when case when n.ghichu in ('Nhap_Diem_NguoiHoc_ThanhPhan','Sua_Diem_NguoiHoc_ThanhPhan','Xoa_Diem_NguoiHoc_ThanhPhan') then n.ngaytao end < k.tu then 1 end) c
               from nhan_diem_nguoihoc_lichsu n, k
-              where n.ngaytao >= k.tu_truoc and n.ngaytao < k.den
-                and n.ghichu in ('Nhap_Diem_NguoiHoc_ThanhPhan','Sua_Diem_NguoiHoc_ThanhPhan','Xoa_Diem_NguoiHoc_ThanhPhan')),
+              where case when n.ghichu in ('Nhap_Diem_NguoiHoc_ThanhPhan','Sua_Diem_NguoiHoc_ThanhPhan','Xoa_Diem_NguoiHoc_ThanhPhan') then n.ngaytao end >= k.tu_truoc and case when n.ghichu in ('Nhap_Diem_NguoiHoc_ThanhPhan','Sua_Diem_NguoiHoc_ThanhPhan','Xoa_Diem_NguoiHoc_ThanhPhan') then n.ngaytao end < k.den),
             xn as (
               select /*+ materialize index(x IDX_3389) */ count(case when x.ngaytao >= k.tu then 1 end) a,
                      count(distinct case when x.ngaytao >= k.tu then x.nguoitao_id end) b,
@@ -335,15 +333,14 @@ create or replace package body AICREATE_DB_HETHONG is
               from nhansu_hosocanbo_v2 h join gv on gv.id = h.id
               where (v_donvi is null or h.daotao_cocautochuc_id = v_donvi)),
             dd as (select /*+ materialize */ distinct c.nguoitao_id id from qlsv_nguoihoc_chuyencan_lichsu c, k
-                   where c.ngaytao >= k.tu and c.ngaytao < k.den and c.err is null),
-            nd as (select /*+ materialize */ distinct n.nguoitao_id id from nhan_diem_nguoihoc_lichsu n, k
-                   where n.ngaytao >= k.tu and n.ngaytao < k.den
-                     and n.ghichu in ('Nhap_Diem_NguoiHoc_ThanhPhan','Sua_Diem_NguoiHoc_ThanhPhan','Xoa_Diem_NguoiHoc_ThanhPhan')),
+                   where c.ngaytao >= k.tu and c.ngaytao < k.den and nvl2(c.err, 1, 0) = 0),
+            nd as (select /*+ materialize */ distinct case when n.ghichu in ('Nhap_Diem_NguoiHoc_ThanhPhan','Sua_Diem_NguoiHoc_ThanhPhan','Xoa_Diem_NguoiHoc_ThanhPhan') then n.nguoitao_id end id from nhan_diem_nguoihoc_lichsu n, k
+                   where case when n.ghichu in ('Nhap_Diem_NguoiHoc_ThanhPhan','Sua_Diem_NguoiHoc_ThanhPhan','Xoa_Diem_NguoiHoc_ThanhPhan') then n.ngaytao end >= k.tu and case when n.ghichu in ('Nhap_Diem_NguoiHoc_ThanhPhan','Sua_Diem_NguoiHoc_ThanhPhan','Xoa_Diem_NguoiHoc_ThanhPhan') then n.ngaytao end < k.den),
             xn as (select /*+ materialize */ distinct x.nguoitao_id id from diem_xacnhan x, k
                    where x.ngaytao >= k.tu and x.ngaytao < k.den
                      and x.hanhdong_id in (select d.id from chung_dulieudanhmuc d where d.ma like 'HOANTHANH%' or d.ma like 'MOKHOA%')),
-            dn as (select /*+ materialize */ distinct l.nguoidung_id id from chung_luucachoatdongvaohethong l, k
-                   where l.hoatdong = 'LOGINSUCESS' and l.thoigian >= k.tu and l.thoigian < k.den),
+            dn as (select /*+ materialize */ distinct case when l.hoatdong = 'LOGINSUCESS' then l.nguoidung_id end id from chung_luucachoatdongvaohethong l, k
+                   where case when l.hoatdong = 'LOGINSUCESS' then l.thoigian end >= k.tu and case when l.hoatdong = 'LOGINSUCESS' then l.thoigian end < k.den),
             x as (
               select cb.dv_id, nvl2(dd.id,1,0) co_dd, nvl2(nd.id,1,0) co_nd, nvl2(xn.id,1,0) co_xn,
                      case when dd.id is not null or nd.id is not null or xn.id is not null or dn.id is not null then 1 else 0 end co_hd
@@ -453,19 +450,18 @@ create or replace package body AICREATE_DB_HETHONG is
                           else (select max(u.id) from tbl_stu_user u where upper(trim(u.name)) = upper(trim(t.masinhvien))) end pid
               from thanhtoan_donhang t, k
               where t.tinhtranggachno = 1 and t.ngaythanhtoandonhang >= k.tu_truoc and t.ngaythanhtoandonhang < k.den),
-            dn  as (select /*+ materialize */ distinct l.nguoidung_id id from chung_luucachoatdongvaohethong l, k
-                    where l.hoatdong = 'LOGINSUCESS' and l.thoigian >= k.tu and l.thoigian < k.den),
-            dk  as (select /*+ materialize index(x IDX_X1376) */ distinct x.nguoithuchien_id id from dangky_tructiep_lichsu1 x, k
+            dn  as (select /*+ materialize */ distinct case when l.hoatdong = 'LOGINSUCESS' then l.nguoidung_id end id from chung_luucachoatdongvaohethong l, k
+                    where case when l.hoatdong = 'LOGINSUCESS' then l.thoigian end >= k.tu and case when l.hoatdong = 'LOGINSUCESS' then l.thoigian end < k.den),
+            dk  as (select /*+ materialize index(x AICREATE_IX_DKLS1_NGAY_NTH) */ distinct x.nguoithuchien_id id from dangky_tructiep_lichsu1 x, k
                     where x.ngaytao >= k.tu and x.ngaytao < k.den),
             tt  as (select /*+ materialize */ distinct t0.pid id from t0, k where t0.ngaythanhtoandonhang >= k.tu and t0.pid is not null),
             xem as (select /*+ materialize */ distinct v.nguoitao_id id from tintuc_bangtin_luotxem v, k
                     where v.ngaytao >= k.tu and v.ngaytao < k.den),
-            dd  as (select /*+ materialize full(c) parallel(c 4) */ distinct c.nguoitao_id id from qlsv_nguoihoc_chuyencan_lichsu c, k
-                    where c.ngaytao >= k.tu and c.ngaytao < k.den and c.err is null),
+            dd  as (select /*+ materialize */ distinct c.nguoitao_id id from qlsv_nguoihoc_chuyencan_lichsu c, k
+                    where c.ngaytao >= k.tu and c.ngaytao < k.den and nvl2(c.err, 1, 0) = 0),
             nd  as (  -- chi thao tac nhap/sua/xoa that (bang con ghi nhieu dong vet tinh diem)
-                    select /*+ materialize */ distinct n.nguoitao_id id from nhan_diem_nguoihoc_lichsu n, k
-                    where n.ngaytao >= k.tu and n.ngaytao < k.den
-                      and n.ghichu in ('Nhap_Diem_NguoiHoc_ThanhPhan','Sua_Diem_NguoiHoc_ThanhPhan','Xoa_Diem_NguoiHoc_ThanhPhan')),
+                    select /*+ materialize */ distinct case when n.ghichu in ('Nhap_Diem_NguoiHoc_ThanhPhan','Sua_Diem_NguoiHoc_ThanhPhan','Xoa_Diem_NguoiHoc_ThanhPhan') then n.nguoitao_id end id from nhan_diem_nguoihoc_lichsu n, k
+                    where case when n.ghichu in ('Nhap_Diem_NguoiHoc_ThanhPhan','Sua_Diem_NguoiHoc_ThanhPhan','Xoa_Diem_NguoiHoc_ThanhPhan') then n.ngaytao end >= k.tu and case when n.ghichu in ('Nhap_Diem_NguoiHoc_ThanhPhan','Sua_Diem_NguoiHoc_ThanhPhan','Xoa_Diem_NguoiHoc_ThanhPhan') then n.ngaytao end < k.den),
             xn  as (  -- xac nhan hoan thanh / mo khoa (khong tinh cong bo diem: 02/12/2026 co dot ghi hang loat 141.867 dong)
                     select /*+ materialize */ distinct x.nguoitao_id id from diem_xacnhan x, k
                     where x.ngaytao >= k.tu and x.ngaytao < k.den
@@ -596,8 +592,8 @@ create or replace package body AICREATE_DB_HETHONG is
                 and nvl(tr.is_current,0) = 1 and nvl(tr.is_active,0) = 1 and nvl(tr.is_primary,0) = 1 and dm.ma = 'DANGHOC'
                 and (v_donvi is null or t.daotao_khoaquanly_id = v_donvi)
                 and (v_he is null or ct.daotao_hedaotao_id = v_he)),
-            dn  as (select /*+ materialize */ distinct l.nguoidung_id id from chung_luucachoatdongvaohethong l, k
-                    where l.hoatdong = 'LOGINSUCESS' and l.thoigian >= k.tu and l.thoigian < k.den),
+            dn  as (select /*+ materialize */ distinct case when l.hoatdong = 'LOGINSUCESS' then l.nguoidung_id end id from chung_luucachoatdongvaohethong l, k
+                    where case when l.hoatdong = 'LOGINSUCESS' then l.thoigian end >= k.tu and case when l.hoatdong = 'LOGINSUCESS' then l.thoigian end < k.den),
             dk  as (select /*+ materialize */ distinct x.nguoithuchien_id id from dangky_tructiep_lichsu1 x, k
                     where x.ngaytao >= k.tu and x.ngaytao < k.den),
             tt  as (  -- MASINHVIEN co 3 dang: Id nguoi (32), ma SV (8, tbl_stu_user.NAME), CCCD tan SV (12, PERSON_IDENTIFIER)
@@ -633,18 +629,17 @@ create or replace package body AICREATE_DB_HETHONG is
             hd as (
               -- co hoat dong co ghi vet trong ky (cung nguon voi o "SV co su dung" / "Can bo co hoat dong"); moi nguon lay distinct truoc roi gop
               select /*+ materialize */ distinct id from (
-                select distinct l.nguoidung_id id from chung_luucachoatdongvaohethong l, k where l.hoatdong = 'LOGINSUCESS' and l.thoigian >= k.tu and l.thoigian < k.den
-                union all select /*+ index(x IDX_X1376) */ distinct x.nguoithuchien_id from dangky_tructiep_lichsu1 x, k where x.ngaytao >= k.tu and x.ngaytao < k.den
+                select distinct case when l.hoatdong = 'LOGINSUCESS' then l.nguoidung_id end id from chung_luucachoatdongvaohethong l, k where case when l.hoatdong = 'LOGINSUCESS' then l.thoigian end >= k.tu and case when l.hoatdong = 'LOGINSUCESS' then l.thoigian end < k.den
+                union all select /*+ index(x AICREATE_IX_DKLS1_NGAY_NTH) */ distinct x.nguoithuchien_id from dangky_tructiep_lichsu1 x, k where x.ngaytao >= k.tu and x.ngaytao < k.den
                 union all select distinct case when length(t.masinhvien) = 32 then t.masinhvien
                                   when length(t.masinhvien) = 12 then (select max(p.person_id) from person_identifier p where p.identifier_no = t.masinhvien)
                                   else (select max(u.id) from tbl_stu_user u where upper(trim(u.name)) = upper(trim(t.masinhvien))) end
                       from thanhtoan_donhang t, k where t.tinhtranggachno = 1 and t.ngaythanhtoandonhang >= k.tu and t.ngaythanhtoandonhang < k.den
                 union all select distinct v.nguoitao_id from tintuc_bangtin_luotxem v, k where v.ngaytao >= k.tu and v.ngaytao < k.den
-                union all select /*+ full(c) parallel(c 4) */ distinct c.nguoitao_id from qlsv_nguoihoc_chuyencan_lichsu c, k where c.ngaytao >= k.tu and c.ngaytao < k.den and c.err is null
+                union all select distinct c.nguoitao_id from qlsv_nguoihoc_chuyencan_lichsu c, k where c.ngaytao >= k.tu and c.ngaytao < k.den and nvl2(c.err, 1, 0) = 0
                 union all select distinct x.nguoitao_id from diem_xacnhan x, k where x.ngaytao >= k.tu and x.ngaytao < k.den
                         and x.hanhdong_id in (select d.id from chung_dulieudanhmuc d where d.ma like 'HOANTHANH%' or d.ma like 'MOKHOA%')
-                union all select distinct n.nguoitao_id from nhan_diem_nguoihoc_lichsu n, k where n.ngaytao >= k.tu and n.ngaytao < k.den
-                        and n.ghichu in ('Nhap_Diem_NguoiHoc_ThanhPhan','Sua_Diem_NguoiHoc_ThanhPhan','Xoa_Diem_NguoiHoc_ThanhPhan'))),
+                union all select distinct case when n.ghichu in ('Nhap_Diem_NguoiHoc_ThanhPhan','Sua_Diem_NguoiHoc_ThanhPhan','Xoa_Diem_NguoiHoc_ThanhPhan') then n.nguoitao_id end from nhan_diem_nguoihoc_lichsu n, k where case when n.ghichu in ('Nhap_Diem_NguoiHoc_ThanhPhan','Sua_Diem_NguoiHoc_ThanhPhan','Xoa_Diem_NguoiHoc_ThanhPhan') then n.ngaytao end >= k.tu and case when n.ghichu in ('Nhap_Diem_NguoiHoc_ThanhPhan','Sua_Diem_NguoiHoc_ThanhPhan','Xoa_Diem_NguoiHoc_ThanhPhan') then n.ngaytao end < k.den)),
             svq as (
               -- SV dang hoc theo quan so chinh thuc (= mang NGUOIHOC): lop + track IS_PRIMARY, khoa = khoa cua CTDT
               select /*+ materialize */ distinct ct.core_person_id id, t.daotao_khoaquanly_id khoa_id
