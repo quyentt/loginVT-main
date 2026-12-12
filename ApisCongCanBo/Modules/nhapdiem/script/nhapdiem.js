@@ -161,6 +161,7 @@ NhapDiem.prototype = {
                     $("#myModalAlert #alert_content").html("Chưa có điểm mới nào cần lưu");
                     return;
                 }
+                if (me.bGon) { me.luuDiemGon(arrSave); return; }
                 $("#myModalAlert #alert_content").html("Hệ thống đang kiểm tra tính xác thực dữ liệu. Vui lòng đợi! <br/> <div id='alertprogessbar'></div>");
                 edu.system.genHTML_Progress("alertprogessbar", arrSave.length);
                 for (var i = 0; i < arrSave.length; i++) {
@@ -266,6 +267,7 @@ NhapDiem.prototype = {
 
         $("#btnDongYXacNhan").click(function () {
             var strTinhTrang = edu.util.getValById("dropLoaiXacNhan");
+            if (me.strLoaiXacNhan === "GOP") { me.luuXacNhanHoanThanh(strTinhTrang); return; }
             var strMoTa = edu.util.getValById("txtNoiDungXacNhanSanPham");
             me.save_XacNhanSanPham(me.strDSDiem_Id, strTinhTrang, strMoTa, me.strLoaiXacNhan);
         });
@@ -399,6 +401,310 @@ NhapDiem.prototype = {
         $("#btnThongKe").click(function () {
             me.getList_ThongKe();
         });
+        me.initGiaoDienGon();
+    },
+    /*------------------------------------------
+    --[2026-12-12] Giao diện gọn (UTT): gộp Công bố + Xác nhận thành "Xác nhận hoàn thành" (cạnh nút Lưu),
+    --  "Nhập điểm qua file" = Tải file mẫu / Upload file điểm, ẩn Rubric + Vi phạm điều kiện thi,
+    --  gõ F vào ô điểm quá trình = không đủ điều kiện dự thi (ghi "Nghỉ vượt quy định" cho các đầu điểm thi), nút i hướng dẫn.
+    --  Bật theo tên miền *.utt.edu.vn (hoặc window.APIS_NHAPDIEM_GON = true); trường khác giữ nguyên giao diện cũ.
+    -------------------------------------------*/
+    initGiaoDienGon: function () {
+        var me = this;
+        var host = (location.hostname || "").toLowerCase();
+        me.bGon = /(^|\.)utt\.edu\.vn$/.test(host) || window.APIS_NHAPDIEM_GON === true;
+        if (!me.bGon) return;
+        $("#btnCall_Import_Table_GiaoDien, .btnCongBo, .btnXacNhan, .btnLayLaiDiem, .btnXacNhanDiemXN").addClass("d-none");
+        $("#zoneNhapFileGon, .btnXacNhanHoanThanh, .btnHuongDanNhapDiem").removeClass("d-none");
+        $("#tblNhapDiem").closest(".aps-table-select").before('<div id="ndLoiF" style="display:none;margin:0 0 10px;padding:10px 12px;border-radius:8px;background:#fef2f2;color:#991b1b;font-size:13.5px"></div>');
+        $(".btnTinhDiem").attr("title", "Tính lại điểm tổng kết học phần, điểm chữ, đánh giá theo công thức. Sau khi Lưu hệ thống đã tự tính; chỉ cần bấm khi điểm thi hoặc công thức vừa thay đổi.");
+        $("#btnBaoCao_GiaoDien").attr("title", "Xuất bảng điểm đang hiển thị ra Excel");
+        $("#dropSearch_LoaiSapXep").attr("title", "Thứ tự sinh viên trong bảng");
+        // "Xếp theo ABC" -> "Xếp theo tên (A-Z)" (danh mục nạp sau nên chờ)
+        var iLan = 0;
+        (function doiTenSapXep() {
+            var bDoi = false;
+            $("#dropSearch_LoaiSapXep option").each(function () {
+                if ($.trim($(this).text()) === "Xếp theo ABC") { $(this).text("Xếp theo tên (A-Z)"); bDoi = true; }
+            });
+            if (bDoi) $("#dropSearch_LoaiSapXep").trigger("change.select2");
+            if (iLan++ < 20) setTimeout(doiTenSapXep, 500);
+        })();
+
+        $("#btnNhapFileGon").click(function (e) {
+            e.stopPropagation();
+            $("#menuNhapFileGon").toggle();
+        });
+        $(document).on("click", function (e) {
+            if ($(e.target).closest("#zoneNhapFileGon").length === 0) $("#menuNhapFileGon").hide();
+        });
+        $("#btnTaiFileMauGon").click(function () {
+            $("#menuNhapFileGon").hide();
+            edu.system.reportAllTable_User("tblNhapDiem");
+        });
+        $("#btnUploadFileDiemGon").click(function () {
+            $("#menuNhapFileGon").hide();
+            edu.system.showReportAndImportTable_User(true);
+        });
+        $(".btnXacNhanHoanThanh").click(function () {
+            me.moXacNhanHoanThanh();
+        });
+        $(".btnHuongDanNhapDiem").click(function () {
+            me.hienHuongDanNhapDiem();
+        });
+        $("#tblNhapDiem").delegate("input", "change", function () {
+            if (this.type === "checkbox") return;
+            var v = $.trim(this.value);
+            if (v.toUpperCase() === "F") { this.value = "F"; $(this).addClass("nd-f"); }
+            else $(this).removeClass("nd-f");
+        });
+    },
+    layTrangThaiTruocThi: function (strMa) {
+        var dt = this.dtTrangThaiTruocThi || [];
+        for (var i = 0; i < dt.length; i++) if (dt[i].MA === strMa) return dt[i];
+        return null;
+    },
+    tenCotDiem: function (strMaCot) {
+        var dt = this.arrHeadDiem_Id || [];
+        for (var i = 0; i < dt.length; i++) if (dt[i].MACOT === strMaCot) return $("<div>" + (dt[i].TENCOT || "") + "</div>").text();
+        return "";
+    },
+    luuDiemGon: function (arrSave) {
+        var me = this;
+        var strDS = me.strDanhSach_Id || me.strDSDiem_Id;
+        var arrF = [], arrBoF = [], arrLuu = [];
+        arrSave.forEach(function (p) {
+            var v = $.trim(p.value).toUpperCase();
+            var cu = $.trim($(p).attr("name") || "").toUpperCase();
+            if (v === "F") { arrF.push(p); arrLuu.push({ id: p.id, value: "0", bF: true }); }
+            else { if (cu === "F") arrBoF.push(p); arrLuu.push(p); }
+        });
+        var dsThi = me.dtDauDiemThi || [];
+        var ttF = me.layTrangThaiTruocThi("NGHIVUOTQUYDINH");
+        var ttHuy = me.layTrangThaiTruocThi("HUY");
+        var strLoi = "";
+        if ((arrF.length || arrBoF.length) && dsThi.length === 0) strLoi = "Không xác định được đầu điểm thi của danh sách nên chưa ghi nhận được F.";
+        else if (arrF.length && !ttF) strLoi = "Tài khoản chưa được cấp trạng thái \"Nghỉ vượt quy định\" nên chưa ghi nhận được F. Đề nghị phòng Đào tạo cấp quyền.";
+        else if (arrBoF.length && !ttHuy) strLoi = "Tài khoản chưa được cấp trạng thái \"Hủy xác nhận\" nên chưa bỏ được F.";
+        if (strLoi) { $("#myModalAlert #alert_content").html(strLoi); return; }
+
+        var arrYeuCau = [];
+        arrF.forEach(function (p) {
+            var sv = p.id.substr(5, 32), cot = p.id.substring(38);
+            dsThi.forEach(function (t) {
+                arrYeuCau.push({ key: p.id, sp: sv + strDS + t.ID, tt: ttF.ID, nd: "[F:" + cot + "] Nhập F ở cột " + me.tenCotDiem(cot) + " - không đủ điều kiện dự thi" });
+            });
+        });
+        arrBoF.forEach(function (p) {
+            var sv = p.id.substr(5, 32), cot = p.id.substring(38);
+            dsThi.forEach(function (t) {
+                arrYeuCau.push({ key: p.id, sp: sv + strDS + t.ID, tt: ttHuy.ID, nd: "[BOF:" + cot + "] Bỏ F ở cột " + me.tenCotDiem(cot) });
+            });
+        });
+        $("#myModalAlert #alert_content").html("Hệ thống đang kiểm tra tính xác thực dữ liệu. Vui lòng đợi! <br/> <div id='alertprogessbar'></div>");
+        var luuDiem = function (objLoi) {
+            var arr = arrLuu.filter(function (p) { return !objLoi[p.id]; });
+            if (arr.length === 0) {
+                $("#myModalAlert #alert_content").html("Chưa lưu được: " + Object.keys(objLoi).map(function (k) { return objLoi[k]; }).join("<br/>"));
+                return;
+            }
+            var arrLoi = Object.keys(objLoi).map(function (k) { return objLoi[k]; });
+            if (arrLoi.length) $("#ndLoiF").html('<b>Chưa ghi nhận được F</b> (điểm các ô này chưa lưu):<br/>' + arrLoi.join("<br/>")).show();
+            else $("#ndLoiF").hide().html("");
+            edu.system.genHTML_Progress("alertprogessbar", arr.length);
+            arr.forEach(function (p) { me.save_Diem(p); });
+        };
+        if (arrYeuCau.length === 0) { luuDiem({}); return; }
+        var con = arrYeuCau.length, objLoi = {};
+        arrYeuCau.forEach(function (y) {
+            edu.system.makeRequest({
+                success: function (data) {
+                    if (!data.Success) objLoi[y.key] = me.tenSinhVienTheoO(y.key) + ": " + data.Message;
+                },
+                error: function (er) { objLoi[y.key] = me.tenSinhVienTheoO(y.key) + ": " + JSON.stringify(er); },
+                complete: function () { if (--con === 0) luuDiem(objLoi); },
+                type: "POST",
+                action: "TP_XacNhanTruocThi/ThemMoi",
+                contentType: true,
+                data: {
+                    'action': 'TP_XacNhanTruocThi/ThemMoi',
+                    'type': 'POST',
+                    'strSanPham_Id': y.sp,
+                    'strNguoiXacnhan_Id': edu.system.userId,
+                    'strNoiDung': y.nd,
+                    'strTinhTrang_Id': y.tt,
+                },
+                fakedb: []
+            }, false, false, false, null);
+        });
+    },
+    tenSinhVienTheoO: function (strInput_Id) {
+        var x = (this.dtNguoiHoc || []).find(function (e) { return e.QLSV_NGUOIHOC_ID === strInput_Id.substr(5, 32); });
+        return x ? (edu.util.returnEmpty(x.MASONGUOIHOC) + " " + edu.util.returnEmpty(x.HODEMNGUOIHOC) + " " + edu.util.returnEmpty(x.TENNGUOIHOC)) : strInput_Id;
+    },
+    hienThiF: function () {
+        var me = this;
+        var strDS = me.strDanhSach_Id;
+        var dsThi = me.dtDauDiemThi || [], dsSV = me.dtNguoiHoc || [];
+        if (!strDS || dsThi.length === 0 || dsSV.length === 0) return;
+        var ids = [];
+        dsSV.forEach(function (sv) { dsThi.forEach(function (t) { ids.push(sv.QLSV_NGUOIHOC_ID + strDS + t.ID); }); });
+        var nhom = [];
+        for (var i = 0; i < ids.length; i += 12) nhom.push(ids.slice(i, i + 12));
+        var kq = [], con = nhom.length;
+        nhom.forEach(function (g) {
+            edu.system.makeRequest({
+                success: function (data) { if (data.Success && data.Data) kq = kq.concat(data.Data); },
+                error: function () { },
+                complete: function () { if (--con === 0 && strDS === me.strDanhSach_Id) ve(kq); },
+                type: "GET",
+                action: "TP_XacNhanTruocThi/LayDanhSach",
+                contentType: true,
+                data: {
+                    'action': 'TP_XacNhanTruocThi/LayDanhSach',
+                    'strTuKhoa': "",
+                    'strsanpham_Id': g.join(","),
+                    'strTinhTrang_Id': "",
+                    'strNguoiThucHien_Id': '',
+                    'pageIndex': 1,
+                    'pageSize': 100000,
+                },
+                fakedb: []
+            }, false, false, false, null);
+        });
+        function laHuy(r) {
+            var h = me.layTrangThaiTruocThi("HUY");
+            if (h && r.TINHTRANG_ID === h.ID) return true;
+            return /^h[uủ]y/i.test($.trim(r.TINHTRANG_TEN || ""));
+        }
+        function ve(rows) {
+            var cuoi = {};
+            rows.forEach(function (r) {
+                var c = cuoi[r.SANPHAM_ID];
+                if (!c || String(r.NGAYTAO || "") >= String(c.NGAYTAO || "")) cuoi[r.SANPHAM_ID] = r;
+            });
+            $("#tblNhapDiem .nd-f-badge").remove();
+            dsSV.forEach(function (sv) {
+                var bad = null;
+                dsThi.forEach(function (t) {
+                    var r = cuoi[sv.QLSV_NGUOIHOC_ID + strDS + t.ID];
+                    if (r && !laHuy(r) && !bad) bad = r;
+                });
+                if (!bad) return;
+                var tieuDe = (bad.TINHTRANG_TEN || "") + " - " + (bad.NGUOIXACNHAN_TAIKHOAN || "") + " " + (bad.NGAYTAO_DD_MM_YYYY || "");
+                $("#checkX" + sv.ID).after('<span class="nd-f-badge" title="' + tieuDe.replace(/"/g, "&quot;") + '">Không đủ ĐK thi</span>');
+                var m = /^\[F:([0-9A-Za-z]+)\]/.exec(bad.NOIDUNG || "");
+                if (m) {
+                    var o = $("#input" + sv.QLSV_NGUOIHOC_ID + "_" + m[1]);
+                    if (o.length) { o.val("F").attr("name", "F").addClass("nd-f"); }
+                }
+            });
+        }
+    },
+    moXacNhanHoanThanh: function () {
+        var me = this;
+        var strDS = me.strDanhSach_Id || me.strDSDiem_Id;
+        me.strLoaiXacNhan = "GOP";
+        $("#modal_XacNhan .modal-header p").html('<i class="fas fa-check-double me-2"></i>Xác nhận hoàn thành nhập điểm');
+        $("#modal_XacNhan .loaiXacNhan").html("");
+        if ($("#ndGonGhiChuXN").length === 0) {
+            $("#modal_XacNhan .modal-body").prepend('<div id="ndGonGhiChuXN" class="mb-3" style="font-size:13.5px;padding:10px 12px;border-radius:8px;background:#eff6ff;color:#1e3a8a">'
+                + 'Chọn <b>Hoàn thành nhập điểm</b> rồi bấm <b>Đồng ý</b>: hệ thống <b>khóa nhập điểm</b> của danh sách và <b>công bố điểm</b> cho sinh viên xem. '
+                + 'Sau khi khóa, muốn sửa điểm phải đề nghị phòng Đào tạo mở khóa.</div>');
+        }
+        $("#dropLoaiXacNhan").html("");
+        $("#tblModal_XacNhan tbody").html("");
+        $("#modal_XacNhan").modal("show");
+        me.dtHanhDongHT = []; me.dtHanhDongCB = [];
+        me.getList_XacNhanSanPham(strDS, "tblModal_XacNhan", function (data) {
+            me.dtHanhDongHT = data || [];
+            me.loadBtnXacNhan(me.dtHanhDongHT);
+        }, 'XACNHAN_HOANTHANH_NHAP');
+        me.getList_XacNhanSanPham(strDS, "tblModal_XacNhan", function (data) { me.dtHanhDongCB = data || []; }, 'XACNHAN_CONGBODIEM');
+        var arrLS = [], con = 2;
+        var veLS = function (data) {
+            arrLS = arrLS.concat(data || []);
+            if (--con > 0) return;
+            arrLS.sort(function (a, b) { return String(b.NGAYTAO || "").localeCompare(String(a.NGAYTAO || "")); });
+            me.genTable_XacNhanSanPham(arrLS, "tblModal_XacNhan");
+        };
+        me.getList_XacNhan(strDS, "tblModal_XacNhan", veLS, 'XACNHAN_HOANTHANH_NHAP');
+        me.getList_XacNhan(strDS, "tblModal_XacNhan", veLS, 'XACNHAN_CONGBODIEM');
+    },
+    goiThemXacNhan: function (strDS, strHanhDong_Id, strLoai, fnXong) {
+        edu.system.makeRequest({
+            success: function (data) { fnXong(!!data.Success, data.Message); },
+            error: function (er) { fnXong(false, JSON.stringify(er)); },
+            type: "POST",
+            action: "D_XacNhan/Them_Diem_XacNhan",
+            contentType: true,
+            data: {
+                'action': 'D_XacNhan/Them_Diem_XacNhan',
+                'strChucNang_Id': edu.system.strChucNang_Id,
+                'strNguoiThucHien_Id': edu.system.userId,
+                'strDiem_DanhSachHoc_Id': strDS,
+                'strHanhDong_Id': strHanhDong_Id,
+                'strLoaiXacNhan_Id': strLoai,
+                'strThongTinXacNhan': "",
+                'strNguoiXacNhan_Id': edu.system.userId,
+                'strDuLieuXacNhan': strDS,
+            },
+            fakedb: []
+        }, false, false, false, null);
+    },
+    luuXacNhanHoanThanh: function (strHanhDong_Id) {
+        var me = this;
+        var strDS = me.strDanhSach_Id || me.strDSDiem_Id;
+        if (!strHanhDong_Id) { edu.system.alert("Vui lòng chọn trạng thái?"); return; }
+        var hd = (me.dtHanhDongHT || []).find(function (e) { return e.ID === strHanhDong_Id; }) || {};
+        $("#modal_XacNhan").modal("hide");
+        me.goiThemXacNhan(strDS, strHanhDong_Id, 'XACNHAN_HOANTHANH_NHAP', function (ok, msg) {
+            if (!ok) { edu.system.alert("Xác nhận hoàn thành thất bại: " + msg, "w"); return; }
+            if (hd.MA !== "HOANTHANH_NHAPDIEM") {
+                edu.system.alert("Thực hiện thành công", "s");
+                me.getList_ThongTinHienThiCot(strDS);
+                return;
+            }
+            var cb = (me.dtHanhDongCB || []).find(function (e) { return e.MA === "CONGBO"; });
+            if (!cb) {
+                edu.system.alert("Đã khóa nhập điểm, nhưng tài khoản chưa có quyền Công bố điểm. Đề nghị phòng Đào tạo công bố.", "w");
+                me.getList_ThongTinHienThiCot(strDS);
+                return;
+            }
+            me.goiThemXacNhan(strDS, cb.ID, 'XACNHAN_CONGBODIEM', function (ok2, msg2) {
+                if (ok2) edu.system.alert("Đã xác nhận hoàn thành: khóa nhập điểm và công bố điểm cho sinh viên.", "s");
+                else edu.system.alert("Đã khóa nhập điểm, nhưng công bố điểm lỗi: " + msg2, "w");
+                me.getList_ThongTinHienThiCot(strDS);
+            });
+        });
+    },
+    hienHuongDanNhapDiem: function () {
+        var html = '<div class="nd-hd">'
+            + '<h5>Quy trình nhập điểm quá trình</h5>'
+            + '<ol>'
+            + '<li>Chọn danh sách (lớp học phần) cần nhập điểm.</li>'
+            + '<li>Nhập điểm vào các ô (Chuyên cần, Kiểm tra…). Dùng Enter hoặc phím mũi tên để chuyển ô.</li>'
+            + '<li>Sinh viên <b>không đủ điều kiện dự thi</b> (cấm thi): gõ chữ <b class="f">F</b> vào ô điểm quá trình (ví dụ ô Chuyên cần). '
+            + 'Khi Lưu, hệ thống ghi điểm ô đó là 0 và ghi nhận sinh viên <i>Nghỉ vượt quy định</i> (không đủ điều kiện dự thi). '
+            + 'Dòng sinh viên hiện nhãn <span class="nd-f-badge">Không đủ ĐK thi</span>. Muốn bỏ: xóa chữ F, nhập lại điểm rồi Lưu.</li>'
+            + '<li>Bấm <b>Lưu</b>. Hệ thống tự tính lại điểm tổng kết, điểm chữ.</li>'
+            + '<li>Kiểm tra xong bấm <b>Xác nhận hoàn thành</b>: khóa nhập điểm và công bố điểm cho sinh viên. '
+            + 'Sau khi khóa, muốn sửa phải đề nghị phòng Đào tạo mở khóa.</li>'
+            + '</ol>'
+            + '<h5>Nhập điểm qua file</h5>'
+            + '<ol>'
+            + '<li><b>Tải file mẫu</b>: tải bảng điểm đang hiển thị về Excel.</li>'
+            + '<li>Điền điểm vào file (có thể gõ F cho sinh viên không đủ điều kiện dự thi), giữ nguyên các cột còn lại.</li>'
+            + '<li><b>Upload file điểm</b>: chọn file vừa điền, điểm được đưa lên bảng. Kiểm tra lại rồi bấm <b>Lưu</b>.</li>'
+            + '</ol>'
+            + '<h5>Các nút khác</h5>'
+            + '<ul>'
+            + '<li><b>Sắp xếp</b> (ô đầu tiên): thứ tự sinh viên trong bảng — theo tên (A-Z), theo lớp quản lý hoặc theo mã sinh viên.</li>'
+            + '<li><b>Tải bảng điểm</b>: xuất bảng điểm đang hiển thị ra Excel.</li>'
+            + '<li><b>Tính lại</b>: tính lại điểm tổng kết học phần, điểm chữ, đánh giá theo công thức. Sau khi Lưu hệ thống đã tự tính; chỉ cần bấm khi điểm thi hoặc công thức vừa thay đổi.</li>'
+            + '</ul>'
+            + '</div>';
+        edu.system.alert(html);
     },
     toggle_notify: function () {
         edu.util.toggle_overide("zone-bus", "zone_notify_nhapdiem");
@@ -777,6 +1083,7 @@ NhapDiem.prototype = {
     actionTable_NguoiHoc: function () {
         var me = main_doc.NhapDiem;
         me.move_ThroughInTable("tblNhapDiem");
+        if (me.bGon) me.hienThiF();
         //setTimeout(function () {
         //    var me = main_doc.NhapDiem;
         //    me.move_ThroughInTable("tblNhapDiem");
@@ -1820,6 +2127,7 @@ NhapDiem.prototype = {
         }, false, false, false, null);
     },
     loadBtnXacNhan2: function (data) {
+        main_doc.NhapDiem.dtTrangThaiTruocThi = data || [];
         var obj = {
             data: data,
             renderInfor: {
@@ -1869,6 +2177,7 @@ NhapDiem.prototype = {
         }, false, false, false, null);
     },
     loadBtnXacNhanDauDiem: function (data) {
+        main_doc.NhapDiem.dtDauDiemThi = data || [];
         var obj = {
             data: data,
             renderInfor: {

@@ -127,6 +127,18 @@
                             class="fas fa-file-download me-2"></i><span>Tải bảng điểm</span></button>
                     <button class="btn btn-sm btn-soft-primary" id="btnCall_Import_Table_GiaoDien"><i
                             class="fas fa-file-upload me-2"></i><span>Nhập điểm qua file</span></button>
+                    <!-- [2026-12-12] Giao diện gọn (UTT, bật trong nhapdiem.js initGiaoDienGon): Nhập điểm qua file = Tải file mẫu / Upload file điểm -->
+                    <div class="nd-gon-nhapfile d-none" id="zoneNhapFileGon">
+                        <button class="btn btn-sm btn-soft-primary" id="btnNhapFileGon" type="button"><i
+                                class="fas fa-file-upload me-2"></i><span>Nhập điểm qua file</span><i
+                                class="fas fa-caret-down ms-2"></i></button>
+                        <ul class="nd-gon-menu" id="menuNhapFileGon" style="display: none">
+                            <li><a href="javascript:void(0)" id="btnTaiFileMauGon"><i
+                                        class="fas fa-file-download me-2"></i>Tải file mẫu</a></li>
+                            <li><a href="javascript:void(0)" id="btnUploadFileDiemGon"><i
+                                        class="fas fa-file-upload me-2"></i>Upload file điểm</a></li>
+                        </ul>
+                    </div>
                     <button class="btn btn-sm btn-soft-red btnCongBo"><i
                             class="fas fa-bullhorn me-2"></i><span>Công bố</span></button>
                     <button class="btn btn-sm btn-soft-success btnXacNhan"><i
@@ -135,10 +147,15 @@
                             class="fas fa-calculator me-2"></i><span>Lấy điểm lại theo Rubri</span></button>
                     <button class="btn btn-sm btn-soft-puple btnTinhDiem"><i
                             class="fas fa-calculator me-2"></i><span>Tính lại</span></button>
+                    <button class="btn btn-sm btn-success btnXacNhanHoanThanh d-none"
+                        title="Khóa nhập điểm và công bố điểm cho sinh viên"><i
+                            class="fas fa-check-double me-2"></i><span>Xác nhận hoàn thành</span></button>
                     <button class="btn btn-sm btn-dask-blue btnSaveDSDiem"><i
                             class="fas fa-save me-2"></i><span>Lưu</span></button>
                     <button type="button" class="btn btn-default btnClose">
                         <i class="fa fa-times" aria-hidden="true"></i>Đóng</button>
+                    <button type="button" class="btn btn-sm btn-soft-info btnHuongDanNhapDiem d-none"
+                        title="Hướng dẫn / quy trình nhập điểm"><i class="fas fa-info-circle"></i></button>
                 </div>
             </div>
             <div class="aps-table-select scroll-table-x">
@@ -368,8 +385,20 @@
         </div>
     </div>
 </div>
+<style>
+    .nd-gon-nhapfile { position: relative; }
+    .nd-gon-menu { position: absolute; right: 0; top: 100%; z-index: 1050; min-width: 190px; margin: 4px 0 0; padding: 6px 0; list-style: none; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 8px 24px rgba(15, 23, 42, .12); }
+    .nd-gon-menu a { display: block; padding: 8px 14px; color: #1e293b; font-size: 14px; white-space: nowrap; text-decoration: none; }
+    .nd-gon-menu a:hover { background: #eff6ff; color: #1d4ed8; }
+    .nd-f-badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 10px; background: #fee2e2; color: #b91c1c; font-size: 11px; font-weight: 600; white-space: nowrap; vertical-align: middle; }
+    #tblNhapDiem input.nd-f { color: #b91c1c; font-weight: 700; background: #fef2f2; text-align: center; }
+    .nd-hd { font-size: 14px; line-height: 1.6; text-align: left; }
+    .nd-hd h5 { font-size: 15px; font-weight: 700; margin: 12px 0 6px; color: #1e3a8a; }
+    .nd-hd ol, .nd-hd ul { padding-left: 20px; margin-bottom: 6px; }
+    .nd-hd b.f { color: #b91c1c; }
+</style>
 <!-- page script -->
-<script src="modules/nhapdiem/script/nhapdiem.js?v=1.0.0.2"></script>
+<script src="modules/nhapdiem/script/nhapdiem.js?v=1.0.0.3"></script>
 <!-- [2026-12-02] Nhập điểm gộp LT + TH (Đông Á): nút "Nhập gộp LT + TH" ở danh sách bảng điểm -->
 <script src="modules/nhapdiem/script/nhapdiemgop.js?v=1.0.0.1"></script>
 <script type="text/javascript">
