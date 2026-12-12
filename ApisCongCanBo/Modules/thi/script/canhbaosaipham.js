@@ -199,7 +199,7 @@ CanhBaoSaiPham.prototype = {
             return '<span class="sp-con' + (n <= 3 ? ' gan' : '') + '">Còn ' + n + ' ngày</span>';
         };
         var hoanThanh = function (r) {
-            return r.NGAYHOANTHANH ? me.esc(r.NGAYHOANTHANH) + (parseInt(r.XACNHANTUDONG) === 1 ? '<div class="nho">Hệ thống tự xác nhận</div>' : '')
+            return r.NGAYHOANTHANH ? me.esc(r.NGAYHOANTHANH) + (parseInt(r.XACNHANTUDONG) === 1 ? '<div class="nho">Hệ thống tự xác nhận</div>' : parseInt(r.XACNHANTUDONG) === 2 ? '<div class="nho">Ngày nhập đủ điểm (chưa bấm Xác nhận hoàn thành)</div>' : '')
                 : '<span class="nho">Chưa xác nhận hoàn thành</span>';
         };
         var soMuon = function (r) {
