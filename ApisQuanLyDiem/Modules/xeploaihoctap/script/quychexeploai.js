@@ -35,10 +35,11 @@ QuyCheXepLoai.prototype = {
         $("#qcxl_TrangThaiLoc").on("change", function () { me.napDS(); });
         $("#qcxl_ds").on("click", ".xlht-muc", function () { me.chon($(this).data("id")); });
         $("#qcxl_btnThem").click(function () { me.moi(); });
-        $("#qcxl_btnSaoChep").click(function () { me.saoChep(); });
+        $("#qcxl_btnXoaQC").click(function () { if (!$(this).hasClass("disabled")) me.xoaNhieuQC(); });
+        $("#qcxl_chkAllQC").change(function () { var c = this.checked; $("#qcxl_ds .qcxl-chkqc").each(function () { this.checked = c; }); me.demChonQC(); });
+        $("#qcxl_ds").on("change", ".qcxl-chkqc", function () { me.demChonQC(); });
         $(document).off(".qcxl");
         $(document).on("click.qcxl", "#qcxl_btnLuu", function () { me.luu(); });
-        $(document).on("click.qcxl", "#qcxl_btnXoa", function () { me.xoa(); });
         $(document).on("click.qcxl", "#qcxl_btnLog", function () { me.moLog(); });
         $(document).on("click.qcxl", "#qcxl_btnThemDong", function () { me.themDong(); });
         $(document).on("click.qcxl", "#qcxl_btnThemDu", function () { me.themDuMuc(); });
@@ -94,7 +95,8 @@ QuyCheXepLoai.prototype = {
 
     /* ---------------- danh sách ---------------- */
     napDS: function (chonId) {
-        var me = this, phien = ++me.phien;
+        var me = this, phien = ++me.phien, daChon = {};
+        $("#qcxl_ds .qcxl-chkqc:checked").each(function () { daChon[$(this).data("id")] = 1; });
         $("#qcxl_ds").html('<div class="xlht-trong"><i class="fa fa-spinner fa-spin"></i> Đang tải...</div>');
         return me.goi(me.ACT.DS, { strTuKhoa: $.trim($("#qcxl_TuKhoa").val()), strTrangThai: $("#qcxl_TrangThaiLoc").val() || "" }).then(function (ds) {
             if (phien !== me.phien) return;
@@ -102,12 +104,14 @@ QuyCheXepLoai.prototype = {
             $("#qcxl_lblTong").text(ds.length);
             if (!ds.length) { $("#qcxl_ds").html('<div class="xlht-trong">Chưa có quy chế. Bấm <b>Thêm quy chế</b>.</div>'); }
             else $("#qcxl_ds").html(ds.map(function (x) {
-                return '<a class="xlht-muc' + (me.qc && me.qc.ID == x.ID ? ' dang-chon' : '') + '" data-id="' + me.e(x.ID) + '">' +
+                return '<div class="qcxl-dong"><input type="checkbox" class="qcxl-chkqc" data-id="' + me.e(x.ID) + '"' + (daChon[x.ID] ? ' checked' : '') + ' title="Chọn để xóa">' +
+                    '<a class="xlht-muc' + (me.qc && me.qc.ID == x.ID ? ' dang-chon' : '') + '" data-id="' + me.e(x.ID) + '">' +
                     '<div class="xlht-muc-ten"><span>' + me.e(x.TEN) + '</span><span class="xlht-dem' + (Number(x.SODONG) ? ' co' : '') + '" title="Số mức xếp loại">' + me.e(x.SODONG || 0) + '</span></div>' +
                     '<div class="xlht-muc-phu"><span class="xlht-ma">' + me.e(x.MA) + '</span>' + (x.THANGDIEM ? ' · thang ' + me.e(x.THANGDIEM) : '') +
                     (String(x.TRANGTHAI) === "1" ? '' : ' · <span class="xlht-tt xlht-tt-xam">Ngừng dùng</span>') +
-                    (Number(x.SOAPDUNG) ? ' · đang áp dụng ' + me.e(x.SOAPDUNG) + ' nơi' : '') + '</div></a>';
+                    (Number(x.SOAPDUNG) ? ' · đang áp dụng ' + me.e(x.SOAPDUNG) + ' nơi' : '') + '</div></a></div>';
             }).join(""));
+            me.demChonQC();
             if (chonId) me.chon(chonId, true);
             else if (!me.qc && ds.length && !$("#qcxl_phai").data("mo")) me.chon(ds[0].ID, true);
         }).catch(function (er) { if (phien === me.phien) $("#qcxl_ds").html('<div class="xlht-trong">' + me.e(er.message) + '</div>'); });
@@ -141,9 +145,10 @@ QuyCheXepLoai.prototype = {
             : 'Nhập mã, tên quy chế rồi bấm <b>Lưu</b> trước, sau đó thêm các mức xếp loại.') + '</td></tr>');
         $("#qcxl_Ma").focus();
     },
-    saoChep: function () {
-        if (!this.qc) { this.bao("Chọn một quy chế để sao chép."); return; }
-        this.moi(this.qc);
+    demChonQC: function () {
+        var n = $("#qcxl_ds .qcxl-chkqc:checked").length, tong = $("#qcxl_ds .qcxl-chkqc").length;
+        $("#qcxl_btnXoaQC").toggleClass("disabled", !n).find("span").text(n);
+        $("#qcxl_chkAllQC").prop("checked", n > 0 && n === tong);
     },
     veKhung: function (q) {
         var me = this, laMoi = !q.ID;
@@ -166,7 +171,6 @@ QuyCheXepLoai.prototype = {
             '<div class="xlht-nut">' +
             (laMoi ? '' : '<a class="btn btn-default" id="qcxl_btnLog" title="Lịch sử thêm / sửa / xóa / áp dụng"><i class="fa fa-history"></i> Lịch sử</a>' +
                 '<a class="btn btn-default" id="qcxl_btnTaiLai" title="Tải lại"><i class="fa fa-refresh"></i></a>' +
-                '<a class="btn btn-outline-danger" id="qcxl_btnXoa"><i class="fa fa-trash"></i> Xóa quy chế</a>' +
                 '<a class="btn btn-outline-primary" id="qcxl_btnThemDu" title="Thêm 1 dòng cho mỗi mức xếp loại còn thiếu"><i class="fa fa-list-ol"></i> Thêm đủ các mức</a>' +
                 '<a class="btn btn-outline-primary" id="qcxl_btnThemDong"><i class="fa fa-plus"></i> Thêm dòng</a>') +
             (laMoi ? '' : '<a class="btn btn-outline-danger" id="qcxl_btnXoaChon" style="display:none"><i class="fa fa-trash"></i> Xóa đã chọn (<span>0</span>)</a>') +
@@ -316,18 +320,32 @@ QuyCheXepLoai.prototype = {
             me.napDS(qcId);
         }).catch(function (er) { $b.removeClass("disabled"); me.bao("Lưu không được: " + er.message); });
     },
-    xoa: function () {
-        var me = this, q = me.qc;
-        if (!q) return;
-        var msg = 'Xóa quy chế "' + q.TEN + '" và ' + (q.SODONG || 0) + ' mức xếp loại của nó?' +
-            (Number(q.SOAPDUNG) ? "\n\nQuy chế đang được áp dụng cho " + q.SOAPDUNG + " khóa / ngành / lớp: tham số đã áp dụng ở đó vẫn GIỮ NGUYÊN, chỉ mất quy chế mẫu." : "");
-        if (!confirm(msg)) return;
-        me.goi(me.ACT.XOA, { strId: q.ID }).then(function () {
-            me.bao("Đã xóa quy chế.", "s");
-            me.qc = null; me.dongXoa = [];
-            $("#qcxl_phai").data("mo", 0).html('<div class="xlht-chuachon"><i class="fa fa-book"></i><div>Chọn một quy chế bên trái, hoặc bấm <b>Thêm quy chế</b>.</div></div>');
+    // Xóa các quy chế đang tích chọn (kèm các mức của từng quy chế); tham số đã áp dụng cho khóa/ngành/lớp giữ nguyên
+    xoaNhieuQC: function () {
+        var me = this, ids = $("#qcxl_ds .qcxl-chkqc:checked").map(function () { return String($(this).data("id")); }).get();
+        if (!ids.length) return;
+        var ds = me.ds.filter(function (x) { return ids.indexOf(String(x.ID)) > -1; });
+        var apDung = ds.filter(function (x) { return Number(x.SOAPDUNG); });
+        if (!confirm("Xóa " + ds.length + " quy chế (kèm các mức xếp loại của từng quy chế)?\n\n- " +
+            ds.slice(0, 20).map(function (x) { return x.TEN + " (" + (x.SODONG || 0) + " mức)"; }).join("\n- ") + (ds.length > 20 ? "\n…" : "") +
+            (apDung.length ? "\n\n" + apDung.length + " quy chế đang được áp dụng: tham số đã áp dụng cho khóa / ngành / lớp vẫn GIỮ NGUYÊN, chỉ mất quy chế mẫu." : ""))) return;
+        var $b = $("#qcxl_btnXoaQC").addClass("disabled"), ok = 0, loi = [];
+        var p = Promise.resolve();
+        ds.forEach(function (x) {
+            p = p.then(function () {
+                return me.goi(me.ACT.XOA, { strId: x.ID }).then(function () { ok++; }).catch(function (er) { loi.push(x.TEN + ": " + er.message); });
+            });
+        });
+        p.then(function () {
+            if (me.qc && ids.indexOf(String(me.qc.ID)) > -1) {
+                me.qc = null; me.dongXoa = [];
+                $("#qcxl_phai").data("mo", 0).html('<div class="xlht-chuachon"><i class="fa fa-book"></i><div>Chọn một quy chế bên trái, hoặc bấm <b>Thêm quy chế</b>.</div></div>');
+            }
+            $("#qcxl_ds .qcxl-chkqc").prop("checked", false);
+            if (loi.length) me.bao("Đã xóa " + ok + " quy chế. Lỗi:<br/>" + loi.map(me.e).join("<br/>"));
+            else me.bao("Đã xóa " + ok + " quy chế.", "s");
             me.napDS();
-        }).catch(function (er) { me.bao("Xóa không được: " + er.message); });
+        });
     },
 
     /* ---------------- lịch sử ---------------- */

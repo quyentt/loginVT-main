@@ -17,8 +17,9 @@
                 </div>
                 <div class="qcxl-nutdau" style="padding-top:12px">
                     <a id="qcxl_btnThem" class="btn btn-success"><i class="fa fa-plus"></i> Thêm quy chế</a>
-                    <a id="qcxl_btnSaoChep" class="btn btn-outline-primary" title="Tạo quy chế mới chép từ quy chế đang chọn"><i class="fa fa-copy"></i> Sao chép</a>
+                    <a id="qcxl_btnXoaQC" class="btn btn-outline-danger disabled" title="Xóa các quy chế đang tích chọn"><i class="fa fa-trash"></i> Xóa (<span>0</span>)</a>
                 </div>
+                <label class="qcxl-chkall"><input type="checkbox" id="qcxl_chkAllQC"> Chọn tất cả</label>
                 <div id="qcxl_ds" class="xlht-ds">
                     <div class="xlht-trong"><i class="fa fa-spinner fa-spin"></i> Đang tải...</div>
                 </div>
@@ -38,7 +39,7 @@
         </div>
     </div>
 </section>
-<script src="modules/xeploaihoctap/script/quychexeploai.js?v=1.0.0.2"></script>
+<script src="modules/xeploaihoctap/script/quychexeploai.js?v=1.0.0.3"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['QuyCheXepLoai'] = new QuyCheXepLoai();
@@ -153,6 +154,11 @@
     .qcxl-nd { font-size: 12px; color: #334155; white-space: pre-wrap; word-break: break-word; }
     .qcxl-nutdau { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 14px 14px; }
     .qcxl-nutdau .btn { margin: 0 !important; }
+    .qcxl-chkall { display: flex; align-items: center; gap: 6px; margin: 0 14px 4px; padding: 4px 6px; font-size: 13px; font-weight: 600; color: #475569; cursor: pointer; }
+    .qcxl-chkall input, .qcxl-dong input { margin: 0; cursor: pointer; }
+    .qcxl-dong { display: flex; align-items: flex-start; gap: 6px; }
+    .qcxl-dong > input { margin-top: 12px; flex: 0 0 auto; }
+    .qcxl-dong > .xlht-muc { flex: 1 1 auto; min-width: 0; }
     @media (max-width: 767px) { .qcxl-rong2 { grid-column: auto; } }
     @media (max-width: 1199px) { .xlht-ds { max-height: 320px; } }
 </style>
