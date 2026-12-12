@@ -12,46 +12,55 @@ create or replace package body AICREATE_DB_CTSV is
         v_denngay   VARCHAR2(100) := ParamDenNgay;
         v_nguoidung VARCHAR2(100) := ParamNguoiThucHien_Id;
         v_thamso    VARCHAR2(4000) := ParamThamSo;
+        v_nam       NUMBER;                                      -- hoc ky cua khoi chuyen can (bien bind cho result_cache)
+        v_ky        NUMBER;
+        v_den       VARCHAR2(8) := to_char(sysdate, 'yyyymmdd'); -- diem danh den hom nay
     BEGIN
         ParamErr := NULL;
+        IF substr(ParamKhoi, 1, 3) = 'CC_' THEN
+            BEGIN
+                select t.namhoc, t.hocky into v_nam, v_ky from daotao_thoigiandaotao t
+                where t.id = nvl(v_hocky, AICREATE_DB_CHUNG.HocKyHienTai);
+            EXCEPTION WHEN NO_DATA_FOUND THEN NULL;
+            END;
+        END IF;
         IF ParamKhoi = 'CC_KPI' THEN
             OPEN rs FOR
             with hk as (
               select t.namhoc, t.hocky from daotao_thoigiandaotao t
               where t.id = nvl(v_hocky, AICREATE_DB_CHUNG.HocKyHienTai)),
-            lop as (
-              select /*+ materialize */ l.id, nvl(l.idsttnhom, l.id) nhom
-              from tkb_lopmonhoc l join daotao_thoigiandaotao t on t.id = l.iddot
-              join hk on hk.namhoc = t.namhoc and hk.hocky = t.hocky),
-            rut as (
-              select /*+ materialize */ distinct r.qlsv_nguoihoc_id sv, lop.nhom
-              from dangky_sinhvien_lophocphan_rtp r join lop on lop.id = r.dangky_lophocphan_id),
-            kv as (
-              select d.id, d.ma, nvl(d.heso1, 0) comat
-              from chung_dulieudanhmuc d join chung_tendanhmuc t on t.id = d.chung_tendanhmuc_id
-              where t.madanhmuc = 'QLSV.KIEUCHUYENCAN'),
+            -- b: tong hop diem danh theo (SV, nhom lop HP, CTDT) cua hoc ky — CUNG MOT CAU (tung ky tu) cho CC_KPI/LOPHP/SV/THEOKHOA
+            -- result_cache: cac khoi tai cung luc chi tinh 1 lan (khoa = v_nam/v_ky/v_den); tu het han khi bang nguon thay doi
+            b as (
+              select /*+ result_cache parallel(4) */ c.qlsv_nguoihoc_id sv, nvl(l.idsttnhom, l.id) nhom, c.daotao_tochucchuongtrinh_id ct_id,
+                     count(*) luot,
+                     sum(case when nvl(kv.heso1, 0) = 0 then 1 else 0 end) luot_vang,
+                     sum(case when kv.ma = 'P' then 1 else 0 end) luot_vang_cp,
+                     sum(decode(nvl(c.soluong, 0), 0, nvl(c.tietketthuc, 0) - nvl(c.tietbatdau, 0) + 1, c.soluong)) tiet,
+                     sum(case when nvl(kv.heso1, 0) = 0 then decode(nvl(c.soluong, 0), 0, nvl(c.tietketthuc, 0) - nvl(c.tietbatdau, 0) + 1, c.soluong) else 0 end) tiet_vang,
+                     sum(case when kv.ma = 'P' then decode(nvl(c.soluong, 0), 0, nvl(c.tietketthuc, 0) - nvl(c.tietbatdau, 0) + 1, c.soluong) else 0 end) tiet_vang_cp
+              from qlsv_nguoihoc_chuyencan c
+              join tkb_lopmonhoc l on l.id = c.diem_danhsachhoc_id
+              join daotao_thoigiandaotao t on t.id = l.iddot and t.namhoc = v_nam and t.hocky = v_ky
+              join chung_dulieudanhmuc kv on kv.id = c.kieuchuyencan_id
+              where nvl(c.khongcotrongtkb, 0) = 0
+                and substr(c.ngayghinhan, 7, 4) || substr(c.ngayghinhan, 4, 2) || substr(c.ngayghinhan, 1, 2) <= v_den
+                and not exists (select 1 from dangky_sinhvien_lophocphan_rtp r join tkb_lopmonhoc l2 on l2.id = r.dangky_lophocphan_id
+                                where r.qlsv_nguoihoc_id = c.qlsv_nguoihoc_id and nvl(l2.idsttnhom, l2.id) = nvl(l.idsttnhom, l.id))
+              group by c.qlsv_nguoihoc_id, nvl(l.idsttnhom, l.id), c.daotao_tochucchuongtrinh_id),
             dh as (
               select /*+ materialize */ distinct st.core_person_id id
               from core_person_study st join chung_dulieudanhmuc tt on tt.id = st.study_status_id
               where st.is_current = 1 and st.is_active = 1 and tt.ma = 'DANGHOC'),
             p as (
-              select /*+ dynamic_sampling(c 4) */ c.qlsv_nguoihoc_id sv, lop.nhom lhp,
-                     count(*) luot,
-                     sum(case when kv.comat = 0 then 1 else 0 end) luot_vang,
-                     sum(case when kv.ma = 'P' then 1 else 0 end) luot_vang_cp,
-                     sum(decode(nvl(c.soluong, 0), 0, nvl(c.tietketthuc, 0) - nvl(c.tietbatdau, 0) + 1, c.soluong)) tiet,
-                     sum(case when kv.comat = 0 then decode(nvl(c.soluong, 0), 0, nvl(c.tietketthuc, 0) - nvl(c.tietbatdau, 0) + 1, c.soluong) else 0 end) tiet_vang
-              from qlsv_nguoihoc_chuyencan c
-              join lop on lop.id = c.diem_danhsachhoc_id
-              join kv on kv.id = c.kieuchuyencan_id
-              left join daotao_tochucchuongtrinh ct on ct.id = c.daotao_tochucchuongtrinh_id
+              select b.sv, b.nhom lhp, sum(b.luot) luot, sum(b.luot_vang) luot_vang, sum(b.luot_vang_cp) luot_vang_cp,
+                     sum(b.tiet) tiet, sum(b.tiet_vang) tiet_vang
+              from b
+              left join daotao_tochucchuongtrinh ct on ct.id = b.ct_id
               left join daotao_khoadaotao kh on kh.id = ct.daotao_khoadaotao_id
-              where nvl(c.khongcotrongtkb, 0) = 0
-                and substr(c.ngayghinhan, 7, 4) || substr(c.ngayghinhan, 4, 2) || substr(c.ngayghinhan, 1, 2) <= to_char(sysdate, 'yyyymmdd')   -- du lieu den hom nay; so chuoi yyyymmdd (100% ban ghi dang dd/mm/yyyy) nhanh hon to_date ~5s
-                and not exists (select 1 from rut where rut.sv = c.qlsv_nguoihoc_id and rut.nhom = lop.nhom)
-                and (v_donvi is null or ct.daotao_khoaquanly_id = v_donvi)
+              where (v_donvi is null or ct.daotao_khoaquanly_id = v_donvi)
                 and (v_he is null or kh.daotao_hedaotao_id = v_he)
-              group by c.qlsv_nguoihoc_id, lop.nhom)
+              group by b.sv, b.nhom)
             select hk.namhoc || '_' || (hk.namhoc + 1) || '_' || hk.hocky hocky,
                    count(distinct lhp) so_nhom_lop_hp,
                    count(distinct sv) so_sv,
@@ -81,30 +90,34 @@ create or replace package body AICREATE_DB_CTSV is
               select /*+ materialize */ l.id, nvl(l.idsttnhom, l.id) nhom, l.malop, l.tenhocphan
               from tkb_lopmonhoc l join daotao_thoigiandaotao t on t.id = l.iddot
               join hk on hk.namhoc = t.namhoc and hk.hocky = t.hocky),
-            rut as (
-              select /*+ materialize */ distinct r.qlsv_nguoihoc_id sv, lop.nhom
-              from dangky_sinhvien_lophocphan_rtp r join lop on lop.id = r.dangky_lophocphan_id),
-            kv as (
-              select d.id, d.ma, nvl(d.heso1, 0) comat
-              from chung_dulieudanhmuc d join chung_tendanhmuc t on t.id = d.chung_tendanhmuc_id
-              where t.madanhmuc = 'QLSV.KIEUCHUYENCAN'),
-            p as (
-              select /*+ dynamic_sampling(c 4) */ lop.nhom, c.qlsv_nguoihoc_id sv, max(ct.daotao_khoaquanly_id) kql,
+            -- b: tong hop diem danh theo (SV, nhom lop HP, CTDT) cua hoc ky — CUNG MOT CAU (tung ky tu) cho CC_KPI/LOPHP/SV/THEOKHOA
+            -- result_cache: cac khoi tai cung luc chi tinh 1 lan (khoa = v_nam/v_ky/v_den); tu het han khi bang nguon thay doi
+            b as (
+              select /*+ result_cache parallel(4) */ c.qlsv_nguoihoc_id sv, nvl(l.idsttnhom, l.id) nhom, c.daotao_tochucchuongtrinh_id ct_id,
                      count(*) luot,
-                     sum(case when kv.comat = 0 then 1 else 0 end) luot_vang,
+                     sum(case when nvl(kv.heso1, 0) = 0 then 1 else 0 end) luot_vang,
+                     sum(case when kv.ma = 'P' then 1 else 0 end) luot_vang_cp,
                      sum(decode(nvl(c.soluong, 0), 0, nvl(c.tietketthuc, 0) - nvl(c.tietbatdau, 0) + 1, c.soluong)) tiet,
-                     sum(case when kv.comat = 0 then decode(nvl(c.soluong, 0), 0, nvl(c.tietketthuc, 0) - nvl(c.tietbatdau, 0) + 1, c.soluong) else 0 end) tiet_vang
+                     sum(case when nvl(kv.heso1, 0) = 0 then decode(nvl(c.soluong, 0), 0, nvl(c.tietketthuc, 0) - nvl(c.tietbatdau, 0) + 1, c.soluong) else 0 end) tiet_vang,
+                     sum(case when kv.ma = 'P' then decode(nvl(c.soluong, 0), 0, nvl(c.tietketthuc, 0) - nvl(c.tietbatdau, 0) + 1, c.soluong) else 0 end) tiet_vang_cp
               from qlsv_nguoihoc_chuyencan c
-              join lop on lop.id = c.diem_danhsachhoc_id
-              join kv on kv.id = c.kieuchuyencan_id
-              left join daotao_tochucchuongtrinh ct on ct.id = c.daotao_tochucchuongtrinh_id
-              left join daotao_khoadaotao kh on kh.id = ct.daotao_khoadaotao_id
+              join tkb_lopmonhoc l on l.id = c.diem_danhsachhoc_id
+              join daotao_thoigiandaotao t on t.id = l.iddot and t.namhoc = v_nam and t.hocky = v_ky
+              join chung_dulieudanhmuc kv on kv.id = c.kieuchuyencan_id
               where nvl(c.khongcotrongtkb, 0) = 0
-                and substr(c.ngayghinhan, 7, 4) || substr(c.ngayghinhan, 4, 2) || substr(c.ngayghinhan, 1, 2) <= to_char(sysdate, 'yyyymmdd')   -- du lieu den hom nay; so chuoi yyyymmdd (100% ban ghi dang dd/mm/yyyy) nhanh hon to_date ~5s
-                and not exists (select 1 from rut where rut.sv = c.qlsv_nguoihoc_id and rut.nhom = lop.nhom)
-                and (v_donvi is null or ct.daotao_khoaquanly_id = v_donvi)
+                and substr(c.ngayghinhan, 7, 4) || substr(c.ngayghinhan, 4, 2) || substr(c.ngayghinhan, 1, 2) <= v_den
+                and not exists (select 1 from dangky_sinhvien_lophocphan_rtp r join tkb_lopmonhoc l2 on l2.id = r.dangky_lophocphan_id
+                                where r.qlsv_nguoihoc_id = c.qlsv_nguoihoc_id and nvl(l2.idsttnhom, l2.id) = nvl(l.idsttnhom, l.id))
+              group by c.qlsv_nguoihoc_id, nvl(l.idsttnhom, l.id), c.daotao_tochucchuongtrinh_id),
+            p as (
+              select b.nhom, b.sv, max(ct.daotao_khoaquanly_id) kql, sum(b.luot) luot, sum(b.luot_vang) luot_vang,
+                     sum(b.tiet) tiet, sum(b.tiet_vang) tiet_vang
+              from b
+              left join daotao_tochucchuongtrinh ct on ct.id = b.ct_id
+              left join daotao_khoadaotao kh on kh.id = ct.daotao_khoadaotao_id
+              where (v_donvi is null or ct.daotao_khoaquanly_id = v_donvi)
                 and (v_he is null or kh.daotao_hedaotao_id = v_he)
-              group by lop.nhom, c.qlsv_nguoihoc_id),
+              group by b.nhom, b.sv),
             n as (
               select p.nhom, count(*) so_sv, sum(p.luot) luot, sum(p.luot_vang) luot_vang,
                      round(100 * sum(p.tiet_vang) / nullif(sum(p.tiet), 0), 1) tyle_vang_tiet,
@@ -128,33 +141,32 @@ create or replace package body AICREATE_DB_CTSV is
             with hk as (
               select t.namhoc, t.hocky from daotao_thoigiandaotao t
               where t.id = nvl(v_hocky, AICREATE_DB_CHUNG.HocKyHienTai)),
-            lop as (
-              select /*+ materialize */ l.id, nvl(l.idsttnhom, l.id) nhom
-              from tkb_lopmonhoc l join daotao_thoigiandaotao t on t.id = l.iddot
-              join hk on hk.namhoc = t.namhoc and hk.hocky = t.hocky),
-            rut as (
-              select /*+ materialize */ distinct r.qlsv_nguoihoc_id sv, lop.nhom
-              from dangky_sinhvien_lophocphan_rtp r join lop on lop.id = r.dangky_lophocphan_id),
-            kv as (
-              select d.id, d.ma, nvl(d.heso1, 0) comat
-              from chung_dulieudanhmuc d join chung_tendanhmuc t on t.id = d.chung_tendanhmuc_id
-              where t.madanhmuc = 'QLSV.KIEUCHUYENCAN'),
+            -- b: tong hop diem danh theo (SV, nhom lop HP, CTDT) cua hoc ky — CUNG MOT CAU (tung ky tu) cho CC_KPI/LOPHP/SV/THEOKHOA
+            -- result_cache: cac khoi tai cung luc chi tinh 1 lan (khoa = v_nam/v_ky/v_den); tu het han khi bang nguon thay doi
+            b as (
+              select /*+ result_cache parallel(4) */ c.qlsv_nguoihoc_id sv, nvl(l.idsttnhom, l.id) nhom, c.daotao_tochucchuongtrinh_id ct_id,
+                     count(*) luot,
+                     sum(case when nvl(kv.heso1, 0) = 0 then 1 else 0 end) luot_vang,
+                     sum(case when kv.ma = 'P' then 1 else 0 end) luot_vang_cp,
+                     sum(decode(nvl(c.soluong, 0), 0, nvl(c.tietketthuc, 0) - nvl(c.tietbatdau, 0) + 1, c.soluong)) tiet,
+                     sum(case when nvl(kv.heso1, 0) = 0 then decode(nvl(c.soluong, 0), 0, nvl(c.tietketthuc, 0) - nvl(c.tietbatdau, 0) + 1, c.soluong) else 0 end) tiet_vang,
+                     sum(case when kv.ma = 'P' then decode(nvl(c.soluong, 0), 0, nvl(c.tietketthuc, 0) - nvl(c.tietbatdau, 0) + 1, c.soluong) else 0 end) tiet_vang_cp
+              from qlsv_nguoihoc_chuyencan c
+              join tkb_lopmonhoc l on l.id = c.diem_danhsachhoc_id
+              join daotao_thoigiandaotao t on t.id = l.iddot and t.namhoc = v_nam and t.hocky = v_ky
+              join chung_dulieudanhmuc kv on kv.id = c.kieuchuyencan_id
+              where nvl(c.khongcotrongtkb, 0) = 0
+                and substr(c.ngayghinhan, 7, 4) || substr(c.ngayghinhan, 4, 2) || substr(c.ngayghinhan, 1, 2) <= v_den
+                and not exists (select 1 from dangky_sinhvien_lophocphan_rtp r join tkb_lopmonhoc l2 on l2.id = r.dangky_lophocphan_id
+                                where r.qlsv_nguoihoc_id = c.qlsv_nguoihoc_id and nvl(l2.idsttnhom, l2.id) = nvl(l.idsttnhom, l.id))
+              group by c.qlsv_nguoihoc_id, nvl(l.idsttnhom, l.id), c.daotao_tochucchuongtrinh_id),
             dh as (
               select /*+ materialize */ distinct st.core_person_id id
               from core_person_study st join chung_dulieudanhmuc tt on tt.id = st.study_status_id
               where st.is_current = 1 and st.is_active = 1 and tt.ma = 'DANGHOC'),
             p as (
-              select /*+ dynamic_sampling(c 4) */ c.qlsv_nguoihoc_id sv, lop.nhom lhp, max(c.daotao_tochucchuongtrinh_id) ct_id,
-                     sum(case when kv.ma = 'P' then decode(nvl(c.soluong, 0), 0, nvl(c.tietketthuc, 0) - nvl(c.tietbatdau, 0) + 1, c.soluong) else 0 end) tiet_vang_cp,
-                     sum(decode(nvl(c.soluong, 0), 0, nvl(c.tietketthuc, 0) - nvl(c.tietbatdau, 0) + 1, c.soluong)) tiet,
-                     sum(case when kv.comat = 0 then decode(nvl(c.soluong, 0), 0, nvl(c.tietketthuc, 0) - nvl(c.tietbatdau, 0) + 1, c.soluong) else 0 end) tiet_vang
-              from qlsv_nguoihoc_chuyencan c
-              join lop on lop.id = c.diem_danhsachhoc_id
-              join kv on kv.id = c.kieuchuyencan_id
-              where nvl(c.khongcotrongtkb, 0) = 0
-                and substr(c.ngayghinhan, 7, 4) || substr(c.ngayghinhan, 4, 2) || substr(c.ngayghinhan, 1, 2) <= to_char(sysdate, 'yyyymmdd')   -- du lieu den hom nay; so chuoi yyyymmdd (100% ban ghi dang dd/mm/yyyy) nhanh hon to_date ~5s
-                and not exists (select 1 from rut where rut.sv = c.qlsv_nguoihoc_id and rut.nhom = lop.nhom)
-              group by c.qlsv_nguoihoc_id, lop.nhom),
+              select b.sv, b.nhom lhp, max(b.ct_id) ct_id, sum(b.tiet_vang_cp) tiet_vang_cp, sum(b.tiet) tiet, sum(b.tiet_vang) tiet_vang
+              from b group by b.sv, b.nhom),
             s as (
               select p.sv, max(p.ct_id) ct_id, count(*) so_lop,
                      sum(case when p.tiet >= 6 and p.tiet_vang > 0.2 * p.tiet then 1 else 0 end) so_lop_tren20,
@@ -191,35 +203,33 @@ create or replace package body AICREATE_DB_CTSV is
             with hk as (
               select t.namhoc, t.hocky from daotao_thoigiandaotao t
               where t.id = nvl(v_hocky, AICREATE_DB_CHUNG.HocKyHienTai)),
-            lop as (
-              select /*+ materialize */ l.id, nvl(l.idsttnhom, l.id) nhom
-              from tkb_lopmonhoc l join daotao_thoigiandaotao t on t.id = l.iddot
-              join hk on hk.namhoc = t.namhoc and hk.hocky = t.hocky),
-            rut as (
-              select /*+ materialize */ distinct r.qlsv_nguoihoc_id sv, lop.nhom
-              from dangky_sinhvien_lophocphan_rtp r join lop on lop.id = r.dangky_lophocphan_id),
-            kv as (
-              select d.id, d.ma, nvl(d.heso1, 0) comat
-              from chung_dulieudanhmuc d join chung_tendanhmuc t on t.id = d.chung_tendanhmuc_id
-              where t.madanhmuc = 'QLSV.KIEUCHUYENCAN'),
+            -- b: tong hop diem danh theo (SV, nhom lop HP, CTDT) cua hoc ky — CUNG MOT CAU (tung ky tu) cho CC_KPI/LOPHP/SV/THEOKHOA
+            -- result_cache: cac khoi tai cung luc chi tinh 1 lan (khoa = v_nam/v_ky/v_den); tu het han khi bang nguon thay doi
+            b as (
+              select /*+ result_cache parallel(4) */ c.qlsv_nguoihoc_id sv, nvl(l.idsttnhom, l.id) nhom, c.daotao_tochucchuongtrinh_id ct_id,
+                     count(*) luot,
+                     sum(case when nvl(kv.heso1, 0) = 0 then 1 else 0 end) luot_vang,
+                     sum(case when kv.ma = 'P' then 1 else 0 end) luot_vang_cp,
+                     sum(decode(nvl(c.soluong, 0), 0, nvl(c.tietketthuc, 0) - nvl(c.tietbatdau, 0) + 1, c.soluong)) tiet,
+                     sum(case when nvl(kv.heso1, 0) = 0 then decode(nvl(c.soluong, 0), 0, nvl(c.tietketthuc, 0) - nvl(c.tietbatdau, 0) + 1, c.soluong) else 0 end) tiet_vang,
+                     sum(case when kv.ma = 'P' then decode(nvl(c.soluong, 0), 0, nvl(c.tietketthuc, 0) - nvl(c.tietbatdau, 0) + 1, c.soluong) else 0 end) tiet_vang_cp
+              from qlsv_nguoihoc_chuyencan c
+              join tkb_lopmonhoc l on l.id = c.diem_danhsachhoc_id
+              join daotao_thoigiandaotao t on t.id = l.iddot and t.namhoc = v_nam and t.hocky = v_ky
+              join chung_dulieudanhmuc kv on kv.id = c.kieuchuyencan_id
+              where nvl(c.khongcotrongtkb, 0) = 0
+                and substr(c.ngayghinhan, 7, 4) || substr(c.ngayghinhan, 4, 2) || substr(c.ngayghinhan, 1, 2) <= v_den
+                and not exists (select 1 from dangky_sinhvien_lophocphan_rtp r join tkb_lopmonhoc l2 on l2.id = r.dangky_lophocphan_id
+                                where r.qlsv_nguoihoc_id = c.qlsv_nguoihoc_id and nvl(l2.idsttnhom, l2.id) = nvl(l.idsttnhom, l.id))
+              group by c.qlsv_nguoihoc_id, nvl(l.idsttnhom, l.id), c.daotao_tochucchuongtrinh_id),
             dh as (
               select /*+ materialize */ distinct st.core_person_id id
               from core_person_study st join chung_dulieudanhmuc tt on tt.id = st.study_status_id
               where st.is_current = 1 and st.is_active = 1 and tt.ma = 'DANGHOC'),
             p as (
-              select /*+ materialize dynamic_sampling(c 4) */ c.qlsv_nguoihoc_id sv, lop.nhom lhp, max(c.daotao_tochucchuongtrinh_id) ct_id,
-                     count(*) luot,
-                     sum(case when kv.comat = 0 then 1 else 0 end) luot_vang,
-                     sum(case when kv.ma = 'P' then 1 else 0 end) luot_vang_cp,
-                     sum(decode(nvl(c.soluong, 0), 0, nvl(c.tietketthuc, 0) - nvl(c.tietbatdau, 0) + 1, c.soluong)) tiet,
-                     sum(case when kv.comat = 0 then decode(nvl(c.soluong, 0), 0, nvl(c.tietketthuc, 0) - nvl(c.tietbatdau, 0) + 1, c.soluong) else 0 end) tiet_vang
-              from qlsv_nguoihoc_chuyencan c
-              join lop on lop.id = c.diem_danhsachhoc_id
-              join kv on kv.id = c.kieuchuyencan_id
-              where nvl(c.khongcotrongtkb, 0) = 0
-                and substr(c.ngayghinhan, 7, 4) || substr(c.ngayghinhan, 4, 2) || substr(c.ngayghinhan, 1, 2) <= to_char(sysdate, 'yyyymmdd')   -- du lieu den hom nay; so chuoi yyyymmdd (100% ban ghi dang dd/mm/yyyy) nhanh hon to_date ~5s
-                and not exists (select 1 from rut where rut.sv = c.qlsv_nguoihoc_id and rut.nhom = lop.nhom)
-              group by c.qlsv_nguoihoc_id, lop.nhom),
+              select /*+ materialize */ b.sv, b.nhom lhp, max(b.ct_id) ct_id, sum(b.luot) luot, sum(b.luot_vang) luot_vang,
+                     sum(b.luot_vang_cp) luot_vang_cp, sum(b.tiet) tiet, sum(b.tiet_vang) tiet_vang
+              from b group by b.sv, b.nhom),
             q as (
               select p.*, ct.daotao_khoaquanly_id kql,
                      case when dh.id is not null then 1 else 0 end danghoc,
@@ -288,27 +298,18 @@ create or replace package body AICREATE_DB_CTSV is
             with hk as (
               select t.namhoc, t.hocky from daotao_thoigiandaotao t
               where t.id = nvl(v_hocky, AICREATE_DB_CHUNG.HocKyHienTai)),
-            lop as (
-              select /*+ materialize */ l.id, nvl(l.idsttnhom, l.id) nhom
-              from tkb_lopmonhoc l join daotao_thoigiandaotao t on t.id = l.iddot
-              join hk on hk.namhoc = t.namhoc and hk.hocky = t.hocky),
-            rut as (
-              select /*+ materialize */ distinct r.qlsv_nguoihoc_id sv, lop.nhom
-              from dangky_sinhvien_lophocphan_rtp r join lop on lop.id = r.dangky_lophocphan_id),
-            kv as (
-              select d.id, d.ma, nvl(d.heso1, 0) comat
-              from chung_dulieudanhmuc d join chung_tendanhmuc t on t.id = d.chung_tendanhmuc_id
-              where t.madanhmuc = 'QLSV.KIEUCHUYENCAN'),
             g0 as (
-              select /*+ materialize dynamic_sampling(c 4) */ c.ngayghinhan, c.daotao_tochucchuongtrinh_id ct_id, count(*) luot,
-                     sum(case when kv.comat = 0 then 1 else 0 end) vang,
+              select /*+ materialize parallel(4) */ c.ngayghinhan, c.daotao_tochucchuongtrinh_id ct_id, count(*) luot,   -- KHONG result_cache: thu 12-12 ra sai (thieu tuan) khi doc lai tu cache
+                     sum(case when nvl(kv.heso1, 0) = 0 then 1 else 0 end) vang,
                      sum(case when kv.ma = 'P' then 1 else 0 end) vang_cp
               from qlsv_nguoihoc_chuyencan c
-              join lop on lop.id = c.diem_danhsachhoc_id
-              join kv on kv.id = c.kieuchuyencan_id
+              join tkb_lopmonhoc l on l.id = c.diem_danhsachhoc_id
+              join daotao_thoigiandaotao t on t.id = l.iddot and t.namhoc = v_nam and t.hocky = v_ky
+              join chung_dulieudanhmuc kv on kv.id = c.kieuchuyencan_id
               where nvl(c.khongcotrongtkb, 0) = 0
-                and substr(c.ngayghinhan, 7, 4) || substr(c.ngayghinhan, 4, 2) || substr(c.ngayghinhan, 1, 2) <= to_char(sysdate, 'yyyymmdd')   -- du lieu den hom nay; so chuoi yyyymmdd (100% ban ghi dang dd/mm/yyyy) nhanh hon to_date ~5s
-                and not exists (select 1 from rut where rut.sv = c.qlsv_nguoihoc_id and rut.nhom = lop.nhom)
+                and substr(c.ngayghinhan, 7, 4) || substr(c.ngayghinhan, 4, 2) || substr(c.ngayghinhan, 1, 2) <= v_den
+                and not exists (select 1 from dangky_sinhvien_lophocphan_rtp r join tkb_lopmonhoc l2 on l2.id = r.dangky_lophocphan_id
+                                where r.qlsv_nguoihoc_id = c.qlsv_nguoihoc_id and nvl(l2.idsttnhom, l2.id) = nvl(l.idsttnhom, l.id))
               group by c.ngayghinhan, c.daotao_tochucchuongtrinh_id),
             d as (
               select trunc(to_date(g0.ngayghinhan default null on conversion error, 'dd/mm/yyyy'), 'IW') tuan, g0.luot, g0.vang, g0.vang_cp
