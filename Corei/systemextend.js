@@ -7989,7 +7989,7 @@ systemextend.prototype = {
         if (hosts.indexOf(location.hostname) < 0) return;
         if (localStorage.getItem('motcua_off') === '1' || window.MC) return;
         var s = document.createElement('script');
-        s.src = 'ApisMotCua/modules/motcua/script/motcua.js?v=1.0.0.1';
+        s.src = 'ApisMotCua/modules/motcua/script/motcua.js?v=1.0.0.2';
         s.async = true;
         s.onerror = function () { };
         document.head.appendChild(s);

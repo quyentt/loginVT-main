@@ -181,8 +181,11 @@ MC.noiAlert = function () {
     if (!$m.length) return;
     var z = 1050;
     $(".modal.show, .modal.in").not($m).each(function () { var v = parseInt($(this).css("z-index"), 10) || 1050; if (v > z) z = v; });
-    $m[0].style.setProperty("z-index", String(z + 20), "important"); // giao dien truong ep .modal z-index !important
+    // Lop nen cung phai tinh: indexi.aspx ep .modal-backdrop z-index 10050 !important -> neu chi lay modal khac (khong co)
+    // thi hop = 1070 nam DUOI lop nen, ca man hinh bi khoa (UTT 12/12). Lop nen cuoi khi co >1 la cua chinh hop nay -> bo qua.
     var $bd = $(".modal-backdrop");
+    $bd.each(function (i) { if ($bd.length > 1 && i == $bd.length - 1) return; var v = parseInt($(this).css("z-index"), 10) || 0; if (v > z) z = v; });
+    $m[0].style.setProperty("z-index", String(z + 20), "important"); // giao dien truong ep .modal z-index !important
     if ($bd.length > 1) $bd.last()[0].style.setProperty("z-index", String(z + 10), "important");
 };
 if (!MC.ganNoiAlert) {
