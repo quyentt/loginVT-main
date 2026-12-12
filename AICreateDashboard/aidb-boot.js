@@ -29,6 +29,7 @@
     ApisTaiChinh: 'TAICHINH', TKTCCNTH: 'TAICHINH',
     ApisRenLuyen: 'CTSV', ApisHocBong: 'CTSV', ApisChuyenCan: 'CTSV', ApisKyTucXa: 'CTSV', KHAOSAT: 'CTSV',
     ApisQuanLyTuyenSinh: 'TUYENSINH', ApisNhapHoc: 'TUYENSINH', TKNH: 'TUYENSINH', KHTS: 'TUYENSINH',
+    TKHTS: 'TUYENSINH', TKHNP: 'TUYENSINH', TMPNH: 'TUYENSINH', TKHTCTL: 'KHAOTHI', PKBT: 'KHAOTHI', // ma vai tro rieng CMC
     ApisNhanSu: 'NHANSU', NS2026: 'NHANSU', KCCTCNS: 'NHANSU', ApisTKGG: 'NHANSU',
     ApisTotNghiep: 'TOTNGHIEP', ApisNCKH: 'TOTNGHIEP', ApisLuanVanLuanAn: 'TOTNGHIEP',
     ApisCongCanBo: 'CANBO'
