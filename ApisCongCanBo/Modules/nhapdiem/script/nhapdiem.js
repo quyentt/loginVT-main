@@ -652,6 +652,20 @@ NhapDiem.prototype = {
             fakedb: []
         }, false, false, false, null);
     },
+    /* [2026-12-12] UTT: danh sách đã khóa (không còn ô nhập điểm nào: đã Xác nhận hoàn thành, hoặc chỉ được xem)
+       -> disabled Nhập điểm qua file / Tính lại / Lưu. Được gia hạn sửa điểm / hủy xác nhận thì ô nhập hiện lại -> nút bật lại. */
+    capNhatNutGon: function (bKhoa) {
+        var me = this;
+        if (!me.bGon) return;
+        if (bKhoa === undefined) bKhoa = $('#tblNhapDiem input[id^="input"]').not(':checkbox, [disabled], [readonly]').length === 0;
+        $("#btnNhapFileGon, .btnTinhDiem, .btnSaveDSDiem").each(function () {
+            var o = $(this);
+            if (o.data("tgoc") === undefined) o.data("tgoc", o.attr("title") || "");
+            o.prop("disabled", bKhoa).toggleClass("nd-khoa", bKhoa)
+                .attr("title", bKhoa ? "Danh sách đã xác nhận hoàn thành (đã khóa nhập điểm). Muốn sửa điểm phải thực hiện quy trình sửa điểm." : o.data("tgoc"));
+        });
+        if (bKhoa) $("#menuNhapFileGon").hide();
+    },
     luuXacNhanHoanThanh: function (strHanhDong_Id) {
         var me = this;
         var strDS = me.strDanhSach_Id || me.strDSDiem_Id;
@@ -660,6 +674,7 @@ NhapDiem.prototype = {
         $("#modal_XacNhan").modal("hide");
         me.goiThemXacNhan(strDS, strHanhDong_Id, 'XACNHAN_HOANTHANH_NHAP', function (ok, msg) {
             if (!ok) { edu.system.alert("Xác nhận hoàn thành thất bại: " + msg, "w"); return; }
+            if (hd.MA === "HOANTHANH_NHAPDIEM") me.capNhatNutGon(true);
             if (hd.MA !== "HOANTHANH_NHAPDIEM") {
                 edu.system.alert("Thực hiện thành công", "s");
                 me.getList_ThongTinHienThiCot(strDS);
@@ -1089,6 +1104,7 @@ NhapDiem.prototype = {
         var me = main_doc.NhapDiem;
         me.move_ThroughInTable("tblNhapDiem");
         if (me.bGon) me.hienThiF();
+        if (me.bGon) me.capNhatNutGon();
         //setTimeout(function () {
         //    var me = main_doc.NhapDiem;
         //    me.move_ThroughInTable("tblNhapDiem");
