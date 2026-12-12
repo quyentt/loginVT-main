@@ -84,3 +84,11 @@ Menu trái có mục "Tổng quan" ngay dưới "Trang chủ" (index.aspx: `#sid
 ## Hiệu ứng đang tải (2026-12-12)
 - Lần đầu: khung chờ có hình giống thật (ô chỉ số: biểu tượng, tên, số, chân ô; biểu đồ cột / thanh ngang / bảng) với ánh sáng quét.
 - Đổi bộ lọc / Làm mới: khối đã có số mờ đi + vòng xoay giữa khối; ô chỉ số mờ + ánh sáng quét; chip trên băng tiêu đề đổi thành "Đang tải dữ liệu… x/y mục" có vòng xoay, xong thì về "cập nhật hh:mm"; thanh tiến độ mảnh `.aidb-tai` dính trên cùng khi cuộn; biểu tượng nút Làm mới quay. Đếm mục theo lượt tải (`_tong`/`_xong`, đặt lại ở `loadAll`).
+
+## Đi sâu, mở màn xử lý, việc cần xử lý, nhớ bộ lọc (2026-12-12)
+- **Việc cần xử lý** (đầu trang): khai `viec: [...]` trong spec (cùng cấp `key`). Mỗi mục `{ khoi, col | tinh(r) | dem | gop:'sum', label, muc:'do'|'vang'|fn, fmt, sub, an(r), den: khối chi tiết để cuộn tới, link }`; chỉ hiện mục > 0, đỏ trước. Không có mục nào → "Không có việc tồn đọng". Có ở 11 trang (trừ NGUOIHOC).
+- **Mở màn xử lý**: `link` = DUONGDANFILE của chức năng (vd `/modules/kehoachdangky/html/donlop.html`) hoặc mảng thay thế; tra trong `edu.system.dtChucNang` (menu của vai trò đang chọn), có thì bấm đúng mục menu `#chucnang<ID>`, không có thì không hiện nút. Dùng được cho ô chỉ số (`item.link`) và khối (`b.link`).
+- **Bấm khoa để lọc**: thanh / dòng biểu đồ (bar, hbar, stacked, progress) và dòng bảng (cột đầu) có tên khớp ô "Khoa / đơn vị" → bấm để lọc cả trang, bấm lại để bỏ lọc. `b.drill = false` để tắt, `b.drillCol` đổi cột khớp.
+- **Nhớ bộ lọc**: sessionStorage `aidb.f.<KEY>.<vai trò>` (trong phiên trình duyệt; đóng tab thì về mặc định).
+- **Lưu tạm kết quả**: sessionStorage `aidb.c.*` 5 phút, khối > 400 KB không lưu; dải trên tiêu đề ghi "Dữ liệu lưu tạm lúc …"; nút Làm mới bỏ qua bản lưu tạm.
+- Thời gian truy vấn (đo 12-12, gồm ~0,4 s mạng): chậm nhất CTSV.CC_SV_VANGNHIEU 4,6 s, CTSV.CC_THEOKHOA 4,2 s, HETHONG.GIAODICH_SO 4,1 s, CTSV.CC_KPI 4,0 s, CTSV.CC_LOPHP_CANHBAO 3,8 s, KETQUA.TIENDO_THEO_KHOA 3,5 s; còn lại phần lớn < 2 s.

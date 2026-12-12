@@ -16,6 +16,18 @@
 
   AIDB.register({
     key: 'DAOTAO',
+    // khối "Việc cần xử lý" đầu trang (chỉ hiện mục > 0)
+    viec: [
+      { khoi: 'DAOTAO.KPI_LOP', col: 'LOP_HUY_CON_SV', label: 'lớp đã hủy vẫn còn sinh viên', muc: 'do', den: 'DAOTAO.CANHBAO_LOP', link: '/modules/kehoachdangky/html/donlop.html',
+        sub: function (r) { return 'Học kỳ ' + r.HOC_KY + ' · cần chuyển sinh viên sang lớp khác hoặc rút học phần'; } },
+      { khoi: 'DAOTAO.KPI_LOP', col: 'LOP_CO_LICH_CHUA_GV', label: 'lớp có lịch học nhưng chưa có giảng viên', muc: 'do', den: 'DAOTAO.CANHBAO_LOP', link: ['/modules/hoatdong/html/phangiangvien.html', '/modules/kehoachdangky/html/donlop.html'] },
+      { khoi: 'DAOTAO.DANGKY_MO', col: 'SV_CHUA_DK', label: 'sinh viên đang học chưa đăng ký học', den: 'DAOTAO.TIENDO_DANGKY_KHOA', link: '/modules/canbodangky/html/dangky.html',
+        muc: function (r) { return +r.KY_DA_KET_THUC === 1 ? 'vang' : 'do'; }, an: function (r) { return +r.LA_HOCKY_HE === 1; },
+        sub: function (r) { return 'Đợt đăng ký ' + r.HOCKY_DANGKY + (+r.KY_DA_KET_THUC === 1 ? ' đã kết thúc' : ' · còn ' + r.SO_NGAY_CON + ' ngày (đến ' + r.NGAYKETTHUC + ')'); } },
+      { khoi: 'DAOTAO.KPI_LOP', col: 'LOP_NHO_DUOI15SV', label: 'lớp chính dưới 15 sinh viên', muc: 'vang', den: 'DAOTAO.CANHBAO_LOP', link: '/modules/kehoachdangky/html/donlop.html',
+        sub: function (r) { return 'Học kỳ ' + r.HOC_KY + ' · cân nhắc ghép hoặc hủy lớp'; } },
+      { khoi: 'DAOTAO.KPI_LOP', col: 'LOP_CHUA_CO_SV', label: 'lớp đang mở chưa có sinh viên', muc: 'vang', den: 'DAOTAO.CANHBAO_LOP', link: '/modules/kehoachdangky/html/donlop.html' }
+    ],
     title: 'Tổng quan Kế hoạch đào tạo & Đăng ký học',
     subtitle: 'Tổ chức lớp học phần, đăng ký học của sinh viên, lịch giảng dạy và phòng học',
     // bộ lọc học kỳ riêng (AICREATE_DB_DAOTAO.LayBoLoc('HOCKY')): chỉ kỳ có đăng ký trên hệ thống mới; mặc định "Tự động" gửi rỗng

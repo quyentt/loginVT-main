@@ -28,6 +28,13 @@
 
   AIDB.register({
     key: 'CTSV',
+    viec: [
+      { khoi: 'CTSV.CC_THEOKHOA', col: 'SV_VANG_TU_50', gop: 'sum', label: 'sinh viên đang học vắng từ 50% số tiết', muc: 'do', den: 'CTSV.CC_SV_VANGNHIEU',
+        sub: 'Nguy cơ không đủ điều kiện dự thi · cần liên hệ cố vấn học tập' },
+      { khoi: 'CTSV.DRL_KPI', col: 'SV_DIEM_PHO_BIEN', label: 'sinh viên cùng một mức điểm rèn luyện', muc: 'vang', link: '/modules/nhapdiemrenluyen/html/nhapdiemrenluyen.html',
+        an: function (r) { return +r.CANH_BAO_NHAP_DONG_LOAT !== 1; },
+        sub: function (r) { return 'Kỳ ' + r.HOCKY + ' · ' + String(r.PCT_DIEM_PHO_BIEN).replace('.', ',') + '% cùng ' + r.DIEM_PHO_BIEN + ' điểm, nhập đồng loạt ngày ' + r.NGAY_NHAP_DONG_LOAT; } }
+    ],
     title: 'Tổng quan Công tác sinh viên',
     subtitle: 'Điểm rèn luyện, chuyên cần, biến động người học và khảo sát sinh viên',
     filters: ['HOCKY', 'DONVI', 'HE'],

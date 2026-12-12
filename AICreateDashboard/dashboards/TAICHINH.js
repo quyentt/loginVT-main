@@ -6,6 +6,12 @@
   function pctTxt(v) { return (Math.round(v * 10) / 10).toString().replace('.', ',') + '%'; }
   AIDB.register({
     key: 'TAICHINH',
+    viec: [
+      { khoi: 'TAICHINH.CONGNO_HIENTAI', col: 'NO_DEN_HAN', fmt: 'money', label: 'nợ học phí đã đến hạn', muc: 'do', den: 'TAICHINH.TOP_SV_NO', link: '/modules/phieuthu/html/sinhviennotien.html',
+        sub: function (r, f) { return f.num(r.SO_SV_NO_DEN_HAN) + ' sinh viên · tính đến hôm nay'; } },
+      { khoi: 'TAICHINH.CONGNO_HIENTAI', col: 'TONG_NOP_THUA', fmt: 'money', label: 'tiền sinh viên nộp thừa chưa xử lý', muc: 'vang', link: '/modules/phieurut/html/ruttien.html',
+        sub: function (r, f) { return f.num(r.SO_SV_NOP_THUA) + ' sinh viên · hoàn trả hoặc trừ vào kỳ sau'; } }
+    ],
     title: 'Tổng quan Tài chính – Học phí',
     subtitle: 'Thu học phí, công nợ và dòng tiền theo học kỳ',
     filters: [{ code: 'HOCKY', thamSo: 'TAICHINH' }, 'DONVI', 'HE'],

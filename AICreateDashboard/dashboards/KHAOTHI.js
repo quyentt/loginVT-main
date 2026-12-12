@@ -14,6 +14,11 @@
 
   AIDB.register({
     key: 'KHAOTHI',
+    viec: [
+      { khoi: 'KHAOTHI.KPI_HOCKY', col: 'SO_PHONG_CHUA_XN_QUA_14_NGAY', label: 'phòng thi đã thi quá 14 ngày chưa xác nhận điểm', muc: 'do', den: 'KHAOTHI.DST_CHUA_XACNHAN',
+        link: ['/modules/kehoach/html/nhapdiemdst.html', '/modules/nhapdiem/html/nhapdiemdst.html'],
+        sub: function (r, f) { return 'Học kỳ ' + r.HOC_KY + ' · đã xác nhận ' + f.num(r.SO_PHONG_XACNHAN) + '/' + f.num(r.SO_PHONG_DATHI) + ' phòng đã thi'; } }
+    ],
     title: 'Tổng quan Khảo thí',
     subtitle: 'Tổ chức thi, nhập & xác nhận điểm thi, chất lượng điểm thi, thi lại và phúc khảo theo học kỳ',
     filters: [{ code: 'HOCKY', loai: 'KHAOTHI.HOCKY', label: 'Học kỳ' }, 'DONVI', 'HE'],

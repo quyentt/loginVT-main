@@ -16,6 +16,12 @@
 
   AIDB.register({
     key: 'HETHONG',
+    viec: [
+      { khoi: 'HETHONG.CANHBAO_DANGNHAP_SAI', dem: true, label: 'tài khoản đăng nhập sai nhiều lần', muc: 'vang', den: 'HETHONG.CANHBAO_DANGNHAP_SAI',
+        sub: 'Có thể bị dò mật khẩu · kiểm tra và khóa nếu cần', link: '/modules/vaitro/html/vaitronguoidung.html' },
+      { khoi: 'HETHONG.KPI_SUDUNG', col: 'SV_CHUA_SU_DUNG', label: 'sinh viên đang học chưa dùng hệ thống', muc: 'vang', den: 'HETHONG.SV_THEOKHOA',
+        sub: function (r) { return 'Trong ' + r.SO_NGAY + ' ngày (' + r.TU_NGAY + ' – ' + r.DEN_NGAY + ')'; } }
+    ],
     title: 'Tổng quan Quản trị hệ thống',
     subtitle: 'Mức độ sử dụng phần mềm, đăng nhập, giao dịch trực tuyến và phân quyền người dùng',
     filters: [

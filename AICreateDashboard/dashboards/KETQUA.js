@@ -35,6 +35,17 @@
 
   AIDB.register({
     key: 'KETQUA',
+    viec: [
+      { khoi: 'KETQUA.XLHV_KPI', col: 'BTH_CON_DANG_HOC', label: 'sinh viên diện buộc thôi học vẫn ở trạng thái đang học', muc: 'do', den: 'KETQUA.XLHV_THEO_KHOA',
+        link: ['/modules/raquyetdinh/html/raquyetdinh.html', '/modules/thuchienxulyhocvu/html/thuchienxulyhocvu.html'],
+        sub: function (r) { return 'Kết quả xử lý học vụ kỳ ' + r.KY + ' · cần ra quyết định thôi học'; } },
+      { khoi: 'KETQUA.TIENDO_NHAPDIEM', col: 'LOP_CHUA_HOANTHANH', label: 'lớp học phần chưa xác nhận hoàn thành nhập điểm', muc: 'vang', den: 'KETQUA.LOP_CHUA_HOANTHANH',
+        link: ['/modules/thongke/html/nhapdiemlophocphan.html', '/modules/nhapdiem/html/nhapdiem.html'],
+        sub: function (r, f) { return 'Kỳ ' + r.KY + ' · đã xong ' + f.num(r.LOP_HOANTHANH_NHAPDIEM) + '/' + f.num(r.TONG_LOP) + ' lớp'; } },
+      { khoi: 'KETQUA.XLHV_KPI', col: 'SV_CHUA_CHOT', label: 'sinh viên trong kế hoạch xử lý học vụ chưa chọn "Kết quả chính"', muc: 'vang', den: 'KETQUA.XLHV_THEO_KHOA',
+        link: ['/modules/thuchienxulyhocvu/html/thuchienxulyhocvu.html', '/modules/kehoachxuly/html/kehoachxuly.html'],
+        sub: function (r, f) { return f.num(r.CANH_BAO_CHUA_CHOT) + ' cảnh báo · ' + f.num(r.BUOC_THOI_HOC_CHUA_CHOT) + ' buộc thôi học · kỳ ' + r.KY; } }
+    ],
     title: 'Tổng quan Kết quả học tập & Xử lý học vụ',
     subtitle: 'Điểm trung bình, xếp loại, tỷ lệ đạt học phần, tiến độ nhập điểm và cảnh báo học vụ',
     filters: [{ code: 'HOCKY', loai: 'KETQUA.HOCKY', label: 'Học kỳ', all: 'Tự động' }, 'DONVI', 'HE'],

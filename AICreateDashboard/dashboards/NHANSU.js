@@ -14,6 +14,14 @@
 
   AIDB.register({
     key: 'NHANSU',
+    viec: [
+      { khoi: 'NHANSU.KPI_GIANGDAY', col: 'SO_LOP_CO_SV_CHUA_CO_GV', label: 'lớp học phần có sinh viên nhưng chưa có giảng viên', muc: 'do', den: 'NHANSU.LOP_CHUA_GV', link: '/modules/hoatdong/html/phangiangvien.html',
+        sub: function (r) { return 'Học kỳ ' + r.HOCKY; } },
+      { khoi: 'NHANSU.KPI_KHOILUONG', col: 'BUOI_CAN_RA_SOAT', label: 'buổi dạy chưa tính được giờ chuẩn', muc: 'vang', link: '/modules/kehoach/html/lophocphan.html',
+        sub: function (r, f) { return f.num(r.BUOI_CHUA_CO_GIO_CHUAN) + ' buổi chưa có giờ chuẩn · ' + f.num(r.BUOI_LOI_CONG_THUC) + ' buổi lỗi công thức'; } },
+      { khoi: 'NHANSU.KPI_GIANGDAY', col: 'SO_GV_CHUA_CO_QHLD', label: 'giảng viên đứng lớp chưa có hồ sơ quan hệ lao động', muc: 'vang',
+        sub: 'Chưa xếp được là cơ hữu hay thỉnh giảng' }
+    ],
     title: 'Tổng quan Nhân sự & Khối lượng giảng dạy',
     subtitle: 'Đội ngũ cán bộ – giảng viên, hoạt động giảng dạy theo thời khóa biểu và giờ chuẩn giảng dạy',
     filters: ['HOCKY', 'DONVI'],

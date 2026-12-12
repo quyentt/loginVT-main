@@ -14,6 +14,11 @@
 
   AIDB.register({
     key: 'CANBO',
+    viec: [
+      { khoi: 'CANBO.KPI_HOCKY', label: 'buổi đã dạy chưa điểm danh', muc: 'vang', den: 'CANBO.LOP_CUATOI',
+        tinh: function (r) { return (+r.SO_BUOI_DA_QUA || 0) - (+r.SO_BUOI_DA_DIEMDANH || 0); },
+        sub: function (r, f) { return 'Học kỳ ' + r.HOCKY + ' · đã điểm danh ' + f.num(r.SO_BUOI_DA_DIEMDANH) + '/' + f.num(r.SO_BUOI_DA_QUA) + ' buổi đã qua'; } }
+    ],
     title: 'Tổng quan giảng dạy của tôi',
     subtitle: 'Lớp học phần, lịch giảng, điểm danh và kết quả học tập của các lớp bạn phụ trách',
     filters: [{ code: 'HOCKY', thamSo: 'TKB' }],

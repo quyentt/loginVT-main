@@ -11,6 +11,15 @@
 
   AIDB.register({
     key: 'TUYENSINH',
+    viec: [
+      { khoi: 'TUYENSINH.KPI', col: 'TIEN_HUY_CHUA_HOAN', fmt: 'money', label: 'tiền của thí sinh hủy nhập học chưa hoàn', muc: 'do', den: 'TUYENSINH.CANHBAO', link: '/modules/phieurut/html/ruttien.html',
+        sub: function (r, f) { return f.num(r.HUY_DA_NOP_CHUA_HOAN) + ' người đã nộp tiền rồi hủy · khóa ' + r.KHOA_NAY; } },
+      { khoi: 'TUYENSINH.NGHIAVU_TAICHINH', col: 'CON_NO', fmt: 'money', label: 'tiền tân sinh viên còn nợ học phí kỳ nhập học', muc: 'vang', link: '/modules/phieuthu/html/sinhviennotien.html',
+        sub: function (r, f) { return f.num(r.SO_SV_CON_NO) + ' sinh viên · học kỳ ' + r.HOC_KY_NHAP_HOC; } },
+      { khoi: 'TUYENSINH.KPI', label: 'tân sinh viên chưa đủ hồ sơ giấy bắt buộc', muc: 'vang', den: 'TUYENSINH.HOSO_GIAY',
+        tinh: function (r) { return (+r.DA_NHAP_HOC || 0) - (+r.DU_HOSO_BATBUOC || 0); },
+        sub: function (r, f) { return 'Đã đủ ' + f.num(r.DU_HOSO_BATBUOC) + '/' + f.num(r.DA_NHAP_HOC) + ' sinh viên đã nhập học'; } }
+    ],
     title: 'Tổng quan Tuyển sinh – Nhập học',
     subtitle: 'Trúng tuyển, nhập học, hồ sơ và tiền thu của khóa mới theo kế hoạch nhập học gần nhất',
     filters: ['DONVI'],

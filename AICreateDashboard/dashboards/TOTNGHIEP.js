@@ -42,6 +42,12 @@
 
   AIDB.register({
     key: 'TOTNGHIEP',
+    viec: [
+      { khoi: 'TOTNGHIEP.KPI_TONGQUAN', col: 'SV_CHO_QD', label: 'sinh viên đủ điều kiện tốt nghiệp, chưa có quyết định công nhận', muc: 'vang', den: 'TOTNGHIEP.CANHBAO_DULIEU',
+        link: '/modules/kehoach/html/xacnhan.html', sub: function (r) { return r.NAM_HOC; } },
+      { khoi: 'TOTNGHIEP.KPI_TONGQUAN', col: 'SV_QD_VB_CHUA_GHI', label: 'sinh viên đã có quyết định nhưng chưa ghi thông tin văn bằng', muc: 'vang', den: 'TOTNGHIEP.CANHBAO_DULIEU',
+        link: '/modules/vanbang/html/quanlythongtin.html', sub: function (r) { return r.NAM_HOC; } }
+    ],
     title: 'Tổng quan Tốt nghiệp – Văn bằng',
     subtitle: 'Xét tốt nghiệp, công nhận, quyết định và cấp bằng',
     // mặc định năm học gần nhất đã kết thúc (năm đang diễn ra mới có vài đợt xét) — chọn năm khác hoặc "Tất cả các năm" ở bộ lọc

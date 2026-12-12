@@ -14,6 +14,25 @@
 
   AIDB.register({
     key: 'TONGQUAN',
+    // việc cần xử lý của toàn trường (lấy từ chỉ số các mảng; nút mở màn chỉ hiện nếu vai trò đang chọn có chức năng đó)
+    viec: [
+      { khoi: 'KETQUA.XLHV_KPI', col: 'BTH_CON_DANG_HOC', label: 'sinh viên diện buộc thôi học vẫn ở trạng thái đang học', muc: 'do',
+        sub: function (r) { return 'Xử lý học vụ kỳ ' + r.KY + ' · phòng Đào tạo / Công tác sinh viên'; } },
+      { khoi: 'TAICHINH.CONGNO_HIENTAI', col: 'NO_DEN_HAN', fmt: 'money', label: 'nợ học phí đã đến hạn', muc: 'do',
+        sub: function (r, f) { return f.num(r.SO_SV_NO_DEN_HAN) + ' sinh viên · phòng Tài chính'; } },
+      { khoi: 'KHAOTHI.KPI_HOCKY', col: 'SO_PHONG_CHUA_XN_QUA_14_NGAY', label: 'phòng thi đã thi quá 14 ngày chưa xác nhận điểm', muc: 'do',
+        sub: function (r) { return 'Học kỳ ' + r.HOC_KY + ' · Khảo thí / các khoa'; } },
+      { khoi: 'NHANSU.KPI_GIANGDAY', col: 'SO_LOP_CO_SV_CHUA_CO_GV', label: 'lớp học phần có sinh viên nhưng chưa có giảng viên', muc: 'do',
+        sub: function (r) { return 'Học kỳ ' + r.HOCKY + ' · các khoa phân công'; } },
+      { khoi: 'TUYENSINH.KPI', col: 'TIEN_HUY_CHUA_HOAN', fmt: 'money', label: 'tiền của thí sinh hủy nhập học chưa hoàn', muc: 'do',
+        sub: function (r, f) { return f.num(r.HUY_DA_NOP_CHUA_HOAN) + ' người · phòng Tài chính'; } },
+      { khoi: 'DAOTAO.DANGKY_MO', col: 'SV_CHUA_DK', label: 'sinh viên đang học chưa đăng ký học', an: function (r) { return +r.KY_DA_KET_THUC === 1 || +r.LA_HOCKY_HE === 1; }, muc: 'vang',
+        sub: function (r) { return 'Đợt ' + r.HOCKY_DANGKY + ' · còn ' + r.SO_NGAY_CON + ' ngày (đến ' + r.NGAYKETTHUC + ')'; } },
+      { khoi: 'KETQUA.TIENDO_NHAPDIEM', col: 'LOP_CHUA_HOANTHANH', label: 'lớp học phần chưa xác nhận hoàn thành nhập điểm', muc: 'vang',
+        sub: function (r, f) { return 'Kỳ ' + r.KY + ' · đã xong ' + f.num(r.LOP_HOANTHANH_NHAPDIEM) + '/' + f.num(r.TONG_LOP) + ' lớp'; } },
+      { khoi: 'TOTNGHIEP.KPI_TONGQUAN', col: 'SV_CHO_QD', label: 'sinh viên đủ điều kiện tốt nghiệp, chưa có quyết định công nhận', muc: 'vang',
+        sub: function (r) { return r.NAM_HOC; } }
+    ],
     title: 'Tổng quan điều hành toàn trường',
     subtitle: 'Các chỉ số then chốt của người học, đào tạo, chất lượng, tài chính và đội ngũ',
     filters: ['DONVI'],
