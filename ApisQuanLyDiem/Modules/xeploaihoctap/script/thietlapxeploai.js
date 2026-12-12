@@ -15,8 +15,13 @@ XepLoaiHocTap.prototype = {
         LUU: ["D_AICreate_XLHTTieuChuan_MH/AiAxDykgNR4ZDQkVHhUoJDQCKTQgLwPP", "AICREATE_DIEM_CHUNG.CapNhat_XLHT_TieuChuan"],
         XOA: ["D_AICreate_XLHTTieuChuan_MH/GS4gHhkNCRUeFSgkNAIpNCAv", "AICREATE_DIEM_CHUNG.Xoa_XLHT_TieuChuan"],
         KETHUA: ["D_AICreate_XLHTTieuChuan_MH/CiQVKTQgHhkNCRUeFSgkNAIpNCAv", "AICREATE_DIEM_CHUNG.KeThua_XLHT_TieuChuan"],
-        LOG: ["D_AICreate_XLHTTieuChuan_MH/DSA4BRIZDQkVHg0uJgPP", "AICREATE_DIEM_CHUNG.LayDSXLHT_Log"]
+        LOG: ["D_AICreate_XLHTTieuChuan_MH/DSA4BRIZDQkVHg0uJgPP", "AICREATE_DIEM_CHUNG.LayDSXLHT_Log"],
+        // Quy chế xếp loại (màn quychexeploai): chọn quy chế rồi áp dụng cho khóa / ngành / lớp
+        QC_DS: ["D_AICreate_XLHTQuyChe_MH/DSA4BRIZDQkVHhA0OAIpJAPP", "AICREATE_DIEM_CHUNG.LayDSXLHT_QuyChe"],
+        QC_CT: ["D_AICreate_XLHTQuyChe_MH/DSA4BRIZDQkVHhA0OAIpJB4CFQPP", "AICREATE_DIEM_CHUNG.LayDSXLHT_QuyChe_CT"],
+        QC_APDUNG: ["D_AICreate_XLHTQuyChe_MH/ADEFNC8mHhkNCRUeEDQ4Aikk", "AICREATE_DIEM_CHUNG.ApDung_XLHT_QuyChe"]
     },
+    qc: {},              // trạng thái popup áp dụng quy chế
     dtHocKy: [],
     dtXepLoai: [],
     dtTuKhoa: [],
@@ -58,6 +63,7 @@ XepLoaiHocTap.prototype = {
         $(document).on("click.xlht", ".xlht-btnThemDu", function () { me.themDuMuc($(this).data("loai")); });
         $(document).on("click.xlht", ".xlht-btnLuu", function () { me.luu($(this).data("loai")); });
         $(document).on("click.xlht", ".xlht-btnKeThua", function () { me.moKeThua($(this).data("loai")); });
+        $(document).on("click.xlht", ".xlht-btnQuyChe", function () { me.moQuyChe($(this).data("loai")); });
         $(document).on("click.xlht", ".xlht-btnLog", function () { me.moLog($(this).data("loai")); });
         $(document).on("click.xlht", ".xlht-btnTaiLai", function () { me.napLuoi($(this).data("loai")); });
         $(document).on("click.xlht", ".xlht-btnChep", function () { me.chepTuThamKhao($(this).data("loai")); });
@@ -240,6 +246,7 @@ XepLoaiHocTap.prototype = {
             '<div class="xlht-nut">' +
             '<a class="btn btn-default xlht-btnLog" data-loai="' + loai + '" title="Lịch sử thêm / sửa / xóa / kế thừa"><i class="fa fa-history"></i> Lịch sử</a>' +
             '<a class="btn btn-default xlht-btnTaiLai" data-loai="' + loai + '" title="Tải lại"><i class="fa fa-refresh"></i></a>' +
+            '<a class="btn btn-info xlht-btnQuyChe" data-loai="' + loai + '" title="Chọn một quy chế xếp loại đã khai và áp dụng cho ' + me.TEN_LOAI[loai] + ' này (và ' + me.TEN_LOAI[loai] + ' khác nếu muốn)"><i class="fa fa-book"></i> Áp dụng quy chế</a>' +
             '<a class="btn btn-success xlht-btnKeThua" data-loai="' + loai + '"><i class="fa fa-clone"></i> Kế thừa sang ' + me.TEN_LOAI[loai] + ' khác</a>' +
             '<a class="btn btn-outline-primary xlht-btnThemDu" data-loai="' + loai + '" title="Thêm 1 dòng cho mỗi mức xếp loại"><i class="fa fa-list-ol"></i> Thêm đủ các mức</a>' +
             '<a class="btn btn-outline-primary xlht-btnThem" data-loai="' + loai + '"><i class="fa fa-plus"></i> Thêm dòng</a>' +
@@ -513,7 +520,7 @@ XepLoaiHocTap.prototype = {
 
     /* ---------------- kế thừa ---------------- */
     ganModal: function () {
-        $("#xlht_mdKeThua, #xlht_mdLog").remove();
+        $("#xlht_mdKeThua, #xlht_mdLog, #xlht_mdQuyChe").remove();
         var h = '' +
             '<div class="modal fade xlht-modal" id="xlht_mdKeThua" role="dialog" aria-hidden="true"><div class="modal-dialog"><div class="modal-content">' +
             '<div class="modal-header"><h4 class="modal-title"><i class="fa fa-clone"></i> <span id="xlhtkt_TieuDe">Kế thừa tiêu chuẩn xếp loại</span></h4>' +
@@ -558,8 +565,45 @@ XepLoaiHocTap.prototype = {
             '</tr></thead><tbody id="xlhtlog_tb"></tbody></table></div></div>' +
             '<div class="modal-footer"><button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times-circle"></i> Đóng</button></div>' +
             '</div></div></div>';
+        h += '' +
+            '<div class="modal fade xlht-modal" id="xlht_mdQuyChe" role="dialog" aria-hidden="true"><div class="modal-dialog"><div class="modal-content">' +
+            '<div class="modal-header"><h4 class="modal-title"><i class="fa fa-book"></i> <span id="xlhtqc_TieuDe">Áp dụng quy chế xếp loại học tập</span></h4>' +
+            '<a href="javascript:void(0)" class="xlht-x" data-dismiss="modal" title="Đóng">&times;</a>' +
+            '<div class="xlht-phu">Đang chọn: <b id="xlhtqc_lblHienTai"></b></div></div>' +
+            '<div class="modal-body">' +
+            '<div class="xlht-nguon"><div class="xlht-nguon-dau"><span class="xlht-nhan">QUY CHẾ</span>' +
+            '<span style="flex:1 1 320px"><select id="xlhtqc_QuyChe" class="select-opt"></select></span>' +
+            '<span>Áp dụng từ học kỳ:</span><span style="min-width:200px"><select id="xlhtqc_HocKy" class="select-opt"></select></span>' +
+            '<a href="#" id="xlhtqc_lnkQL" class="xlht-muc-phu" title="Mở màn Quy chế xếp loại học tập để thêm / sửa quy chế"><i class="fa fa-external-link"></i> Quản lý quy chế</a></div>' +
+            '<div class="xlht-muc-phu" id="xlhtqc_MoTa" style="margin-bottom:6px"></div>' +
+            '<div class="xlht-nguon-bang"><table class="table table-bordered table-condensed"><thead><tr><th style="width:150px">Mức</th><th>Xâu công thức</th><th style="width:60px">Thứ tự</th><th>Ghi chú</th></tr></thead><tbody id="xlhtqc_tbQC"></tbody></table></div></div>' +
+            '<div class="xlht-loc-kt">' +
+            '<div><label>Hệ đào tạo</label><select id="xlhtqc_He" class="select-opt"></select></div>' +
+            '<div><label>Khóa đào tạo</label><select id="xlhtqc_Khoa" class="select-opt"></select></div>' +
+            '<div id="xlhtqc_oCT" style="grid-column:span 2"><label>Ngành (chương trình)</label><select id="xlhtqc_CT" class="select-opt"></select></div>' +
+            '<div><label>Từ khóa</label><input type="text" id="xlhtqc_TuKhoa" class="form-control" placeholder="Tên / mã"></div>' +
+            '<div><a id="xlhtqc_btnLoc" class="btn btn-primary"><i class="fa fa-search"></i> Lọc thêm</a></div>' +
+            '<label class="xlht-chk"><input type="checkbox" id="xlhtqc_chkGhiDe"> Ghi đè nếu đã có tiêu chuẩn ở đúng học kỳ chọn (bỏ tích = giữ nguyên, bỏ qua)</label>' +
+            '</div>' +
+            '<div id="xlhtqc_KetQua" class="xlht-kq" style="display:none"></div>' +
+            '<div class="xlht-kt-khung"><table class="table table-bordered table-hover"><thead><tr>' +
+            '<th class="td-center" style="width:34px"><input type="checkbox" id="xlhtqc_chkAll" title="Chọn tất cả"></th>' +
+            '<th class="td-center" style="width:44px">Stt</th><th id="xlhtqc_thDich">Áp dụng cho</th><th style="width:150px">Hiện có</th><th style="width:150px">Trạng thái</th>' +
+            '</tr></thead><tbody id="xlhtqc_tb"></tbody></table></div>' +
+            '</div>' +
+            '<div class="modal-footer"><span id="xlhtqc_lblChon" class="xlht-dem-chon"></span>' +
+            '<button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times-circle"></i> Đóng</button>' +
+            '<button type="button" id="xlhtqc_btnApDung" class="btn btn-success" disabled><i class="fa fa-check"></i> <span>Áp dụng</span></button></div>' +
+            '<div id="xlhtqc_XN" class="xlht-xn" style="display:none"><div class="xlht-xn-hop">' +
+            '<div class="xlht-xn-dau"><i class="fa fa-question-circle"></i> Xác nhận áp dụng quy chế</div>' +
+            '<div class="xlht-xn-than" id="xlhtqc_xnThan"></div>' +
+            '<div class="xlht-xn-chan"><button type="button" class="btn btn-default" id="xlhtqc_xnHuy"><i class="fa fa-times-circle"></i> Hủy</button>' +
+            '<button type="button" class="btn btn-success" id="xlhtqc_xnDongY"><i class="fa fa-check"></i> Đồng ý, áp dụng</button></div>' +
+            '</div></div>' +
+            '</div></div></div>';
         $("body").append(h);
         $("#xlht_mdKeThua select.select-opt").select2({ dropdownParent: $("#xlht_mdKeThua"), width: "100%" });
+        $("#xlht_mdQuyChe select.select-opt").select2({ dropdownParent: $("#xlht_mdQuyChe"), width: "100%" });
         var me = this;
         $("#xlhtkt_He").on("change", function () {
             me.napComboKT("KHOA", "#xlhtkt_Khoa", "Tất cả khóa", { strDaoTao_HeDaoTao_Id: $(this).val() });
@@ -586,6 +630,38 @@ XepLoaiHocTap.prototype = {
         $("#xlhtkt_xnHuy").click(function () { $("#xlhtkt_XN").hide(); });
         $("#xlhtkt_xnDongY").click(function () { me.thucHienKT(); });
         $("#xlht_mdKeThua").on("hidden.bs.modal", function () { me.phienKT++; if (me.kt.daKeThua) { me.napLuoi(me.kt.loai); } });
+        // Áp dụng quy chế
+        $("#xlhtqc_He").on("change", function () {
+            me.napComboKT("KHOA", "#xlhtqc_Khoa", "Tất cả khóa", { strDaoTao_HeDaoTao_Id: $(this).val() });
+            me.napComboKT("CHUONGTRINH", "#xlhtqc_CT", "Tất cả ngành", null);
+        });
+        $("#xlhtqc_Khoa").on("change", function () {
+            me.napComboKT("CHUONGTRINH", "#xlhtqc_CT", "Tất cả ngành", { strDaoTao_HeDaoTao_Id: $("#xlhtqc_He").val(), strDaoTao_KhoaDaoTao_Id: $(this).val() });
+        });
+        $("#xlhtqc_QuyChe").on("change", function () { me.veQuyChe(); });
+        $("#xlhtqc_btnLoc").click(function () { me.locQC(); });
+        $("#xlhtqc_TuKhoa").keypress(function (e) { if (e.which === 13) { e.preventDefault(); me.locQC(); } });
+        $("#xlhtqc_tb").on("change", ".xlhtqc-chk", function () {
+            var id = $(this).data("id");
+            if (this.checked) me.qc.chon[id] = 1; else delete me.qc.chon[id];
+            $(this).closest("tr").toggleClass("chon", this.checked);
+            me.demChonQC();
+        });
+        $("#xlhtqc_chkAll").change(function () {
+            var c = this.checked;
+            $("#xlhtqc_tb .xlhtqc-chk").each(function () { if (this.checked !== c) $(this).prop("checked", c).trigger("change"); });
+        });
+        $("#xlhtqc_btnApDung").click(function () { me.xacNhanQC(); });
+        $("#xlhtqc_xnHuy").click(function () { $("#xlhtqc_XN").hide(); });
+        $("#xlhtqc_xnDongY").click(function () { me.thucHienQC(); });
+        $("#xlhtqc_lnkQL").click(function (e) {
+            e.preventDefault();
+            me.bao("Thêm / sửa quy chế ở menu: Tham số học tập chung → Quy chế xếp loại học tập.", "i");
+        });
+        $("#xlht_mdQuyChe").on("hidden.bs.modal", function () {
+            me.phienKT++;
+            if (me.qc.daApDung) { me.napLuoi(me.qc.loai); me.capNhatDemDS(me.qc.loai); }
+        });
     },
     napComboKT: function (loai, sel, tieuDe, thamSo) {
         var me = this;
@@ -772,6 +848,173 @@ XepLoaiHocTap.prototype = {
         });
     },
 
+    /* ---------------- áp dụng quy chế ---------------- */
+    tenHienTai: function (loai) {
+        var me = this, L = me.luoi[loai] || {};
+        return loai === "LOP" ? ("Lớp " + (L.ten || "") + (me.ct ? " · " + me.ct.TEN : ""))
+            : (loai === "KHOA" ? ("Khóa " + (L.ten || "") + (me.khoa ? " · " + me.khoa.HE_TEN : ""))
+                : ((me.ct ? me.ct.TEN : "") + (me.ct && me.ct.KHOA_TEN ? " - " + me.ct.KHOA_TEN : "")));
+    },
+    moQuyChe: function (loai) {
+        var me = this, L = me.luoi[loai];
+        if (!L) return;
+        if (me.coThayDoi(loai)) { me.bao("Có dòng chưa lưu. Hãy Lưu hoặc Tải lại trước khi áp dụng quy chế."); return; }
+        me.phienKT++;
+        var phien = me.phienKT;
+        me.qc = { loai: loai, chon: {}, dich: {}, daApDung: false, ds: [], ct: [] };
+        me.qc.dich[L.phamVi] = { DICH_ID: L.phamVi, DICH_TEN: me.tenHienTai(loai), SODONG: (L.ds || []).length, hienTai: true };
+        me.qc.chon[L.phamVi] = 1;
+        $("#xlhtqc_TieuDe").text("Áp dụng quy chế xếp loại học tập cho " + me.TEN_LOAI[loai]);
+        $("#xlhtqc_lblHienTai").text(me.tenHienTai(loai));
+        $("#xlhtqc_thDich").text("Áp dụng cho (" + me.TEN_LOAI[loai] + ")");
+        $("#xlhtqc_oCT").toggle(loai === "LOP");
+        $("#xlhtqc_KetQua").hide().html(""); $("#xlhtqc_XN").hide();
+        $("#xlhtqc_TuKhoa").val(""); $("#xlhtqc_chkGhiDe").prop("checked", false);
+        $("#xlhtqc_tbQC").html('<tr><td colspan="4" class="xlht-trong"><i class="fa fa-spinner fa-spin"></i> Đang tải...</td></tr>');
+        // Học kỳ: mặc định học kỳ mới nhất đang dùng ở phạm vi hiện tại, không có thì học kỳ đầu danh sách
+        var hkMacDinh = (L.ds && L.ds.length) ? L.ds[0].DAOTAO_THOIGIANDAOTAO_ID : "";
+        var h = '<option value="">-- Chọn học kỳ --</option>';
+        me.dtHocKy.forEach(function (x) { h += '<option value="' + me.e(x.ID) + '">' + me.e(x.TEN) + '</option>'; });
+        $("#xlhtqc_HocKy").html(h).val(hkMacDinh).trigger("change.select2");
+        me.veDichQC();
+        me.goi(me.ACT.QC_DS, { strTuKhoa: "", strTrangThai: "1" }).then(function (ds) {
+            if (phien !== me.phienKT) return;
+            me.qc.ds = ds;
+            var h2 = '<option value="">-- Chọn quy chế --</option>';
+            ds.forEach(function (x) { h2 += '<option value="' + me.e(x.ID) + '">' + me.e(x.TEN) + ' (' + me.e(x.MA) + (x.THANGDIEM ? ', thang ' + me.e(x.THANGDIEM) : '') + ', ' + me.e(x.SODONG) + ' mức)</option>'; });
+            $("#xlhtqc_QuyChe").html(h2).val("").trigger("change.select2");
+            me.veQuyChe();
+            if (!ds.length) $("#xlhtqc_tbQC").html('<tr><td colspan="4" class="xlht-trong">Chưa có quy chế nào đang dùng. Bấm "Quản lý quy chế" để khai.</td></tr>');
+        }).catch(function (er) { $("#xlhtqc_tbQC").html('<tr><td colspan="4" class="xlht-trong">' + me.e(er.message) + '</td></tr>'); });
+        // Bộ lọc thêm đích: mặc định hệ/khóa đang chọn
+        me.boLoc("HE").then(function (ds) {
+            if (phien !== me.phienKT) return;
+            var h3 = '<option value="">Tất cả hệ</option>';
+            ds.forEach(function (x) { h3 += '<option value="' + me.e(x.ID) + '">' + me.e(x.TEN) + '</option>'; });
+            $("#xlhtqc_He").html(h3).val($("#xlht_He").val() || "").trigger("change.select2");
+            var heId = $("#xlhtqc_He").val();
+            if (!heId) return;
+            me.boLoc("KHOA", { strDaoTao_HeDaoTao_Id: heId }).then(function (dsK) {
+                if (phien !== me.phienKT) return;
+                var hk2 = '<option value="">Tất cả khóa</option>';
+                dsK.forEach(function (x) { hk2 += '<option value="' + me.e(x.ID) + '">' + me.e(x.TEN) + '</option>'; });
+                $("#xlhtqc_Khoa").html(hk2).val(loai === "KHOA" ? "" : ($("#xlht_Khoa").val() || "")).trigger("change.select2");
+                if (loai === "LOP" && me.ct) {
+                    var hct = '<option value="">Tất cả ngành</option>';
+                    me.dtCT.forEach(function (x) { hct += '<option value="' + me.e(x.ID) + '">' + me.e(x.TEN) + '</option>'; });
+                    $("#xlhtqc_CT").html(hct).val(me.ct.ID).trigger("change.select2");
+                }
+            });
+        });
+        $("#xlht_mdQuyChe").modal({ backdrop: "static" });
+    },
+    veQuyChe: function () {
+        var me = this, id = $("#xlhtqc_QuyChe").val(), phien = me.phienKT;
+        var q = (me.qc.ds || []).filter(function (x) { return x.ID == id; })[0];
+        $("#xlhtqc_MoTa").text(q ? (q.MOTA || "") : "");
+        me.qc.ct = [];
+        me.demChonQC();
+        if (!id) { $("#xlhtqc_tbQC").html('<tr><td colspan="4" class="xlht-trong">Chọn một quy chế để xem các mức xếp loại.</td></tr>'); return; }
+        $("#xlhtqc_tbQC").html('<tr><td colspan="4" class="xlht-trong"><i class="fa fa-spinner fa-spin"></i> Đang tải...</td></tr>');
+        me.goi(me.ACT.QC_CT, { strQuyChe_Id: id }).then(function (ds) {
+            if (phien !== me.phienKT || id !== $("#xlhtqc_QuyChe").val()) return;
+            me.qc.ct = ds;
+            $("#xlhtqc_tbQC").html(ds.length ? ds.map(function (x) {
+                return '<tr><td>' + me.e(x.XEPLOAI_TEN) + '</td><td><span class="xlht-ma">' + me.e(x.XAUDIEUKIEN) + '</span></td><td class="td-center">' + me.e(x.THUBAC) + '</td><td>' + me.e(x.GHICHU) + '</td></tr>';
+            }).join("") : '<tr><td colspan="4" class="xlht-trong">Quy chế chưa có mức xếp loại nào.</td></tr>');
+            me.demChonQC();
+        }).catch(function (er) { $("#xlhtqc_tbQC").html('<tr><td colspan="4" class="xlht-trong">' + me.e(er.message) + '</td></tr>'); });
+    },
+    locQC: function () {
+        var me = this, loai = me.qc.loai, phien = me.phienKT;
+        var ts = {
+            strLoai: loai, strNguon_Id: "", strDaoTao_ThoiGianDaoTao_Id: "",
+            strDaoTao_HeDaoTao_Id: $("#xlhtqc_He").val() || "", strDaoTao_KhoaDaoTao_Id: $("#xlhtqc_Khoa").val() || "",
+            strDaoTao_ToChucCT_Id: loai === "LOP" ? ($("#xlhtqc_CT").val() || "") : "",
+            strTuKhoa: $.trim($("#xlhtqc_TuKhoa").val()), strChiChuaCo: "0"
+        };
+        var $b = $("#xlhtqc_btnLoc").addClass("disabled");
+        me.goi(me.ACT.DSKT, ts).then(function (ds) {
+            $b.removeClass("disabled");
+            if (phien !== me.phienKT) return;
+            var moi = 0;
+            ds.forEach(function (x) {
+                if (me.qc.dich[x.DICH_ID]) return;
+                var ten = loai === "LOP" ? (x.DICH_TEN || x.DICH_MA) + " · " + (x.CHUONGTRINH_TEN || "")
+                    : (loai === "KHOA" ? (x.DICH_TEN || "") + " · " + (x.HE_TEN || "") : (x.DICH_TEN || "") + " - " + (x.KHOA_TEN || ""));
+                me.qc.dich[x.DICH_ID] = { DICH_ID: x.DICH_ID, DICH_TEN: ten, SODONG: x.SODONG };
+                moi++;
+            });
+            me.veDichQC();
+            if (!moi) me.bao("Không có thêm " + me.TEN_LOAI[loai] + " nào phù hợp bộ lọc.");
+        }).catch(function (er) { $b.removeClass("disabled"); me.bao(er.message); });
+    },
+    veDichQC: function () {
+        var me = this, ds = Object.keys(me.qc.dich).map(function (k) { return me.qc.dich[k]; });
+        $("#xlhtqc_tb").html(ds.map(function (d, i) {
+            var c = !!me.qc.chon[d.DICH_ID];
+            return '<tr class="' + (c ? 'chon' : '') + '"><td class="td-center"><input type="checkbox" class="xlhtqc-chk" data-id="' + me.e(d.DICH_ID) + '"' + (c ? ' checked' : '') + '></td>' +
+                '<td class="td-center">' + (i + 1) + '</td><td><b>' + me.e(d.DICH_TEN) + '</b>' + (d.hienTai ? ' <span class="xlht-tt xlht-tt-lam">đang chọn</span>' : '') + '</td>' +
+                '<td>' + (Number(d.SODONG) ? me.e(d.SODONG) + ' dòng tiêu chuẩn' : '<span class="xlht-muc-phu">chưa khai</span>') + '</td>' +
+                '<td class="xlhtqc-kq">' + (d.KETQUA ? me.nhanKQ(d.KETQUA) : '') + '</td></tr>';
+        }).join(""));
+        me.demChonQC();
+    },
+    nhanKQ: function (kq) {
+        var k = String(kq || "").split("|")[0];
+        return {
+            THEM: '<span class="xlht-tt xlht-tt-xanh">Đã thêm</span>', GHIDE: '<span class="xlht-tt xlht-tt-vang">Đã ghi đè</span>',
+            GIONG: '<span class="xlht-tt xlht-tt-xam">Đã giống quy chế</span>',
+            BOQUA: '<span class="xlht-tt xlht-tt-vang" title="Đã có tiêu chuẩn khác ở đúng học kỳ này; tích Ghi đè để thay">Bỏ qua (giữ nguyên)</span>',
+            LOI: '<span class="xlht-tt xlht-tt-do" title="' + this.e(kq) + '">Lỗi</span>'
+        }[k] || this.e(kq);
+    },
+    demChonQC: function () {
+        var n = Object.keys(this.qc.chon || {}).length, coQC = !!$("#xlhtqc_QuyChe").val() && (this.qc.ct || []).length;
+        $("#xlhtqc_lblChon").text(n ? ("Đã chọn " + n + " " + this.TEN_LOAI[this.qc.loai]) : "");
+        $("#xlhtqc_btnApDung").prop("disabled", !n || !coQC).find("span").text(n ? "Áp dụng (" + n + ")" : "Áp dụng");
+    },
+    xacNhanQC: function () {
+        var me = this, ids = Object.keys(me.qc.chon);
+        if (!ids.length) return;
+        if (!$("#xlhtqc_HocKy").val()) { me.bao("Hãy chọn học kỳ áp dụng."); return; }
+        var co = ids.filter(function (id) { return Number((me.qc.dich[id] || {}).SODONG); }).length;
+        var ghiDe = $("#xlhtqc_chkGhiDe").is(":checked");
+        var h = '<p>Áp dụng quy chế <b>' + me.e($("#xlhtqc_QuyChe option:selected").text()) + '</b> từ học kỳ <b>' + me.e($("#xlhtqc_HocKy option:selected").text()) +
+            '</b> cho <b>' + ids.length + '</b> ' + me.TEN_LOAI[me.qc.loai] + ':</p><ul>' +
+            '<li>Chép ' + me.qc.ct.length + ' mức xếp loại của quy chế vào tham số xếp loại (bảng XLHT_TIEUCHUAN_AD) ở học kỳ đã chọn.</li>' +
+            (co ? '<li>' + co + ' ' + me.TEN_LOAI[me.qc.loai] + ' đã có tiêu chuẩn: học kỳ khác giữ nguyên; nếu đã có ở <b>đúng học kỳ này</b> thì ' +
+                (ghiDe ? '<b>xóa các dòng cũ của học kỳ đó rồi chép theo quy chế</b>' : '<b>bỏ qua</b> (giữ nguyên)') + '.</li>' : '') +
+            '</ul><p>Mọi thao tác được ghi vào lịch sử. Bạn có chắc chắn áp dụng?</p>';
+        $("#xlhtqc_xnThan").html(h);
+        $("#xlhtqc_XN").show();
+    },
+    thucHienQC: function () {
+        var me = this, ids = Object.keys(me.qc.chon);
+        var $b = $("#xlhtqc_xnDongY").prop("disabled", true);
+        me.goi(me.ACT.QC_APDUNG, {
+            strQuyChe_Id: $("#xlhtqc_QuyChe").val(), strLoai: me.qc.loai, strDich_Ids: ids.join(","),
+            strDaoTao_ThoiGianDaoTao_Id: $("#xlhtqc_HocKy").val(), strGhiDe: $("#xlhtqc_chkGhiDe").is(":checked") ? "1" : "0"
+        }).then(function (kq) {
+            $b.prop("disabled", false); $("#xlhtqc_XN").hide();
+            me.qc.daApDung = true;
+            var dem = {};
+            kq.forEach(function (x) {
+                var k = String(x.KETQUA || "").split("|")[0]; dem[k] = (dem[k] || 0) + 1;
+                var d = me.qc.dich[x.DICH_ID];
+                if (d) { d.KETQUA = x.KETQUA; if (k === "THEM") d.SODONG = Number(d.SODONG || 0) + Number(x.SODONG || 0); }
+            });
+            var ten = { THEM: "thêm mới", GHIDE: "ghi đè", GIONG: "đã giống", BOQUA: "bỏ qua (giữ nguyên)", LOI: "lỗi" };
+            $("#xlhtqc_KetQua").show().html('<i class="fa fa-check-circle" style="color:#16a34a"></i> Đã áp dụng: ' +
+                Object.keys(dem).map(function (k) { return '<b>' + dem[k] + '</b> ' + (ten[k] || k); }).join(", ") + '.' +
+                (dem.BOQUA ? ' <span class="xlht-muc-phu">Muốn thay tiêu chuẩn đã có ở đúng học kỳ này: tích "Ghi đè" rồi áp dụng lại.</span>' : ''));
+            me.veDichQC();
+        }).catch(function (er) {
+            $b.prop("disabled", false); $("#xlhtqc_XN").hide();
+            me.bao("Áp dụng không được: " + er.message);
+        });
+    },
+
     /* ---------------- lịch sử ---------------- */
     moLog: function (loai) {
         var me = this, L = me.luoi[loai];
@@ -779,7 +1022,7 @@ XepLoaiHocTap.prototype = {
         $("#xlhtlog_lbl").text(loai === "LOP" ? ("Lớp " + (L.ten || "")) : (loai === "KHOA" ? "Khóa " + (L.ten || "") : ((me.ct && me.ct.TEN) || "")));
         $("#xlhtlog_tb").html('<tr><td colspan="9" class="xlht-trong"><i class="fa fa-spinner fa-spin"></i> Đang tải...</td></tr>');
         $("#xlht_mdLog").modal();
-        var ten = { THEM: "Thêm", SUA: "Sửa", XOA: "Xóa", KETHUA_THEM: "Kế thừa - thêm", KETHUA_XOA: "Kế thừa - xóa (ghi đè)" };
+        var ten = { THEM: "Thêm", SUA: "Sửa", XOA: "Xóa", KETHUA_THEM: "Kế thừa - thêm", KETHUA_XOA: "Kế thừa - xóa (ghi đè)", QUYCHE_THEM: "Áp dụng quy chế - thêm", QUYCHE_XOA: "Áp dụng quy chế - xóa (ghi đè)" };
         var doi = function (cu, moi, ma) {
             if ((cu || "") === (moi || "")) return ma ? '<span class="xlht-ma">' + me.e(moi) + '</span>' : me.e(moi);
             var f = function (v) { return ma ? '<span class="xlht-ma">' + me.e(v) + '</span>' : me.e(v); };

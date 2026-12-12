@@ -1,0 +1,156 @@
+<section class="content aps-QLdiem xlht-trang">
+    <div class="row">
+        <!-- Cột trái: danh sách quy chế -->
+        <div class="col-lg-3 xlht-trai">
+            <div class="xlht-the">
+                <div class="xlht-the-dau"><i class="fa fa-filter"></i> Tìm quy chế</div>
+                <div class="xlht-loc">
+                    <input type="text" id="qcxl_TuKhoa" class="form-control" placeholder="Mã / tên quy chế">
+                    <select id="qcxl_TrangThaiLoc"><option value="">Tất cả trạng thái</option><option value="1">Đang dùng</option><option value="0">Ngừng dùng</option></select>
+                    <a id="qcxl_btnTim" class="btn btn-primary w-100"><i class="fa fa-search"></i> Tìm kiếm</a>
+                </div>
+            </div>
+            <div class="xlht-the">
+                <div class="xlht-the-dau">
+                    <span><i class="fa fa-book"></i> Quy chế xếp loại</span>
+                    <span class="badge bg-light-blue" id="qcxl_lblTong">0</span>
+                </div>
+                <div class="qcxl-nutdau" style="padding-top:12px">
+                    <a id="qcxl_btnThem" class="btn btn-success"><i class="fa fa-plus"></i> Thêm quy chế</a>
+                    <a id="qcxl_btnSaoChep" class="btn btn-outline-primary" title="Tạo quy chế mới chép từ quy chế đang chọn"><i class="fa fa-copy"></i> Sao chép</a>
+                </div>
+                <div id="qcxl_ds" class="xlht-ds">
+                    <div class="xlht-trong"><i class="fa fa-spinner fa-spin"></i> Đang tải...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cột phải: thông tin quy chế + các mức -->
+        <div class="col-lg-9 xlht-phai">
+            <div class="xlht-the">
+                <div class="xlht-ghichu-chung"><i class="fa fa-info-circle"></i>Mỗi quy chế là một bộ mức xếp loại học tập (Xuất sắc, Giỏi, Khá…) với xâu công thức điều kiện.
+                    Ở màn <b>Thiết lập tham số xếp loại học tập</b>, bấm <b>Áp dụng quy chế</b> để chép quy chế cho khóa, ngành hoặc lớp từ một học kỳ.
+                    Sửa quy chế ở đây không làm thay đổi tham số đã áp dụng trước đó.</div>
+                <div id="qcxl_phai">
+                    <div class="xlht-chuachon"><i class="fa fa-book"></i><div>Chọn một quy chế bên trái, hoặc bấm <b>Thêm quy chế</b>.</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<script src="modules/xeploaihoctap/script/quychexeploai.js?v=1.0.0.1"></script>
+<script type="text/javascript">
+    var main_doc = {};
+    main_doc['QuyCheXepLoai'] = new QuyCheXepLoai();
+    $(document).ready(function () {
+        main_doc.QuyCheXepLoai.init();
+    });
+</script>
+<style>
+    .xlht-trang { padding-top: 10px; }
+    .xlht-the { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; box-shadow: 0 1px 2px rgba(15,23,42,.05); margin-bottom: 14px; }
+    .xlht-the-dau { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid #eef2f7; font-weight: 600; color: #1e293b; }
+    .xlht-the-dau .badge { margin: 0 !important; }
+    .xlht-loc { display: grid; gap: 10px; padding: 14px; }
+    .xlht-loc .select2-container { width: 100% !important; }
+    .xlht-ds { max-height: calc(100vh - 380px); min-height: 160px; overflow-y: auto; padding: 6px; }
+    .xlht-muc { display: block; padding: 9px 10px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; margin-bottom: 4px; color: #334155; text-decoration: none !important; transition: background .15s, border-color .15s; }
+    .xlht-muc:hover { background: #f1f5f9; }
+    .xlht-muc.dang-chon { background: #eff6ff; border-color: #93c5fd; }
+    .xlht-muc-ten { font-weight: 600; color: #0f172a; display: flex; justify-content: space-between; gap: 6px; }
+    .xlht-muc-phu { font-size: 12px; color: #64748b; margin-top: 2px; }
+    .xlht-dem { flex: 0 0 auto; font-size: 11px; font-weight: 600; border-radius: 10px; padding: 1px 7px; background: #f1f5f9; color: #64748b; height: 18px; }
+    .xlht-dem.co { background: #dcfce7; color: #166534; }
+    .xlht-trong { text-align: center; color: #64748b; padding: 24px 12px; font-size: 13px; }
+    .xlht-trong-lon { border: 1px dashed #cbd5e1; border-radius: 10px; padding: 48px 16px; }
+    .xlht-chuachon { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 70px 20px; color: #64748b; text-align: center; }
+    .xlht-chuachon .fa { font-size: 34px; color: #94a3b8; }
+    .xlht-tieude { text-align: center; padding: 18px 18px 6px; }
+    .xlht-tieude-chinh { font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: #64748b; font-weight: 600; }
+    .xlht-tieude-ct { font-size: 22px; font-weight: 700; color: #1d4ed8; margin-top: 2px; }
+    .xlht-tieude-phu { font-size: 13px; color: #64748b; margin-top: 2px; }
+    .xlht-tieude { position: relative; }
+    .xlht-vekhoa { position: absolute; left: 18px; top: 18px; }
+    .xlht-ghichu-chung { margin: 10px 18px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 9px 12px; font-size: 12.5px; color: #475569; line-height: 1.55; }
+    .xlht-ghichu-chung .fa { color: #2563eb; margin-right: 4px; }
+    .xlht-tabs { padding: 0 18px; }
+    .xlht-tab-noidung { padding: 14px 18px 18px; }
+    .xlht-lop-trai input { margin-bottom: 6px; }
+    .xlht-lop-dem { font-size: 12px; color: #64748b; margin-bottom: 4px; }
+    .xlht-ds-lop { border: 1px solid #e5e7eb; border-radius: 8px; max-height: 60vh; }
+    /* Lưới */
+    .xlht-luoi-dau { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .xlht-luoi-ten { font-weight: 600; color: #0f172a; }
+    .xlht-luoi-ten small { font-weight: normal; color: #64748b; }
+    .xlht-nut { display: flex; flex-wrap: wrap; gap: 6px; }
+    .xlht-nut .btn { margin: 0 !important; }
+    .xlht-bang-khung { overflow-x: auto; border: 1px solid #e5e7eb; border-radius: 8px; }
+    .xlht-bang { margin: 0 !important; font-size: 13px; }
+    .xlht-bang thead th { background: #f1f5f9 !important; color: #334155; vertical-align: middle !important; white-space: nowrap; text-align: center; }
+    .xlht-bang td { vertical-align: middle !important; }
+    .xlht-bang textarea { font-family: Consolas, monospace; font-size: 12.5px; min-height: 34px; resize: vertical; }
+    .xlht-bang .select2-container { width: 100% !important; min-width: 130px; }
+    .xlht-bang tr.xlht-sua td { background: #fffbeb; }
+    .xlht-bang tr.xlht-moi td { background: #f0fdf4; }
+    .xlht-bang tr.xlht-loi td { background: #fef2f2; }
+    .xlht-bang tr.xlht-thua td { background: #f8fafc; color: #475569; }
+    .xlht-bang tr.xlht-nhom td { background: #eef2ff !important; font-weight: 600; color: #3730a3; font-size: 12.5px; }
+    .xlht-bang .xlht-xoa { color: #dc2626; cursor: pointer; font-size: 16px; }
+    .xlht-tk { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: #64748b; }
+    .xlht-tk a { font-family: Consolas, monospace; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; padding: 1px 7px; color: #0f172a; cursor: pointer; text-decoration: none; }
+    .xlht-tk a:hover { background: #e0e7ff; border-color: #c7d2fe; }
+    .xlht-chuakhai { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; color: #92400e; font-size: 13px; }
+    .xlht-chuakhai table { background: #fff; margin: 8px 0 0; font-size: 12px; }
+    .xlht-ma { font-family: Consolas, monospace; font-size: 12px; background: #f1f5f9; border-radius: 4px; padding: 1px 5px; word-break: break-all; }
+    .xlht-tt { display: inline-block; border-radius: 10px; padding: 2px 8px; font-size: 12px; white-space: nowrap; }
+    .xlht-tt-xanh { background: #dcfce7; color: #166534; }
+    .xlht-tt-vang { background: #fef9c3; color: #854d0e; }
+    .xlht-tt-xam { background: #f1f5f9; color: #64748b; }
+    .xlht-tt-do { background: #fee2e2; color: #991b1b; }
+    .xlht-tt-lam { background: #dbeafe; color: #1e40af; }
+    /* Modal */
+    .xlht-modal .modal-dialog { width: 96%; max-width: 1380px; margin: 10px auto; }
+    .xlht-modal .modal-content { max-height: calc(100vh - 20px); display: flex; flex-direction: column; position: relative; }
+    .xlht-modal .modal-header, .xlht-modal .modal-footer { flex: 0 0 auto; }
+    .xlht-modal .modal-header { flex-wrap: wrap; }
+    .xlht-modal .modal-header .modal-title { flex: 1 1 auto; position: static; margin: 0; font-weight: 600; }
+    .xlht-modal .modal-header .xlht-x { font-size: 26px; line-height: 1; color: #fff; opacity: .85; text-decoration: none; padding: 0 4px; }
+    .xlht-modal .modal-header .xlht-phu { flex: 0 0 100%; font-size: 13px; opacity: .9; margin-top: 4px; }
+    .xlht-modal .modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+    .xlht-modal .modal-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+    .xlht-modal .xlht-dem-chon { margin-right: auto; color: #475569; font-size: 13px; }
+    .xlht-nguon { border: 1px solid #bfdbfe; background: #eff6ff; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+    .xlht-nguon-dau { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 13px; margin-bottom: 8px; }
+    .xlht-nguon-dau .select2-container { min-width: 200px; }
+    .xlht-nhan { background: #2563eb; color: #fff; border-radius: 4px; padding: 1px 8px; font-size: 11px; font-weight: 700; letter-spacing: .5px; }
+    .xlht-nguon-bang { max-height: 180px; overflow: auto; background: #fff; border-radius: 6px; }
+    .xlht-nguon-bang table { margin: 0; font-size: 12px; }
+    .xlht-loc-kt { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px 12px; align-items: end; background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+    .xlht-loc-kt label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+    .xlht-loc-kt .btn { width: 100%; height: 34px; }
+    .xlht-loc-kt .xlht-chk { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #334155; height: 34px; margin: 0; cursor: pointer; grid-column: span 2; }
+    .xlht-loc-kt .xlht-chk input { margin: 0; }
+    .xlht-kt-khung { max-height: 50vh; overflow: auto; border: 1px solid #e5e7eb; border-radius: 8px; }
+    .xlht-kt-khung table { margin: 0; font-size: 12.5px; }
+    .xlht-kt-khung thead th { position: sticky; top: 0; background: #f1f5f9 !important; z-index: 3; white-space: nowrap; box-shadow: inset 0 -1px 0 #cbd5e1; }
+    .xlht-kt-khung tr.chon td { background: #eff6ff !important; }
+    .xlht-kq { border: 1px solid #bbf7d0; background: #f0fdf4; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; }
+    .xlht-xn { position: absolute; inset: 0; background: rgba(15,23,42,.45); z-index: 20; display: flex; align-items: flex-start; justify-content: center; padding: 30px 16px; border-radius: 6px; }
+    .xlht-xn-hop { background: #fff; border-radius: 10px; box-shadow: 0 20px 40px rgba(0,0,0,.25); width: 100%; max-width: 760px; max-height: 100%; display: flex; flex-direction: column; }
+    .xlht-xn-dau { padding: 12px 16px; border-bottom: 1px solid #e5e7eb; font-weight: 600; font-size: 16px; }
+    .xlht-xn-than { padding: 14px 16px; overflow-y: auto; font-size: 13px; color: #334155; }
+    .xlht-xn-chan { padding: 10px 16px; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end; gap: 8px; }
+    .xlht-canh { display: block; font-weight: normal; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 6px; padding: 8px 10px; margin: 8px 0; }
+    .xlht-canh input { margin-right: 6px; }
+    .xlht-modal .select2-container--open, .xlht-modal .select2-container--open .select2-dropdown { z-index: 100060 !important; }
+    .qcxl-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px 14px; padding: 10px 18px 4px; }
+    .qcxl-form label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+    .qcxl-rong2 { grid-column: span 2; }
+    .qcxl-rongall { grid-column: 1 / -1; }
+    .qcxl-bb { color: #dc2626; }
+    .qcxl-nd { font-size: 12px; color: #334155; white-space: pre-wrap; word-break: break-word; }
+    .qcxl-nutdau { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 14px 14px; }
+    .qcxl-nutdau .btn { margin: 0 !important; }
+    @media (max-width: 767px) { .qcxl-rong2 { grid-column: auto; } }
+    @media (max-width: 1199px) { .xlht-ds { max-height: 320px; } }
+</style>
