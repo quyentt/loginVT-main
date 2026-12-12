@@ -1,9 +1,8 @@
 ﻿<div class="sp-ct">
     <div class="sp-hero">
         <div class="sp-hero-txt">
-            <div class="sp-hero-nhan"><i class="fas fa-shield-alt"></i> Coi thi</div>
-            <h1>Cảnh báo / thống kê sai phạm</h1>
-            <p>Biên bản giám sát được lập tại những phòng thi anh/chị làm cán bộ coi thi.</p>
+            <div class="sp-hero-nhan"><i class="fas fa-user-check"></i> Nhập điểm · Coi thi</div>
+            <h1>Cảnh báo nhập điểm / Thống kê sai phạm</h1>
         </div>
         <div class="sp-loc">
             <label class="sp-o"><span>Từ ngày</span><input type="date" id="txtSP_TuNgay" /></label>
@@ -11,6 +10,18 @@
             <button type="button" class="sp-nut" id="btnSP_Xem"><i class="fas fa-search"></i> Xem</button>
         </div>
     </div>
+
+    <section class="sp-khoi sp-nd">
+        <div class="sp-khoi-dau">
+            <h2><i class="fas fa-pen-square"></i> Nhập điểm</h2>
+            <div class="sp-tab sp-tab3" id="tabSP_ND" role="tablist" aria-label="Nhập điểm">
+                <button type="button" data-tab="PC" class="on" role="tab"><i class="fas fa-tasks"></i> Được phân công nhập điểm <span class="sp-tdem" id="lblSP_ND_PC">0</span></button>
+                <button type="button" data-tab="CB" role="tab"><i class="fas fa-exclamation-circle"></i> Cảnh báo nhập muộn <span class="sp-tdem do" id="lblSP_ND_CB">0</span></button>
+                <button type="button" data-tab="DM" role="tab"><i class="fas fa-history"></i> Đã nhập muộn <span class="sp-tdem cam" id="lblSP_ND_DM">0</span></button>
+            </div>
+        </div>
+        <div id="zoneSP_ND"></div>
+    </section>
 
     <div id="zoneSP_CanhBao"></div>
 
@@ -22,18 +33,6 @@
         <div class="sp-the"><i class="fas fa-users cam"></i><div><b id="lblSP_SoSV">–</b><span>Lượt SV vi phạm</span></div></div>
     </div>
 
-    <section class="sp-khoi sp-nd">
-        <div class="sp-khoi-dau">
-            <h2><i class="fas fa-hourglass-end"></i> Cảnh báo nhập điểm muộn <span class="sp-dem" id="lblSP_SoND">0</span></h2>
-            <div class="sp-tab" id="tabSP_ND" role="group" aria-label="Lọc nhập điểm">
-                <button type="button" data-muon="1" class="on">Muộn / quá hạn</button>
-                <button type="button" data-muon="0">Tất cả</button>
-            </div>
-        </div>
-        <p class="sp-ghichu">Lớp học phần được phân công giảng dạy (điểm quá trình — hạn là ngày thi đầu tiên của lớp) và túi bài / danh sách thi được phân công chấm, nhập điểm (điểm thi — hạn là ngày hoàn thiện điểm). Lọc theo hạn nhập điểm trong khoảng ngày đã chọn.</p>
-        <div id="zoneSP_NDTom"></div>
-        <div id="zoneSP_ND"></div>
-    </section>
 
     <div class="sp-luoi">
         <section class="sp-khoi sp-ds">
@@ -129,7 +128,14 @@
     .sp-ct .sp-bb dd.do { color:var(--sp-do); font-weight:600; }
 
     .sp-ct .sp-nd { margin-bottom:16px; }
-    .sp-ct .sp-ghichu { margin:-4px 0 12px; color:var(--sp-mo); font-size:12.5px; line-height:1.5; }
+    .sp-ct .sp-tab3 button { display:inline-flex; align-items:center; gap:7px; }
+    .sp-ct .sp-tdem { min-width:22px; padding:0 7px; border-radius:999px; font-size:12px; line-height:20px; text-align:center; background:#e2e8f0; color:var(--sp-mo); }
+    .sp-ct .sp-tdem.do { background:#fdecec; color:var(--sp-do); }
+    .sp-ct .sp-tdem.cam { background:#fff1e6; color:var(--sp-cam); }
+    .sp-ct .sp-con { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12.5px; font-weight:600; white-space:nowrap; background:#eef2f7; color:var(--sp-mo); }
+    .sp-ct .sp-con.gan { background:#fff7e0; color:#a16207; }
+    .sp-ct .sp-con.do { background:#fdecec; color:var(--sp-do); }
+    .sp-ct .sp-con.luc { background:#e8f6ee; color:var(--sp-luc); }
     .sp-ct .sp-tom { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
     .sp-ct .sp-tom span { display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:999px; font-size:13px; font-weight:600; background:#eef2f7; color:var(--sp-chu); }
     .sp-ct .sp-tom span.do { background:#fdecec; color:var(--sp-do); }
@@ -152,6 +158,8 @@
 
     @media (max-width: 1200px) { .sp-ct .sp-kpi { grid-template-columns:repeat(3,1fr); } .sp-ct .sp-luoi { grid-template-columns:1fr; } .sp-ct .sp-cot { display:grid; grid-template-columns:1fr 1fr; } }
     @media (max-width: 768px) {
+        .sp-ct .sp-tab3 { display:flex; flex-wrap:wrap; width:100%; }
+        .sp-ct .sp-tab3 button { flex:1 1 auto; justify-content:center; }
         .sp-ct { padding:0 0 20px; }
         .sp-ct .sp-hero { padding:18px 16px; border-radius:12px; }
         .sp-ct .sp-hero h1 { font-size:20px; }
@@ -168,7 +176,7 @@
         .sp-ct .sp-bb dt { margin-top:6px; }
     }
 </style>
-<script src="modules/thi/script/canhbaosaipham.js?v=1.0.0.2"></script>
+<script src="modules/thi/script/canhbaosaipham.js?v=1.0.0.3"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['CanhBaoSaiPham'] = new CanhBaoSaiPham();

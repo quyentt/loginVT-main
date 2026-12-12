@@ -19,8 +19,8 @@ CanhBaoSaiPham.prototype = {
             me.getList_CanhBao();
         });
         $("#tabSP_ND button").on("click", function () {
-            $("#tabSP_ND button").removeClass("on");
-            $(this).addClass("on");
+            $("#tabSP_ND button").removeClass("on").attr("aria-selected", "false");
+            $(this).addClass("on").attr("aria-selected", "true");
             me.genND();
         });
         me.xem();
@@ -127,55 +127,106 @@ CanhBaoSaiPham.prototype = {
         $("#zoneSP_CanhBao").html(cb);
     },
     /*------------------------------------------
-    --[3] Cảnh báo nhập điểm muộn
-    --  TRANGTHAI: MUON_CHUANHAP (quá hạn, chưa xác nhận hoàn thành) / MUON (hoàn thành sau hạn) / DUNGHAN / CHUADENHAN
+    --[3] Nhập điểm — 3 tab (12/12/2026):
+    --  PC: được phân công nhập điểm (mọi lớp HP / túi bài có nhiệm vụ nhập chuyên cần, kiểm tra, thi + hạn)
+    --  CB: cảnh báo nhập muộn (quá hạn, chưa xác nhận hoàn thành)
+    --  DM: đã nhập muộn (xác nhận hoàn thành sau hạn)
+    --  TRANGTHAI: MUON_CHUANHAP / MUON / DUNGHAN / CHUADENHAN / CHUACOHAN (chưa có lịch thi / ngày hoàn thiện)
+    --  Lấy hạn từ "Từ ngày" trở đi (không chặn "Đến ngày") để thấy cả hạn sắp tới; tab CB/DM lọc thêm theo "Đến ngày".
     -------------------------------------------*/
     dtND: [],
     getList_NhapDiemMuon: function () {
         var me = this;
         $("#zoneSP_ND").html('<div class="sp-trong"><i class="fas fa-spinner fa-spin"></i>Đang tải...</div>');
-        $("#zoneSP_NDTom").html("");
-        me.goi('NS_AICreate_GiamSatGV_MH/DSA4BRIPKSAxBSgkLAw0Li8P', 'AICREATE_GIAMSAT_GV.LayDSNhapDiemMuon', {},
+        me.goi('NS_AICreate_GiamSatGV_MH/DSA4BRIPKSAxBSgkLAw0Li8P', 'AICREATE_GIAMSAT_GV.LayDSNhapDiemMuon', { 'strDenNgay': '' },
             function (dt) { me.dtND = $.isArray(dt) ? dt : []; me.genND(); });
+    },
+    ngayTuChuoi: function (s) {
+        var a = (s || "").split(" ")[0].split("/");
+        return a.length === 3 ? new Date(+a[2], +a[1] - 1, +a[0]) : null;
     },
     genND: function () {
         var me = this, dt = me.dtND || [];
-        var chiMuon = $("#tabSP_ND button.on").attr("data-muon") === "1";
-        var dem = { MUON_CHUANHAP: 0, MUON: 0, DUNGHAN: 0, CHUADENHAN: 0 };
-        dt.forEach(function (r) { if (dem[r.TRANGTHAI] !== undefined) dem[r.TRANGTHAI]++; });
-        $("#zoneSP_NDTom").html(dt.length ? '<div class="sp-tom">'
-            + '<span class="do"><i class="fas fa-exclamation-circle"></i>Quá hạn chưa nhập: ' + dem.MUON_CHUANHAP + '</span>'
-            + '<span class="cam"><i class="fas fa-history"></i>Nhập muộn: ' + dem.MUON + '</span>'
-            + '<span class="luc"><i class="fas fa-check"></i>Đúng hạn: ' + dem.DUNGHAN + '</span>'
-            + (dem.CHUADENHAN ? '<span><i class="far fa-clock"></i>Chưa đến hạn: ' + dem.CHUADENHAN + '</span>' : '')
-            + '</div>' : '');
-        var ds = dt.filter(function (r) { return !chiMuon || r.TRANGTHAI === "MUON_CHUANHAP" || r.TRANGTHAI === "MUON"; });
-        $("#lblSP_SoND").text(ds.length);
-        if (!ds.length) {
-            $("#zoneSP_ND").html('<div class="sp-trong"><i class="fas fa-check-circle"></i>' + (chiMuon
-                ? 'Không có học phần nào nhập điểm muộn trong khoảng thời gian đã chọn.' : 'Không có học phần nào có hạn nhập điểm trong khoảng thời gian đã chọn.') + '</div>');
+        var tab = $("#tabSP_ND button.on").attr("data-tab") || "PC";
+        var homNay = new Date(); homNay.setHours(0, 0, 0, 0);
+        var den = $("#txtSP_DenNgay").val() ? new Date($("#txtSP_DenNgay").val() + "T00:00:00") : null;
+        var trongKy = function (r) { var h = me.ngayTuChuoi(r.HANNHAPDIEM); return !den || !h || h <= den; };
+        var ds = {
+            PC: dt.slice(),
+            CB: dt.filter(function (r) { return r.TRANGTHAI === "MUON_CHUANHAP" && trongKy(r); }),
+            DM: dt.filter(function (r) { return r.TRANGTHAI === "MUON" && trongKy(r); })
+        };
+        $("#lblSP_ND_PC").text(ds.PC.length);
+        $("#lblSP_ND_CB").text(ds.CB.length);
+        $("#lblSP_ND_DM").text(ds.DM.length);
+        //Được phân công: việc cần làm lên trước (quá hạn, sắp đến hạn gần nhất, chưa có hạn), đã xong xuống cuối
+        var uuTien = { MUON_CHUANHAP: 0, CHUADENHAN: 1, CHUACOHAN: 2, MUON: 3, DUNGHAN: 3 };
+        var tg = function (r) { var h = me.ngayTuChuoi(r.HANNHAPDIEM); return h ? h.getTime() : 9e15; };
+        ds.PC.sort(function (a, b) {
+            var d = (uuTien[a.TRANGTHAI] || 0) - (uuTien[b.TRANGTHAI] || 0);
+            if (d) return d;
+            return uuTien[a.TRANGTHAI] === 3 ? tg(b) - tg(a) : tg(a) - tg(b);
+        });
+        var rows = ds[tab];
+        if (!rows.length) {
+            var trong = {
+                PC: 'Không có lớp học phần / túi bài nào được phân công nhập điểm có hạn từ ngày đã chọn.',
+                CB: 'Không có học phần nào quá hạn mà chưa nhập xong điểm. Tốt lắm!',
+                DM: 'Không có học phần nào nhập điểm muộn trong khoảng thời gian đã chọn.'
+            };
+            $("#zoneSP_ND").html('<div class="sp-trong"><i class="fas fa-check-circle"></i>' + trong[tab] + '</div>');
             return;
         }
         var nhan = {
             MUON_CHUANHAP: '<span class="sp-nhan do"><i class="fas fa-exclamation-circle"></i> Quá hạn, chưa nhập xong</span>',
             MUON: '<span class="sp-nhan cam"><i class="fas fa-history"></i> Nhập muộn</span>',
-            DUNGHAN: '<span class="sp-nhan"><i class="fas fa-check"></i> Đúng hạn</span>',
-            CHUADENHAN: '<span class="sp-nhan xam"><i class="far fa-clock"></i> Chưa đến hạn</span>'
+            DUNGHAN: '<span class="sp-nhan"><i class="fas fa-check"></i> Đã nhập, đúng hạn</span>',
+            CHUADENHAN: '<span class="sp-nhan xam"><i class="far fa-clock"></i> Chưa đến hạn</span>',
+            CHUACOHAN: '<span class="sp-nhan xam"><i class="far fa-calendar"></i> Chưa có hạn</span>'
         };
+        var tenLoai = function (r) { return r.LOAIDIEM === "THI" ? "Điểm thi" : "Chuyên cần, kiểm tra"; };
+        var han = function (r) {
+            if (r.HANNHAPDIEM) return '<b>' + me.esc(r.HANNHAPDIEM) + '</b>';
+            return '<span class="nho">' + (r.LOAIDIEM === "THI" ? "Chưa có ngày hoàn thiện điểm" : "Chưa có lịch thi") + '</span>';
+        };
+        var conLai = function (r) {
+            if (r.TRANGTHAI === "DUNGHAN" || r.TRANGTHAI === "MUON") return '<span class="sp-con luc"><i class="fas fa-check"></i> Đã xong</span>';
+            var h = me.ngayTuChuoi(r.HANNHAPDIEM);
+            if (!h) return '<span class="sp-con">–</span>';
+            var n = Math.round((h - homNay) / 86400000);
+            if (n < 0) return '<span class="sp-con do">Quá ' + (-n) + ' ngày</span>';
+            if (n === 0) return '<span class="sp-con gan">Hạn hôm nay</span>';
+            return '<span class="sp-con' + (n <= 3 ? ' gan' : '') + '">Còn ' + n + ' ngày</span>';
+        };
+        var hoanThanh = function (r) {
+            return r.NGAYHOANTHANH ? me.esc(r.NGAYHOANTHANH) + (parseInt(r.XACNHANTUDONG) === 1 ? '<div class="nho">Hệ thống tự xác nhận</div>' : '')
+                : '<span class="nho">Chưa xác nhận hoàn thành</span>';
+        };
+        var soMuon = function (r) {
+            var so = parseInt(r.SONGAYMUON) || 0;
+            return so > 0 ? '<span class="sp-ngay do">' + so + '</span>' : '<span class="sp-ngay">0</span>';
+        };
+        var cot = {
+            PC: ['Hạn nhập điểm', 'Thời gian còn lại', 'Trạng thái'],
+            CB: ['Hạn nhập điểm', 'Số ngày quá hạn', 'Trạng thái'],
+            DM: ['Hạn nhập điểm', 'Ngày hoàn thành', 'Số ngày muộn']
+        }[tab];
         var h = '<div class="sp-bang-wrap"><table class="sp-bang"><thead><tr>'
             + '<th>#</th><th>Học phần</th><th>Lớp / túi bài được phân công</th><th>Loại điểm</th>'
-            + '<th>Hạn nhập điểm</th><th>Ngày hoàn thành</th><th class="so">Số ngày muộn</th><th>Trạng thái</th></tr></thead><tbody>';
-        ds.forEach(function (r, i) {
-            var so = parseInt(r.SONGAYMUON) || 0;
+            + '<th>' + cot[0] + '</th><th' + (tab === "PC" ? '' : ' class="so"') + '>' + cot[1] + '</th><th' + (tab === "DM" ? ' class="so"' : '') + '>' + cot[2] + '</th></tr></thead><tbody>';
+        rows.forEach(function (r, i) {
+            var o5, o6;
+            if (tab === "PC") { o5 = conLai(r); o6 = nhan[r.TRANGTHAI] || ''; }
+            else if (tab === "CB") { o5 = soMuon(r); o6 = nhan[r.TRANGTHAI] || ''; }
+            else { o5 = hoanThanh(r); o6 = soMuon(r); }
             h += '<tr' + (r.TRANGTHAI === "MUON_CHUANHAP" ? ' class="qh"' : '') + '>'
                 + '<td class="nho">' + (i + 1) + '</td>'
                 + '<td><b>' + me.esc(r.MAHOCPHAN) + '</b><div>' + me.esc(r.TENHOCPHAN) + '</div></td>'
                 + '<td>' + me.esc(r.TENDANHSACH) + '</td>'
-                + '<td><span class="sp-loai' + (r.LOAIDIEM === "THI" ? ' thi' : '') + '">' + me.esc(r.TENLOAIDIEM) + '</span></td>'
-                + '<td>' + me.esc(r.HANNHAPDIEM) + '</td>'
-                + '<td>' + (r.NGAYHOANTHANH ? me.esc(r.NGAYHOANTHANH) + (parseInt(r.XACNHANTUDONG) === 1 ? '<div class="nho">Hệ thống tự xác nhận</div>' : '') : '<span class="nho">Chưa xác nhận hoàn thành</span>') + '</td>'
-                + '<td class="so">' + (so > 0 ? '<span class="sp-ngay do">' + so + '</span>' : '<span class="sp-ngay">0</span>') + '</td>'
-                + '<td>' + (nhan[r.TRANGTHAI] || '') + '</td></tr>';
+                + '<td><span class="sp-loai' + (r.LOAIDIEM === "THI" ? ' thi' : '') + '">' + tenLoai(r) + '</span></td>'
+                + '<td>' + han(r) + '</td>'
+                + '<td' + (tab === "PC" ? '' : ' class="so"') + '>' + o5 + '</td>'
+                + '<td' + (tab === "DM" ? ' class="so"' : '') + '>' + o6 + '</td></tr>';
         });
         $("#zoneSP_ND").html(h + '</tbody></table></div>');
     },
