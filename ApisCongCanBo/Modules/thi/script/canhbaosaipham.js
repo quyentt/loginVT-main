@@ -13,10 +13,15 @@ CanhBaoSaiPham.prototype = {
         $("#txtSP_TuNgay").val(me.isoNgay(tu));
         $("#txtSP_DenNgay").val(me.isoNgay(den));
         $("#btnSP_Xem").on("click", function () { me.xem(); });
-        $(".sp-ct .sp-tab button").on("click", function () {
-            $(".sp-ct .sp-tab button").removeClass("on");
+        $("#tabSP_BB button").on("click", function () {
+            $("#tabSP_BB button").removeClass("on");
             $(this).addClass("on");
             me.getList_CanhBao();
+        });
+        $("#tabSP_ND button").on("click", function () {
+            $("#tabSP_ND button").removeClass("on");
+            $(this).addClass("on");
+            me.genND();
         });
         me.xem();
     },
@@ -35,7 +40,7 @@ CanhBaoSaiPham.prototype = {
         });
     },
     chiBatThuong: function () {
-        return $(".sp-ct .sp-tab button.on").attr("data-bt") === "1";
+        return $("#tabSP_BB button.on").attr("data-bt") === "1";
     },
     // DAL nhiều cursor đặt tên bảng "rsXxxOUTRefCur" -> thêm khóa "rsXxx"
     chuanHoa: function (d) {
@@ -49,6 +54,7 @@ CanhBaoSaiPham.prototype = {
         var me = this;
         me.getList_CanhBao();
         me.getList_ThongKe();
+        me.getList_NhapDiemMuon();
     },
     goi: function (action, func, them, xong) {
         var obj = {
@@ -119,6 +125,59 @@ CanhBaoSaiPham.prototype = {
         else if (soBT > 0) cb = '<div class="sp-canhbao"><i class="fas fa-exclamation-triangle"></i><div>Có ' + soBT + ' biên bản ghi nhận bất thường tại phòng thi anh/chị coi thi.</div></div>';
         else cb = '<div class="sp-canhbao ok"><i class="fas fa-check-circle"></i><div>Không có phòng thi nào của anh/chị bị ghi bất thường / vi phạm trong khoảng thời gian đã chọn.</div></div>';
         $("#zoneSP_CanhBao").html(cb);
+    },
+    /*------------------------------------------
+    --[3] Cảnh báo nhập điểm muộn
+    --  TRANGTHAI: MUON_CHUANHAP (quá hạn, chưa xác nhận hoàn thành) / MUON (hoàn thành sau hạn) / DUNGHAN / CHUADENHAN
+    -------------------------------------------*/
+    dtND: [],
+    getList_NhapDiemMuon: function () {
+        var me = this;
+        $("#zoneSP_ND").html('<div class="sp-trong"><i class="fas fa-spinner fa-spin"></i>Đang tải...</div>');
+        $("#zoneSP_NDTom").html("");
+        me.goi('NS_AICreate_GiamSatGV_MH/DSA4BRIPKSAxBSgkLAw0Li8P', 'AICREATE_GIAMSAT_GV.LayDSNhapDiemMuon', {},
+            function (dt) { me.dtND = $.isArray(dt) ? dt : []; me.genND(); });
+    },
+    genND: function () {
+        var me = this, dt = me.dtND || [];
+        var chiMuon = $("#tabSP_ND button.on").attr("data-muon") === "1";
+        var dem = { MUON_CHUANHAP: 0, MUON: 0, DUNGHAN: 0, CHUADENHAN: 0 };
+        dt.forEach(function (r) { if (dem[r.TRANGTHAI] !== undefined) dem[r.TRANGTHAI]++; });
+        $("#zoneSP_NDTom").html(dt.length ? '<div class="sp-tom">'
+            + '<span class="do"><i class="fas fa-exclamation-circle"></i>Quá hạn chưa nhập: ' + dem.MUON_CHUANHAP + '</span>'
+            + '<span class="cam"><i class="fas fa-history"></i>Nhập muộn: ' + dem.MUON + '</span>'
+            + '<span class="luc"><i class="fas fa-check"></i>Đúng hạn: ' + dem.DUNGHAN + '</span>'
+            + (dem.CHUADENHAN ? '<span><i class="far fa-clock"></i>Chưa đến hạn: ' + dem.CHUADENHAN + '</span>' : '')
+            + '</div>' : '');
+        var ds = dt.filter(function (r) { return !chiMuon || r.TRANGTHAI === "MUON_CHUANHAP" || r.TRANGTHAI === "MUON"; });
+        $("#lblSP_SoND").text(ds.length);
+        if (!ds.length) {
+            $("#zoneSP_ND").html('<div class="sp-trong"><i class="fas fa-check-circle"></i>' + (chiMuon
+                ? 'Không có học phần nào nhập điểm muộn trong khoảng thời gian đã chọn.' : 'Không có học phần nào có hạn nhập điểm trong khoảng thời gian đã chọn.') + '</div>');
+            return;
+        }
+        var nhan = {
+            MUON_CHUANHAP: '<span class="sp-nhan do"><i class="fas fa-exclamation-circle"></i> Quá hạn, chưa nhập xong</span>',
+            MUON: '<span class="sp-nhan cam"><i class="fas fa-history"></i> Nhập muộn</span>',
+            DUNGHAN: '<span class="sp-nhan"><i class="fas fa-check"></i> Đúng hạn</span>',
+            CHUADENHAN: '<span class="sp-nhan xam"><i class="far fa-clock"></i> Chưa đến hạn</span>'
+        };
+        var h = '<div class="sp-bang-wrap"><table class="sp-bang"><thead><tr>'
+            + '<th>#</th><th>Học phần</th><th>Lớp / túi bài được phân công</th><th>Loại điểm</th>'
+            + '<th>Hạn nhập điểm</th><th>Ngày hoàn thành</th><th class="so">Số ngày muộn</th><th>Trạng thái</th></tr></thead><tbody>';
+        ds.forEach(function (r, i) {
+            var so = parseInt(r.SONGAYMUON) || 0;
+            h += '<tr' + (r.TRANGTHAI === "MUON_CHUANHAP" ? ' class="qh"' : '') + '>'
+                + '<td class="nho">' + (i + 1) + '</td>'
+                + '<td><b>' + me.esc(r.MAHOCPHAN) + '</b><div>' + me.esc(r.TENHOCPHAN) + '</div></td>'
+                + '<td>' + me.esc(r.TENDANHSACH) + '</td>'
+                + '<td><span class="sp-loai' + (r.LOAIDIEM === "THI" ? ' thi' : '') + '">' + me.esc(r.TENLOAIDIEM) + '</span></td>'
+                + '<td>' + me.esc(r.HANNHAPDIEM) + '</td>'
+                + '<td>' + (r.NGAYHOANTHANH ? me.esc(r.NGAYHOANTHANH) + (parseInt(r.XACNHANTUDONG) === 1 ? '<div class="nho">Hệ thống tự xác nhận</div>' : '') : '<span class="nho">Chưa xác nhận hoàn thành</span>') + '</td>'
+                + '<td class="so">' + (so > 0 ? '<span class="sp-ngay do">' + so + '</span>' : '<span class="sp-ngay">0</span>') + '</td>'
+                + '<td>' + (nhan[r.TRANGTHAI] || '') + '</td></tr>';
+        });
+        $("#zoneSP_ND").html(h + '</tbody></table></div>');
     },
     /*------------------------------------------
     --[2] Thống kê

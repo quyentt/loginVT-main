@@ -22,11 +22,24 @@
         <div class="sp-the"><i class="fas fa-users cam"></i><div><b id="lblSP_SoSV">–</b><span>Lượt SV vi phạm</span></div></div>
     </div>
 
+    <section class="sp-khoi sp-nd">
+        <div class="sp-khoi-dau">
+            <h2><i class="fas fa-hourglass-end"></i> Cảnh báo nhập điểm muộn <span class="sp-dem" id="lblSP_SoND">0</span></h2>
+            <div class="sp-tab" id="tabSP_ND" role="group" aria-label="Lọc nhập điểm">
+                <button type="button" data-muon="1" class="on">Muộn / quá hạn</button>
+                <button type="button" data-muon="0">Tất cả</button>
+            </div>
+        </div>
+        <p class="sp-ghichu">Lớp học phần được phân công giảng dạy (điểm quá trình — hạn là ngày thi đầu tiên của lớp) và túi bài / danh sách thi được phân công chấm, nhập điểm (điểm thi — hạn là ngày hoàn thiện điểm). Lọc theo hạn nhập điểm trong khoảng ngày đã chọn.</p>
+        <div id="zoneSP_NDTom"></div>
+        <div id="zoneSP_ND"></div>
+    </section>
+
     <div class="sp-luoi">
         <section class="sp-khoi sp-ds">
             <div class="sp-khoi-dau">
                 <h2><i class="fas fa-list-alt"></i> Biên bản giám sát <span class="sp-dem" id="lblSP_SoBB">0</span></h2>
-                <div class="sp-tab" role="group" aria-label="Lọc biên bản">
+                <div class="sp-tab" id="tabSP_BB" role="group" aria-label="Lọc biên bản">
                     <button type="button" data-bt="1" class="on">Có bất thường / vi phạm</button>
                     <button type="button" data-bt="0">Tất cả</button>
                 </div>
@@ -115,6 +128,28 @@
     .sp-ct .sp-bb dd { margin:0; }
     .sp-ct .sp-bb dd.do { color:var(--sp-do); font-weight:600; }
 
+    .sp-ct .sp-nd { margin-bottom:16px; }
+    .sp-ct .sp-ghichu { margin:-4px 0 12px; color:var(--sp-mo); font-size:12.5px; line-height:1.5; }
+    .sp-ct .sp-tom { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+    .sp-ct .sp-tom span { display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:999px; font-size:13px; font-weight:600; background:#eef2f7; color:var(--sp-chu); }
+    .sp-ct .sp-tom span.do { background:#fdecec; color:var(--sp-do); }
+    .sp-ct .sp-tom span.cam { background:#fff1e6; color:var(--sp-cam); }
+    .sp-ct .sp-tom span.luc { background:#e8f6ee; color:var(--sp-luc); }
+    .sp-ct .sp-bang-wrap { overflow-x:auto; border:1px solid var(--sp-vien); border-radius:12px; }
+    .sp-ct .sp-bang { width:100%; border-collapse:collapse; font-size:13.5px; min-width:820px; }
+    .sp-ct .sp-bang th { background:#f8fafc; color:var(--sp-mo); font-weight:600; font-size:12.5px; text-align:left; padding:10px 12px; border-bottom:1px solid var(--sp-vien); white-space:nowrap; }
+    .sp-ct .sp-bang td { padding:10px 12px; border-bottom:1px solid #eef2f7; vertical-align:top; }
+    .sp-ct .sp-bang tr:last-child td { border-bottom:0; }
+    .sp-ct .sp-bang tr.qh td { background:#fffafa; }
+    .sp-ct .sp-bang .so { text-align:center; white-space:nowrap; }
+    .sp-ct .sp-bang .nho { color:var(--sp-mo); font-size:12.5px; }
+    .sp-ct .sp-ngay { display:inline-block; min-width:34px; padding:2px 8px; border-radius:999px; font-weight:700; background:#eef2f7; }
+    .sp-ct .sp-ngay.do { background:#fdecec; color:var(--sp-do); }
+    .sp-ct .sp-loai { display:inline-block; padding:2px 9px; border-radius:6px; font-size:12px; font-weight:600; background:#e8efff; color:var(--sp-xanh); white-space:nowrap; }
+    .sp-ct .sp-loai.thi { background:#f1eafe; color:#6d28d9; }
+    .sp-ct .sp-nhan.cam { background:#fff1e6; color:var(--sp-cam); }
+    .sp-ct .sp-nhan.xam { background:#eef2f7; color:var(--sp-mo); }
+
     @media (max-width: 1200px) { .sp-ct .sp-kpi { grid-template-columns:repeat(3,1fr); } .sp-ct .sp-luoi { grid-template-columns:1fr; } .sp-ct .sp-cot { display:grid; grid-template-columns:1fr 1fr; } }
     @media (max-width: 768px) {
         .sp-ct { padding:0 0 20px; }
@@ -133,7 +168,7 @@
         .sp-ct .sp-bb dt { margin-top:6px; }
     }
 </style>
-<script src="modules/thi/script/canhbaosaipham.js?v=1.0.0.1"></script>
+<script src="modules/thi/script/canhbaosaipham.js?v=1.0.0.2"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['CanhBaoSaiPham'] = new CanhBaoSaiPham();
