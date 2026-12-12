@@ -38,6 +38,34 @@
                                         <small class="pqb-hint">Thêm những người <b>đang</b> giữ vai trò vào danh sách (cấp riêng cho từng người) — người vào nhóm sau sẽ không tự có quyền.</small>
                                     </div>
                                 </div>
+                                <div class="pqn-row">
+                                    <div class="pq-f pq-f-wide">
+                                        <label for="txtPQN_DonVi">Hoặc chọn nhiều người theo cơ cấu tổ chức / nhân sự</label>
+                                        <select id="dropPQN_LoaiDV" style="display:none"><option value="DONVI" selected>Đơn vị</option></select>
+                                        <div class="pq-picker">
+                                            <input type="text" id="txtPQN_DonVi" class="form-control" placeholder="Bấm để tick một hoặc nhiều đơn vị (bỏ trống = mọi đơn vị)" autocomplete="off" />
+                                        </div>
+                                        <div class="pq-picker pqn-ns-loc">
+                                            <label class="pqn-ns-con"><input type="checkbox" id="chkPQN_DVCon" checked /> Gồm đơn vị con</label>
+                                            <input type="text" id="txtPQN_TuKhoaNS" class="form-control" placeholder="Lọc theo mã / tên cán bộ (không bắt buộc)" autocomplete="off" />
+                                            <a class="btn btn-default" id="btnPQN_LocNS" href="javascript:void(0)"><i class="fa fa-filter"></i> Liệt kê nhân sự</a>
+                                        </div>
+                                        <small class="pqb-hint">Liệt kê cán bộ của các đơn vị đã chọn, tick những người cần cấp rồi bấm <b>Thêm người đã chọn</b>.</small>
+                                    </div>
+                                </div>
+                                <div class="pqn-ns" id="zonePQN_NS" style="display:none">
+                                    <div class="pqn-ns-head">
+                                        <input type="text" id="txtPQN_LocBangNS" class="form-control" placeholder="Tìm nhanh trong danh sách..." autocomplete="off" />
+                                        <span class="pqn-ns-dem" id="lblPQN_NSDem"></span>
+                                        <a class="btn btn-primary" id="btnPQN_ThemNS" href="javascript:void(0)"><i class="fa fa-plus"></i> Thêm người đã chọn</a>
+                                    </div>
+                                    <div class="pqn-ns-box">
+                                        <table class="pq-pick-tbl"><thead><tr>
+                                            <th class="pq-pick-ck"><input type="checkbox" id="chkPQN_NSTatCa" title="Chọn / bỏ chọn tất cả người đang hiện" /></th>
+                                            <th style="width:18%">Mã cán bộ</th><th style="width:32%">Họ tên</th><th>Đơn vị</th>
+                                        </tr></thead><tbody id="tbodyPQN_NS"></tbody></table>
+                                    </div>
+                                </div>
                                 <div class="pqn-chips" id="zonePQN_Nguoi"><span class="pq-sub">Chưa chọn người nào.</span></div>
                             </div>
 
@@ -186,6 +214,23 @@
         .aps-pq-phanquyennhieunguoi .pqn-step .pq-picker > .btn { flex: 1 1 auto; justify-content: center; }
         .aps-pq-phanquyennhieunguoi .pqn-step .pq-picker .select2-container { flex: 1 1 100%; }
     }
+    /* chọn nhiều người theo cơ cấu tổ chức / nhân sự (2026-12-12) */
+    .pqn-ns-loc { margin-top: 8px; gap: 8px; align-items: center; }
+    .pqn-ns-loc #txtPQN_TuKhoaNS { flex: 1 1 200px; }
+    .pqn-ns-con { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 500; white-space: nowrap; }
+    .pqn-ns { border: 1px solid #e2e8f0; border-radius: 10px; margin: 0 0 12px; background: #fff; }
+    .pqn-ns-head { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px; border-bottom: 1px solid #e2e8f0; }
+    .pqn-ns-head #txtPQN_LocBangNS { flex: 1 1 220px; max-width: 360px; }
+    .pqn-ns-dem { color: #475569; font-size: 13px; margin-right: auto; }
+    .pqn-ns-box { max-height: 340px; overflow: auto; }
+    .pqn-ns-box tbody tr { cursor: pointer; }
+    .pqn-ns-box tbody tr.on { background: #eff6ff; }
+    .pqn-ns-box .pqn-ns-co { color: #94a3b8; font-size: 12px; }
+    .pqn-ns-box table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .pqn-ns-box th { position: sticky; top: 0; background: #f8fafc; color: #475569; font-weight: 600; text-align: left; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; z-index: 1; }
+    .pqn-ns-box td { padding: 7px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    .pqn-ns-box th.pq-pick-ck, .pqn-ns-box td.pq-pick-ck { width: 36px; text-align: center; }
+    .pqn-ns-box tbody tr:hover { background: #f8fafc; }
 </style>
 
 <style>
@@ -346,7 +391,7 @@
 <!-- page script -->
 <script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.22"></script>
 <script src="modules/phanquyen/script/pqb.js?v=1.0.0.6"></script>
-<script src="modules/phanquyen/script/phanquyennhieunguoi.js?v=1.0.0.7"></script>
+<script src="modules/phanquyen/script/phanquyennhieunguoi.js?v=1.0.0.8"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['PhanQuyenNhieuNguoi'] = new PhanQuyenNhieuNguoi();

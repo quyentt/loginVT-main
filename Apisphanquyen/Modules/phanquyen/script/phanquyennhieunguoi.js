@@ -17,6 +17,11 @@ PhanQuyenNhieuNguoi.prototype = {
     MAX_NGUOI: 50,
     MAX_TONG: 3000,
     API_ND_VAITRO: { action: 'CMS_QuanTri01_MH/DSA4BRIPJjQuKAU0LyYXICgVMy4P', func: 'PKG_CORE_QUANTRI_01.LayDSNguoiDungVaiTro' },
+    // [2026-12-12] Chọn nhiều người theo cơ cấu tổ chức: hồ sơ cán bộ (NHANSU_HOSOCANBO_V2.ID = tbl_stu_user.ID) lọc theo đơn vị
+    API_NS_HOSO: { action: 'NS_HoSo_V2_MH/DSA4BRIPKSAvEjQeCS4SLh43cwPP', func: 'pkg_nhansu_hoso_v2.LayDSNhanSu_HoSo_v2' },
+    ns: [],
+    nsChon: {},
+    dvRows: null,
 
     init: function () {
         var me = this;
@@ -42,6 +47,21 @@ PhanQuyenNhieuNguoi.prototype = {
         });
         $('#btnPQN_ThemND').click(function () { me.themNguoi(); });
         $('#btnPQN_ThemVT').click(function () { me.themNhom(); });
+        me.pickDV = PQ.pickerDoiTuong({ drop: 'dropPQN_LoaiDV', txt: 'txtPQN_DonVi', multi: true, pageSize: 10 });
+        $('#btnPQN_LocNS').click(function () { me.napNS(); });
+        $('#txtPQN_TuKhoaNS').on('keydown', function (e) { if (e.keyCode === 13) { e.preventDefault(); me.napNS(); } });
+        $('#btnPQN_ThemNS').click(function () { me.themNS(); });
+        $('#txtPQN_LocBangNS').on('input', function () { me.veNS(); });
+        $('#tbodyPQN_NS').on('click', 'tr[data-id]', function (e) {
+            var id = $(this).attr('data-id');
+            if (me.nsChon[id]) delete me.nsChon[id]; else me.nsChon[id] = 1;
+            me.veNS();
+        });
+        $('#chkPQN_NSTatCa').on('change', function () {
+            var on = this.checked;
+            $.each(me.nsLoc(), function (i, r) { if (on) me.nsChon[r.ID] = 1; else delete me.nsChon[r.ID]; });
+            me.veNS();
+        });
         $('#btnPQN_ThemDT').click(function () { me.themDT(); });
         $('#dropPQN_PhanHe').on('change', function () { me.napCN($(this).val()); });
         $('#zonePQN_Nguoi').on('click', '[data-xoa]', function () {
@@ -108,6 +128,93 @@ PhanQuyenNhieuNguoi.prototype = {
             PQB.baoOk('Đã thêm ' + moi + ' người của vai trò "' + ten + '"' + (moi < ds.length ? ' (' + (ds.length - moi) + ' người đã có trong danh sách)' : '') + '.');
         });
     },
+    // Danh sách đơn vị (nạp 1 lần) để mở rộng đơn vị con
+    napDV: function (fnXong) {
+        var me = this;
+        if (me.dvRows) { fnXong(me.dvRows); return; }
+        var src = PQ.nguonDoiTuong('DONVI');
+        src(function (dt) { me.dvRows = dt || []; fnXong(me.dvRows); }, function () { me.dvRows = []; fnXong([]); });
+    },
+    // Liệt kê cán bộ của các đơn vị đã tick (bỏ trống = mọi đơn vị)
+    napNS: function () {
+        var me = this, dsDV = $.grep(String($('#txtPQN_DonVi').val() || '').split(','), function (x) { return $.trim(x) !== ''; });
+        dsDV = $.map(dsDV, function (x) { return $.trim(x); });
+        var tuKhoa = $.trim($('#txtPQN_TuKhoaNS').val());
+        $('#btnPQN_LocNS').addClass('disabled');
+        me.napDV(function (dvRows) {
+            var tenDV = {}, con = {};
+            $.each(dvRows, function (i, r) {
+                var id = PQ.g(r, 'ID'), cha = PQ.g(r, 'DAOTAO_COCAUTOCHUC_CHA_ID');
+                tenDV[id] = PQ.g(r, 'TEN') || PQ.cotDanhMuc(r).TEN;
+                if (cha) (con[cha] = con[cha] || []).push(id);
+            });
+            var dsGoi = dsDV.slice();
+            if (dsDV.length && $('#chkPQN_DVCon').is(':checked')) {
+                var co = {}, q = dsDV.slice();
+                dsGoi = [];
+                while (q.length) { var x = q.shift(); if (co[x]) continue; co[x] = 1; dsGoi.push(x); $.each(con[x] || [], function (i, y) { q.push(y); }); }
+            }
+            if (!dsGoi.length) dsGoi = [''];
+            var conLai = dsGoi.length, gom = {}, loi = '';
+            $.each(dsGoi, function (i, dv) {
+                PQB.goi(me.API_NS_HOSO, {
+                    'strTuKhoa': tuKhoa, 'strDaoTao_CoCauToChuc_Id': dv, 'dLaCanBoNgoaiTruong': -1,
+                    'strTinhTrangNhanSu_Id': '', 'strChucVu_Id': '', 'pageIndex': 1, 'pageSize': 5000
+                }, function (dt) {
+                    $.each(dt, function (j, r) {
+                        var id = PQ.g(r, 'ID');
+                        if (!id || gom[id]) return;
+                        var dvr = PQ.g(r, 'DAOTAO_COCAUTOCHUC_ID') || dv;
+                        gom[id] = { ID: id, MA: PQ.g(r, 'MASO'), TEN: PQ.g(r, 'HOTEN') || $.trim(PQ.g(r, 'HODEM') + ' ' + PQ.g(r, 'TEN')),
+                            DV: tenDV[dvr] || PQ.g(r, 'COQUANTIEPNHANLAMVIEC') || '' };
+                    });
+                    xong();
+                }, function (s) { loi = s; xong(); });
+            });
+            function xong() {
+                if (--conLai > 0) return;
+                $('#btnPQN_LocNS').removeClass('disabled');
+                if (loi) PQB.baoLoi(loi);
+                me.ns = $.map(gom, function (v) { return v; }).sort(function (a, b) { return (a.DV + a.TEN).localeCompare(b.DV + b.TEN, 'vi'); });
+                me.nsChon = {};
+                $('#txtPQN_LocBangNS').val('');
+                $('#zonePQN_NS').show();
+                me.veNS();
+            }
+        });
+    },
+    nsLoc: function () {
+        var q = PQ.boDau($.trim($('#txtPQN_LocBangNS').val()));
+        if (!q) return this.ns;
+        return $.grep(this.ns, function (r) { return PQ.boDau(r.MA + ' ' + r.TEN + ' ' + r.DV).indexOf(q) >= 0; });
+    },
+    veNS: function () {
+        var me = this, ds = me.nsLoc(), daCo = {}, nChon = 0, k;
+        $.each(me.nguoi, function (i, n) { daCo[n.ID] = 1; });
+        for (k in me.nsChon) nChon++;
+        var h = $.map(ds, function (r) {
+            var on = !!me.nsChon[r.ID];
+            return '<tr data-id="' + PQ.esc(r.ID) + '"' + (on ? ' class="on"' : '') + '><td class="pq-pick-ck"><input type="checkbox"' + (on ? ' checked' : '') + ' /></td>'
+                + '<td>' + PQ.esc(r.MA) + '</td><td>' + PQ.esc(r.TEN) + (daCo[r.ID] ? ' <span class="pqn-ns-co">(đã có trong danh sách)</span>' : '') + '</td><td>' + PQ.esc(r.DV) + '</td></tr>';
+        }).join('');
+        $('#tbodyPQN_NS').html(h || '<tr><td colspan="4" class="pq-sub" style="text-align:center;padding:14px">Không có cán bộ nào.</td></tr>');
+        var nLocChon = $.grep(ds, function (r) { return !!me.nsChon[r.ID]; }).length;
+        $('#chkPQN_NSTatCa').prop('checked', ds.length > 0 && nLocChon === ds.length);
+        $('#lblPQN_NSDem').text(me.ns.length.toLocaleString('vi-VN') + ' cán bộ' + (ds.length !== me.ns.length ? ' (đang hiện ' + ds.length + ')' : '') + ' — đã chọn ' + nChon);
+    },
+    themNS: function () {
+        var me = this, ds = [];
+        $.each(me.ns, function (i, r) {
+            if (!me.nsChon[r.ID]) return;
+            PQB.cacheND[r.ID] = PQB.cacheND[r.ID] || { TEN: r.TEN, TK: r.MA, EMAIL: '' };
+            ds.push({ ID: r.ID, NHAN: PQ.nhanNguoiDung(r.TEN, r.MA, r.ID) });
+        });
+        if (!ds.length) { PQB.baoLoi('Hãy tick ít nhất một cán bộ trong bảng.'); return; }
+        var moi = me.themDS(ds);
+        me.nsChon = {};
+        me.veNS();
+        PQB.baoOk('Đã thêm ' + moi + ' người' + (moi < ds.length ? ' (' + (ds.length - moi) + ' người đã có trong danh sách)' : '') + '.');
+    },
     veNguoi: function () {
         var h = $.map(this.nguoi, function (n) {
             return '<span class="pqn-chip"><i class="fa fa-user"></i> ' + PQ.esc(n.NHAN) + '<a data-xoa="' + PQ.esc(n.ID) + '" title="Bỏ người này"><i class="fa fa-times"></i></a></span>';
@@ -115,6 +222,7 @@ PhanQuyenNhieuNguoi.prototype = {
         if (this.nguoi.length > 1) h += '<a class="btn btn-default btn-xs" href="javascript:void(0)" onclick="main_doc.PhanQuyenNhieuNguoi.nguoi=[];main_doc.PhanQuyenNhieuNguoi.veNguoi()"><i class="fa fa-trash"></i> Bỏ tất cả</a>';
         $('#zonePQN_Nguoi').html(h || '<span class="pq-sub">Chưa chọn người nào.</span>');
         $('#lblPQN_SoNguoi').text(this.nguoi.length ? this.nguoi.length + ' người' : '');
+        if ($('#zonePQN_NS').is(':visible')) this.veNS();
         this.tomTat();
     },
 
@@ -249,6 +357,7 @@ PhanQuyenNhieuNguoi.prototype = {
 
     lamMoi: function () {
         this.nguoi = []; this.dt = []; this.cnChon = {};
+        this.ns = []; this.nsChon = {}; $('#zonePQN_NS').hide(); $('#tbodyPQN_NS').empty();
         $('#zonePQN_CN input').prop('checked', false);
         $('#txtPQN_LyDo, #txtPQN_TuNgay, #txtPQN_DenNgay').val('');
         this.veNguoi(); this.veDT();
