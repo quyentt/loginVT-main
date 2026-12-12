@@ -233,6 +233,9 @@ LopHocPhan.prototype = {
             edu.util.toggle_overide("zone-bus", "zoneEditNhom");
             var strId = this.id;
             me.strLopHocPhan_Id = strId;
+            //mở dồn nhóm lớp khác: bỏ mã lần dồn của lần trước
+            me.strNguonDuLieu_Id = null;
+            me.strNguonDuLieu_DaNap = null;
             //var strHocPhan_Id = me.dtLopHocPhan.find(e => e.ID == strId).DAOTAO_HOCPHAN_ID
             var strTenDanhSach = $(this).attr("name");
             me.getList_DangKyHoc(strId);
@@ -2995,6 +2998,9 @@ LopHocPhan.prototype = {
                 if (data.Success) {
                     var dtReRult = data.Data;
                     me["dtDonNhomLop"] = dtReRult;
+                    //mã lần dồn của danh sách đang hiện ở "Thông tin dồn lớp" — nút Đồng ý dùng đúng mã này
+                    //(bấm lại "Xác nhận SV dồn lớp" mà không chạy thì me.strNguonDuLieu_Id đổi, bảng vẫn giữ dữ liệu cũ → DB báo "Du lieu khong hop le 03")
+                    me["strNguonDuLieu_DaNap"] = strNguonDuLieu_Id;
                     me.genTable_DonNhomLop(dtReRult.rsLopBanDau, data.Pager);
                     me.genCombo_DonNhomLop(dtReRult.rsLopMoi);
                 }
@@ -3117,7 +3123,7 @@ LopHocPhan.prototype = {
         var obj_save = {
             'action': 'DKH_ThongTin2/LayDSDuLieuDonLop',
             'type': 'POST',
-            'strNguonDuLieu_Id': me.strNguonDuLieu_Id,
+            'strNguonDuLieu_Id': me.strNguonDuLieu_DaNap || me.strNguonDuLieu_Id,
             'strNguoiThucHien_Id': edu.system.userId,
             'iM': edu.system.iM,
         };
@@ -3182,7 +3188,7 @@ LopHocPhan.prototype = {
         var obj_save = {
             'action': 'DKH_TrucTiep/ThucHienDonLopDangKyHocNhom',
             'type': 'POST',
-            'strNguonDuLieu_Id': me.strNguonDuLieu_Id,
+            'strNguonDuLieu_Id': me.strNguonDuLieu_DaNap || me.strNguonDuLieu_Id,
             'strDangKy_LopHocPhan_Cu_Ids': strId,
             'strDangKy_LopHocPhan_Moi_Ids': strDangKy_LopHocPhan_Moi_Ids,
             'strNguoiThucHien_Id': edu.system.userId,
