@@ -74,7 +74,10 @@ XepLoaiHocTap.prototype = {
             $l.find("tbody .xlht-chon").prop("checked", this.checked);
             me.demChon($l.data("loai"));
         });
-        $(document).on("click.xlht", ".xlht-btnXoaChon", function () { me.xoaNhieu($(this).data("loai")); });
+        $(document).on("click.xlht", ".xlht-btnXoaChon", function () {
+            if ($(this).hasClass("disabled")) { me.bao("Tích ô ở cột Xóa của các dòng cần xóa."); return; }
+            me.xoaNhieu($(this).data("loai"));
+        });
         $(document).on("focus.xlht", ".xlht-bang textarea", function () { me.oDangGo = this; });
         $(document).on("click.xlht", ".xlht-tk a", function () { me.chenTuKhoa($(this).data("tk"), $(this).closest(".xlht-luoi")); });
         $(document).on("input.xlht change.xlht", ".xlht-bang tbody input:not(.xlht-chon), .xlht-bang tbody textarea, .xlht-bang tbody select", function () {
@@ -257,18 +260,18 @@ XepLoaiHocTap.prototype = {
             '<a class="btn btn-success xlht-btnKeThua" data-loai="' + loai + '"><i class="fa fa-clone"></i> Kế thừa sang ' + me.TEN_LOAI[loai] + ' khác</a>' +
             '<a class="btn btn-outline-primary xlht-btnThemDu" data-loai="' + loai + '" title="Thêm 1 dòng cho mỗi mức xếp loại"><i class="fa fa-list-ol"></i> Thêm đủ các mức</a>' +
             '<a class="btn btn-outline-primary xlht-btnThem" data-loai="' + loai + '"><i class="fa fa-plus"></i> Thêm dòng</a>' +
-            '<a class="btn btn-outline-danger xlht-btnXoaChon" data-loai="' + loai + '" style="display:none"><i class="fa fa-trash"></i> Xóa đã chọn (<span>0</span>)</a>' +
+            '<a class="btn btn-danger disabled xlht-btnXoaChon" data-loai="' + loai + '" title="Xóa các dòng đang tích ở cột Xóa"><i class="fa fa-trash"></i> Xóa dòng đã chọn (<span>0</span>)</a>' +
             '<a class="btn btn-primary xlht-btnLuu" data-loai="' + loai + '"><i class="fa fa-save"></i> Lưu</a>' +
             '</div></div>' +
             '<div class="xlht-thamkhao"></div>' +
             '<div class="xlht-bang-khung"><table class="table table-bordered xlht-bang"><thead><tr>' +
-            '<th style="width:70px"><input type="checkbox" class="xlht-chonAll" title="Chọn tất cả"> Stt</th>' +
+            '<th style="width:44px">Stt</th>' +
             '<th style="width:150px">Học kỳ áp dụng</th>' +
             '<th style="width:160px">Mức xếp loại</th>' +
             '<th>Xâu công thức</th>' +
             '<th style="width:76px" title="Nhỏ xét trước">Thứ tự xét</th>' +
             '<th style="width:220px">Ghi chú</th>' +
-            '<th style="width:48px">Xóa</th>' +
+            '<th style="width:64px" class="xlht-th-xoa">Xóa<br/><input type="checkbox" class="xlht-chonAll" title="Chọn tất cả dòng"></th>' +
             '</tr></thead><tbody></tbody></table></div>' +
             (tk ? '<div class="xlht-tk"><span>Từ khóa (bấm để chèn vào ô xâu đang chọn):</span>' + tk + '<span>· ví dụ: <span class="xlht-ma">#DIEMCHUNGBINHCHUNGHE4#&gt;=3.0 and #DIEMCHUNGBINHCHUNGHE4#&lt;3.5</span></span></div>' : '') +
             '</div>';
@@ -357,13 +360,13 @@ XepLoaiHocTap.prototype = {
         var goc = moi ? "" : JSON.stringify([x.DAOTAO_THOIGIANDAOTAO_ID || "", x.XEPLOAI_ID || "", x.XAUDIEUKIEN || "", (x.THUBAC === null || x.THUBAC === undefined) ? "" : String(x.THUBAC), x.GHICHU || ""]);
         var tip = moi ? "" : ("Tạo: " + (x.NGAYTAO_HT || "") + " " + (x.NGUOITAO_TAIKHOAN || "") + (x.NGAYCAPNHAT_HT ? " · Sửa: " + x.NGAYCAPNHAT_HT + " " + (x.NGUOICAPNHAT_TAIKHOAN || "") : ""));
         return '<tr data-id="' + me.e(id) + '" data-goc="' + me.e(goc) + '"' + (moi ? ' class="xlht-moi"' : '') + ' title="' + me.e(tip) + '">' +
-            '<td class="td-center xlht-o-stt"><input type="checkbox" class="xlht-chon" title="Chọn để xóa nhiều dòng"> <span class="xlht-stt"></span></td>' +
+            '<td class="td-center"><span class="xlht-stt"></span></td>' +
             '<td><select class="xlht-hk">' + me.opts(me.dtHocKy, x.DAOTAO_THOIGIANDAOTAO_ID, "-- Học kỳ --") + '</select></td>' +
             '<td><select class="xlht-xl">' + me.opts(me.dtXepLoai, x.XEPLOAI_ID, "-- Mức --") + '</select></td>' +
             '<td><textarea class="form-control xlht-xau" rows="1" placeholder="#DIEMCHUNGBINHCHUNGHE4#>=3.6">' + me.e(x.XAUDIEUKIEN) + '</textarea></td>' +
             '<td><input type="text" class="form-control xlht-tb td-center" value="' + me.e(x.THUBAC) + '" placeholder="tự động"></td>' +
             '<td><input type="text" class="form-control xlht-gc" value="' + me.e(x.GHICHU) + '" maxlength="2000"></td>' +
-            '<td class="td-center"><i class="fa fa-trash xlht-xoa" title="' + (moi ? "Bỏ dòng" : "Xóa dòng đã lưu") + '"></i></td>' +
+            '<td class="td-center"><input type="checkbox" class="xlht-chon" title="Tích để xóa dòng này"></td>' +
             '</tr>';
     },
     veDong: function (loai, ds) {
@@ -495,7 +498,7 @@ XepLoaiHocTap.prototype = {
     },
     demChon: function (loai) {
         var $v = this.vungLuoi(loai), n = $v.find("tbody .xlht-chon:checked").length, tong = $v.find("tbody .xlht-chon").length;
-        $v.find(".xlht-btnXoaChon").toggle(n > 0).find("span").text(n);
+        $v.find(".xlht-btnXoaChon").toggleClass("disabled", !n).find("span").text(n);
         $v.find(".xlht-chonAll").prop("checked", n > 0 && n === tong);
     },
     xoaNhieu: function (loai) {
