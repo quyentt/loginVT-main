@@ -684,7 +684,7 @@ NhapDiem.prototype = {
             + '<ol>'
             + '<li>Chọn danh sách (lớp học phần) cần nhập điểm.</li>'
             + '<li>Nhập điểm vào các ô (Chuyên cần, Kiểm tra…). Dùng Enter hoặc phím mũi tên để chuyển ô.</li>'
-            + '<li>Sinh viên <b>không đủ điều kiện dự thi</b> (cấm thi): gõ chữ <b class="f">F</b> vào ô <b>CC</b> hoặc <b>KT</b>.</li>'
+            + '<li>Sinh viên <b>không đủ điều kiện dự thi</b> (cấm thi): <b>gõ chữ <b class="f">F</b></b> vào ô <b>CC</b> hoặc <b>KT</b>.</li>'
             + '<li>Bấm <b>Lưu</b>. Hệ thống tự tính lại điểm tổng kết, điểm chữ.</li>'
             + '<li>Kiểm tra xong bấm <b>Xác nhận hoàn thành</b>: khóa nhập điểm và công bố điểm cho sinh viên. '
             + 'Sau khi khóa, muốn sửa điểm phải thực hiện quy trình sửa điểm (mục dưới).</li>'
