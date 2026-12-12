@@ -475,7 +475,13 @@ create or replace package body AICREATE_DB_CANBO is
             tong as (select count(*) t, count(distinct d.nhom) so_nhom, count(distinct d.sv) so_sv,
                             sum(case when d.ma in ('F','NP') then 0 else 1 end) dat_lan1,
                             sum(greatest(case when d.ma in ('F','NP') then 0 else 1 end, nvl(b.dat_best,0))) dat_sau
-                     from d left join dbest b on b.sv=d.sv and b.idhocphan=d.idhocphan)
+                     from d left join dbest b on b.sv=d.sv and b.idhocphan=d.idhocphan),
+            -- 12/12: thong ke diem tong ket he 10 lan 1 (bo P/NP): TB, phuong sai / do lech chuan MAU (n-1), trung vi, tu phan vi, do lech phan bo (skewness)
+            st0 as (select d.diem x from d where d.ma not in ('P','NP') and d.diem is not null),
+            st as (select count(*) n, avg(x) tb, var_samp(x) ps, stddev_samp(x) dlc, median(x) tv,
+                          percentile_cont(0.25) within group (order by x) q1, percentile_cont(0.75) within group (order by x) q3,
+                          min(x) mn, max(x) mx, stddev_pop(x) dlc_pop from st0),
+            sk as (select case when st.n > 2 and st.dlc_pop > 0 then avg(power((st0.x - st.tb) / st.dlc_pop, 3)) end lech from st0 cross join st group by st.n, st.dlc_pop)
             select (select pkg_chung.LayThongTinThoiGianDaoTao(ky.id) from ky where ky.maky=(select maky from chon)) hocky,
                    (select case when hocky=3 then 1 else 0 end from ky where ky.maky=(select maky from chon)) la_hoc_ky_he,
                    d.ma diem_chu, count(*) so_luot,
@@ -484,7 +490,12 @@ create or replace package body AICREATE_DB_CANBO is
                    (select count(distinct nhom) from lop where lop.maky=(select maky from chon)) so_nhom_gv,
                    (select count(*) from lop where lop.maky=(select maky from chon)) so_lop_gv,
                    (select dat_lan1 from tong) tong_dat_lan1, (select round(100*dat_lan1/nullif(t,0),1) from tong) ty_le_dat_lan1_pct,
-                   (select dat_sau from tong) tong_dat_sau_thilai, (select round(100*dat_sau/nullif(t,0),1) from tong) ty_le_dat_sau_thilai_pct
+                   (select dat_sau from tong) tong_dat_sau_thilai, (select round(100*dat_sau/nullif(t,0),1) from tong) ty_le_dat_sau_thilai_pct,
+                   min(d.diem) diem_min_he10, max(d.diem) diem_max_he10,
+                   (select n from st) tk_n, (select round(tb,3) from st) tk_tb, (select round(ps,3) from st) tk_phuongsai,
+                   (select round(dlc,3) from st) tk_dolechchuan, (select round(tv,2) from st) tk_trungvi,
+                   (select round(q1,2) from st) tk_q1, (select round(q3,2) from st) tk_q3, (select mn from st) tk_min, (select mx from st) tk_max,
+                   (select round(lech,3) from sk) tk_dolechphanbo
             from d
             group by d.ma
             order by case when d.ma in ('P','NP') then 99 else min(d.heso1) end, d.ma;

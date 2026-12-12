@@ -266,9 +266,16 @@
   }
   VIZ.bar = function (host, rows, b) {
     var ser = seriesOf(b), xs = rows.map(function (r) { return r[b.x]; });
-    legend(host, ser, 'bar');
+    // [2026-12-12] b.line = {col, label, color?, fmt?}: đường phủ lên cột (vd đường phân bố chuẩn), cùng trục Y
+    var ln = b.line && rows.some(function (r) { return toNum(r[b.line.col]) !== null; }) ? b.line : null, lnColor = ln ? (ln.color || SERIES[1]) : null;
+    if (ln) {
+      var lg0 = el('div', 'aidb-legend');
+      ser.forEach(function (s, i) { var sp = el('span'), ic = el('i'); ic.style.background = colorOf(i, s); sp.appendChild(ic); sp.appendChild(document.createTextNode(s.label)); lg0.appendChild(sp); });
+      var sp1 = el('span'), ic1 = el('i', 'ln'); ic1.style.background = lnColor; sp1.appendChild(ic1); sp1.appendChild(document.createTextNode(ln.label)); lg0.appendChild(sp1);
+      host.appendChild(lg0);
+    } else legend(host, ser, 'bar');
     var W = Math.max(280, host.clientWidth || 600), H = b.height || 250, padL = 46, padR = 10, padT = 18, padB = 34;
-    var all = []; rows.forEach(function (r) { ser.forEach(function (s) { var v = toNum(r[s.col]); if (v !== null) all.push(v); }); });
+    var all = []; rows.forEach(function (r) { ser.forEach(function (s) { var v = toNum(r[s.col]); if (v !== null) all.push(v); }); if (ln) { var v2 = toNum(r[ln.col]); if (v2 !== null) all.push(v2); } });
     var sc = scaleY(Math.min.apply(null, all.concat([0])), Math.max.apply(null, all.concat([0])), 4);
     var f = fmt.get(ser[0].fmt || b.fmt), ff = fmt.full(ser[0].fmt || b.fmt), fa = fmt.get(b.axisFmt || (b.fmt === 'money' || ser[0].fmt === 'money' ? 'money' : 'compact'));
     var svg = sv('svg', { class: 'aidb-chart', viewBox: '0 0 ' + W + ' ' + H, height: H, role: 'img', 'aria-label': b.title || '' });
@@ -291,11 +298,27 @@
       });
       var hit = sv('rect', { class: 'hit', x: padL + band * i, y: padT, width: band, height: ih }); hit.__aidbRow = r;
       bindTip(hit, function () { return fmt.text(r[b.x]); }, function () {
-        return ser.map(function (s, j) { return { label: s.label, value: fmt.full(s.fmt || b.fmt)(r[s.col]), color: colorOf(j, s) }; }).concat(extraTips(b, r));
+        var tt = ser.map(function (s, j) { return { label: s.label, value: fmt.full(s.fmt || b.fmt)(r[s.col]), color: colorOf(j, s) }; });
+        if (ln && toNum(r[ln.col]) !== null) tt.push({ label: ln.label, value: fmt.full(ln.fmt || 'dec1')(r[ln.col]), color: lnColor });
+        return tt.concat(extraTips(b, r));
       });
       svg.appendChild(hit);
       if (i % everyX === 0) svg.appendChild(sv('text', { x: cx, y: H - padB + 18, 'text-anchor': 'middle' }, trunc(xl[i], Math.max(6, Math.floor(band * everyX / 6.5)))));
     });
+    if (ln) {
+      var pts = [];
+      rows.forEach(function (r, i) { var v = toNum(r[ln.col]); if (v !== null) pts.push([padL + band * i + band / 2, y(Math.max(v, sc.min))]); });
+      if (pts.length > 1) {
+        // đường cong mượt (Catmull-Rom -> Bezier), không chặn rê chuột của cột
+        var d = 'M' + pts[0][0] + ',' + pts[0][1];
+        for (var k = 0; k < pts.length - 1; k++) {
+          var p0 = pts[k - 1] || pts[k], p1 = pts[k], p2 = pts[k + 1], p3 = pts[k + 2] || p2;
+          d += 'C' + (p1[0] + (p2[0] - p0[0]) / 6) + ',' + (p1[1] + (p2[1] - p0[1]) / 6) + ' ' + (p2[0] - (p3[0] - p1[0]) / 6) + ',' + (p2[1] - (p3[1] - p1[1]) / 6) + ' ' + p2[0] + ',' + p2[1];
+        }
+        svg.appendChild(sv('path', { d: d, fill: 'none', stroke: lnColor, 'stroke-width': 2, 'stroke-linejoin': 'round', 'pointer-events': 'none' }));
+      }
+      pts.forEach(function (p) { svg.appendChild(sv('circle', { cx: p[0], cy: p[1], r: 4, fill: lnColor, stroke: '#fff', 'stroke-width': 2, 'pointer-events': 'none' })); });
+    }
     host.appendChild(svg);
   };
 
@@ -1201,6 +1224,17 @@
       try {
         var tx = b.insight(rows, fmt, me.filters);
         if (tx) { var ins = el('div', 'aidb-insight'); ins.appendChild(icon('bulb')); ins.appendChild(el('span', null, tx)); body.appendChild(ins); }
+      } catch (e) { }
+    }
+    // [2026-12-12] b.statsFn(rows) -> [{label, value, title?}]: hàng chỉ số thống kê (TB, trung vị, độ lệch chuẩn…) dưới câu nhận xét
+    if (b.statsFn) {
+      try {
+        var st = (b.statsFn(rows, fmt) || []).filter(function (x) { return x && x.value !== null && x.value !== undefined && x.value !== ''; });
+        if (st.length) {
+          var sw = el('div', 'aidb-stats');
+          st.forEach(function (x) { var c = el('div', 'aidb-stat'); if (x.title) c.title = x.title; c.appendChild(el('span', 'k', x.label)); c.appendChild(el('b', null, String(x.value))); sw.appendChild(c); });
+          body.appendChild(sw);
+        }
       } catch (e) { }
     }
     var cv = el('div'); body.appendChild(cv);

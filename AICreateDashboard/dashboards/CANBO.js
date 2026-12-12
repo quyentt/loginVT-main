@@ -5,6 +5,28 @@
   function n(v) { var x = Number(v); return isNaN(x) ? 0 : x; }
   function vi(v, d) { if (v === null || v === undefined || v === '') return '–'; var p = Math.pow(10, d === undefined ? 1 : d); return (Math.round(Number(v) * p) / p).toLocaleString('vi-VN'); }
   function pctTxt(v) { return v === null || v === undefined ? '–' : vi(v, 1) + '%'; }
+  // [2026-12-12] phân phối chuẩn: hàm phân phối tích lũy (xấp xỉ erf, sai số < 1.5e-7)
+  function phiChuan(z) {
+    var t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z / 2);
+    return z >= 0 ? (1 + y) / 2 : (1 - y) / 2;
+  }
+  // Số lượt kỳ vọng mỗi điểm chữ nếu điểm hệ 10 phân phối chuẩn (TB, ĐLC của lớp); ranh giới giữa 2 điểm chữ = giữa điểm cao nhất của chữ dưới và thấp nhất của chữ trên
+  function themKyVong(rows) {
+    if (!rows.length) return rows;
+    var tb = Number(rows[0].TK_TB), sd = Number(rows[0].TK_DOLECHCHUAN), N = n(rows[0].TK_N);
+    var out = rows.map(function (r) { var o = {}; for (var k in r) o[k] = r[k]; return o; });
+    if (!(sd > 0) || !(N > 2)) return out;
+    var bins = out.filter(function (r) { return r.DIEM_CHU !== 'P' && r.DIEM_CHU !== 'NP' && r.DIEM_MIN_HE10 !== null && r.DIEM_MIN_HE10 !== undefined; })
+      .sort(function (a, b) { return Number(b.DIEM_MIN_HE10) - Number(a.DIEM_MIN_HE10); });
+    bins.forEach(function (r, i) {
+      var tren = i === 0 ? Infinity : (Number(r.DIEM_MAX_HE10) + Number(bins[i - 1].DIEM_MIN_HE10)) / 2;
+      var duoi = i === bins.length - 1 ? -Infinity : (Number(r.DIEM_MIN_HE10) + Number(bins[i + 1].DIEM_MAX_HE10)) / 2;
+      var pt = (tren === Infinity ? 1 : phiChuan((tren - tb) / sd)) - (duoi === -Infinity ? 0 : phiChuan((duoi - tb) / sd));
+      r.KY_VONG = Math.round(N * pt * 10) / 10;
+      r.KHOANG_DIEM = (duoi === -Infinity ? '< ' + vi(Number(r.DIEM_MAX_HE10) + 0.05, 2) : tren === Infinity ? '≥ ' + vi(duoi, 2) : vi(duoi, 2) + ' – ' + vi(tren, 2));
+    });
+    return out;
+  }
   function gio(v) { return vi(v, 2); }
   function phanSo(a, b) { return vi(n(a), 0) + '/' + vi(n(b), 0); }
   function xnStatus(xong, trangThai) {
@@ -253,18 +275,34 @@
         blocks: [
           { khoi: 'CANBO.PHODIEM', viz: 'bar', title: 'Phân bố điểm chữ học phần (lần thi 1)', span: 7, x: 'DIEM_CHU', hideWhenEmpty: true,
             y: [{ col: 'SO_LUOT', label: 'Lượt điểm (SV × học phần)' }], fmt: 'num',
+            transform: themKyVong,
+            line: { col: 'KY_VONG', label: 'Phân bố chuẩn (theo điểm TB và độ lệch chuẩn)', fmt: 'dec1' },
+            statsFn: function (r) {
+              if (!r.length || !n(r[0].TK_N)) return [];
+              var lech = r[0].TK_DOLECHPHANBO, lt = lech === null || lech === undefined ? '' : Math.abs(lech) < 0.5 ? 'gần cân đối' : lech < 0 ? 'lệch trái — dồn về điểm cao' : 'lệch phải — dồn về điểm thấp';
+              return [
+                { label: 'Số lượt có điểm', value: vi(r[0].TK_N, 0), title: 'Số lượt điểm tổng kết hệ 10 dùng để tính (không gồm P/NP)' },
+                { label: 'Điểm trung bình', value: vi(r[0].TK_TB, 2), title: 'Trung bình cộng điểm tổng kết học phần hệ 10, lần thi 1' },
+                { label: 'Trung vị', value: vi(r[0].TK_TRUNGVI, 2), title: 'Một nửa số lượt điểm thấp hơn hoặc bằng giá trị này' },
+                { label: 'Độ lệch chuẩn', value: vi(r[0].TK_DOLECHCHUAN, 2), title: 'Độ lệch chuẩn mẫu (chia n−1) — càng lớn điểm càng phân tán' },
+                { label: 'Phương sai', value: vi(r[0].TK_PHUONGSAI, 2), title: 'Phương sai mẫu (chia n−1) = bình phương độ lệch chuẩn' },
+                { label: 'Tứ phân vị Q1 – Q3', value: vi(r[0].TK_Q1, 2) + ' – ' + vi(r[0].TK_Q3, 2), title: '50% lượt điểm ở giữa nằm trong khoảng này' },
+                { label: 'Thấp nhất – cao nhất', value: vi(r[0].TK_MIN, 1) + ' – ' + vi(r[0].TK_MAX, 1), title: 'Điểm 0 thường là sinh viên vắng thi / không đủ điều kiện dự thi' },
+                { label: 'Độ lệch phân bố', value: lech === null || lech === undefined ? '' : vi(lech, 2) + (lt ? ' (' + lt + ')' : ''), title: 'Hệ số bất đối xứng (skewness): âm = đuôi dài về phía điểm thấp, phần lớn điểm cao; dương = ngược lại' }
+              ];
+            },
             subtitleFn: function (r) {
               return r.length ? 'Học kỳ ' + r[0].HOCKY + (n(r[0].LA_HOC_KY_HE) ? ' (học kỳ hè)' : '') + ' · ' + vi(r[0].TONG_LUOT, 0) + ' lượt điểm tổng kết của ' + vi(r[0].TONG_SV, 0) + ' sinh viên · '
                 + phanSo(r[0].TONG_NHOM_LOP, r[0].SO_NHOM_GV) + ' nhóm lớp đã có kết quả' : '';
             },
-            tipCols: [{ col: 'TY_LE_PCT', label: 'Tỷ lệ', fmt: 'pct' }, { col: 'DIEM_TB_HE10', label: 'Điểm TB hệ 10', fmt: 'dec2' }, { col: 'SO_NHOM_LOP', label: 'Số nhóm lớp có điểm này' }],
+            tipCols: [{ col: 'TY_LE_PCT', label: 'Tỷ lệ', fmt: 'pct' }, { col: 'DIEM_TB_HE10', label: 'Điểm TB hệ 10', fmt: 'dec2' }, { col: 'KHOANG_DIEM', label: 'Khoảng điểm hệ 10', fmt: 'text' }, { col: 'SO_NHOM_LOP', label: 'Số nhóm lớp có điểm này' }],
             insight: function (r) {
               var t = n(r[0].TONG_LUOT), kd = r.filter(function (x) { return x.DIEM_CHU === 'F' || x.DIEM_CHU === 'NP'; }).reduce(function (a, x) { return a + n(x.SO_LUOT); }, 0);
               var ab = r.filter(function (x) { return /^(A\+?|B\+?)$/.test(x.DIEM_CHU); }).reduce(function (a, x) { return a + n(x.SO_LUOT); }, 0);
               return t ? 'Tỷ lệ đạt lần 1 (khác F/NP): ' + pctTxt(100 * (t - kd) / t) + ' · sau thi lại: ' + pctTxt(r[0].TY_LE_DAT_SAU_THILAI_PCT) + ' · loại A–B: ' + pctTxt(100 * ab / t) + ' · không đạt lần 1: ' + vi(kd, 0) + ' lượt.' : '';
             },
             nguon: 'Điểm tổng kết học phần (DIEM_NGUOIHOC_TONGKETMON), điểm chữ theo DIEMQUYDOI_ID',
-            def: 'Điểm tổng kết học phần của sinh viên thuộc lớp bạn dạy (đã đăng ký và không rút học phần ở chính lớp của bạn). Điểm tổng kết có thể ghi ở lớp lý thuyết hoặc lớp thực hành cùng nhóm (cùng nhóm lớp, cùng học phần), nên điểm được tìm ở mọi lớp của nhóm nhưng chỉ lấy sinh viên của lớp bạn — sinh viên chỉ học lớp con của giảng viên khác không được tính. Mỗi lượt = một sinh viên × một nhóm lớp (sinh viên học 2 học phần với bạn tính 2 lượt). Học kỳ xem = học kỳ gần nhất trước học kỳ đang chọn, xét cả học kỳ hè (tối đa 3 học kỳ liền trước), mà lớp của bạn đã có kết quả — vì học kỳ đang dạy chưa đủ điểm thi cuối kỳ. Chỉ tính nhóm lớp đã có kết quả: số lượt điểm ≥ 50% số sinh viên của bạn trong nhóm — loại nhóm còn chờ thi, mới có vài dòng F của sinh viên không đủ điều kiện dự thi. F gồm cả sinh viên không đủ điều kiện dự thi / vắng thi. Phân bố là kết quả lần 1 (danh sách của lớp), không gồm kết quả thi lại (danh sách thi lại riêng); "sau thi lại" = đạt nếu có dòng tổng kết nào của học phần trong học kỳ đạt — cách tính của trang Kết quả học tập.' },
+            def: 'Điểm tổng kết học phần của sinh viên thuộc lớp bạn dạy (đã đăng ký và không rút học phần ở chính lớp của bạn). Điểm tổng kết có thể ghi ở lớp lý thuyết hoặc lớp thực hành cùng nhóm (cùng nhóm lớp, cùng học phần), nên điểm được tìm ở mọi lớp của nhóm nhưng chỉ lấy sinh viên của lớp bạn — sinh viên chỉ học lớp con của giảng viên khác không được tính. Mỗi lượt = một sinh viên × một nhóm lớp (sinh viên học 2 học phần với bạn tính 2 lượt). Học kỳ xem = học kỳ gần nhất trước học kỳ đang chọn, xét cả học kỳ hè (tối đa 3 học kỳ liền trước), mà lớp của bạn đã có kết quả — vì học kỳ đang dạy chưa đủ điểm thi cuối kỳ. Chỉ tính nhóm lớp đã có kết quả: số lượt điểm ≥ 50% số sinh viên của bạn trong nhóm — loại nhóm còn chờ thi, mới có vài dòng F của sinh viên không đủ điều kiện dự thi. F gồm cả sinh viên không đủ điều kiện dự thi / vắng thi. Phân bố là kết quả lần 1 (danh sách của lớp), không gồm kết quả thi lại (danh sách thi lại riêng); "sau thi lại" = đạt nếu có dòng tổng kết nào của học phần trong học kỳ đạt — cách tính của trang Kết quả học tập. Thống kê (điểm TB, trung vị, độ lệch chuẩn, phương sai, tứ phân vị, độ lệch phân bố) tính trên điểm tổng kết hệ 10 lần 1 của các lượt trên (bỏ P/NP); phương sai và độ lệch chuẩn là của mẫu (chia n−1). Đường "Phân bố chuẩn" = số lượt kỳ vọng ở mỗi điểm chữ nếu điểm hệ 10 phân phối chuẩn với cùng điểm TB và độ lệch chuẩn; ranh giới giữa hai điểm chữ lấy giữa điểm cao nhất của chữ thấp hơn và điểm thấp nhất của chữ cao hơn trong chính dữ liệu — cột cao hơn đường là nhiều hơn kỳ vọng.' },
           { khoi: 'CANBO.KETQUA_HOCPHAN', viz: 'table', title: 'Kết quả theo học phần (lần thi 1)', span: 5, limit: 10, hideWhenEmpty: true,
             subtitleFn: function (r) { return r.length ? 'Học kỳ ' + r[0].HOCKY + ' · sinh viên thuộc lớp bạn dạy · tỷ lệ đạt thấp xếp trước' : ''; },
             transform: function (rows) { return rows.map(function (r) { var o = {}; for (var k in r) o[k] = r[k]; o.NHOM_TT = phanSo(r.SO_NHOM_LOP, r.SO_NHOM_GV) + ' nhóm lớp bạn dạy đã có kết quả'; return o; }); },
