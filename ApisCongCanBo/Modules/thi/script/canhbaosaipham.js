@@ -179,7 +179,7 @@ CanhBaoSaiPham.prototype = {
         }
         var nhan = {
             MUON_CHUANHAP: '<span class="sp-nhan do"><i class="fas fa-exclamation-circle"></i> Quá hạn, chưa nhập xong</span>',
-            MUON: '<span class="sp-nhan cam"><i class="fas fa-history"></i> Nhập muộn</span>',
+            MUON: '<span class="sp-nhan cam"><i class="fas fa-history"></i> Đã nhập đủ - muộn</span>',
             DUNGHAN: '<span class="sp-nhan"><i class="fas fa-check"></i> Đã nhập, đúng hạn</span>',
             CHUADENHAN: '<span class="sp-nhan xam"><i class="far fa-clock"></i> Chưa đến hạn</span>',
             CHUACOHAN: '<span class="sp-nhan xam"><i class="far fa-calendar"></i> Chưa có hạn</span>'
