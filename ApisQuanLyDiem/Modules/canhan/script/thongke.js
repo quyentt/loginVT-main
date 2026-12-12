@@ -50,7 +50,7 @@ thongke.prototype = {
         },
         "TK_CHUONGTRINHDAOTAOBC": { // BC06
             moTa: "Danh sách học phần trong chương trình đào tạo: khối kiến thức, bắt buộc/tự chọn, số tín chỉ, phân bổ tiết, học kỳ kế hoạch và bộ môn phụ trách.",
-            sheet: { "": ["STT", "Mã CTĐT", "Tên chương trình đào tạo", "Khóa", "Ngành/Chuyên ngành", "Khối kiến thức", "Bắt buộc/Tự chọn", "Mã học phần", "Tên học phần", "Số TC", "Số TC tính điểm", "Số TC tính học phí", "Phân bổ tiết", "Học kỳ kế hoạch", "Học kỳ dự kiến", "Thuộc tính", "Bộ môn"] },
+            sheet: { "": ["STT", "Mã CTĐT", "Tên chương trình đào tạo", "Khóa", "Ngành/Chuyên ngành", "Khối kiến thức", "Bắt buộc/Tự chọn", "Mã học phần", "Tên học phần", "Số TC", "Số TC tính điểm", "Số TC tính học phí", "Phân bổ tiết", "Học kỳ kế hoạch", "Học kỳ dự kiến", "Thuộc tính", "Bộ môn", "Dòng \"Tổng <mã CTĐT>\""] },
             loc: ["he", "khoa", "khoaql", "ct"]
         },
         "TK_KETQUATHIVONGDAU": { // BC08
@@ -65,7 +65,7 @@ thongke.prototype = {
         },
         "TK_PHODIEMHOCKY": { // BC10
             moTa: "Phổ điểm học phần theo khoa / bộ môn / ngành trong học kỳ: số sinh viên theo khoảng điểm, điểm trung bình, tỷ lệ đạt.",
-            sheet: { "": ["STT", "Khoa", "Bộ môn", "Ngành", "Mã HP", "Tên HP", "Số SV", "<4", "4–<5", "5–<6,5", "6,5–<8", "8–<9", "9–10", "Điểm TB", "% đạt"] },
+            sheet: { "": ["STT", "Khoa", "Bộ môn", "Ngành", "Mã HP", "Tên HP", "Số SV", "Các khoảng <4 … 9–10", "Điểm TB", "% đạt"] },
             loc: ["he", "khoa", "khoaql", "ct", "bomon", "hp", "lhp", "phamvi"]
         },
         "TK_KETQUAXULYHOCVU": { // BC11
@@ -90,7 +90,7 @@ thongke.prototype = {
         },
         "THONGKEPHODIEMMONHOC": { // DIEM01_7
             moTa: "Phổ điểm chữ từng học phần theo khóa: số lượng và tỷ lệ mỗi mức điểm (A+, A, B+, …), tỷ lệ đạt / không đạt.",
-            sheet: { "": ["STT", "Khóa học", "Khoa/Bộ môn quản lý học phần", "Mã học phần", "Tên học phần", "Số tín chỉ", "Số sinh viên", "Mỗi mức điểm chữ (Số lượng, Tỷ lệ)"] },
+            sheet: { "": ["STT", "Khóa học", "Khoa/Bộ môn quản lý học phần", "Mã học phần", "Tên học phần", "Số tín chỉ", "Số sinh viên", "Mỗi mức điểm chữ (Số lượng, Tỷ lệ)", "Đạt / Không đạt", "Chưa đánh giá", "Chưa quy đổi", "Điểm khác"] },
             loc: ["he", "khoa", "khoaql", "ct", "lop", "phamvi", "trangthai"]
         },
         "GT1_ThongKeSoTCSinhVienDangKy": { // DK01
@@ -156,8 +156,170 @@ thongke.prototype = {
         },
         "TK_DIEMTBCVATBCTICHLUY": {
             moTa: "Điểm trung bình chung và điểm trung bình chung tích lũy của từng sinh viên theo học kỳ / năm học, lọc theo khoảng điểm.",
-            sheet: { "": ["STT", "Mã SV", "Họ tên", "Khóa", "Lớp", "Khoa", "Ngành", "HK/Năm", "TC đăng ký", "TC đạt", "ĐTBC hệ 10", "ĐTBC hệ 4", "ĐTBC TL hệ 10", "ĐTBC TL hệ 4", "Xếp loại", "Trạng thái"] },
+            sheet: { "": ["STT", "Mã SV", "Họ tên", "Khóa", "Lớp", "Khoa", "Ngành", "HK/Năm", "TC đăng ký", "TC đạt", "ĐTBC hệ 10 / hệ 4", "ĐTBC TL hệ 10 / hệ 4", "Xếp loại", "Trạng thái"] },
             loc: ["he", "khoa", "khoaql", "ct", "lop", "diemtb", "diemtbtl", "phamvi", "trangthai"]
+        }
+    },
+    /* Giải thích cách tính các cột không hiển nhiên: MA -> { tiêu đề cột: giải thích } */
+    dtGiaiThichCot_TK: {
+        "TK_PHODIEMTHEOKHOA": {
+            "Số SV": "Số SV của khóa có điểm học phần (thang 10) trong thời gian chọn; mỗi SV lấy lần có ĐIỂM CAO NHẤT (có thể lọc thêm lần học/lần thi).",
+            "0–<1 … 9–10 (Số lượng, Tỷ lệ)": "Số SV có điểm học phần (lần cao nhất) rơi vào khoảng; tỷ lệ = số lượng / Số SV × 100.",
+            "Điểm TB": "Trung bình điểm học phần (lần cao nhất) của các SV được đếm, làm tròn 2 số.",
+            "% đạt": "Số SV có kết quả Đạt / Số SV × 100.",
+            "% không đạt": "Số SV Không đạt (trừ Miễn/Điều kiện) / Số SV × 100; SV chưa đánh giá vẫn nằm trong mẫu số nên tổng hai tỷ lệ có thể dưới 100%."
+        },
+        "TK_CHUONGTRINHDAOTAOBC": {
+            "Khối kiến thức": "Khối bắt buộc/tự chọn chứa học phần trong CTĐT; chưa xếp thì ghi 'Chưa xếp khối kiến thức'.",
+            "Bắt buộc/Tự chọn": "Bắt buộc: thuộc khối bắt buộc hoặc được đánh dấu bắt buộc trong khối tự chọn; Tự chọn: còn lại của khối tự chọn; trống: chưa xếp khối.",
+            "Số TC": "Số tín chỉ học tập của học phần khai trong CTĐT.",
+            "Số TC tính điểm": "Bằng Số TC nếu học phần được đánh dấu tính điểm trong CTĐT, ngược lại 0.",
+            "Số TC tính học phí": "Số tín chỉ tính học phí khai cho học phần trong CTĐT.",
+            "Phân bổ tiết": "Mỗi loại tiết (lý thuyết, thực hành, bài tập…) có số tiết > 0 trong CTĐT thành một cột.",
+            "Học kỳ kế hoạch": "Học kỳ kế hoạch khai cho học phần trong CTĐT, dạng 2025_2026_1.",
+            "Học kỳ dự kiến": "Học kỳ thực tế/dự kiến khai cho học phần trong CTĐT.",
+            "Dòng \"Tổng <mã CTĐT>\"": "Bắt buộc = tổng TC học phần bắt buộc; Tự chọn = tổng TC quy định của các khối tự chọn cấp gốc; kèm số TC quy định của CTĐT."
+        },
+        "TK_KETQUATHIVONGDAU": {
+            "Dự thi lần 1": "Số SV có kết quả lần thi 1 (bản mới nhất) được đánh giá Đạt hoặc Không đạt, trong thời gian chọn.",
+            "Đạt lần 1": "Số SV đánh giá Đạt ngay ở lần thi 1.",
+            "Không đạt": "Số SV đánh giá Không đạt ở lần thi 1 (không tính Miễn/Điều kiện).",
+            "% đạt": "Đạt lần 1 / Dự thi lần 1 × 100.",
+            "% không đạt": "Không đạt / Dự thi lần 1 × 100.",
+            "Điểm TB": "Trung bình điểm lần thi 1 của các SV dự thi lần 1."
+        },
+        "TK_HOCPHANTYLEKHONGDAT": {
+            "SV dự thi": "Số SV có kết quả cuối trong kỳ (lần thi cao nhất) được đánh giá Đạt/Không đạt.",
+            "Không đạt": "Số SV có kết quả cuối Không đạt.",
+            "% không đạt": "Không đạt / SV dự thi × 100; bảng xếp theo cột này giảm dần.",
+            "Thi lại": "Số SV có đánh giá Thi lại hoặc đã thi từ lần 2 trở lên (kể cả đã đạt sau thi lại).",
+            "Học lại": "Số SV không đạt có đánh giá Học lại.",
+            "Điểm TB": "Trung bình điểm kết quả cuối của SV dự thi.",
+            "So kỳ trước": "Chênh lệch % không đạt so với học kỳ chính liền trước (hoặc năm học trước), kèm % kỳ trước; chọn toàn khóa thì trống."
+        },
+        "TK_PHODIEMHOCKY": {
+            "Số SV": "Số lượt SV–học phần–kỳ có điểm và đánh giá Đạt/Không đạt; mỗi lượt lấy kết quả cuối (lần thi cao nhất, bản mới nhất).",
+            "Các khoảng <4 … 9–10": "Số lượt có điểm tổng kết học phần thang 10 rơi vào khoảng.",
+            "Điểm TB": "Trung bình điểm các lượt; dòng tổng = tổng điểm / tổng số SV.",
+            "% đạt": "Số lượt đánh giá Đạt / Số SV × 100."
+        },
+        "TK_KETQUAXULYHOCVU": {
+            "Tổng SV": "Số SV được xét trong các đợt xử lý học vụ thuộc thời gian chọn (cả SV không bị xử lý); chỉ tính đợt có kết quả đã duyệt Đồng ý.",
+            "Cảnh báo": "Số SV có kết quả duyệt Đồng ý (lần duyệt mới nhất), mức xử lý (ưu tiên mức đã điều chỉnh) thuộc nhóm Cảnh báo.",
+            "Buộc thôi học": "Như trên, mức xử lý thuộc nhóm Buộc thôi học.",
+            "Thôi học NV": "Như trên, mức xử lý có chữ Thôi học.",
+            "Tạm/ngừng": "Như trên, mức xử lý thuộc nhóm Ngừng học / Tạm dừng.",
+            "Bảo lưu": "Như trên, mức xử lý thuộc nhóm Bảo lưu.",
+            "Khác": "Kết quả được duyệt ở các mức xử lý còn lại.",
+            "Tổng xử lý": "Số SV khác nhau có ít nhất 1 kết quả được duyệt; SV bị xử lý ở nhiều đợt có thể nằm ở nhiều cột nên tổng các cột có thể lớn hơn cột này.",
+            "%": "Tổng xử lý / Tổng SV × 100."
+        },
+        "TK_TOTNGHIEPDUNGHAN": {
+            "Quy mô khóa": "Mọi SV (mọi trạng thái) có hồ sơ thuộc khóa; không chọn khóa thì lấy các khóa có SV được xét/công nhận trong thời gian chọn.",
+            "Đủ ĐK nhận ĐATN": "Số SV có kết quả XÉT làm đồ án tốt nghiệp đạt trong thời gian chọn.",
+            "Đã nhận": "Số SV có kết quả CÔNG NHẬN làm đồ án tốt nghiệp.",
+            "% nhận": "Đã nhận / Đủ ĐK nhận ĐATN × 100.",
+            "Đủ ĐK BV": "Số SV có kết quả xét bảo vệ tốt nghiệp đạt.",
+            "Đã BV": "Số SV có kết quả công nhận bảo vệ tốt nghiệp.",
+            "% BV đạt": "Đã BV / Đủ ĐK BV × 100.",
+            "CN tốt nghiệp": "Số SV được công nhận tốt nghiệp trong thời gian chọn.",
+            "TN đúng hạn": "SV tốt nghiệp có ngày QĐ văn bằng (không có thì ngày công nhận) ≤ ngày nhập trường + thời gian đào tạo thiết kế.",
+            "% TN đúng hạn": "TN đúng hạn / Quy mô khóa × 100 (chia cho quy mô khóa, không chia cho số tốt nghiệp)."
+        },
+        "TK_SINHVIENCHAMTIENDO": {
+            "SV theo dõi": "SV đang học, tạm dừng hoặc bảo lưu, chưa được công nhận tốt nghiệp; tính tại ngày chạy báo cáo.",
+            "Trong TG thiết kế": "Ngày chạy báo cáo chưa vượt ngày nhập trường + thời gian thiết kế (gồm cả SV không xác định được thời gian thiết kế).",
+            "Quá TG thiết kế còn TG tối đa": "Đã vượt thời gian thiết kế nhưng chưa vượt 2 lần thời gian thiết kế.",
+            "Quá TG tối đa": "Đã vượt ngày nhập trường + 2 lần thời gian thiết kế.",
+            "% chậm": "(Quá TG thiết kế còn TG tối đa + Quá TG tối đa) / SV theo dõi × 100."
+        },
+        "TK_TRANGTHAISINHVIEN": {
+            "Tổng SV": "Mọi SV có hồ sơ học hiện tại; mỗi SV chỉ vào đúng 1 cột nên tổng các cột bằng Tổng SV.",
+            "Đang học": "Trạng thái Đang học, chưa quá thời gian tối đa và không bị cảnh báo.",
+            "Tạm dừng": "Trạng thái \"Tạm ngừng học\".",
+            "Bảo lưu": "Trạng thái \"Nghỉ học tạm thời\".",
+            "Cảnh báo": "SV đang học có kết quả xử lý học vụ mới nhất đã duyệt ở mức Cảnh báo, trong phạm vi chọn (không chọn = mới nhất).",
+            "Buộc thôi học": "Trạng thái Buộc thôi học.",
+            "Thôi học NV": "Trạng thái Thôi học (tự nguyện).",
+            "Đã TN": "Trạng thái Đã tốt nghiệp.",
+            "Quá TG tối đa": "SV đang học mà ngày chạy báo cáo > ngày nhập trường + 2 lần thời gian thiết kế; xếp vào đây trước Cảnh báo.",
+            "Khác": "Các trạng thái còn lại."
+        },
+        "THONGKEPHODIEMMONHOC": {
+            "Số sinh viên": "Số SV của khóa có điểm học phần; mỗi SV lấy bản ghi mới nhất trong thời gian chọn (lần học, lần thi cao nhất) — tức lần cuối, không phải điểm cao nhất.",
+            "Mỗi mức điểm chữ (Số lượng, Tỷ lệ)": "Số SV có điểm chữ đó; danh sách mức lấy theo cấu hình quy đổi (CTĐT > khóa > hệ > chung). Tỷ lệ = SL / Số sinh viên × 100.",
+            "Đạt / Không đạt": "Đếm theo đánh giá Đạt / Không đạt của lần cuối; tỷ lệ chia cho Số sinh viên.",
+            "Chưa đánh giá": "SV chưa có đánh giá hoặc được đánh giá Miễn/Điều kiện.",
+            "Chưa quy đổi": "SV có điểm nhưng chưa có điểm chữ.",
+            "Điểm khác": "SV có điểm chữ không nằm trong danh sách cấu hình."
+        },
+        "GT1_ThongKeSoTCSinhVienDangKy": {
+            "Số TC": "Tổng tín chỉ các học phần (mỗi học phần 1 lần) SV đăng ký lớp học phần trong thời gian chọn; chỉ liệt kê SV có tổng nằm trong khoảng Từ – Đến."
+        },
+        "TK_SVDANGKYKHACKHOA": {
+            "Số TC tích lũy": "Tổng tín chỉ tích lũy toàn khóa (bản điểm TB tích lũy hệ 4 mới nhất) của SV.",
+            "Số TC đăng ký toàn bộ": "Tổng TC (theo danh mục học phần, mỗi học phần 1 lần) mọi lớp SV đăng ký trong thời gian chọn. Chỉ gồm SV không thuộc khóa chọn mà có đăng ký lớp của khóa chọn.",
+            "Số TC đăng ký cùng khóa đang chọn": "Phần tín chỉ của các lớp học phần thuộc CTĐT của khóa đang chọn."
+        },
+        "TK_DANGKYHOCVUOT": {
+            "Số TC đăng ký trong kỳ": "Tổng TC (theo danh mục học phần, mỗi học phần 1 lần) SV đăng ký trong thời gian chọn; chỉ liệt kê SV có ít nhất 1 học phần học vượt.",
+            "Số TC học vượt": "Tổng TC các học phần đăng ký sớm hơn học kỳ dự kiến trong CTĐT (học kỳ thực tế, không có thì học kỳ kế hoạch).",
+            "Lớp học phần": "Các mã lớp (lý thuyết, thực hành…) SV đăng ký của học phần đó, gộp lại.",
+            "Học kỳ dự kiến (CTĐT)": "Học kỳ thực tế (không có thì kế hoạch) sớm nhất của học phần trong CTĐT của SV."
+        },
+        "TK_DANGKYNGUYENVONG": {
+            "Mỗi khóa một cột (số SV)": "Số SV khác nhau của khóa đó đăng ký nguyện vọng học phần trong thời gian chọn; khóa theo hồ sơ học ứng với CTĐT đã đăng ký. Cột Tổng = cộng các khóa."
+        },
+        "TK_SINHVIENDATHOCBONG": {
+            "Đợt xét": "Tên kế hoạch xét học bổng của kết quả công nhận.",
+            "Điểm TBC": "Điểm trung bình chung lần 1, hệ 4, của học kỳ được xét học bổng.",
+            "Số tín chỉ đăng ký": "Số TC SV đăng ký trong học kỳ được xét (chỉ có khi đợt xét là học kỳ).",
+            "Mức học bổng": "Số tiền mức học bổng theo quỹ và xếp loại; chỉ gồm SV được công nhận đạt chính thức (bản mới nhất)."
+        },
+        "TK_THONGKETOTNGHIEP": {
+            "Số SV": "Mọi SV (mọi trạng thái) có hồ sơ học hiện tại thuộc khóa; không chọn khóa thì lấy các khóa có SV được công nhận trong thời gian chọn.",
+            "Nhận ĐATN": "Số SV có kết quả công nhận làm đồ án tốt nghiệp đạt trong thời gian chọn.",
+            "Đủ ĐK BVTN": "Số SV có kết quả công nhận bảo vệ tốt nghiệp đạt trong thời gian chọn.",
+            "Tốt nghiệp": "Số SV được công nhận tốt nghiệp đạt trong thời gian chọn.",
+            "TN đúng hạn": "Năm học của đợt xét tốt nghiệp + 1 ≤ năm kết thúc theo kế hoạch của khóa (không có thì năm nhập học + số năm đào tạo).",
+            "Các cột Tỷ lệ": "Số tương ứng / Số SV của nhóm (khóa, ngành hoặc lớp) × 100."
+        },
+        "TK_SOTCDANGKY": {
+            "Số SV": "Mọi SV có hồ sơ học hiện tại thuộc khóa; không chọn khóa thì lấy các khóa có SV đăng ký trong thời gian chọn.",
+            "Số SV có đăng ký": "Số SV có ít nhất 1 lớp học phần đăng ký trong thời gian chọn.",
+            "Tổng số TC đăng ký": "Tổng TC (theo danh mục học phần, mỗi học phần 1 lần/SV) đã đăng ký trong thời gian chọn.",
+            "TC bình quân / SV đăng ký": "Tổng số TC đăng ký / Số SV có đăng ký.",
+            "TC thấp nhất": "Tổng TC nhỏ nhất của một SV, chỉ xét SV có đăng ký.",
+            "TC cao nhất": "Tổng TC lớn nhất của một SV, chỉ xét SV có đăng ký.",
+            "Số học phần đăng ký": "(Sheet Chi tiết) số học phần khác nhau SV đăng ký trong thời gian chọn; không đăng ký ghi 0.",
+            "Số TC đăng ký": "(Sheet Chi tiết) tổng TC của SV trong thời gian chọn; không đăng ký ghi 0."
+        },
+        "TK_SINHVIENTOTNGHIEP": {
+            "Đợt xét": "Tên kế hoạch xét. Danh sách gồm SV có kết quả CÔNG NHẬN chính thức đạt (bản mới nhất) xét tốt nghiệp.",
+            "Điểm TBC Tích lũy": "Điểm TB tích lũy toàn khóa hệ 4 đang lưu hiện tại (không phải tại thời điểm xét).",
+            "Điểm TBC": "Điểm TB chung toàn khóa hệ 4 đang lưu hiện tại.",
+            "Số tín chỉ tích lũy": "Tổng TC của bản điểm TB tích lũy toàn khóa đó."
+        },
+        "TK_SINHVIENDATBAOVETOTNGHIEP": {
+            "Đợt xét": "Tên kế hoạch xét. Danh sách gồm SV có kết quả CÔNG NHẬN chính thức đạt (bản mới nhất) xét bảo vệ tốt nghiệp.",
+            "Điểm TBC Tích lũy": "Điểm TB tích lũy toàn khóa hệ 4 đang lưu hiện tại (không phải tại thời điểm xét).",
+            "Điểm TBC": "Điểm TB chung toàn khóa hệ 4 đang lưu hiện tại.",
+            "Số tín chỉ tích lũy": "Tổng TC của bản điểm TB tích lũy toàn khóa đó."
+        },
+        "TK_SINHVIENDATDOANTOTNGHIEP": {
+            "Đợt xét": "Tên kế hoạch xét. Danh sách gồm SV có kết quả CÔNG NHẬN chính thức đạt (bản mới nhất) xét làm đồ án tốt nghiệp.",
+            "Điểm TBC Tích lũy": "Điểm TB tích lũy toàn khóa hệ 4 đang lưu hiện tại (không phải tại thời điểm xét).",
+            "Điểm TBC": "Điểm TB chung toàn khóa hệ 4 đang lưu hiện tại.",
+            "Số tín chỉ tích lũy": "Tổng TC của bản điểm TB tích lũy toàn khóa đó."
+        },
+        "TK_DIEMTBCVATBCTICHLUY": {
+            "HK/Năm": "Phạm vi đang xem, dạng 2025_2026_1 (có đợt thì 2025_2026_1,2); toàn khóa ghi TOANKHOA.",
+            "TC đăng ký": "Tổng TC (theo CTĐT, chỉ học phần tính điểm, mỗi học phần 1 lần) các lớp đăng ký trong kỳ, không tính lớp đã rút.",
+            "TC đạt": "Số TC đạt ghi trong bản điểm trung bình của đúng kỳ/năm/toàn khóa (bản mới nhất).",
+            "ĐTBC hệ 10 / hệ 4": "Điểm trung bình chung chính thức của phạm vi đã chọn (giá trị đã tổng hợp sẵn).",
+            "ĐTBC TL hệ 10 / hệ 4": "Điểm trung bình tích lũy của phạm vi đó (đã tổng hợp sẵn); khoảng lọc điểm dùng hệ 10.",
+            "Xếp loại": "Xếp loại học tập mới nhất ở phạm vi đó.",
+            "Trạng thái": "Trạng thái hiện tại trong hồ sơ học của SV."
         }
     },
     dtBoMon_TK: null,
@@ -207,14 +369,21 @@ thongke.prototype = {
             $z.html(html).show();
             return;
         }
+        var gt = me.dtGiaiThichCot_TK[strMa] || {};
         html += '<div class="tk-mota-row"><span class="tk-mota-lbl">Dữ liệu xuất ra</span><span class="tk-mota-text">' + esc(cfg.moTa) + '</span></div>';
         var arrSheet = Object.keys(cfg.sheet);
         arrSheet.forEach(function (s) {
             var lbl = arrSheet.length > 1 || s ? 'Cột Excel – sheet "' + esc(s) + '"' : "Các cột trong file Excel";
             html += '<div class="tk-mota-row"><span class="tk-mota-lbl">' + lbl + '</span><span class="tk-mota-chips">'
-                + cfg.sheet[s].map(function (c) { return '<span class="tk-chip">' + esc(c) + '</span>'; }).join("")
+                + cfg.sheet[s].map(function (c) { return gt[c] ? '<span class="tk-chip tk-chip-gt" title="' + esc(gt[c]) + '">' + esc(c) + '</span>' : '<span class="tk-chip">' + esc(c) + '</span>'; }).join("")
                 + '</span></div>';
         });
+        var arrGT = Object.keys(gt);
+        if (arrGT.length) {
+            html += '<div class="tk-mota-row"><span class="tk-mota-lbl">Giải thích cột</span><dl class="tk-gt">'
+                + arrGT.map(function (c) { return '<dt>' + esc(c) + '</dt><dd>' + esc(gt[c]) + '</dd>'; }).join("")
+                + '</dl></div>';
+        }
         html += '<div class="tk-mota-row"><span class="tk-mota-lbl">Điều kiện lọc</span><span class="tk-mota-chips">'
             + cfg.loc.map(function (k) { return '<span class="tk-chip tk-chip-loc">' + esc(me.dtLoc_TK[k].ten) + '</span>'; }).join("")
             + '</span></div>';

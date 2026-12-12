@@ -69,9 +69,21 @@
         border-color: #9cc0ec;
         color: #1d4f91;
     }
+    .aps-QLdiem .tk-chip-gt { border-style: dashed; border-color: #94a3b8; cursor: help; }
+    .aps-QLdiem .tk-gt {
+        flex: 1 1 auto;
+        margin: 0;
+        display: grid;
+        grid-template-columns: minmax(140px, max-content) 1fr;
+        column-gap: 14px;
+        row-gap: 4px;
+    }
+    .aps-QLdiem .tk-gt dt { font-weight: 600; color: #1d4f91; }
+    .aps-QLdiem .tk-gt dd { margin: 0; color: #334155; }
     @media (max-width: 767px) {
         .aps-QLdiem .tk-mota-row { flex-direction: column; gap: 4px; }
         .aps-QLdiem .tk-mota-lbl { flex-basis: auto; }
+        .aps-QLdiem .tk-gt { grid-template-columns: 1fr; }
     }
 </style>
 <section class="content aps-QLdiem">
