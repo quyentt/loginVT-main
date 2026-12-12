@@ -279,7 +279,7 @@
             line: { col: 'KY_VONG', label: 'Phân bố chuẩn (theo điểm TB và độ lệch chuẩn)', fmt: 'dec1' },
             statsFn: function (r) {
               if (!r.length || !n(r[0].TK_N)) return [];
-              var lech = r[0].TK_DOLECHPHANBO, lt = lech === null || lech === undefined ? '' : Math.abs(lech) < 0.5 ? 'gần cân đối' : lech < 0 ? 'lệch trái — dồn về điểm cao' : 'lệch phải — dồn về điểm thấp';
+              var lech = r[0].TK_DOLECHPHANBO, lt = lech === null || lech === undefined ? '' : Math.abs(lech) < 0.5 ? 'gần cân đối' : lech < 0 ? 'lệch trái: đuôi dài về phía điểm thấp' : 'lệch phải: đuôi dài về phía điểm cao';
               return [
                 { label: 'Số lượt có điểm', value: vi(r[0].TK_N, 0), title: 'Số lượt điểm tổng kết hệ 10 dùng để tính (không gồm P/NP)' },
                 { label: 'Điểm trung bình', value: vi(r[0].TK_TB, 2), title: 'Trung bình cộng điểm tổng kết học phần hệ 10, lần thi 1' },
@@ -288,7 +288,7 @@
                 { label: 'Phương sai', value: vi(r[0].TK_PHUONGSAI, 2), title: 'Phương sai mẫu (chia n−1) = bình phương độ lệch chuẩn' },
                 { label: 'Tứ phân vị Q1 – Q3', value: vi(r[0].TK_Q1, 2) + ' – ' + vi(r[0].TK_Q3, 2), title: '50% lượt điểm ở giữa nằm trong khoảng này' },
                 { label: 'Thấp nhất – cao nhất', value: vi(r[0].TK_MIN, 1) + ' – ' + vi(r[0].TK_MAX, 1), title: 'Điểm 0 thường là sinh viên vắng thi / không đủ điều kiện dự thi' },
-                { label: 'Độ lệch phân bố', value: lech === null || lech === undefined ? '' : vi(lech, 2) + (lt ? ' (' + lt + ')' : ''), title: 'Hệ số bất đối xứng (skewness): âm = đuôi dài về phía điểm thấp, phần lớn điểm cao; dương = ngược lại' }
+                { label: 'Độ lệch phân bố', value: lech === null || lech === undefined ? '' : vi(lech, 2) + (lt ? ' (' + lt + ')' : ''), title: 'Hệ số bất đối xứng (skewness). Âm: có một số điểm rất thấp kéo dài đuôi bên trái (thường là điểm 0 do vắng thi / cấm thi); dương: một số điểm rất cao kéo dài đuôi bên phải; |giá trị| < 0,5 coi là gần cân đối' }
               ];
             },
             subtitleFn: function (r) {

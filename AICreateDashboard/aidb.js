@@ -286,7 +286,7 @@
     });
     var band = iw / Math.max(1, rows.length), groupW = Math.min(band * 0.72, 24 * ser.length + 4 * (ser.length - 1));
     var bw = Math.min(24, (groupW - 2 * (ser.length - 1)) / ser.length);
-    var showVals = ser.length === 1 && rows.length <= (b.maxLabels || 14) && bw >= 14;
+    var showVals = ser.length === 1 && rows.length <= (b.maxLabels || 14) && bw >= 14, valTxt = [];
     var xl = xLabels(rows, b.x), everyX = labelEvery(xl, iw);
     rows.forEach(function (r, i) {
       var cx = padL + band * i + band / 2, gx = cx - (bw * ser.length + 2 * (ser.length - 1)) / 2;
@@ -294,7 +294,10 @@
         var v = toNum(r[s.col]) || 0, y0 = y(Math.max(0, sc.min)), y1 = y(v), x = gx + j * (bw + 2);
         var p = sv('path', { class: 'm', d: barPath(x, Math.min(y0, y1), bw, Math.abs(y0 - y1), 4), fill: colorOf(j, s) });
         svg.appendChild(p);
-        if (showVals && v !== 0) svg.appendChild(sv('text', { class: 't-val', x: x + bw / 2, y: y1 - 6, 'text-anchor': 'middle' }, f(v)));
+        if (showVals && v !== 0) {
+          var tv = sv('text', { class: 't-val', x: x + bw / 2, y: y1 - 6, 'text-anchor': 'middle' }, f(v));
+          if (ln) { tv.setAttribute('stroke', '#fff'); tv.setAttribute('stroke-width', 3); tv.setAttribute('paint-order', 'stroke'); valTxt.push(tv); } else svg.appendChild(tv);
+        }
       });
       var hit = sv('rect', { class: 'hit', x: padL + band * i, y: padT, width: band, height: ih }); hit.__aidbRow = r;
       bindTip(hit, function () { return fmt.text(r[b.x]); }, function () {
@@ -318,6 +321,7 @@
         svg.appendChild(sv('path', { d: d, fill: 'none', stroke: lnColor, 'stroke-width': 2, 'stroke-linejoin': 'round', 'pointer-events': 'none' }));
       }
       pts.forEach(function (p) { svg.appendChild(sv('circle', { cx: p[0], cy: p[1], r: 4, fill: lnColor, stroke: '#fff', 'stroke-width': 2, 'pointer-events': 'none' })); });
+      valTxt.forEach(function (t) { t.setAttribute('pointer-events', 'none'); svg.appendChild(t); }); // số trên cột nằm trên đường
     }
     host.appendChild(svg);
   };
