@@ -202,7 +202,9 @@
                 }).then(function (d) { return (d && d.rs) || []; });
                 var pKQ = Promise.all(buoi.filter(function (b) { return b.DAHOC; }).map(function (b) {
                     return goi({
-                        action: "CC_ThoiGian_ChuyenCan/LayKetQuaTheoKieuChuyenCan", type: "GET",
+                        'func': 'PKG_CHUYENCAN_THONGTIN.LayKetQuaTheoKieuChuyenCan',
+                        'iM': edu.system.iM,
+                        action: "XLHV_CC_ThongTin_MH/DSA4CiQ1EDQgFSkkLgooJDQCKTQ4JC8CIC8P", type: "POST",
                         strKieuChuyenCan_Id: "", strNgayGhiNhan: b.NGAYHOC, strGio: b.GIO, strPhut: b.PHUT, strGiay: 0,
                         strQLSV_NguoiHoc_Id: "", strDaoTao_LopHocPhan_Id: lop.ID
                     }).then(function (rows) { return { b: b, rows: rows || [] }; });

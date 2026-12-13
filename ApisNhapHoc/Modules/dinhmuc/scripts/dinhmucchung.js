@@ -302,7 +302,9 @@ DinhMucChung.prototype = {
     getList_DMC: function () {
         var me = this;
         var obj_list = {
-            'action': 'NH_DinhMuc_Chung/LayDanhSach',
+            'func': 'pkg_nhaphoc_thongtin.LayDSNhapHoc_DinhMuc_Chung',
+            'iM': edu.system.iM,
+            'action': 'TS_NH_ThongTin_MH/DSA4BRIPKSAxCS4iHgUoLykMNCIeAik0LyYP',
             'versionAPI': 'v1.0',
             'pageIndex': edu.system.pageIndex_default,
             'pageSize': edu.system.pageSize_default,
@@ -340,7 +342,9 @@ DinhMucChung.prototype = {
     getDetail_DMC: function (strId) {
         var me = this;
         var obj_detail = {
-            'action': 'NH_DinhMuc_Chung/LayChiTiet',
+            'func': 'pkg_nhaphoc_thongtin.LayTTNhapHoc_DinhMuc_Chung',
+            'iM': edu.system.iM,
+            'action': 'TS_NH_ThongTin_MH/DSA4FRUPKSAxCS4iHgUoLykMNCIeAik0LyYP',
             'versionAPI': 'v1.0',
             'strId': me.input_DMC.strId
         }

@@ -277,8 +277,10 @@ LePhiNhapHoc.prototype = {
         var me = this;
         var strNHAPHOC_KeHoach_Id = edu.util.getValById("dropKeHoachNhapHoc_LPNH");
         var obj_list = {
-            'action': 'NH_ThongKe/LayDSTongHopThuTheoKeHoach',
-            'type': 'GET',
+            'func': 'pkg_nhaphoc_thongke.LayDSTongHopThuTheoKeHoach',
+            'iM': edu.system.iM,
+            'action': 'TS_NH_ThongKe_MH/DSA4BRIVLi8mCS4xFSk0FSkkLgokCS4gIikP',
+            'type': 'POST',
             'strTaiChinh_KeHoach_Id': edu.util.getValById('dropAAAA'),
             'strtaichinh_cackhoanthu_ids': edu.util.getValById('txtAAAA'),
             'strDaoTao_CoSoDaoTao_Id': edu.util.getValById('dropAAAA'),
@@ -320,7 +322,9 @@ LePhiNhapHoc.prototype = {
     getList_TongHopThuTheoKeHoach: function (resolve, reject) {
         var me = this;
         var obj_list = {
-            'action': 'NH_ThongKe/LayDSTongHopThuTheoKeHoach',
+            'func': 'pkg_nhaphoc_thongke.LayDSTongHopThuTheoKeHoach',
+            'iM': edu.system.iM,
+            'action': 'TS_NH_ThongKe_MH/DSA4BRIVLi8mCS4xFSk0FSkkLgokCS4gIikP',
             'versionAPI': 'v1.0',
 
             'strTaiChinh_KeHoach_Id': edu.util.getValById("dropKeHoachNhapHoc_LPNH"),

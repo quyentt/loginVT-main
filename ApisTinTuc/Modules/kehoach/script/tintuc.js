@@ -595,8 +595,10 @@ TinTuc.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TT_BangTin/LayDanhSach',
-            'type': 'GET',
+            'func': 'pkg_tintuc.LayDSTinTuc_BangTin',
+            'iM': edu.system.iM,
+            'action': 'TS_TinTuc_MH/DSA4BRIVKC8VNCIeAyAvJhUoLwPP',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtSearch_TieuDe'),
             'strTuNgay': edu.util.getValById('txtSearch_TuNgay'),
             'strDenNgay': edu.util.getValById('txtSearch_DenNgay'),
@@ -956,8 +958,10 @@ TinTuc.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'TT_PhamVi/LayDanhSach',
-            'type': 'GET',
+            'func': 'pkg_tintuc.LayDSTinTuc_BangTin_PhamVi',
+            'iM': edu.system.iM,
+            'action': 'TS_TinTuc_MH/DSA4BRIVKC8VNCIeAyAvJhUoLx4RKSAsFygP',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strNguoiThucHien_Id': edu.system.userId,
             'strPhamViApDung_Id': edu.util.getValById('dropAAAA'),

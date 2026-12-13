@@ -711,7 +711,9 @@ ChotDanhSach.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'HLTL_ThongTinChung/LayKQNguoiHocHocLaiThiLai',
+            'func': 'pkg_qlhltl_thongtin.LayKQNguoiHocHocLaiThiLai',
+            'iM': edu.system.iM,
+            'action': 'XLHV_HLTL_ThongTin_MH/DSA4ChAPJjQuKAkuIgkuIg0gKBUpKA0gKAPP',
             'strChucNang_Id': edu.system.strChucNang_Id,
             'strQLSV_NguoiHoc_id': strQLSV_NguoiHoc_Id,
             'strDaoTao_HocPhan_Id': edu.util.getValById('dropSearch_HocPhan'),

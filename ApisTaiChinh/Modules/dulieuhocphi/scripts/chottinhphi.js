@@ -454,7 +454,7 @@ ChotTinhPhi.prototype = {
 
 
         var obj_list = {
-            'action': 'CM_ThoiGianDaoTao/LayDSDAOTAO_ThoiGianDaoTao',
+            'action': 'KHCT_ThongTin/LayDSDaoTao_ThoiGianDaoTao',
             'versionAPI': 'v1.0',
 
             'strDAOTAO_Nam_Id': strDAOTAO_Nam_Id,
@@ -911,7 +911,9 @@ ChotTinhPhi.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'SYS_Import_PhanQuyen/LayDanhSach',
+            'func': 'pkg_phanquyen_dulieu.LayDS_PhanQuyen_MauImport',
+            'iM': edu.system.iM,
+            'action': 'CMS_PhanQuyen_MH/DSA4BRIeESkgLxA0OCQvHgwgNAgsMS4zNQPP',
             'versionAPI': 'v1.0',
 
             'strTuKhoa': '',

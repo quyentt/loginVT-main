@@ -323,7 +323,9 @@ QuyDinhHoSo_ApDung.prototype = {
     getList_QDHSAD: function () {
         var me = this;
         var obj_list = {
-            'action': 'NH_QuyDinhHoSo_ApDung/LayDanhSach',
+            'func': 'pkg_nhaphoc_thongtin.LayDSNhapHoc_QuyDinhHoSo_AD',
+            'iM': edu.system.iM,
+            'action': 'TS_NH_ThongTin_MH/DSA4BRIPKSAxCS4iHhA0OAUoLykJLhIuHgAF',
             'versionAPI': 'v1.0',
             'pageIndex': edu.system.pageIndex_default,
             'pageSize': edu.system.pageSize_default,
@@ -363,7 +365,9 @@ QuyDinhHoSo_ApDung.prototype = {
     getDetail_QDHSAD: function (strId) {
         var me = this;
         var obj_detail = {
-            'action': 'NH_QuyDinhHoSo_ApDung/LayChiTiet',
+            'func': 'pkg_nhaphoc_thongtin.LayTTNhapHoc_QuyDinhHoSo_AD',
+            'iM': edu.system.iM,
+            'action': 'TS_NH_ThongTin_MH/DSA4FRUPKSAxCS4iHhA0OAUoLykJLhIuHgAF',
             'versionAPI': 'v1.0',
             'strId': me.input_QDHSAD.strId
         }

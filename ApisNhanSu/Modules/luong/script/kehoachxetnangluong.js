@@ -155,7 +155,9 @@ KeHoachXetNangLuong.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'L_KeHoachXetLuong/LayDanhSach',
+            'func': 'pkg_luong_thongtin.LayDSNhanSu_KeHoachXetLuong',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRIPKSAvEjQeCiQJLiAiKRkkNQ00Li8m',
             
 
             'strTuKhoa': edu.util.getValById("txtSearch_TuKhoa"),
@@ -292,7 +294,9 @@ KeHoachXetNangLuong.prototype = {
         var me = this;
         //view data --Edit
         var obj_detail = {
-            'action': 'L_KeHoachXetLuong/LayChiTiet',
+            'func': 'pkg_luong_thongtin.LayTTNhanSu_KeHoachXetLuong',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4FRUPKSAvEjQeCiQJLiAiKRkkNQ00Li8m',
             
             'strId': strId
         };

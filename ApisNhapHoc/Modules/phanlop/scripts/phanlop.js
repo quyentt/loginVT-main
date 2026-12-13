@@ -914,8 +914,10 @@ PhanLop.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'NH_RutHoSo/LayDSNhapHoc_RutHoSo_TT',
-            'type': 'GET',
+            'func': 'pkg_nhaphoc_ruthoso.LayDSNhapHoc_RutHoSo_TT',
+            'iM': edu.system.iM,
+            'action': 'TS_NH_RutHoSo_MH/DSA4BRIPKSAxCS4iHhM0NQkuEi4eFRUP',
+            'type': 'POST',
             'strNhapHoc_KeHoachNhapHoc_Id': edu.util.getValById('dropKeHoachNhapHoc_PhanLop'),
             'strNguoiThucHien_Id': edu.system.userId,
         };

@@ -205,7 +205,9 @@ QuyHocBong.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'HB_QuyHocBong/LayDanhSach',
+            'func': 'pkg_hocbong_thongtin.LayDSHB_QuyHocBong',
+            'iM': edu.system.iM,
+            'action': 'XLHV_HB_ThongTin_MH/DSA4BRIJAx4QNDgJLiIDLi8m',
             'strTuKhoa': edu.util.getValById('txtSearch_TuKhoa'),
             'strNguoiTao_Id': edu.util.getValById('dropAAAA'),
             'pageIndex': edu.system.pageIndex_default,

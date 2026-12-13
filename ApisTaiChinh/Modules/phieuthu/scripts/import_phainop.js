@@ -1034,7 +1034,9 @@ Import_PhaiNop.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'SYS_Import_PhanQuyen/LayDanhSach',
+            'func': 'pkg_phanquyen_dulieu.LayDS_PhanQuyen_MauImport',
+            'iM': edu.system.iM,
+            'action': 'CMS_PhanQuyen_MH/DSA4BRIeESkgLxA0OCQvHgwgNAgsMS4zNQPP',
             'versionAPI': 'v1.0',
 
             'strTuKhoa': '',

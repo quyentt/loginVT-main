@@ -125,7 +125,9 @@ CauTrucBangLuong.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'L_BangQuyDinhLuong/LayDanhSach',
+            'func': 'pkg_luong_thongtin.LayDSNhanSu_BangQuyDinhLuong',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRIPKSAvEjQeAyAvJhA0OAUoLykNNC4vJgPP',
             
 
             'strTuKhoa': "",
@@ -274,7 +276,9 @@ CauTrucBangLuong.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'L_CauTrucBangLuong/LayDanhSach',
+            'func': 'pkg_luong_thongtin.LayDSCauTrucBangLuong',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRICIDQVMzQiAyAvJg00Li8m',
             'strNhanSu_QuyDinhLuong_Id': me.strQuyDinhLuong_Id,
             'strNguoiThucHien_Id': "",
             'strLoaiBangLuong_Id': edu.util.getValById("dropLoaiBangLuong")
@@ -544,7 +548,9 @@ CauTrucBangLuong.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'L_CauTrucBangLuong_TuKhoa/LayDanhSach',
+            'func': 'pkg_luong_thongtin.LayDSNhanSu_Luong_TuKhoa',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRIPKSAvEjQeDTQuLyYeFTQKKS4g',
             
 
             'strTuKhoa': "",

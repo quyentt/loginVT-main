@@ -238,7 +238,9 @@ TieuChiXepLoaiApDung.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'RL_TieuChuanXepLoai_AD/LayDanhSach',
+            'func': 'pkg_diemrenluyen.LayDSDRL_TieuChuanXepLoai_AD',
+            'iM': edu.system.iM,
+            'action': 'XLHV_RenLuyen_MH/DSA4BRIFEw0eFSgkNAIpNCAvGSQxDS4gKB4ABQPP',
             'strTuKhoa': edu.util.getValById('txtSearch_TuKhoa'),
             'strChucNang_Id': edu.system.strChucNang_Id,
             'strXepLoai_Id': edu.util.getValById('dropAAAA'),
@@ -499,7 +501,9 @@ TieuChiXepLoaiApDung.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'RL_TieuChiDanhGia/LayDanhSach',
+            'func': 'pkg_diemrenluyen.LayDSDRL_TieuChiDanhGia',
+            'iM': edu.system.iM,
+            'action': 'XLHV_RenLuyen_MH/DSA4BRIFEw0eFSgkNAIpKAUgLykGKCAP',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strChucNang_Id': edu.system.strChucNang_Id,
             'strDRL_TieuChiDanhGia_Cha_id': edu.util.getValById('txtAAAA'),
@@ -559,7 +563,9 @@ TieuChiXepLoaiApDung.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'RL_TieuChuanXepLoai_AD/LayDSTieuChuanXepLoaiChuaDung',
+            'func': 'pkg_diemrenluyen.LayDSTieuChuanXepLoaiChuaDung',
+            'iM': edu.system.iM,
+            'action': 'XLHV_RenLuyen_MH/DSA4BRIVKCQ0Aik0IC8ZJDENLiAoAik0IAU0LyYP',
             'strDoiTuongApDung_Id': edu.util.getValById('dropSearch_DoiTuong'),
             'strPhamViApDung_Id': edu.util.getValById('dropSearch_KhoaDaoTao'),
             'strDaoTao_ThoiGianDaoTao_Id': edu.util.checkValue(edu.util.getValById("dropSearch_ThoiGianDaoTao")) ? edu.util.getValById('dropSearch_ThoiGianDaoTao') : edu.util.getValById('dropSearch_NamHoc'),
@@ -679,7 +685,7 @@ TieuChiXepLoaiApDung.prototype = {
     getList_NamNhapHoc: function () {
         var me = this;
         var obj_list = {
-            'action': 'CM_ThoiGianDaoTao/LayDSDAOTAO_NamHoc',
+            'action': 'KHCT_NamHoc/LayDanhSach',
             'strNguoiThucHien_Id': '',
             'strTuKhoa': '',
             'pageIndex': 1,

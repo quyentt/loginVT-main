@@ -369,7 +369,9 @@ DSGiamtruGiaCanh.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'L_GiamTruGiaCanh/LayDanhSach',
+            'func': 'pkg_luong_thongtin.LayDSNhanSu_Luong_GiamTruGC',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRIPKSAvEjQeDTQuLyYeBiggLBUzNAYC',
             
             
             'strNhanSu_HoSoCanBo_Id': me.strNhanSu_Id,
@@ -553,7 +555,9 @@ DSGiamtruGiaCanh.prototype = {
         var me = this;
         //view data --Edit
         var obj_detail = {
-            'action': 'L_GiamTruGiaCanh/LayChiTiet',
+            'func': 'pkg_luong_thongtin.LayTTNhanSu_Luong_GiamTruGC',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4FRUPKSAvEjQeDTQuLyYeBiggLBUzNAYC',
             
             'strId': strId
         };

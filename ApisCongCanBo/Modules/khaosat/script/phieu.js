@@ -290,8 +290,10 @@ Phieu.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'KS_ThongTin/LayDSPhieu_Mau_NguoiDung',
-            'type': 'GET',
+            'func': 'khaosat_thongtin.LayDSPhieu_Mau_NguoiDung',
+            'iM': edu.system.iM,
+            'action': 'TS_KS_ThongTin_MH/DSA4BRIRKSgkNB4MIDQeDyY0LigFNC8m',
+            'type': 'POST',
             'strNguoiThucHien_Id': edu.system.userId,
         };
         //
@@ -500,8 +502,10 @@ Phieu.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'KS_ThongTin/LayDSKS_NhomKhaoSat',
-            'type': 'GET',
+            'func': 'khaosat_thongtin.LayDSKS_NhomKhaoSat',
+            'iM': edu.system.iM,
+            'action': 'TS_KS_ThongTin_MH/DSA4BRIKEh4PKS4sCikgLhIgNQPP',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strKS_PhieuKhaoSat_Mau_Id': me.strPhieu_Id,
             'strNhomKhaoSat_Cha_Id': edu.util.getValById('dropAAAA'),
@@ -682,8 +686,10 @@ Phieu.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'KS_ThongTin/LayDSKS_CauHoi',
-            'type': 'GET',
+            'func': 'khaosat_thongtin.LayDSKS_CauHoi',
+            'iM': edu.system.iM,
+            'action': 'TS_KS_ThongTin_MH/DSA4BRIKEh4CIDQJLigP',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strNguoiThucHien_Id': edu.system.userId,
             'strKS_LoaiCauHoi_Id': edu.util.getValById('dropAAAA'),
@@ -979,8 +985,10 @@ Phieu.prototype = {
     getList_DapAn: function () {
         var me = this;
         var obj_list = {
-            'action': 'KS_ThongTin/LayDSKS_CauHoi_DapAn',
-            'type': 'GET',
+            'func': 'khaosat_thongtin.LayDSKS_CauHoi_DapAn',
+            'iM': edu.system.iM,
+            'action': 'TS_KS_ThongTin_MH/DSA4BRIKEh4CIDQJLigeBSAxAC8P',
+            'type': 'POST',
             'strKS_CauHoi_Id': me.strCauHoi_Id,
             'strKS_PhieuKhaoSat_Mau_Id': me.strPhieu_Id,
             'strNguoiThucHien_Id': edu.system.userId,
@@ -1098,8 +1106,10 @@ Phieu.prototype = {
     getList_DapAn_Mau: function () {
         var me = this;
         var obj_list = {
-            'action': 'KS_ThongTin/LayDSKS_CauHoi_DapAn',
-            'type': 'GET',
+            'func': 'khaosat_thongtin.LayDSKS_CauHoi_DapAn',
+            'iM': edu.system.iM,
+            'action': 'TS_KS_ThongTin_MH/DSA4BRIKEh4CIDQJLigeBSAxAC8P',
+            'type': 'POST',
             'strKS_CauHoi_Id': edu.util.getValById('dropSearch_CauHoi'),
             'strKS_PhieuKhaoSat_Mau_Id': me.strPhieu_Id,
             'strNguoiThucHien_Id': edu.system.userId,
@@ -1177,8 +1187,10 @@ Phieu.prototype = {
         }
 
         var obj_list = {
-            'action': 'KS_ThongTin/LayDSKS_CauHoi_DapAn',
-            'type': 'GET',
+            'func': 'khaosat_thongtin.LayDSKS_CauHoi_DapAn',
+            'iM': edu.system.iM,
+            'action': 'TS_KS_ThongTin_MH/DSA4BRIKEh4CIDQJLigeBSAxAC8P',
+            'type': 'POST',
             'strKS_CauHoi_Id': objCauHoi.ID,
             'strKS_PhieuKhaoSat_Mau_Id': me.strPhieu_Id,
             'strNguoiThucHien_Id': edu.system.userId,

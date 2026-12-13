@@ -373,7 +373,9 @@ DinhMucRieng.prototype = {
         var me = this;
         //view data --Edit
         var obj_detail = {
-            'action': 'NH_DinhMuc_Rieng/LayChiTiet',
+            'func': 'pkg_nhaphoc_thongtin.LayTTNhapHoc_DinhMuc_Rieng',
+            'iM': edu.system.iM,
+            'action': 'TS_NH_ThongTin_MH/DSA4FRUPKSAxCS4iHgUoLykMNCIeEygkLyYP',
             'versionAPI': 'v1.0',
             'strId': me.input_DMR.strId
         }

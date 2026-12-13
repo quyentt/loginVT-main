@@ -561,7 +561,9 @@ NhapDiem.prototype = {
                 action: "TP_XacNhanTruocThi/LayDanhSach",
                 contentType: true,
                 data: {
-                    'action': 'TP_XacNhanTruocThi/LayDanhSach',
+                    'func': 'pkg_thi_phach_thongtin.LayDSQLTHI_XacNhanTruocThi',
+                    'iM': edu.system.iM,
+                    'action': 'XLHV_TP_ThongTin_MH/DSA4BRIQDRUJCB4ZICIPKSAvFTM0LiIVKSgP',
                     'strTuKhoa': "",
                     'strsanpham_Id': g.join(","),
                     'strTinhTrang_Id': "",
@@ -2060,7 +2062,9 @@ NhapDiem.prototype = {
     getList_XacNhanTN: function (strHoSoDuTuyen_Id, strTable_Id, callback) {
         var me = this;
         var obj_save = {
-            'action': 'TP_XacNhanTruocThi/LayDanhSach',
+            'func': 'pkg_thi_phach_thongtin.LayDSQLTHI_XacNhanTruocThi',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_ThongTin_MH/DSA4BRIQDRUJCB4ZICIPKSAvFTM0LiIVKSgP',
             'strTuKhoa': "",
             'strsanpham_Id': strHoSoDuTuyen_Id,
             'strTinhTrang_Id': "",
@@ -2122,8 +2126,10 @@ NhapDiem.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TP_Chung/LayTrangThaiTruocThi',
-            'type': 'GET',
+            'func': 'pkg_thi_phach_chung.LayTrangThaiTruocThi',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_Chung_MH/DSA4FTMgLyYVKSAoFTM0LiIVKSgP',
+            'type': 'POST',
             'strNguoiDung_Id': edu.system.userId,
         };
         //

@@ -671,7 +671,9 @@ QuaTrinhLuong.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'L_BangQuyDinhLuong/LayDanhSach',
+            'func': 'pkg_luong_thongtin.LayDSNhanSu_BangQuyDinhLuong',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRIPKSAvEjQeAyAvJhA0OAUoLykNNC4vJgPP',
 
 
             'strTuKhoa': "",
@@ -734,7 +736,9 @@ QuaTrinhLuong.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'L_BangHeSoLuong/LayDanhSach',
+            'func': 'pkg_luong_thongtin.LayDSNhanSu_BangHeSoLuong',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRIPKSAvEjQeAyAvJgkkEi4NNC4vJgPP',
 
 
             'strTuKhoa': "",

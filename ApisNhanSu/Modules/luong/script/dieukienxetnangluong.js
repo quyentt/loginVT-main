@@ -121,7 +121,9 @@ DieuKienXetNangLuong.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'L_KeHoachXetLuong/LayDanhSach',
+            'func': 'pkg_luong_thongtin.LayDSNhanSu_KeHoachXetLuong',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRIPKSAvEjQeCiQJLiAiKRkkNQ00Li8m',
             
 
             'strTuKhoa': "",
@@ -264,7 +266,9 @@ DieuKienXetNangLuong.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'L_XetLuong_CauTruc/LayDanhSach',
+            'func': 'pkg_luong_thongtin.LayDSCauTrucXetLuong',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRICIDQVMzQiGSQ1DTQuLyYP',
             'strNhanSu_KeHoachXetLuong_Id': me.strKeHoachXetNangLuong_Id,
             'strNguoiThucHien_Id': "",
         };
@@ -502,7 +506,9 @@ DieuKienXetNangLuong.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'L_XetLuong_TuKhoa/LayDanhSach',
+            'func': 'pkg_luong_thongtin.LayDSNhanSu_XetLuong_TuKhoa',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRIPKSAvEjQeGSQ1DTQuLyYeFTQKKS4g',
             
 
             'strTuKhoa': "",

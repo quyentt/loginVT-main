@@ -190,7 +190,9 @@ TruyLinh.prototype = {
         var me = main_doc.TruyLinh;
         //--Edit
         var obj_list = {
-            'action': 'L_TruyLinh/LayDanhSach',
+            'func': 'pkg_luong_thongtin.LayDSNhanSu_Luong_TruyLinh',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRIPKSAvEjQeDTQuLyYeFTM0OA0oLykP',
             
 
             'strTuKhoa': edu.util.getValById("txtSearch_TruyLinh_TuKhoa"),
@@ -347,7 +349,9 @@ TruyLinh.prototype = {
         var me = this;
         //view data --Edit
         var obj_detail = {
-            'action': 'L_TruyLinh/LayChiTiet',
+            'func': 'pkg_luong_thongtin.LayTTNhanSu_Luong_TruyLinh',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4FRUPKSAvEjQeDTQuLyYeFTM0OA0oLykP',
             
             'strId': strId
         };

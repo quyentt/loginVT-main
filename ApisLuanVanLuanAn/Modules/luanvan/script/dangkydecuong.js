@@ -199,7 +199,9 @@ DangKyDeCuong.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'LVLA_DeCuong_DangKy/LayDanhSach',
+            'func': 'pkg_lvla_kehoach.LayDSLVLA_DeCuong_DangKy',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_KeHoach_MH/DSA4BRINFw0AHgUkAjQuLyYeBSAvJgo4',
             'strTuKhoa': edu.util.getValById('txtSearch_TuKhoa'),
             'strQLSV_NguoiHoc_Id': edu.util.getValById('dropAAAA'),
             'strNguoiDangKy_Id': edu.util.getValById('dropAAAA'),
@@ -663,7 +665,9 @@ DangKyDeCuong.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'LVLA_KeHoach_DeCuong/LayDanhSach',
+            'func': 'pkg_lvla_kehoach.LayDSLVLA_KeHoach_DeCuong',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_KeHoach_MH/DSA4BRINFw0AHgokCS4gIikeBSQCNC4vJgPP',
             'strTuKhoa': "",
             'strNguoiThucHien_Id': edu.system.userId,
             'pageIndex': 1,

@@ -265,8 +265,10 @@ KhoiLuongCaNhan.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TKGG_KeHoach/LayDSDuLieuKLCaNhan',
-            'type': 'GET',
+            'func': 'PKG_KLGV_V2_KEHOACH.LayDSDuLieuKLCaNhan',
+            'iM': edu.system.iM,
+            'action': 'NS_KLGD_KeHoach_MH/DSA4BRIFNA0oJDQKDQIgDykgLwPP',
+            'type': 'POST',
             'strKLGD_KeHoachChitiet_Id': edu.util.getValById('dropSearch_BangTinh'),
             'strNguoiThucHien_Id': me.strNguoiDung_Id,
         };
@@ -695,8 +697,10 @@ KhoiLuongCaNhan.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TKGG_ThongTin/LayDSDuLieu_ChiTiet',
-            'type': 'GET',
+            'func': 'PKG_KLGV_V2_THONGTIN.LayDSDuLieu_ChiTiet',
+            'iM': edu.system.iM,
+            'action': 'NS_KLGD_ThongTin_MH/DSA4BRIFNA0oJDQeAikoFSgkNQPP',
+            'type': 'POST',
             'strKLGD_KeHoachChiTiet_Id': objData.KLGD_KEHOACHCHITIET_ID,
             'strLoai': objData.LOAI,
             'strId': objData.ID,
@@ -734,8 +738,10 @@ KhoiLuongCaNhan.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TKGG_ThongTin/LayGiaTriTuKhoa',
-            'type': 'GET',
+            'func': 'PKG_KLGV_V2_THONGTIN.LayGiaTriTuKhoa',
+            'iM': edu.system.iM,
+            'action': 'NS_KLGD_ThongTin_MH/DSA4BiggFTMoFTQKKS4g',
+            'type': 'POST',
             'strTuKhoa': strTuKhoa,
             'strKLGD_DuLieu_Loai_Id': strKLGD_DuLieu_Loai_Id,
             'strNguoiThucHien_Id': me.strNguoiDung_Id,
@@ -777,8 +783,10 @@ KhoiLuongCaNhan.prototype = {
         var aData = me.dtLopHocPhan.find(e => e.ID == me.strLopHocPhan_Id);
         //--Edit
         var obj_list = {
-            'action': 'TKGG_KeHoach/LayDSGVLichGiangKLGDTheoHP',
-            'type': 'GET',
+            'func': 'PKG_KLGV_V2_KEHOACH.LayDSGVLichGiangKLGDTheoHP',
+            'iM': edu.system.iM,
+            'action': 'NS_KLGD_KeHoach_MH/DSA4BRIGFw0oIikGKCAvJgoNBgUVKSQuCREP',
+            'type': 'POST',
             'strKLGD_KeHoachChitiet_Id': aData.KLGD_KEHOACHCHITIET_ID,
             'strDaoTao_HocPhan_Id': aData.DAOTAO_HOCPHAN_ID,
             'strDaoTao_LopHocPhan_Id': aData.DULIEUXACNHAN,
@@ -822,8 +830,10 @@ KhoiLuongCaNhan.prototype = {
         var aData = me.dtLopHocPhan.find(e => e.ID == me.strLopHocPhan_Id);
         //--Edit
         var obj_list = {
-            'action': 'TKGG_KeHoach/LayDSDuLieuLichGiangDuyet',
-            'type': 'GET',
+            'func': 'PKG_KLGV_V2_KEHOACH.LayDSDuLieuLichGiangDuyet',
+            'iM': edu.system.iM,
+            'action': 'NS_KLGD_KeHoach_MH/DSA4BRIFNA0oJDQNKCIpBiggLyYFNDgkNQPP',
+            'type': 'POST',
             'strKLGD_KeHoachChitiet_Id': aData.KLGD_KEHOACHCHITIET_ID,
             'strDaoTao_HocPhan_Id': aData.DAOTAO_HOCPHAN_ID,
             'strDaoTao_LopHocPhan_Id': aData.DULIEUXACNHAN,
@@ -952,8 +962,10 @@ KhoiLuongCaNhan.prototype = {
         $("#tinhtrang_" + objLichGiang.ID + "_" + strNguoiDung_Id).parent().addClass('border-left');
         //--Edit
         var obj_list = {
-            'action': 'TKGG_KeHoach/LayKQXacNhanVaDiemDanhLG',
-            'type': 'GET',
+            'func': 'PKG_KLGV_V2_KEHOACH.LayKQXacNhanVaDiemDanhLG',
+            'iM': edu.system.iM,
+            'action': 'NS_KLGD_KeHoach_MH/DSA4ChAZICIPKSAvFyAFKCQsBSAvKQ0G',
+            'type': 'POST',
             'strNguoiDung_Id': strNguoiDung_Id,
             'strKLGD_DuLieu_LichGiang_Id': objLichGiang.ID,
             'strKLGD_KeHoachChitiet_Id': objLichGiang.KLGD_KEHOACHCHITIET_ID,

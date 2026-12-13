@@ -339,8 +339,10 @@ PhucKhao.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TP_PhucKhao/LayDSThi_PhucKhao_XacNhan',
-            'type': 'GET',
+            'func': 'PKG_THI_PHACH_PHUCKHAO.LayDSThi_PhucKhao_XacNhan',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_PhucKhao_MH/DSA4BRIVKSgeESk0IgopIC4eGSAiDykgLwPP',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strDuLieuXacNhan': strDuLieuXacNhan,
             'strLoaiXacNhan_Id': strLoaiXacNhan_Id,
@@ -424,8 +426,10 @@ PhucKhao.prototype = {
     getList_XacNhan: function (strDuLieuXacNhan, strLoaiXacNhan_Id, strTable_Id) {
         var me = this;
         var obj_save = {
-            'action': 'TP_PhucKhao/LayDSThi_PhucKhao_XacNhan',
-            'type': 'GET',
+            'func': 'PKG_THI_PHACH_PHUCKHAO.LayDSThi_PhucKhao_XacNhan',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_PhucKhao_MH/DSA4BRIVKSgeESk0IgopIC4eGSAiDykgLwPP',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strDuLieuXacNhan': strDuLieuXacNhan,
             'strLoaiXacNhan_Id': strLoaiXacNhan_Id,
@@ -673,8 +677,10 @@ PhucKhao.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TP_PhucKhao/LayThoiGianTheoDotThi',
-            'type': 'GET',
+            'func': 'PKG_THI_PHACH_PHUCKHAO.LayThoiGianTheoDotThi',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_PhucKhao_MH/DSA4FSkuKAYoIC8VKSQuBS41FSko',
+            'type': 'POST',
             'strNguoiThucHien_Id': edu.system.userId,
         };
 
@@ -723,8 +729,10 @@ PhucKhao.prototype = {
         //--Edit
 
         var obj_list = {
-            'action': 'TP_PhucKhao/LayHocPhanPhucKhao',
-            'type': 'GET',
+            'func': 'PKG_THI_PHACH_PHUCKHAO.LayHocPhanPhucKhao',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_PhucKhao_MH/DSA4CS4iESkgLxEpNCIKKSAu',
+            'type': 'POST',
             'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('dropSearch_ThoiGian'),
             'strNguoiThucHien_Id': edu.system.userId,
         };

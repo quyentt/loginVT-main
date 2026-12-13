@@ -93,8 +93,10 @@ KhaoSatDashboard.prototype = {
     getList_PhieuMau: function (fnXong) {
         var me = this;
         var obj_list = {
-            'action': 'KS_ThongTin/LayDSPhieu_Mau_NguoiDung',
-            'type': 'GET',
+            'func': 'khaosat_thongtin.LayDSPhieu_Mau_NguoiDung',
+            'iM': edu.system.iM,
+            'action': 'TS_KS_ThongTin_MH/DSA4BRIRKSgkNB4MIDQeDyY0LigFNC8m',
+            'type': 'POST',
             'strNguoiThucHien_Id': edu.system.userId,
         };
         me.callGet(obj_list, function (dt) {
@@ -109,8 +111,10 @@ KhaoSatDashboard.prototype = {
     getList_KeHoach: function (fnXong) {
         var me = this;
         var obj_list = {
-            'action': 'KS_ThongTin/LayDSKS_KeHoachKhaoSat',
-            'type': 'GET',
+            'func': 'khaosat_thongtin.LayDSKS_KeHoachKhaoSat',
+            'iM': edu.system.iM,
+            'action': 'TS_KS_ThongTin_MH/DSA4BRIKEh4KJAkuICIpCikgLhIgNQPP',
+            'type': 'POST',
             'strTuKhoa': '',
             'strNguoiThucHien_Id': edu.system.userId,
             'pageIndex': 1,

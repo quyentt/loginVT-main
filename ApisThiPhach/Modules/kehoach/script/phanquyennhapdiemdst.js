@@ -416,8 +416,10 @@ NhapDiem.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TP_Chung/LayDSNguoiHocTheoDST',
-            'type': 'GET',
+            'func': 'pkg_thi_phach_chung.LayDSNguoiHocTheoDST',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_Chung_MH/DSA4BRIPJjQuKAkuIhUpJC4FEhUP',
+            'type': 'POST',
             'strDanhSachThi_Id': me.strTuiBai_Id,
             'strNguoiThucHien_Id': edu.system.userId,
         };
@@ -626,8 +628,10 @@ NhapDiem.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TP_Chung/LayDSTuiTheoDotPhach',
-            'type': 'GET',
+            'func': 'pkg_thi_phach_chung.LayDSTuiTheoDotPhach',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_Chung_MH/DSA4BRIVNCgVKSQuBS41ESkgIikP',
+            'type': 'POST',
             'strThi_DotPhach_Id': me.strTuiBai_Id,
             'strNguoiThucHien_Id': edu.system.userId,
         };
@@ -1164,8 +1168,10 @@ NhapDiem.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TP_Chung/LayDSTuiTheoDotPhach',
-            'type': 'GET',
+            'func': 'pkg_thi_phach_chung.LayDSTuiTheoDotPhach',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_Chung_MH/DSA4BRIVNCgVKSQuBS41ESkgIikP',
+            'type': 'POST',
             'strThi_DotPhach_Id': strThi_DotPhach_Id,
             'strNguoiThucHien_Id': edu.system.userId,
         };

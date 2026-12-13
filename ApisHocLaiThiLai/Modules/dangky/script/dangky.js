@@ -737,7 +737,9 @@ DangKy.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'HLTL_ThongTinChung/LayKQNguoiHocHocLaiThiLai',
+            'func': 'pkg_qlhltl_thongtin.LayKQNguoiHocHocLaiThiLai',
+            'iM': edu.system.iM,
+            'action': 'XLHV_HLTL_ThongTin_MH/DSA4ChAPJjQuKAkuIgkuIg0gKBUpKA0gKAPP',
             'strChucNang_Id': edu.system.strChucNang_Id,
             'strQLSV_NguoiHoc_id': strQLSV_NguoiHoc_Id,
             'strDaoTao_HocPhan_Id': edu.util.getValById('dropAAAA'),
@@ -982,7 +984,9 @@ DangKy.prototype = {
     getList_XacNhanSanPham: function (strSanPham_Id, strTable_Id, callback) {
         var me = this;
         var obj_list = {
-            'action': 'HLTL_XacNhanDangKy/LayDanhSach',
+            'func': 'pkg_qlhltl_thongtin.LayDSQLHLTL_XacNhanDangKy',
+            'iM': edu.system.iM,
+            'action': 'XLHV_HLTL_ThongTin_MH/DSA4BRIQDQkNFQ0eGSAiDykgLwUgLyYKOAPP',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strNguoiThucHien_Id': edu.system.userId,
             'strsanpham_Id': strSanPham_Id,

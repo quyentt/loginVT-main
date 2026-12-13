@@ -237,7 +237,9 @@ BaoVeCapCoSo.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'LVLA_DeCuong_ChinhThuc/LayDanhSach',
+            'func': 'pkg_lvla_kehoach.LayDSLVLA_DeCuong_ChinhThuc',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_KeHoach_MH/DSA4BRINFw0AHgUkAjQuLyYeAikoLykVKTQi',
             'strTuKhoa': edu.util.getValById('txtSearch_TuKhoa'),
             'strQLSV_NguoiHoc_Id': edu.util.getValById('dropAAAA'),
             'strNguoiDangKy_Id': edu.util.getValById('dropAAAA'),
@@ -551,7 +553,9 @@ BaoVeCapCoSo.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'LVLA_BaoVe_CoSo_HoiDong_ThanhVien/LayDanhSach',
+            'func': 'pkg_lvla_capcoso_captruong.LayDSLVLA_BaoVe_CoSo_HD_TV',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_CapCoSo_CapTruong_MH/DSA4BRINFw0AHgMgLhckHgIuEi4eCQUeFRcP',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strLVLA_KeHoach_DeCuong_Id': edu.util.getValById('dropAAAA'),
             'strThanhVien_Id': edu.util.getValById('dropAAAA'),
@@ -746,7 +750,9 @@ BaoVeCapCoSo.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'LVLA_KeHoach_DeCuong/LayDanhSach',
+            'func': 'pkg_lvla_kehoach.LayDSLVLA_KeHoach_DeCuong',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_KeHoach_MH/DSA4BRINFw0AHgokCS4gIikeBSQCNC4vJgPP',
             'strTuKhoa': "",
             'strNguoiThucHien_Id': edu.system.userId,
             'pageIndex': 1,
@@ -1279,7 +1285,9 @@ BaoVeCapCoSo.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'LVLA_BaoVe_CoSo_Lich/LayDanhSach',
+            'func': 'pkg_lvla_capcoso_captruong.LayDSLVLA_BaoVe_CoSo_Lich',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_CapCoSo_CapTruong_MH/DSA4BRINFw0AHgMgLhckHgIuEi4eDSgiKQPP',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strLVLA_KeHoach_DeCuong_Id': edu.util.getValById('dropAAAA'),
             'strLVLA_DeCuong_ChinhThuc_Id': me.strBaoVeCapCoSo_Id,
@@ -1477,7 +1485,9 @@ BaoVeCapCoSo.prototype = {
     getList_XacNhanSanPham: function (strSanPham_Id, strTable_Id, callback) {
         var me = this;
         var obj_save = {
-            'action': 'LVLA_NhanXet_DanhGia/LayDanhSach',
+            'func': 'pkg_lvla_chung.LayDSLVLA_NhanXet_DanhGia',
+            'iM': edu.system.iM,
+            'action': 'TN_LLKH_Chung_MH/DSA4BRINFw0AHg8pIC8ZJDUeBSAvKQYoIAPP',
             'strTuKhoa': "",
             'strsanpham_Id': "LVLA_BaoVe_CoSo_HoiDong_TV" + strSanPham_Id,
             'strTinhTrang_Id': "",

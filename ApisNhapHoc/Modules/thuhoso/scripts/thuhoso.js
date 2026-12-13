@@ -337,7 +337,9 @@ ThuHoSo.prototype = {
         var me = main_doc.ThuHoSo;
         //--Edit
         var obj_list = {
-            'action': 'NH_ThongTin/LayDSCacHoSoNhapHoc',
+            'func': 'pkg_nhaphoc_thongtin.LayDSCacHoSoNhapHoc',
+            'iM': edu.system.iM,
+            'action': 'TS_NH_ThongTin_MH/DSA4BRICICIJLhIuDykgMQkuIgPP',
             'strQLSV_NguoiHoc_TTTS_Id': me.strNguoiHoc_Id, 
             'strNguoiThucHien_Id': edu.system.userId,
         };
@@ -596,8 +598,10 @@ ThuHoSo.prototype = {
     getList_QuanSoTheoLop: function (obj) {
         var me = this;
         var obj_list = {
-            'action': 'NH_ThongKe/LayDSThongTinHoSoMinhChung',
-            'type': 'GET',
+            'func': 'pkg_nhaphoc_thongke.LayDSThongTinHoSoMinhChung',
+            'iM': edu.system.iM,
+            'action': 'TS_NH_ThongKe_MH/DSA4BRIVKS4vJhUoLwkuEi4MKC8pAik0LyYP',
+            'type': 'POST',
             'strQLSV_NguoiHoc_Id': obj.QLSV_NGUOIHOC_ID,
             'strLoaiHoSo_Id': obj.LOAIHOSO_ID,
         };

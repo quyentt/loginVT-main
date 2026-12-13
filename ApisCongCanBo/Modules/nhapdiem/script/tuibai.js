@@ -341,8 +341,10 @@ NhapDiem.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TP_XuLy/LayDSPhachTheoTui',
-            'type': 'GET',
+            'func': 'pkg_thi_phach_xuly.LayDSPhachTheoTui',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_XuLy_MH/DSA4BRIRKSAiKRUpJC4VNCgP',
+            'type': 'POST',
             'strThi_TuiBai_Id': edu.util.getValById('dropSearch_DSThi'),
             'strNguoiThucHien_Id': edu.system.userId,
         };
@@ -541,8 +543,10 @@ NhapDiem.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TP_Chung/LayDSTuiTheoDotPhach',
-            'type': 'GET',
+            'func': 'pkg_thi_phach_chung.LayDSTuiTheoDotPhach',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_Chung_MH/DSA4BRIVNCgVKSQuBS41ESkgIikP',
+            'type': 'POST',
             'strThi_DotPhach_Id': me.strTuiBai_Id,
             'strNguoiThucHien_Id': edu.system.userId,
         };

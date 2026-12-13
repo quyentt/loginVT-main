@@ -203,7 +203,9 @@ TongHop.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'HB_KetQua/LayKetQuaXacNhanCuoi',
+            'func': 'pkg_hocbong_thongtin.LayKetQuaXacNhanCuoi',
+            'iM': edu.system.iM,
+            'action': 'XLHV_HB_ThongTin_MH/DSA4CiQ1EDQgGSAiDykgLwI0LigP',
             'strSanPham_Id': strId,
             'strPhanLoai_Id': strPhanLoai_Id,
         };
@@ -534,7 +536,9 @@ TongHop.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'HB_XacNhanKetQua/LayDSTinhTrangQuyDinhCuoi',
+            'func': 'pkg_hocbong_thongtin.LayDSTinhTrangQuyDinhCuoi',
+            'iM': edu.system.iM,
+            'action': 'XLHV_HB_ThongTin_MH/DSA4BRIVKC8pFTMgLyYQNDgFKC8pAjQuKAPP',
             'strHB_QuyHocBong_Id': edu.util.getValById('dropSearch_QuyHocBong'),
         };
 
@@ -565,7 +569,9 @@ TongHop.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'HB_QuyHocBong/LayDanhSach',
+            'func': 'pkg_hocbong_thongtin.LayDSHB_QuyHocBong',
+            'iM': edu.system.iM,
+            'action': 'XLHV_HB_ThongTin_MH/DSA4BRIJAx4QNDgJLiIDLi8m',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strNguoiTao_Id': edu.util.getValById('dropAAAA'),
             'pageIndex': 1,

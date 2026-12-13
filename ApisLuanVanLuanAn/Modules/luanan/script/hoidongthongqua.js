@@ -203,7 +203,9 @@ HoiDongThongQua.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'LVLA_DangKy_ChuyenDe/LayDanhSach',
+            'func': 'pkg_lvla_thongtin.LayDSLVLA_DangKy_ChuyenDe',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_ThongTin_MH/DSA4BRINFw0AHgUgLyYKOB4CKTQ4JC8FJAPP',
             'strTuKhoa': edu.util.getValById('txtSearch_TuKhoa'),
             'strQLSV_NguoiHoc_Id': edu.util.getValById('dropAAAA'),
             'strNguoiDangKy_Id': edu.util.getValById('dropAAAA'),
@@ -700,7 +702,9 @@ HoiDongThongQua.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'LVLA_KeHoach_ChuyenDe/LayDanhSach',
+            'func': 'pkg_lvla_thongtin.LayDSLVLA_KeHoach_ChuyenDe',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_ThongTin_MH/DSA4BRINFw0AHgokCS4gIikeAik0OCQvBSQP',
             'strTuKhoa': "",
             'strNguoiThucHien_Id': edu.system.userId,
             'pageIndex': 1,

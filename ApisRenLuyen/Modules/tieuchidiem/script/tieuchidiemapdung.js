@@ -213,7 +213,9 @@ TieuChiDiemApDung.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'RL_TieuChiDanhGia_AD/LayDanhSach',
+            'func': 'pkg_diemrenluyen.LayDSDRL_TieuChiDanhGia_AD',
+            'iM': edu.system.iM,
+            'action': 'XLHV_RenLuyen_MH/DSA4BRIFEw0eFSgkNAIpKAUgLykGKCAeAAUP',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strChucNang_Id': edu.system.strChucNang_Id,
             'strDRL_TieuChiDanhGia_Cha_id': edu.util.getValById('dropAAAA'),
@@ -502,7 +504,9 @@ TieuChiDiemApDung.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'RL_TieuChiDanhGia_AD/LayDSTieuChiDanhGiaChuaDung',
+            'func': 'pkg_diemrenluyen.LayDSTieuChiDanhGiaChuaDung',
+            'iM': edu.system.iM,
+            'action': 'XLHV_RenLuyen_MH/DSA4BRIVKCQ0AikoBSAvKQYoIAIpNCAFNC8m',
             'strDoiTuongApDung_Id': edu.util.getValById('dropSearch_DoiTuong'),
             'strPhamViApDung_Id': edu.util.getValById('dropSearch_KhoaDaoTao'),
             'strDaoTao_ThoiGianDaoTao_Id': edu.util.checkValue(edu.util.getValById("dropSearch_ThoiGianDaoTao")) ? edu.util.getValById('dropSearch_ThoiGianDaoTao') : edu.util.getValById('dropSearch_NamHoc'),
@@ -642,7 +646,7 @@ TieuChiDiemApDung.prototype = {
     getList_NamNhapHoc: function () {
         var me = this;
         var obj_list = {
-            'action': 'CM_ThoiGianDaoTao/LayDSDAOTAO_NamHoc',
+            'action': 'KHCT_NamHoc/LayDanhSach',
             'strNguoiThucHien_Id': '',
             'strTuKhoa': '',
             'pageIndex': 1,

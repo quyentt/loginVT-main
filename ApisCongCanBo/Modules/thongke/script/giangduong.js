@@ -176,8 +176,10 @@ GiangDuong.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TKGG_GiangDuongTrucTuyen/LayDSLichGiangTheoGiaiDoan',
-            'type': 'GET',
+            'func': 'pkg_tkb_giangduongtructuyen.LayDSLichGiangTheoGiaiDoan',
+            'iM': edu.system.iM,
+            'action': 'NS_TKB_GiangDuongTrucTuyen_MH/DSA4BRINKCIpBiggLyYVKSQuBiggKAUuIC8P',
+            'type': 'POST',
             'strDaoTao_HeDaoTao_Id': edu.util.getValById('dropSearch_HeDaoTao'),
             'strDaoTao_CoCauToChuc_Id': edu.util.getValById('dropSearch_DonViThanhVien'),
             'strGiangVien_Id': edu.util.getValById('dropSearch_ThanhVien'),

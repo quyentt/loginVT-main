@@ -731,8 +731,10 @@ KeHoach.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'KS_ThongTin/LayDSKS_KeHoachKhaoSat',
-            'type': 'GET',
+            'func': 'khaosat_thongtin.LayDSKS_KeHoachKhaoSat',
+            'iM': edu.system.iM,
+            'action': 'TS_KS_ThongTin_MH/DSA4BRIKEh4KJAkuICIpCikgLhIgNQPP',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtSearch'),
             'strNguoiThucHien_Id': edu.system.userId,
             'pageIndex': edu.system.pageIndex_default,
@@ -1088,8 +1090,10 @@ KeHoach.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'KS_ThongTin/LayDSKS_DoiTuongDuocKhaoSat',
-            'type': 'GET',
+            'func': 'khaosat_thongtin.LayDSKS_DoiTuongDuocKhaoSat',
+            'iM': edu.system.iM,
+            'action': 'TS_KS_ThongTin_MH/DSA4BRIKEh4FLigVNC4vJgU0LiIKKSAuEiA1',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strKS_LoaiDoiTuong_Id': edu.util.getValById('dropAAAA'),
             'strKS_PhieuKhaoSat_Mau_Id': edu.util.getValById('dropPhieuMau'),
@@ -1317,8 +1321,10 @@ KeHoach.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'KS_ThongTin/LayDSKS_DoiTuongThamGiaKhaoSat',
-            'type': 'GET',
+            'func': 'khaosat_thongtin.LayDSKS_DoiTuongThamGiaKhaoSat',
+            'iM': edu.system.iM,
+            'action': 'TS_KS_ThongTin_MH/DSA4BRIKEh4FLigVNC4vJhUpICwGKCAKKSAuEiA1',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strKS_LoaiDoiTuong_Id': edu.util.getValById('dropAAAA'),
             'strKS_PhieuKhaoSat_Mau_Id': edu.util.getValById('dropPhieuMau'),
@@ -1557,8 +1563,10 @@ KeHoach.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'KS_ThongTin/LayDSPhieu_Mau_NguoiDung',
-            'type': 'GET',
+            'func': 'khaosat_thongtin.LayDSPhieu_Mau_NguoiDung',
+            'iM': edu.system.iM,
+            'action': 'TS_KS_ThongTin_MH/DSA4BRIRKSgkNB4MIDQeDyY0LigFNC8m',
+            'type': 'POST',
             'strNguoiThucHien_Id': edu.system.userId,
         };
 
@@ -1606,8 +1614,10 @@ KeHoach.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'KS_ThongTin/LayDSThoiGianDangKyHoc',
-            'type': 'GET',
+            'func': 'khaosat_thongtin.LayDSThoiGianDangKyHoc',
+            'iM': edu.system.iM,
+            'action': 'TS_KS_ThongTin_MH/DSA4BRIVKS4oBiggLwUgLyYKOAkuIgPP',
+            'type': 'POST',
             'strNguoiThucHien_Id': edu.system.userId,
         };
 
@@ -1655,8 +1665,10 @@ KeHoach.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'KS_ThongTin/LayDSKS_PhieuKhaoSat',
-            'type': 'GET',
+            'func': 'khaosat_thongtin.LayDSKS_PhieuKhaoSat',
+            'iM': edu.system.iM,
+            'action': 'TS_KS_ThongTin_MH/DSA4BRIKEh4RKSgkNAopIC4SIDUP',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strKS_PhieuKhaoSat_Mau_Id': me.strMauPhieu_Id,
             'strKS_KeHoachKhaoSat_Id': me.strKeHoach_Id,
@@ -1805,8 +1817,10 @@ KeHoach.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'KS_ThongTin/LayDSKS_PhieuKhaoSatThamGiaKS',
-            'type': 'GET',
+            'func': 'khaosat_thongtin.LayDSKS_PhieuKhaoSatThamGiaKS',
+            'iM': edu.system.iM,
+            'action': 'TS_KS_ThongTin_MH/DSA4BRIKEh4RKSgkNAopIC4SIDUVKSAsBiggChIP',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strKS_PhieuKhaoSat_Id': me.strPhieu_Id,
             'strNguoiThucHien_Id': edu.system.userId,
@@ -1885,8 +1899,10 @@ KeHoach.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'KS_ThongTin/LayDS_DoiTuongThamGiaChuaDung',
-            'type': 'GET',
+            'func': 'khaosat_thongtin.LayDS_DoiTuongThamGiaChuaDung',
+            'iM': edu.system.iM,
+            'action': 'TS_KS_ThongTin_MH/DSA4BRIeBS4oFTQuLyYVKSAsBiggAik0IAU0LyYP',
+            'type': 'POST',
             'strKS_PhieuKhaoSat_Id': me.strPhieu_Id,
             'strKS_PhieuKhaoSat_Mau_Id': me.strMauPhieu_Id,
             'strKS_KeHoachKhaoSat_Id': me.strKeHoach_Id,
@@ -1961,8 +1977,10 @@ KeHoach.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'KS_ThongTin/LayDSKS_DoiTuongDuocKhaoSat',
-            'type': 'GET',
+            'func': 'khaosat_thongtin.LayDSKS_DoiTuongDuocKhaoSat',
+            'iM': edu.system.iM,
+            'action': 'TS_KS_ThongTin_MH/DSA4BRIKEh4FLigVNC4vJgU0LiIKKSAuEiA1',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strKS_LoaiDoiTuong_Id': edu.util.getValById('dropAAAA'),
             'strKS_PhieuKhaoSat_Mau_Id': me.strMauPhieu_Id,
@@ -2004,8 +2022,10 @@ KeHoach.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'KS_ThongTin/LayDSKS_PhieuKhaoSat_DuocKS',
-            'type': 'GET',
+            'func': 'khaosat_thongtin.LayDSKS_PhieuKhaoSat_DuocKS',
+            'iM': edu.system.iM,
+            'action': 'TS_KS_ThongTin_MH/DSA4BRIKEh4RKSgkNAopIC4SIDUeBTQuIgoS',
+            'type': 'POST',
             'strKS_PhieuKhaoSat_Id': me.strPhieu_Id,
             'strNguoiThucHien_Id': edu.system.userId,
         };
@@ -2886,8 +2906,10 @@ KeHoach.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'KS_ThongTin/LayDSKS_DoiTuongThamGiaKhaoSat',
-            'type': 'GET',
+            'func': 'khaosat_thongtin.LayDSKS_DoiTuongThamGiaKhaoSat',
+            'iM': edu.system.iM,
+            'action': 'TS_KS_ThongTin_MH/DSA4BRIKEh4FLigVNC4vJhUpICwGKCAKKSAuEiA1',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strKS_LoaiDoiTuong_Id': edu.util.getValById('dropAAAA'),
             'strKS_PhieuKhaoSat_Mau_Id': edu.util.getValById('dropAAAA'),
@@ -2958,8 +2980,10 @@ KeHoach.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'KS_ThongTin/LayDSKS_DoiTuongDuocKhaoSat',
-            'type': 'GET',
+            'func': 'khaosat_thongtin.LayDSKS_DoiTuongDuocKhaoSat',
+            'iM': edu.system.iM,
+            'action': 'TS_KS_ThongTin_MH/DSA4BRIKEh4FLigVNC4vJgU0LiIKKSAuEiA1',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strKS_LoaiDoiTuong_Id': edu.util.getValById('dropAAAA'),
             'strKS_PhieuKhaoSat_Mau_Id': edu.util.getValById('dropAAAA'),
@@ -3030,8 +3054,10 @@ KeHoach.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'KS_ThongTin/LayDSKS_DoiTuongThamGiaChuaKS',
-            'type': 'GET',
+            'func': 'khaosat_thongtin.LayDSKS_DoiTuongThamGiaChuaKS',
+            'iM': edu.system.iM,
+            'action': 'TS_KS_ThongTin_MH/DSA4BRIKEh4FLigVNC4vJhUpICwGKCACKTQgChIP',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strKS_LoaiDoiTuong_Id': edu.util.getValById('dropAAAA'),
             'strKS_PhieuKhaoSat_Mau_Id': edu.util.getValById('dropAAAA'),
@@ -3102,8 +3128,10 @@ KeHoach.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'KS_ThongTin/LayDSKS_KetQuaKhaoSat',
-            'type': 'GET',
+            'func': 'khaosat_thongtin.LayDSKS_KetQuaKhaoSat',
+            'iM': edu.system.iM,
+            'action': 'TS_KS_ThongTin_MH/DSA4BRIKEh4KJDUQNCAKKSAuEiA1',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strKS_LoaiDoiTuong_Id': edu.util.getValById('dropAAAA'),
             'strKS_PhieuKhaoSat_Mau_Id': edu.util.getValById('dropAAAA'),
@@ -3211,8 +3239,10 @@ KeHoach.prototype = {
         $("#divcheck_" + objHang.ID + "_" + strCot_Id).parent().addClass('border-left').addClass('td-center');
         //--Edit
         var obj_list = {
-            'action': 'KS_TaoPhieu/LayDSKetQuaTraLoiTheo',
-            'type': 'GET',
+            'func': 'khaosat_taophieu.LayDSKetQuaTraLoiTheo',
+            'iM': edu.system.iM,
+            'action': 'TS_KS_TaoPhieu_MH/DSA4BRIKJDUQNCAVMyANLigVKSQu',
+            'type': 'POST',
             'strKS_DoiTuongThamGiaKS_Id': objHang.KS_DOITUONGTHAMGIAKHAOSAT_ID,
             'strKS_DoiTuongDuocKhaoSat_Id': objHang.KS_DOITUONGDUOCKHAOSAT_ID,
             'strKS_PhieuKhaoSat_Id': objHang.KS_PHIEUKHAOSAT_ID,
@@ -3463,8 +3493,10 @@ KeHoach.prototype = {
         }
         //--Edit: giữ nguyên tham số như getList_KetQua_ChiTiet, chỉ khác pageSize để lấy hết
         var obj_list = {
-            'action': 'KS_ThongTin/LayDSKS_KetQuaKhaoSat',
-            'type': 'GET',
+            'func': 'khaosat_thongtin.LayDSKS_KetQuaKhaoSat',
+            'iM': edu.system.iM,
+            'action': 'TS_KS_ThongTin_MH/DSA4BRIKEh4KJDUQNCAKKSAuEiA1',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strKS_LoaiDoiTuong_Id': edu.util.getValById('dropAAAA'),
             'strKS_PhieuKhaoSat_Mau_Id': edu.util.getValById('dropAAAA'),
@@ -3500,8 +3532,10 @@ KeHoach.prototype = {
         (function go() {
             var bOk = false, strVal = "";
             var obj_list = {
-                'action': 'KS_TaoPhieu/LayDSKetQuaTraLoiTheo',
-                'type': 'GET',
+                'func': 'khaosat_taophieu.LayDSKetQuaTraLoiTheo',
+                'iM': edu.system.iM,
+                'action': 'TS_KS_TaoPhieu_MH/DSA4BRIKJDUQNCAVMyANLigVKSQu',
+                'type': 'POST',
                 'strKS_DoiTuongThamGiaKS_Id': objHang.KS_DOITUONGTHAMGIAKHAOSAT_ID,
                 'strKS_DoiTuongDuocKhaoSat_Id': objHang.KS_DOITUONGDUOCKHAOSAT_ID,
                 'strKS_PhieuKhaoSat_Id': objHang.KS_PHIEUKHAOSAT_ID,

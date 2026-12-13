@@ -351,8 +351,10 @@ PBXacNhan.prototype = {
         var aData = me.dtKhoaPhanBien.find(e => e.ID == me.strKhoaPhanBien_Id);
         //--Edit
         var obj_list = {
-            'action': 'LVLA_BV_KeHoach/LayDSBV_KH_NG_GiaoDeTai_PB',
-            'type': 'GET',
+            'func': 'pkg_bv_kehoach.LayDSBV_KH_NG_GiaoDeTai_PB',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_BV_KeHoach_MH/DSA4BRIDFx4KCR4PBh4GKCAuBSQVICgeEQMP',
+            'type': 'POST',
             'strBV_Kehoach_NH_GiaoDT_Id': me.strKhoaPhanBien_Id,
             'strBV_KeHoach_Id': aData.BV_KEHOACH_ID,
             'strQLSV_NguoiHoc_Id': aData.QLSV_NGUOIHOC_ID,
@@ -491,8 +493,10 @@ PBXacNhan.prototype = {
         var aData = me.dtKhoaPhanBien.find(e => e.ID == me.strKhoaPhanBien_Id);
         //--Edit
         var obj_list = {
-            'action': 'LVLA_BV_KeHoach/LayDSBV_KH_NG_GiaoDeTai_HD',
-            'type': 'GET',
+            'func': 'pkg_bv_kehoach.LayDSBV_KH_NG_GiaoDeTai_HD',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_BV_KeHoach_MH/DSA4BRIDFx4KCR4PBh4GKCAuBSQVICgeCQUP',
+            'type': 'POST',
             'strBV_Kehoach_NH_GiaoDT_Id': me.strKhoaPhanBien_Id,
             'strBV_KeHoach_Id': aData.BV_KEHOACH_ID,
             'strQLSV_NguoiHoc_Id': aData.QLSV_NGUOIHOC_ID,
@@ -556,8 +560,10 @@ PBXacNhan.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'LVLA_BV_Chung/LayDSBV_VaiTro_PhanLoai',
-            'type': 'GET',
+            'func': 'pkg_bv_chung.LayDSBV_VaiTro_PhanLoai',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_BV_Chung_MH/DSA4BRIDFx4XICgVMy4eESkgLw0uICgP',
+            'type': 'POST',
             'strNguoiThucHien_Id': edu.system.userId,
             'strPhanLoai_Id': me.strPhanLoai_Id,
         };
@@ -666,8 +672,10 @@ PBXacNhan.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'LVLA_BV_KeHoach/LayDSKeHoachTheoNguoiDung',
-            'type': 'GET',
+            'func': 'pkg_bv_kehoach.LayDSKeHoachTheoNguoiDung',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_BV_KeHoach_MH/DSA4BRIKJAkuICIpFSkkLg8mNC4oBTQvJgPP',
+            'type': 'POST',
             'strNguoiThucHien_Id': edu.system.userId,
         };
 

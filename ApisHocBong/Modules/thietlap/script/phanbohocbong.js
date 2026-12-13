@@ -182,7 +182,9 @@ PhanBoHocBong.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'HB_ChiTieuPhanBo/LayDanhSach',
+            'func': 'pkg_hocbong_thongtin.LayDSHB_ChiTieuPhanBo',
+            'iM': edu.system.iM,
+            'action': 'XLHV_HB_ThongTin_MH/DSA4BRIJAx4CKSgVKCQ0ESkgLwMu',
             'strTuKhoa': edu.util.getValById('txtSearch'),
             'strHB_QuyHocBong_Id': edu.util.getValById('dropSearch_QuyHocBong'),
             'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('dropSearch_ThoiGianDaoTao'),
@@ -721,7 +723,9 @@ PhanBoHocBong.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'HB_QuyHocBong/LayDanhSach',
+            'func': 'pkg_hocbong_thongtin.LayDSHB_QuyHocBong',
+            'iM': edu.system.iM,
+            'action': 'XLHV_HB_ThongTin_MH/DSA4BRIJAx4QNDgJLiIDLi8m',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strNguoiTao_Id': edu.util.getValById('dropAAAA'),
             'pageIndex': 1,

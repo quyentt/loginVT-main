@@ -220,7 +220,9 @@ GioQuyDoi.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'TKGG_GioQuyDoi/LayDanhSach',
+            'func': 'pkg_klgd_thamso.LayDSKLGD_GIOQUYDOI_HD',
+            'iM': edu.system.iM,
+            'action': 'NS_KLGD_ThamSo_MH/DSA4BRIKDQYFHgYIDhAUGAUOCB4JBQPP',
             
 
             'strKLGD_DONVITINH_Id': "",
@@ -345,7 +347,9 @@ GioQuyDoi.prototype = {
         var me = main_doc.GioQuyDoi;
         //view data --Edit
         var obj_detail = {
-            'action': 'TKGG_GioQuyDoi/LayChiTiet',
+            'func': 'pkg_klgd_thamso.LayThongTinKLGD_GIOQUYDOI_HD',
+            'iM': edu.system.iM,
+            'action': 'NS_KLGD_ThamSo_MH/DSA4FSkuLyYVKC8KDQYFHgYIDhAUGAUOCB4JBQPP',
             
             'strId': strId
         };
@@ -511,7 +515,9 @@ GioQuyDoi.prototype = {
         var me = main_doc.GioQuyDoi;
         //view data --Edit
         var obj_detail = {
-            'action': 'TKGG_GioQuyDoi/LayYeuToTangThemTheo',
+            'func': 'pkg_klgd_thamso.LayYeuToTangThemTheo',
+            'iM': edu.system.iM,
+            'action': 'NS_KLGD_ThamSo_MH/DSA4GCQ0FS4VIC8mFSkkLBUpJC4P',
             
             'strKLGD_HoatDong_Id': strHoatDong_Id,
             'strKLGD_ThoiGian_Id': strThoiGian_Id
@@ -702,7 +708,7 @@ GioQuyDoi.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'CM_ThoiGianDaoTao/LayDSDAOTAO_NamHoc',
+            'action': 'KHCT_NamHoc/LayDanhSach',
             
 
             'strNguoiThucHien_Id': "",

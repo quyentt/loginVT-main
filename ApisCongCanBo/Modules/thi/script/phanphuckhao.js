@@ -370,8 +370,10 @@ PhanPhucKhao.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TP_PhucKhao/LayThoiGianTheoDotThi',
-            'type': 'GET',
+            'func': 'PKG_THI_PHACH_PHUCKHAO.LayThoiGianTheoDotThi',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_PhucKhao_MH/DSA4FSkuKAYoIC8VKSQuBS41FSko',
+            'type': 'POST',
             'strNguoiThucHien_Id': edu.system.userId,
         };
 
@@ -423,8 +425,10 @@ PhanPhucKhao.prototype = {
         var dtTong = [], objDaCo = {}, iConLai = arrThoiGian.length;
         arrThoiGian.forEach(function (strThoiGian_Id) {
             var obj_list = {
-                'action': 'TP_PhucKhao/LayHocPhanPhucKhao',
-                'type': 'GET',
+                'func': 'PKG_THI_PHACH_PHUCKHAO.LayHocPhanPhucKhao',
+                'iM': edu.system.iM,
+                'action': 'XLHV_TP_PhucKhao_MH/DSA4CS4iESkgLxEpNCIKKSAu',
+                'type': 'POST',
                 'strDaoTao_ThoiGianDaoTao_Id': strThoiGian_Id,
                 'strNguoiThucHien_Id': edu.system.userId,
             };
@@ -736,8 +740,10 @@ PhanPhucKhao.prototype = {
     getList_XacNhan: function (strDuLieuXacNhan, strLoaiXacNhan_Id, strTable_Id) {
         var me = this;
         var obj_save = {
-            'action': 'TP_PhucKhao/LayDSThi_PhucKhao_XacNhan',
-            'type': 'GET',
+            'func': 'PKG_THI_PHACH_PHUCKHAO.LayDSThi_PhucKhao_XacNhan',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_PhucKhao_MH/DSA4BRIVKSgeESk0IgopIC4eGSAiDykgLwPP',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strDuLieuXacNhan': strDuLieuXacNhan,
             'strLoaiXacNhan_Id': strLoaiXacNhan_Id,

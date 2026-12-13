@@ -282,7 +282,9 @@ KeHoachNhapHoc.prototype = {
     getDetail_KHNH: function (strId) {
         var me = this;
         var obj_detail = {
-            'action': 'NH_KeHoachNhapHoc/LayChiTiet',
+            'func': 'pkg_nhaphoc_thongtin.LayTTNhapHoc_KeHoachNhapHoc',
+            'iM': edu.system.iM,
+            'action': 'TS_NH_ThongTin_MH/DSA4FRUPKSAxCS4iHgokCS4gIikPKSAxCS4i',
             'versionAPI': 'v1.0',
             'strId': me.input_KHNH.strId
         }

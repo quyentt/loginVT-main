@@ -241,8 +241,10 @@ GVXacNhan.prototype = {
         var aData = me.dtGVXacNhan.find(e => e.ID == me.strGVXacNhan_Id);
         //--Edit
         var obj_list = {
-            'action': 'LVLA_BV_KeHoach/LayDSBV_KH_NG_GiaoDeTai_HD',
-            'type': 'GET',
+            'func': 'pkg_bv_kehoach.LayDSBV_KH_NG_GiaoDeTai_HD',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_BV_KeHoach_MH/DSA4BRIDFx4KCR4PBh4GKCAuBSQVICgeCQUP',
+            'type': 'POST',
             'strBV_Kehoach_NH_GiaoDT_Id': me.strGVXacNhan_Id,
             'strBV_KeHoach_Id': aData.BV_KEHOACH_ID,
             'strQLSV_NguoiHoc_Id': aData.QLSV_NGUOIHOC_ID,
@@ -309,8 +311,10 @@ GVXacNhan.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'LVLA_BV_KeHoach/LayDSKeHoachTheoNguoiDung',
-            'type': 'GET',
+            'func': 'pkg_bv_kehoach.LayDSKeHoachTheoNguoiDung',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_BV_KeHoach_MH/DSA4BRIKJAkuICIpFSkkLg8mNC4oBTQvJgPP',
+            'type': 'POST',
             'strNguoiThucHien_Id': edu.system.userId,
         };
 
@@ -424,8 +428,10 @@ GVXacNhan.prototype = {
         var me = this;
         var aData = me.dtGVXacNhan.find(e => e.ID == me.strGVXacNhan_Id);
         var obj_list = {
-            'action': 'LVLA_BV_KeHoach/LayDSBV_KeHoach_NH_GiaoDT_TD',
-            'type': 'GET',
+            'func': 'pkg_bv_kehoach.LayDSBV_KeHoach_NH_GiaoDT_TD',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_BV_KeHoach_MH/DSA4BRIDFx4KJAkuICIpHg8JHgYoIC4FFR4VBQPP',
+            'type': 'POST',
             'strBV_Kehoach_NH_GiaoDT_Id': me.strGVXacNhan_Id,
             'strBV_KeHoach_Id': aData.BV_KEHOACH_ID,
             'strQLSV_NguoiHoc_Id': aData.QLSV_NGUOIHOC_ID,

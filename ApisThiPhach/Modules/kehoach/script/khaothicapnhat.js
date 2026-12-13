@@ -199,8 +199,10 @@ KhaoThi.prototype = {
         //    'strNguoiThucHien_Id': edu.system.userId,
         //};
         var obj_list = {
-            'action': 'TP_ToChucThi/LayDSThiChiTietTheoDieuKien',
-            'type': 'GET',
+            'func': 'PKG_THI_TOCHUCTHI.LayDSThiChiTietTheoDieuKien',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_ToChucThi_MH/DSA4BRIVKSgCKSgVKCQ1FSkkLgUoJDQKKCQv',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtSearch'),
             'strThi_CaThi_Id': edu.util.getValById('dropSearch_CaThi'),
             'strNgayThi': edu.util.getValById('txtSearch_NgayThi'),
@@ -303,8 +305,10 @@ KhaoThi.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TP_ToChucThi/LayDSThoiGian',
-            'type': 'GET',
+            'func': 'PKG_THI_TOCHUCTHI.LayDSThoiGian',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_ToChucThi_MH/DSA4BRIVKS4oBiggLwPP',
+            'type': 'POST',
             'strNguoiThucHien_Id': edu.system.userId,
         };
 
@@ -355,8 +359,10 @@ KhaoThi.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TP_ToChucThi/LayDSThanhPhanDiemSauThi',
-            'type': 'GET',
+            'func': 'PKG_THI_TOCHUCTHI.LayDSThanhPhanDiemSauThi',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_ToChucThi_MH/DSA4BRIVKSAvKREpIC8FKCQsEiA0FSko',
+            'type': 'POST',
             'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('dropSearch_ThoiGian'),
             'strNguoiThucHien_Id': edu.system.userId,
         };
@@ -408,8 +414,10 @@ KhaoThi.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TP_ToChucThi/LayDSDotThi',
-            'type': 'GET',
+            'func': 'PKG_THI_TOCHUCTHI.LayDSDotThi',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_ToChucThi_MH/DSA4BRIFLjUVKSgP',
+            'type': 'POST',
             'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('dropSearch_ThoiGian'),
             'strDiem_ThanhPhanDiem_Id': edu.util.getValById('dropSearch_LoaiDiem'),
             'strNguoiThucHien_Id': edu.system.userId,
@@ -527,8 +535,10 @@ KhaoThi.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TP_ToChucThi/LayDSThi',
-            'type': 'GET',
+            'func': 'PKG_THI_TOCHUCTHI.LayDSThi',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_ToChucThi_MH/DSA4BRIVKSgP',
+            'type': 'POST',
             'strThi_CaThi_Id': edu.util.getValById('dropSearch_CaThi'),
             'strNgayThi': edu.util.getValById('txtAAAA'),
             'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('dropSearch_ThoiGian'),
@@ -604,8 +614,10 @@ KhaoThi.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TP_ToChucThi/LayDSCaThi',
-            'type': 'GET',
+            'func': 'PKG_THI_TOCHUCTHI.LayDSCaThi',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_ToChucThi_MH/DSA4BRICIBUpKAPP',
+            'type': 'POST',
             'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('dropSearch_ThoiGian'),
             'strDaoTao_HocPhan_Id': edu.util.getValById('dropSearch_HocPhan'),
             'strTHI_DotThi_Id': edu.util.getValById('dropSearch_DotThi'),
@@ -701,7 +713,9 @@ KhaoThi.prototype = {
     getList_XacNhan: function (strHoSoDuTuyen_Id, strTable_Id, callback) {
         var me = this;
         var obj_save = {
-            'action': 'TP_XacNhanSauThi/LayDanhSach',
+            'func': 'pkg_thi_phach_thongtin.LayDSQLTHI_XacNhanSauThi',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_ThongTin_MH/DSA4BRIQDRUJCB4ZICIPKSAvEiA0FSko',
             'strTuKhoa': "",
             'strsanpham_Id': strHoSoDuTuyen_Id,
             'strTinhTrang_Id': "",
@@ -761,8 +775,10 @@ KhaoThi.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TP_Chung/LayTrangThaiSauThi',
-            'type': 'GET',
+            'func': 'pkg_thi_phach_chung.LayTrangThaiSauThi',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_Chung_MH/DSA4FTMgLyYVKSAoEiA0FSko',
+            'type': 'POST',
             'strNguoiDung_Id': edu.system.userId,
         };
         //
@@ -834,7 +850,9 @@ KhaoThi.prototype = {
     getList_CongBo: function (strHoSoDuTuyen_Id, strTable_Id, callback) {
         var me = this;
         var obj_save = {
-            'action': 'TP_XacNhanSauThi/LayDanhSach',
+            'func': 'pkg_thi_phach_thongtin.LayDSQLTHI_XacNhanSauThi',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_ThongTin_MH/DSA4BRIQDRUJCB4ZICIPKSAvEiA0FSko',
             'strTuKhoa': "",
             'strsanpham_Id': strHoSoDuTuyen_Id,
             'strTinhTrang_Id': "",
@@ -894,8 +912,10 @@ KhaoThi.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TP_Chung/LayTrangThaiCongBoLich',
-            'type': 'GET',
+            'func': 'pkg_thi_phach_chung.LayTrangThaiCongBoLich',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_Chung_MH/DSA4FTMgLyYVKSAoAi4vJgMuDSgiKQPP',
+            'type': 'POST',
             'strNguoiDung_Id': edu.system.userId,
         };
         //
@@ -930,8 +950,10 @@ KhaoThi.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TP_BaoCao/LayDSViPhamQuyCheTruocThi',
-            'type': 'GET',
+            'func': 'pkg_thi_phach_baocao.LayDSViPhamQuyCheTruocThi',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_BaoCao_MH/DSA4BRIXKBEpICwQNDgCKSQVMzQuIhUpKAPP',
+            'type': 'POST',
             'strThi_DanhSachThi_Id': edu.util.getArrCheckedIds("tblXacNhan", "checkX").toString(),
             'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('dropSearch_ThoiGian'),
             'strDaoTao_HocPhan_Id': edu.util.getValById('dropSearch_HocPhan'),
@@ -969,8 +991,10 @@ KhaoThi.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TP_BaoCao/LayDSViPhamQuyCheSauThi',
-            'type': 'GET',
+            'func': 'pkg_thi_phach_baocao.LayDSViPhamQuyCheSauThi',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_BaoCao_MH/DSA4BRIXKBEpICwQNDgCKSQSIDQVKSgP',
+            'type': 'POST',
             'strThi_DanhSachThi_Id': edu.util.getArrCheckedIds("tblXacNhan", "checkX").toString(),
             'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('dropSearch_ThoiGian'),
             'strDaoTao_HocPhan_Id': edu.util.getValById('dropSearch_HocPhan'),

@@ -245,7 +245,9 @@ HoiDongThongQua.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'LVLA_DeCuong_DangKy/LayDanhSach',
+            'func': 'pkg_lvla_kehoach.LayDSLVLA_DeCuong_DangKy',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_KeHoach_MH/DSA4BRINFw0AHgUkAjQuLyYeBSAvJgo4',
             'strTuKhoa': edu.util.getValById('txtSearch_TuKhoa'),
             'strQLSV_NguoiHoc_Id': edu.util.getValById('dropAAAA'),
             'strNguoiDangKy_Id': edu.util.getValById('dropAAAA'),
@@ -783,7 +785,9 @@ HoiDongThongQua.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'LVLA_KeHoach_DeCuong/LayDanhSach',
+            'func': 'pkg_lvla_kehoach.LayDSLVLA_KeHoach_DeCuong',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_KeHoach_MH/DSA4BRINFw0AHgokCS4gIikeBSQCNC4vJgPP',
             'strTuKhoa': "",
             'strNguoiThucHien_Id': edu.system.userId,
             'pageIndex': 1,
@@ -1233,7 +1237,9 @@ HoiDongThongQua.prototype = {
     getList_XacNhanSanPham: function (strSanPham_Id, strTable_Id, callback) {
         var me = this;
         var obj_save = {
-            'action': 'LVLA_NhanXet_DanhGia/LayDanhSach',
+            'func': 'pkg_lvla_chung.LayDSLVLA_NhanXet_DanhGia',
+            'iM': edu.system.iM,
+            'action': 'TN_LLKH_Chung_MH/DSA4BRINFw0AHg8pIC8ZJDUeBSAvKQYoIAPP',
             'strTuKhoa': "",
             'strsanpham_Id': strSanPham_Id,
             'strTinhTrang_Id': "",

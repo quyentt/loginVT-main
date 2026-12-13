@@ -135,8 +135,10 @@ ChuyenCan.prototype = {
     getList_Lop: function (strDanhSach_Id) {
         var me = this;
         var obj_list = {
-            'action': 'CC_ThongKe/LayDanhSachLopQuanLy',
-            'type': 'GET',
+            'func': 'pkg_chuyencan_thongke.LayDanhSachLopQuanLy',
+            'iM': edu.system.iM,
+            'action': 'XLHV_CC_ThongKe_MH/DSA4BSAvKRIgIikNLjEQNCAvDTgP',
+            'type': 'POST',
             'dPhanLoaiKieuXem': edu.util.getValCheckBoxByDiv("divDenHan"),
             'strLoaiThongKe_Id': edu.util.getValById('dropSearch_LoaiThongKe'),
             'strTuKhoa': edu.util.getValById('txtAAAA'),
@@ -172,8 +174,10 @@ ChuyenCan.prototype = {
     getList_Nganh: function (strDanhSach_Id) {
         var me = this;
         var obj_list = {
-            'action': 'CC_ThongKe/LayDanhSachLopChuongTrinh',
-            'type': 'GET',
+            'func': 'pkg_chuyencan_thongke.LayDanhSachLopChuongTrinh',
+            'iM': edu.system.iM,
+            'action': 'XLHV_CC_ThongKe_MH/DSA4BSAvKRIgIikNLjECKTQuLyYVMygvKQPP',
+            'type': 'POST',
             'dPhanLoaiKieuXem': edu.util.getValCheckBoxByDiv("divDenHan"),
             'strLoaiThongKe_Id': edu.util.getValById('dropSearch_LoaiThongKe'),
             'strTuKhoa': edu.util.getValById('txtAAAA'),
@@ -208,8 +212,10 @@ ChuyenCan.prototype = {
     getList_KQL: function (strDanhSach_Id) {
         var me = this;
         var obj_list = {
-            'action': 'CC_ThongKe/LayDanhSachKhoaQuanLy',
-            'type': 'GET',
+            'func': 'pkg_chuyencan_thongke.LayDanhSachKhoaQuanLy',
+            'iM': edu.system.iM,
+            'action': 'XLHV_CC_ThongKe_MH/DSA4BSAvKRIgIikKKS4gEDQgLw04',
+            'type': 'POST',
             'dPhanLoaiKieuXem': edu.util.getValCheckBoxByDiv("divDenHan"),
             'strLoaiThongKe_Id': edu.util.getValById('dropSearch_LoaiThongKe'),
             'strTuKhoa': edu.util.getValById('txtAAAA'),
@@ -244,8 +250,10 @@ ChuyenCan.prototype = {
     getList_KDT: function (strDanhSach_Id) {
         var me = this;
         var obj_list = {
-            'action': 'CC_ThongKe/LayDanhSachKhoaDaoTao',
-            'type': 'GET',
+            'func': 'pkg_chuyencan_thongke.LayDanhSachKhoaDaoTao',
+            'iM': edu.system.iM,
+            'action': 'XLHV_CC_ThongKe_MH/DSA4BSAvKRIgIikKKS4gBSAuFSAu',
+            'type': 'POST',
             'dPhanLoaiKieuXem': edu.util.getValCheckBoxByDiv("divDenHan"),
             'strLoaiThongKe_Id': edu.util.getValById('dropSearch_LoaiThongKe'),
             'strTuKhoa': edu.util.getValById('txtAAAA'),
@@ -279,8 +287,10 @@ ChuyenCan.prototype = {
     getList_HocPhan_NH: function (strDanhSach_Id) {
         var me = this;
         var obj_list = {
-            'action': 'CC_ThongKe/LayDanhSachLopHocPhan',
-            'type': 'GET',
+            'func': 'pkg_chuyencan_thongke.LayDanhSachLopHocPhan',
+            'iM': edu.system.iM,
+            'action': 'XLHV_CC_ThongKe_MH/DSA4BSAvKRIgIikNLjEJLiIRKSAv',
+            'type': 'POST',
             'dPhanLoaiKieuXem': edu.util.getValCheckBoxByDiv("divDenHan"),
             'strLoaiThongKe_Id': edu.util.getValById('dropSearch_LoaiThongKe'),
             'strTuKhoa': edu.util.getValById('txtAAAA'),
@@ -316,8 +326,10 @@ ChuyenCan.prototype = {
     getList_HocPhan2_NH: function (strDanhSach_Id) {
         var me = this;
         var obj_list = {
-            'action': 'CC_ThongKe/LayDanhSachHocPhan',
-            'type': 'GET',
+            'func': 'pkg_chuyencan_thongke.LayDanhSachHocPhan',
+            'iM': edu.system.iM,
+            'action': 'XLHV_CC_ThongKe_MH/DSA4BSAvKRIgIikJLiIRKSAv',
+            'type': 'POST',
             'dPhanLoaiKieuXem': edu.util.getValCheckBoxByDiv("divDenHan"),
             'strLoaiThongKe_Id': edu.util.getValById('dropSearch_LoaiThongKe'),
             'strTuKhoa': edu.util.getValById('txtAAAA'),
@@ -410,8 +422,10 @@ ChuyenCan.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'CC_ThongKe/LayKQTongHopChuyenCanTheoNgay',
-            'type': 'GET',
+            'func': 'pkg_chuyencan_thongke.LayKQTongHopChuyenCanTheoNgay',
+            'iM': edu.system.iM,
+            'action': 'XLHV_CC_ThongKe_MH/DSA4ChAVLi8mCS4xAik0OCQvAiAvFSkkLg8mIDgP',
+            'type': 'POST',
             'strTuNgay': edu.util.getValById('txtTuNgay'),
             'strDenNgay': edu.util.getValById('txtDenNgay'),
             'strKieuChuyenCan_Id': strKieuChuyenCan_Id,
@@ -453,8 +467,10 @@ ChuyenCan.prototype = {
         //var objLich = me.dtLichHoc.find(e => e.IDLICHHOC === me.strLichHoc_Id);
         //--Edit
         var obj_list = {
-            'action': 'CC_ThongKe/LayKQCaNhanChuyenCanTheoNgay',
-            'type': 'GET',
+            'func': 'pkg_chuyencan_thongke.LayKQCaNhanChuyenCanTheoNgay',
+            'iM': edu.system.iM,
+            'action': 'XLHV_CC_ThongKe_MH/DSA4ChACIA8pIC8CKTQ4JC8CIC8VKSQuDyYgOAPP',
+            'type': 'POST',
             'strNgay_Gio_Phut_Giay_Id': strNgay_Gio_Phut_Giay_Id,
             'strKieuChuyenCan_Id': strKieuChuyenCan_Id,
             'strQLSV_NguoiHoc_Id': strQLSV_NguoiHoc_Id,
@@ -752,8 +768,10 @@ ChuyenCan.prototype = {
     getList_ThoiGian: function () {
         var me = this;
         var obj_list = {
-            'action': 'CC_ThongTin/LayDSThoiGian',
-            'type': 'GET',
+            'func': 'PKG_CHUYENCAN_THONGTIN.LayDSThoiGian',
+            'iM': edu.system.iM,
+            'action': 'XLHV_CC_ThongTin_MH/DSA4BRIVKS4oBiggLwPP',
+            'type': 'POST',
             'strNguoiThucHien_Id': edu.system.userId,
         };
         edu.system.makeRequest({
@@ -798,8 +816,10 @@ ChuyenCan.prototype = {
         if (strId == undefined) strId = "";
         var me = this;
         var obj_list = {
-            'action': 'CC_ThongTin/LayDSHocPhan',
-            'type': 'GET',
+            'func': 'PKG_CHUYENCAN_THONGTIN.LayDSHocPhan',
+            'iM': edu.system.iM,
+            'action': 'XLHV_CC_ThongTin_MH/DSA4BRIJLiIRKSAv',
+            'type': 'POST',
             'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('dropSearch_ThoiGian_HP' + strId),
             'strNguoiThucHien_Id': edu.system.userId,
         };
@@ -844,8 +864,10 @@ ChuyenCan.prototype = {
     getList_LopHocPhan: function () {
         var me = this;
         var obj_list = {
-            'action': 'CC_ThongTin/LayDSLopHocPhan',
-            'type': 'GET',
+            'func': 'PKG_CHUYENCAN_THONGTIN.LayDSLopHocPhan',
+            'iM': edu.system.iM,
+            'action': 'XLHV_CC_ThongTin_MH/DSA4BRINLjEJLiIRKSAv',
+            'type': 'POST',
             'strDaoTao_HocPhan_Id': edu.util.getValById('dropSearch_HocPhan_HP'),
             'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('dropSearch_ThoiGian_HP'),
             'strNguoiThucHien_Id': edu.system.userId,

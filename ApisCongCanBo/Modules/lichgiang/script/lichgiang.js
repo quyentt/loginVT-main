@@ -961,8 +961,10 @@ LichGiang.prototype = {
         var objLich = me.dtLichHoc.find(e => e.ID === me.strLichHoc_Id);
         //--Edit
         var obj_list = {
-            'action': 'CC_ThoiGian_ChuyenCan/LayKetQuaTheoKieuChuyenCan',
-            'type': 'GET',
+            'func': 'PKG_CHUYENCAN_THONGTIN.LayKetQuaTheoKieuChuyenCan',
+            'iM': edu.system.iM,
+            'action': 'XLHV_CC_ThongTin_MH/DSA4CiQ1EDQgFSkkLgooJDQCKTQ4JC8CIC8P',
+            'type': 'POST',
             'strKieuChuyenCan_Id': edu.util.getValById('dropAAAA'),
             'strNgayGhiNhan': objLich.NGAYHOC,
             'strGio': objLich.GIOBATDAU,
@@ -1929,8 +1931,10 @@ LichGiang.prototype = {
         var objLich = me.dtLichHoc.find(e => e.ID === me.strLichHoc_Id);
 
         var obj_list = {
-            'action': 'CC_GiangVien_TuGhiNhan/LayChiTiet', 
-            'type': 'GET',
+            'func': 'PKG_CHUYENCAN_THONGTIN.LayTTTongHopDiemDanhTheoLop',
+            'iM': edu.system.iM,
+            'action': 'XLHV_CC_ThongTin_MH/DSA4FRUVLi8mCS4xBSgkLAUgLykVKSQuDS4x', 
+            'type': 'POST',
             'strNgayGhiNhan': objLich.NGAYHOC,
             'strGio': objLich.GIOBATDAU,
             'strPhut': objLich.PHUTBATDAU,
@@ -2576,8 +2580,10 @@ LichGiang.prototype = {
         var objLich = me.xemCacBuoi_dtLichHoc.find(function (e) { return e.ID === me.xemCacBuoi_strLichHoc_Id; });
         if (!objLich) return;
         var obj_list = {
-            'action': 'CC_ThoiGian_ChuyenCan/LayKetQuaTheoKieuChuyenCan',
-            'type': 'GET',
+            'func': 'PKG_CHUYENCAN_THONGTIN.LayKetQuaTheoKieuChuyenCan',
+            'iM': edu.system.iM,
+            'action': 'XLHV_CC_ThongTin_MH/DSA4CiQ1EDQgFSkkLgooJDQCKTQ4JC8CIC8P',
+            'type': 'POST',
             'strKieuChuyenCan_Id': '',
             'strNgayGhiNhan': objLich.NGAYHOC,
             'strGio': objLich.GIOBATDAU,
@@ -2616,8 +2622,10 @@ LichGiang.prototype = {
     xemCacBuoi_getData_TongHopChuyenCan: function (strKieuChuyenCan_Id) {
         var me = this;
         var obj_list = {
-            'action': 'CC_ThoiGian_ChuyenCan/LayKQTongHopTheoKieuChuyenCan',
-            'type': 'GET',
+            'func': 'PKG_CHUYENCAN_THONGTIN.LayKQTongHopTheoKieuChuyenCan',
+            'iM': edu.system.iM,
+            'action': 'XLHV_CC_ThongTin_MH/DSA4ChAVLi8mCS4xFSkkLgooJDQCKTQ4JC8CIC8P',
+            'type': 'POST',
             'strKieuChuyenCan_Id': strKieuChuyenCan_Id,
             'strDaoTao_LopHocPhan_Id': me.xemCacBuoi_strLopHocPhan_Id,
         };

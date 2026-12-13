@@ -103,8 +103,10 @@ BanTin.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TT_VanBan/LayDSTinTuc_VanBan',
-            'type': 'GET',
+            'func': 'pkg_tintuc.LayDSTinTuc_VanBan',
+            'iM': edu.system.iM,
+            'action': 'TS_TinTuc_MH/DSA4BRIVKC8VNCIeFyAvAyAv',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strNguoiThucHien_Id': edu.system.userId,
             'strLoaiVanBan_Id': edu.util.getValById('dropSearch_Loai'),

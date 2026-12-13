@@ -121,7 +121,9 @@ DuLieu.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'LVLA_DuLieu/LayDanhSach',
+            'func': 'pkg_klgd_thongtin_v2.LayDSKLGD_DuLieuLVLA_v2',
+            'iM': edu.system.iM,
+            'action': 'KHCT_KLGD_ThongTin_MH/DSA4BRIKDQYFHgU0DSgkNA0XDQAeN3MP',
             'strTuKhoa': edu.util.getValById('txtSearch_TuKhoa'),
             'strPhanLoaiDoiTuong_Id': edu.util.getValById('dropSearch_DoiTuong'),
             'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('dropSearch_ThoiGian'),

@@ -804,7 +804,9 @@ guithongbaoappsinhvien.prototype = {
         var me = this;
         //--Edit 
         var obj_list = {
-            'action': 'TT_ThongBao/LayDS_TinNhan_DotGui',
+            'func': 'pkg_thongbao.LayDS_TinNhan_DotGui',
+            'iM': edu.system.iM,
+            'action': 'CMS_ThongBao_MH/DSA4BRIeFSgvDykgLx4FLjUGNCgP',
             'versionAPI': 'v1.0', 
             'strThongBao_TinNhan_Id': strThongBao_TinNhan_Id,
         };

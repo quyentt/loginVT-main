@@ -252,7 +252,7 @@ QuyTacSinhMa.prototype = {
     getList_QTSM: function () {
         var me = this;
         var obj_list = {
-            'action': 'NH_QuyTacSinhMa/LayDanhSach',
+            'action': 'SV_HoSoHocVien/LayDSQLSV_QuyTacSinhMa',
             'versionAPI': 'v1.0',
 
             'strKeHoachNhapHoc_Id': me.strKeHoach_TimKiem_Id,

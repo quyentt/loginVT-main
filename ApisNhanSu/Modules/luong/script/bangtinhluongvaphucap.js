@@ -86,7 +86,9 @@ BangLuong.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'L_BangQuyDinhLuong/LayDanhSach',
+            'func': 'pkg_luong_thongtin.LayDSNhanSu_BangQuyDinhLuong',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRIPKSAvEjQeAyAvJhA0OAUoLykNNC4vJgPP',
             
 
             'strTuKhoa': "",
@@ -237,7 +239,9 @@ BangLuong.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'L_CauTrucBangLuong/LayDanhSach',
+            'func': 'pkg_luong_thongtin.LayDSCauTrucBangLuong',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRICIDQVMzQiAyAvJg00Li8m',
             'strNhanSu_QuyDinhLuong_Id': edu.util.getValById("dropSearch_QuyDinh"),
             'strNguoiThucHien_Id': "",
             'strLoaiBangLuong_Id': edu.util.getValById("dropLoaiBangLuong")
@@ -546,7 +550,9 @@ BangLuong.prototype = {
         //--Edit
 
         var obj_list = {
-            'action': 'L_DuLieuBangLuong/LayDanhSach',
+            'func': 'pkg_luong_thongtin.LayDSDuLieuBangLuong',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRIFNA0oJDQDIC8mDTQuLyYP',
             
 
             'strDaoTao_CoCauToChuc_Id': edu.util.getValById('dropSearch_DonViThanhVien'),

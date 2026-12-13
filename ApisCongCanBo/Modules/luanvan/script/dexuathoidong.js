@@ -358,8 +358,10 @@ DeXuatHoiDong.prototype = {
         var aData = me.dtDeXuatHoiDong.find(e => e.ID == me.strDeXuatHoiDong_Id);
         //--Edit
         var obj_list = {
-            'action': 'LVLA_BV_KeHoach/LayDSBV_KH_NG_GiaoDeTai_HD',
-            'type': 'GET',
+            'func': 'pkg_bv_kehoach.LayDSBV_KH_NG_GiaoDeTai_HD',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_BV_KeHoach_MH/DSA4BRIDFx4KCR4PBh4GKCAuBSQVICgeCQUP',
+            'type': 'POST',
             'strBV_Kehoach_NH_GiaoDT_Id': me.strDeXuatHoiDong_Id,
             'strBV_KeHoach_Id': aData.BV_KEHOACH_ID,
             'strQLSV_NguoiHoc_Id': aData.QLSV_NGUOIHOC_ID,
@@ -427,8 +429,10 @@ DeXuatHoiDong.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'LVLA_BV_Chung/LayDSBV_VaiTro_PhanLoai',
-            'type': 'GET',
+            'func': 'pkg_bv_chung.LayDSBV_VaiTro_PhanLoai',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_BV_Chung_MH/DSA4BRIDFx4XICgVMy4eESkgLw0uICgP',
+            'type': 'POST',
             'strNguoiThucHien_Id': edu.system.userId,
             'strPhanLoai_Id': me.strPhanLoai_Id,
         };
@@ -478,8 +482,10 @@ DeXuatHoiDong.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'LVLA_BV_KeHoach/LayDSBV_KeHoach',
-            'type': 'GET',
+            'func': 'pkg_bv_kehoach.LayDSBV_KeHoach',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_BV_KeHoach_MH/DSA4BRIDFx4KJAkuICIp',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtSearch'),
             'strPhanLoai_Id': edu.util.getValById('dropSearch_PhanLoai'),
             'dHieuLuc': -1,
@@ -534,8 +540,10 @@ DeXuatHoiDong.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'LVLA_BV_KeHoach/LayDSBV_HoiDong',
-            'type': 'GET',
+            'func': 'pkg_bv_kehoach.LayDSBV_HoiDong',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_BV_KeHoach_MH/DSA4BRIDFx4JLigFLi8m',
+            'type': 'POST',
             'strBV_Kehoach_NH_GiaoDT_Id': me.strDeXuatHoiDong_Id,
             'strNguoiThucHien_Id': edu.system.userId,
         };
@@ -720,8 +728,10 @@ DeXuatHoiDong.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'LVLA_BV_Chung/LayDSBV_NguoiDung_LoaiHoiDong',
-            'type': 'GET',
+            'func': 'pkg_bv_chung.LayDSBV_NguoiDung_LoaiHoiDong',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_BV_Chung_MH/DSA4BRIDFx4PJjQuKAU0LyYeDS4gKAkuKAUuLyYP',
+            'type': 'POST',
             'strNguoiThucHien_Id': edu.system.userId,
         };
 
@@ -771,8 +781,10 @@ DeXuatHoiDong.prototype = {
         var aData = me.dtDeXuatHoiDong.find(e => e.ID == me.strDeXuatHoiDong_Id);
         //--Edit
         var obj_list = {
-            'action': 'LVLA_BV_KeHoach/LayDSBV_KeHoach_NH_GiaoDT_BV',
-            'type': 'GET',
+            'func': 'pkg_bv_kehoach.LayDSBV_KeHoach_NH_GiaoDT_BV',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_BV_KeHoach_MH/DSA4BRIDFx4KJAkuICIpHg8JHgYoIC4FFR4DFwPP',
+            'type': 'POST',
             'strBV_Kehoach_NH_GiaoDT_Id': me.strDeXuatHoiDong_Id,
             'strBV_HoiDong_Id': edu.util.getValById('dropSearch_HoiDongBaoVe'),
             'strQLSV_NguoiHoc_Id': aData.QLSV_NGUOIHOC_ID,
@@ -1165,8 +1177,10 @@ DeXuatHoiDong.prototype = {
         var me = this;
         var aData = me.dtDeXuatHoiDong.find(e => e.ID == me.strDeXuatHoiDong_Id);
         var obj_list = {
-            'action': 'LVLA_BV_KeHoach/LayDSBV_BaoVe_Lich',
-            'type': 'GET',
+            'func': 'pkg_bv_kehoach.LayDSBV_BaoVe_Lich',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_BV_KeHoach_MH/DSA4BRIDFx4DIC4XJB4NKCIp',
+            'type': 'POST',
             'strBV_Kehoach_NH_GiaoDT_Id': me.strDeXuatHoiDong_Id,
             'strBV_HoiDong_Id': edu.util.getValById('dropSearch_HoiDongBaoVe'),
             'strQLSV_NguoiHoc_Id': aData.QLSV_NGUOIHOC_ID,
@@ -1288,8 +1302,10 @@ DeXuatHoiDong.prototype = {
         var aData = me.dtDeXuatHoiDong.find(e => e.ID == me.strDeXuatHoiDong_Id);
         //--Edit
         var obj_list = {
-            'action': 'LVLA_BV_KeHoach/LayDSBV_KeHoach_NH_GiaoDT_BV',
-            'type': 'GET',
+            'func': 'pkg_bv_kehoach.LayDSBV_KeHoach_NH_GiaoDT_BV',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_BV_KeHoach_MH/DSA4BRIDFx4KJAkuICIpHg8JHgYoIC4FFR4DFwPP',
+            'type': 'POST',
             'strBV_Kehoach_NH_GiaoDT_Id': me.strDeXuatHoiDong_Id,
             'strBV_HoiDong_Id': edu.util.getValById('dropSearch_HoiDongBaoVe'),
             'strQLSV_NguoiHoc_Id': aData.QLSV_NGUOIHOC_ID,

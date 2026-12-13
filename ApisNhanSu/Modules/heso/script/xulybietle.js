@@ -248,7 +248,9 @@ XuLyBietLe.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'L_XuLyBietLe/LayDanhSach',
+            'func': 'pkg_luong_thongtin.LayDSNhanSu_L_XuLyBietLe',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRIPKSAvEjQeDR4ZNA04AygkNQ0k',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strDaoTao_CoCauToChuc_Id': edu.util.getValById('dropSearch_DonVi'),
             'strNhanSu_HoSoCanBo_Id': edu.util.getValById('dropSearch_ThanhVien'),
@@ -423,7 +425,9 @@ XuLyBietLe.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'L_BangQuyDinhLuong/LayDanhSach',
+            'func': 'pkg_luong_thongtin.LayDSNhanSu_BangQuyDinhLuong',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRIPKSAvEjQeAyAvJhA0OAUoLykNNC4vJgPP',
 
 
             'strTuKhoa': "",

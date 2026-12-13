@@ -172,8 +172,10 @@ ChamKiemTra.prototype = {
         }
         //--Edit
         var obj_list = {
-            'action': 'TP_ChamKiemTra/LayDSTheoDST',
-            'type': 'GET',
+            'func': 'PKG_THI_PHACH_CHAMKT.LayDSTheoDST',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_ChamKT_MH/DSA4BRIVKSQuBRIV',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtSearch'),
             'dLocKhongHoanThanhNhapDiem': edu.util.getValById('dropSearch_HoanThanhNhapDiem'),
             'strThi_DotThi_Id': edu.util.getValById('dropSearch_DotThi'),
@@ -211,8 +213,10 @@ ChamKiemTra.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TP_ChamKiemTra/LayDSNgauNhienTheoDST',
-            'type': 'GET',
+            'func': 'PKG_THI_PHACH_CHAMKT.LayDSNgauNhienTheoDST',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_ChamKT_MH/DSA4BRIPJiA0DykoJC8VKSQuBRIV',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtSearch'),
             'dLocKhongHoanThanhNhapDiem': edu.util.getValById('dropSearch_HoanThanhNhapDiem'),
             'strThi_DotThi_Id': edu.util.getValById('dropSearch_DotThi'),
@@ -251,8 +255,10 @@ ChamKiemTra.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TP_ChamKiemTra/LayDSTheoDSTChamKT',
-            'type': 'GET',
+            'func': 'PKG_THI_PHACH_CHAMKT.LayDSTheoDSTChamKT',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_ChamKT_MH/DSA4BRIVKSQuBRIVAikgLAoV',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtSearch'),
             'dLocKhongHoanThanhNhapDiem': edu.util.getValById('dropSearch_HoanThanhNhapDiem'),
             'strThi_DotThi_Id': edu.util.getValById('dropSearch_DotThi'),
@@ -471,8 +477,10 @@ ChamKiemTra.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TP_Chung/LayDSTuiTheoDotPhach',
-            'type': 'GET',
+            'func': 'pkg_thi_phach_chung.LayDSTuiTheoDotPhach',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_Chung_MH/DSA4BRIVNCgVKSQuBS41ESkgIikP',
+            'type': 'POST',
             'strThi_DotPhach_Id': me.strTuiBai_Id,
             'strNguoiThucHien_Id': edu.system.userId,
         };

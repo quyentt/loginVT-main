@@ -150,7 +150,9 @@ QDGiamTruGiaCanh.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'L_QuyDinh_GiamTru/LayDanhSach',
+            'func': 'pkg_luong_thongtin.LayDSNhanSu_Luong_QDGiamTru',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRIPKSAvEjQeDTQuLyYeEAUGKCAsFTM0',
             
 
             'strTuKhoa': edu.util.getValById("txtSearch_TuKhoa"),
@@ -280,7 +282,9 @@ QDGiamTruGiaCanh.prototype = {
         var me = this;
         //view data --Edit
         var obj_detail = {
-            'action': 'L_QuyDinh_GiamTru/LayChiTiet',
+            'func': 'pkg_luong_thongtin.LayTTNhanSu_Luong_QDGiamTru',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4FRUPKSAvEjQeDTQuLyYeEAUGKCAsFTM0',
             
             'strId': strId
         };

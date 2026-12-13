@@ -841,7 +841,7 @@ HoSoTaoMoi.prototype = {
     getList_NamNhapHoc: function () {
         var me = this;
         var obj_list = {
-            'action': 'CM_ThoiGianDaoTao/LayDSDAOTAO_NamHoc',
+            'action': 'KHCT_NamHoc/LayDanhSach',
             'strNguoiThucHien_Id': '',
             'strTuKhoa': '',
             'pageIndex': 1,

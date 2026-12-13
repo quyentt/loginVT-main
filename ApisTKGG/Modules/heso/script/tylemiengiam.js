@@ -97,7 +97,9 @@ TyLeMienGiam.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'TKGG_TyLeMienGiam/LayDanhSach',
+            'func': 'pkg_klgd_thamso.LayDSKLGD_TyLeMienGiam',
+            'iM': edu.system.iM,
+            'action': 'NS_KLGD_ThamSo_MH/DSA4BRIKDQYFHhU4DSQMKCQvBiggLAPP',
             
 
             'strKLGD_CHUCVU_Id': "",
@@ -220,7 +222,9 @@ TyLeMienGiam.prototype = {
         var me = main_doc.TyLeMienGiam;
         //view data --Edit
         var obj_detail = {
-            'action': 'TKGG_TyLeMienGiam/LayChiTiet',
+            'func': 'pkg_klgd_thamso.LayThongTinKLGD_TyLeMienGiam',
+            'iM': edu.system.iM,
+            'action': 'NS_KLGD_ThamSo_MH/DSA4FSkuLyYVKC8KDQYFHhU4DSQMKCQvBiggLAPP',
             
             'strId': strId
         };

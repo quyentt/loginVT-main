@@ -25,8 +25,10 @@ TinTuc.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TT_DonViCungCapNguon/LayDanhSach',
-            'type': 'GET',
+            'func': 'pkg_tintuc.LayDSDonViCungCapNguon',
+            'iM': edu.system.iM,
+            'action': 'TS_TinTuc_MH/DSA4BRIFLi8XKAI0LyYCIDEPJjQuLwPP',
+            'type': 'POST',
             'strQLSV_NguoiHoc_Id': edu.system.userId,
         };
         //
@@ -67,8 +69,10 @@ TinTuc.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TT_BangTin_NguoiDung/LayDanhSach',
-            'type': 'GET',
+            'func': 'pkg_tintuc.LayDSTinTuc_BangTin_NguoiDung',
+            'iM': edu.system.iM,
+            'action': 'TS_TinTuc_MH/DSA4BRIVKC8VNCIeAyAvJhUoLx4PJjQuKAU0LyYP',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtSearch_TuKhoa'),
             'strTuNgay': edu.util.getValById('txtSearch_TuNgay'),
             'strDenNgay': edu.util.getValById('txtSearch_DenNgay'),

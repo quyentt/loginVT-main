@@ -118,8 +118,10 @@ BienDong.prototype = {
     getList_TuKhoa: function (strTuKhoa) {
         var me = this;
         var obj_list = {
-            'action': 'L_TuKhoa_GiaTri/LayDSNhanSu_L_TuKhoa',
-            'type': 'GET',
+            'func': 'pkg_luong_thongtin.LayDSNhanSu_L_TuKhoa',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRIPKSAvEjQeDR4VNAopLiAP',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtSearch'),
             'strLoaiBangLuong_Id': edu.util.getValById('dropLoaiBangLuong'),
             'strNhanSu_HoSoCanBo_Id': edu.util.getValById('dropSearch_ThanhVien'),
@@ -159,8 +161,10 @@ BienDong.prototype = {
     getList_BienDong: function (strTuKhoa) {
         var me = this;
         var obj_list = {
-            'action': 'L_TuKhoa_GiaTri/LayDanhSach',
-            'type': 'GET',
+            'func': 'pkg_luong_thongtin.LayDSNhanSu_L_TuKhoa_GiaTri',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRIPKSAvEjQeDR4VNAopLiAeBiggFTMo',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtSearch'),
             'strLoaiBangLuong_Id': edu.util.getValById('dropLoaiBangLuong'),
             'strNhanSu_HoSoCanBo_Id': edu.util.getValById('dropSearch_ThanhVien'),
@@ -252,8 +256,10 @@ BienDong.prototype = {
     getList_KetQua: function (strNhanSu_HoSoCanBo_Id, strTuKhoa, strNgayApDung, strId) {
         var me = this;
         var obj_list = {
-            'action': 'L_TuKhoa_GiaTri/LayGiaTriNhanSu_L_TuKhoa',
-            'type': 'GET',
+            'func': 'pkg_luong_thongtin.LayGiaTriNhanSu_L_TuKhoa',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BiggFTMoDykgLxI0Hg0eFTQKKS4g',
+            'type': 'POST',
             'strTuKhoa': strTuKhoa,
             'strLoaiBangLuong_Id': edu.util.getValById('dropLoaiBangLuong'),
             'strNhanSu_HoSoCanBo_Id': strNhanSu_HoSoCanBo_Id,
@@ -444,8 +450,10 @@ BienDong.prototype = {
     getList_TuKhoa2: function (strTuKhoa) {
         var me = this;
         var obj_list = {
-            'action': 'L_TuKhoa_GiaTri/LayDSNhanSu_L_TuKhoa',
-            'type': 'GET',
+            'func': 'pkg_luong_thongtin.LayDSNhanSu_L_TuKhoa',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRIPKSAvEjQeDR4VNAopLiAP',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strLoaiBangLuong_Id': edu.util.getValById('dropLoaiBangLuong11'),
             'strNhanSu_HoSoCanBo_Id': edu.util.getValById('dropSearch_ThanhVien1'),

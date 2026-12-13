@@ -157,8 +157,10 @@ CoSoApDung.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'L_NhanSu_LuongCoSo_ApDung/LayDanhSach',
-            'type': 'GET',
+            'func': 'pkg_luong_thongtin.LayDSNhanSu_LuongCoSo_ApDung',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRIPKSAvEjQeDTQuLyYCLhIuHgAxBTQvJgPP',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtSearch_TuKhoa'),
             'strPhanLoaiApDung_Id': edu.util.getValById('dropAAAA'),
             'strDaoTao_CoCauToChuc_Id': edu.util.getValById('dropSearch_DonViThanhVien'),

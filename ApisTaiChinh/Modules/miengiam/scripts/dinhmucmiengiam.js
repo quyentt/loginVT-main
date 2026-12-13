@@ -1106,7 +1106,7 @@ DinhMucMienGiam.prototype = {
 
 
         var obj_list = {
-            'action': 'CM_ThoiGianDaoTao/LayDSDAOTAO_ThoiGianDaoTao',
+            'action': 'KHCT_ThongTin/LayDSDaoTao_ThoiGianDaoTao',
             'versionAPI': 'v1.0',
 
             'strDAOTAO_Nam_Id': strDAOTAO_Nam_Id,

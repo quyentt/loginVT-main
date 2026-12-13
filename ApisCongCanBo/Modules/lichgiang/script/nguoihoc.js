@@ -1064,8 +1064,10 @@ NguoiHoc.prototype = {
         var objLich = me.dtLichHoc.find(e => e.ID === me.strLichHoc_Id);
         //--Edit
         var obj_list = {
-            'action': 'CC_ThoiGian_ChuyenCan/LayKetQuaTheoKieuChuyenCan',
-            'type': 'GET',
+            'func': 'PKG_CHUYENCAN_THONGTIN.LayKetQuaTheoKieuChuyenCan',
+            'iM': edu.system.iM,
+            'action': 'XLHV_CC_ThongTin_MH/DSA4CiQ1EDQgFSkkLgooJDQCKTQ4JC8CIC8P',
+            'type': 'POST',
             'strKieuChuyenCan_Id': edu.util.getValById('dropAAAA'),
             'strNgayGhiNhan': objLich.NGAYHOC,
             'strGio': objLich.GIOBATDAU,
@@ -1119,8 +1121,10 @@ NguoiHoc.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'CC_ThoiGian_ChuyenCan/LayKQTongHopTheoKieuChuyenCan',
-            'type': 'GET',
+            'func': 'PKG_CHUYENCAN_THONGTIN.LayKQTongHopTheoKieuChuyenCan',
+            'iM': edu.system.iM,
+            'action': 'XLHV_CC_ThongTin_MH/DSA4ChAVLi8mCS4xFSkkLgooJDQCKTQ4JC8CIC8P',
+            'type': 'POST',
             'strKieuChuyenCan_Id': strKieuChuyenCan_Id,
             'strDaoTao_LopHocPhan_Id': me.strLopHocPhan_Id,
         };

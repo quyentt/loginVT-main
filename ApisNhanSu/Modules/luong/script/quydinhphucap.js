@@ -158,7 +158,9 @@ QuyDinhPhuCap.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'L_QuyDinhHuongPhuCap/LayDanhSach',
+            'func': 'pkg_luong_thongtin.LayDSNhanSu_QuyDinhHuongPhuCap',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRIPKSAvEjQeEDQ4BSgvKQk0Li8mESk0AiAx',
             
 
             'strTuKhoa': edu.util.getValById("txtSearch_TuKhoa"),
@@ -298,7 +300,9 @@ QuyDinhPhuCap.prototype = {
         var me = this;
         //view data --Edit
         var obj_detail = {
-            'action': 'L_QuyDinhHuongPhuCap/LayChiTiet',
+            'func': 'pkg_luong_thongtin.LayTTNhanSu_QuyDinhHuongPhuCap',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4FRUPKSAvEjQeEDQ4BSgvKQk0Li8mESk0AiAx',
             
             'strId': strId
         };
@@ -448,7 +452,9 @@ QuyDinhPhuCap.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'L_BangQuyDinhLuong/LayDanhSach',
+            'func': 'pkg_luong_thongtin.LayDSNhanSu_BangQuyDinhLuong',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRIPKSAvEjQeAyAvJhA0OAUoLykNNC4vJgPP',
             
 
             'strTuKhoa': "",

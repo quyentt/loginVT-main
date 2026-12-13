@@ -176,7 +176,9 @@ QuyDinhDongBaoHiem.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'L_QuyDinhBaoHiem/LayDanhSach',
+            'func': 'pkg_luong_thongtin.LayDSNhanSu_Luong_QuyDinhBH',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRIPKSAvEjQeDTQuLyYeEDQ4BSgvKQMJ',
             
 
             'strTuKhoa': "",
@@ -337,7 +339,9 @@ QuyDinhDongBaoHiem.prototype = {
         var me = this;
         //view data --Edit
         var obj_detail = {
-            'action': 'L_QuyDinhBaoHiem/LayChiTiet',
+            'func': 'pkg_luong_thongtin.LayTTNhanSu_Luong_QuyDinhBH',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4FRUPKSAvEjQeDTQuLyYeEDQ4BSgvKQMJ',
             
             'strId': strId
         };
@@ -518,7 +522,9 @@ QuyDinhDongBaoHiem.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'L_BangQuyDinhLuong/LayDanhSach',
+            'func': 'pkg_luong_thongtin.LayDSNhanSu_BangQuyDinhLuong',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRIPKSAvEjQeAyAvJhA0OAUoLykNNC4vJgPP',
             
 
             'strTuKhoa': "",

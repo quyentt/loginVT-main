@@ -412,7 +412,9 @@ KeHoachNhanSu.prototype = {
     getList_KHNS: function () {
         var me = this;
         var obj_list = {
-            'action': 'NH_KeHoachNhanSu/LayDanhSach',
+            'func': 'pkg_nhaphoc_thongtin.LayDSNhapHoc_KeHoachNhanSu',
+            'iM': edu.system.iM,
+            'action': 'TS_NH_ThongTin_MH/DSA4BRIPKSAxCS4iHgokCS4gIikPKSAvEjQP',
             'versionAPI': 'v1.0',
             'pageIndex': edu.system.pageIndex_default,
             'pageSize': edu.system.pageSize_default,
@@ -449,7 +451,9 @@ KeHoachNhanSu.prototype = {
     getDetail_KHNS: function (strId) {
         var me = this;
         var obj_detail = {
-            'action': 'NH_KeHoachNhanSu/LayChiTiet',
+            'func': 'pkg_nhaphoc_thongtin.LayTTNhapHoc_KeHoachNhanSu',
+            'iM': edu.system.iM,
+            'action': 'TS_NH_ThongTin_MH/DSA4FRUPKSAxCS4iHgokCS4gIikPKSAvEjQP',
             'versionAPI': 'v1.0',
             'strId': me.input_KHNS.strId
         }

@@ -153,8 +153,10 @@ ChuyenLopNhapHoc.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'NH_NguoiHoc_ThongTinTuyenSinh/LayDanhSach',
-            'type': 'GET',
+            'func': 'pkg_nhaphoc_thongtin.LayDSQLSV_NguoiHoc_TTTS',
+            'iM': edu.system.iM,
+            'action': 'TS_NH_ThongTin_MH/DSA4BRIQDRIXHg8mNC4oCS4iHhUVFRIP',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strTaiChinh_KeHoach_Id': edu.util.getValById('dropSearch_KeHoachTuyenSinh'),
             'strNguoiThucHien_Id': edu.system.userId,

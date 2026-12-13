@@ -157,7 +157,9 @@ KeHoach.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'LVLA_KeHoach_ChuyenDe/LayDanhSach',
+            'func': 'pkg_lvla_thongtin.LayDSLVLA_KeHoach_ChuyenDe',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_ThongTin_MH/DSA4BRINFw0AHgokCS4gIikeAik0OCQvBSQP',
             'strTuKhoa': edu.util.getValById('txtSearch_TuKhoa'),
             'strNguoiThucHien_Id': edu.system.userId,
             'pageIndex': edu.system.pageIndex_default,
@@ -546,7 +548,9 @@ KeHoach.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'LVLA_KeHoach_ChuyenDe_NhanSu/LayDanhSach',
+            'func': 'pkg_lvla_thongtin.LayDSLVLA_KeHoach_CD_NhanSu',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_ThongTin_MH/DSA4BRINFw0AHgokCS4gIikeAgUeDykgLxI0',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strNguoiDung_Id': edu.util.getValById('dropAAAA'),
             'strLVLA_KeHoach_ChuyenDe_Id': me.strKeHoach_Id,
@@ -774,7 +778,9 @@ KeHoach.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'LVLA_KeHoach_DeCuong_Khoa/LayDanhSach',
+            'func': 'pkg_lvla_kehoach.LayDSLVLA_KeHoach_DeCuong_Khoa',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_KeHoach_MH/DSA4BRINFw0AHgokCS4gIikeBSQCNC4vJh4KKS4g',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strDaoTao_KhoaDaoTao_Id': edu.util.getValById('dropAAAA'),
             'strLVLA_KeHoach_DeCuong_Id': me.strKeHoach_Id,

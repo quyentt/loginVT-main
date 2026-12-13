@@ -279,8 +279,10 @@ NhapDiemHocPhan.prototype = {
         me.bcheck = $("#btnSearchLop").is(':visible') ? true : false;
         //--Edit
         var obj_list = {
-            'action': 'TP_ToChucThi/LayDSLoaiDiemTheoKeHoach',
-            'type': 'GET',
+            'func': 'PKG_THI_TOCHUCTHI.LayDSLoaiDiemTheoKeHoach',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_ToChucThi_MH/DSA4BRINLiAoBSgkLBUpJC4KJAkuICIp',
+            'type': 'POST',
             'strDangKy_KeHoachDangKy_Id': edu.util.getValById('dropSearch_KeHoach'),
             'strDaoTao_HocPhan_Id': edu.util.getValById('dropSearch_HocPhan'),
             'strNguoiThucHien_Id': edu.system.userId,
@@ -320,8 +322,10 @@ NhapDiemHocPhan.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TP_ToChucThi/LayDSDangKy_KeHoachDangKy',
-            'type': 'GET',
+            'func': 'PKG_THI_TOCHUCTHI.LayDSDangKy_KeHoachDangKy',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_ToChucThi_MH/DSA4BRIFIC8mCjgeCiQJLiAiKQUgLyYKOAPP',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('dropAAAA'),
             'strNguoiThucHien_Id': edu.system.userId,
@@ -377,8 +381,10 @@ NhapDiemHocPhan.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TP_ToChucThi/LayDSKhoaQLTheoKeHoach',
-            'type': 'GET',
+            'func': 'PKG_THI_TOCHUCTHI.LayDSKhoaQLTheoKeHoach',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_ToChucThi_MH/DSA4BRIKKS4gEA0VKSQuCiQJLiAiKQPP',
+            'type': 'POST',
             'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('dropAAAA'),
             'strDangKy_KeHoachDangKy_Id': edu.util.getValById('dropSearch_KeHoach'),
         };
@@ -430,8 +436,10 @@ NhapDiemHocPhan.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TP_ToChucThi/LayDSHocPhanTheoKeHoach',
-            'type': 'GET',
+            'func': 'PKG_THI_TOCHUCTHI.LayDSHocPhanTheoKeHoach',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_ToChucThi_MH/DSA4BRIJLiIRKSAvFSkkLgokCS4gIikP',
+            'type': 'POST',
             'strDaoTao_KhoaQuanLy_Id': edu.util.getValById('dropSearch_KhoaQuanLy'),
             'strDangKy_KeHoachDangKy_Id': edu.util.getValById('dropSearch_KeHoach'),
         };

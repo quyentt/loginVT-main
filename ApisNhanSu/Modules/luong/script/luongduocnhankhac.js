@@ -256,7 +256,9 @@ LuongDuocNhanKhac.prototype = {
         var me = main_doc.LuongDuocNhanKhac;
         //--Edit
         var obj_list = {
-            'action': 'L_DuocNhan/LayDanhSach',
+            'func': 'pkg_luong_thongtin.LayDSNhanSu_Luong_DuocNhan',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRIPKSAvEjQeDTQuLyYeBTQuIg8pIC8P',
             
 
             'strTuKhoa': edu.util.getValById("txtSearch_DuocNhanKhac_TuKhoa"),
@@ -414,7 +416,9 @@ LuongDuocNhanKhac.prototype = {
         var me = this;
         //view data --Edit
         var obj_detail = {
-            'action': 'L_DuocNhan/LayChiTiet',
+            'func': 'pkg_luong_thongtin.LayTTNhanSu_Luong_DuocNhan',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4FRUPKSAvEjQeDTQuLyYeBTQuIg8pIC8P',
             
             'strId': strId,
             'strChucNang_Id': edu.system.strChucNang_Id,

@@ -87,7 +87,9 @@ TraCuuPhieuThu.prototype = {
         var me = this;
         //iLoaiPhieu: [-1] is all, [1] is phieu_thu, [0] is phieu_huy, [2] is phieu_sua
         var obj_list = {
-            'action': 'NH_ThongKe/LayDSPhieuThuTheoKeHoach',
+            'func': 'pkg_nhaphoc_thongke.LayDSPhieuThuTheoKeHoach',
+            'iM': edu.system.iM,
+            'action': 'TS_NH_ThongKe_MH/DSA4BRIRKSgkNBUpNBUpJC4KJAkuICIp',
             'versionAPI': 'v1.0',
 
             'strTaiChinh_KeHoach_Ids': me.strKeHoach_Id,
@@ -134,7 +136,9 @@ TraCuuPhieuThu.prototype = {
         var me = this;
 
         var obj_list = {
-            'action': 'NH_KeHoachNhanSu/LayDanhSach',
+            'func': 'pkg_nhaphoc_thongtin.LayDSNhapHoc_KeHoachNhanSu',
+            'iM': edu.system.iM,
+            'action': 'TS_NH_ThongTin_MH/DSA4BRIPKSAxCS4iHgokCS4gIikPKSAvEjQP',
 
             'versionAPI': 'v1.0',
             'pageIndex': 1,

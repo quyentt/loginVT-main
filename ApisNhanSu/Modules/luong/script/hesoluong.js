@@ -100,7 +100,9 @@ HeSoLuong.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'L_BangQuyDinhLuong/LayDanhSach',
+            'func': 'pkg_luong_thongtin.LayDSNhanSu_BangQuyDinhLuong',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRIPKSAvEjQeAyAvJhA0OAUoLykNNC4vJgPP',
             
 
             'strTuKhoa': edu.util.getValById("txtSearch_TuKhoa"),
@@ -225,7 +227,9 @@ HeSoLuong.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'L_BangHeSoLuong/LayDanhSach',
+            'func': 'pkg_luong_thongtin.LayDSNhanSu_BangHeSoLuong',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRIPKSAvEjQeAyAvJgkkEi4NNC4vJgPP',
             
             
             'strTuKhoa': "",
@@ -347,7 +351,9 @@ HeSoLuong.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'L_Ngach/LayDanhSach',
+            'func': 'pkg_luong_thongtin.LayDSNhanSu_Ngach',
+            'iM': edu.system.iM,
+            'action': 'NS_Luong_ThongTin_MH/DSA4BRIPKSAvEjQeDyYgIikP',
             
 
             'strNhanSu_QuyDinhLuong_Id': me.strNhanSu_QuyDinhLuong_Id,

@@ -274,7 +274,9 @@ TLMG_NhanSu.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'TKGG_TyLeMienGiam_NhanSu/LayDanhSach',
+            'func': 'pkg_klgd_thamso.LayDSKLGD_NHANSU_TYLEMIEN',
+            'iM': edu.system.iM,
+            'action': 'NS_KLGD_ThamSo_MH/DSA4BRIKDQYFHg8JAA8SFB4VGA0EDAgEDwPP',
             
 
             'strKLGD_CHUCVU_Id': "",

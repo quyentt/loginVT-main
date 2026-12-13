@@ -3106,8 +3106,10 @@ LichGiangNhieuPhong.prototype = {
         if (me.objSiSoLop[strLop_Id]) { callback(me.objSiSoLop[strLop_Id]); return; }
         me.goiMotLan('S|' + strLop_Id, function (fnXong) {
             var obj_list = {
-                'action': 'CC_GiangVien_TuGhiNhan/LayChiTiet',
-                'type': 'GET',
+                'func': 'PKG_CHUYENCAN_THONGTIN.LayTTTongHopDiemDanhTheoLop',
+                'iM': edu.system.iM,
+                'action': 'XLHV_CC_ThongTin_MH/DSA4FRUVLi8mCS4xBSgkLAUgLykVKSQuDS4x',
+                'type': 'POST',
                 'strNgayGhiNhan': objLop.NGAYHOC,
                 'strGio': objLop.GIOBATDAU,
                 'strPhut': objLop.PHUTBATDAU,

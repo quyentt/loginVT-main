@@ -305,8 +305,10 @@ NhapDiemLichThi.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TP_Chung/LayDSLoaiDiemMonThiTheoDotThi',
-            'type': 'GET',
+            'func': 'pkg_thi_phach_chung.LayDSLoaiDiemMonThiTheoDotThi',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_Chung_MH/DSA4BRINLiAoBSgkLAwuLxUpKBUpJC4FLjUVKSgP',
+            'type': 'POST',
             'strThi_DotThi_Id': edu.util.getValById('dropSearch_DotThi'),
             'strDaoTao_HocPhan_Id': edu.util.getValById('dropSearch_MonThi'),
             'strNguoiThucHien_Id': edu.system.userId,

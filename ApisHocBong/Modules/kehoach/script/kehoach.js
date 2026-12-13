@@ -381,7 +381,9 @@ KeHoachXuLy.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'HB_ThongTin/LayDSHB_KeHoach',
+            'func': 'pkg_hocbong_thongtin.LayDSHB_KeHoach',
+            'iM': edu.system.iM,
+            'action': 'XLHV_HB_ThongTin_MH/DSA4BRIJAx4KJAkuICIp',
             'type': 'POST',
             'strNguoiThucHien_Id': edu.system.userId,
             'strTuKhoa': edu.util.getValById('txtSearch'),
@@ -774,7 +776,9 @@ KeHoachXuLy.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'HB_KeHoach_NhanSu/LayDanhSach',
+            'func': 'pkg_hocbong_thongtin.LayDSHB_KeHoach_NhanSu',
+            'iM': edu.system.iM,
+            'action': 'XLHV_HB_ThongTin_MH/DSA4BRIJAx4KJAkuICIpHg8pIC8SNAPP',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strNguoiDung_Id': edu.util.getValById('dropAAAA'),
             'strHB_KeHoach_Id': strHB_KeHoach_Id,
@@ -1925,7 +1929,9 @@ KeHoachXuLy.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'HB_QuyHocBong/LayDanhSach',
+            'func': 'pkg_hocbong_thongtin.LayDSHB_QuyHocBong',
+            'iM': edu.system.iM,
+            'action': 'XLHV_HB_ThongTin_MH/DSA4BRIJAx4QNDgJLiIDLi8m',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strNguoiTao_Id': edu.util.getValById('dropAAAA'),
             'pageIndex': 1,
@@ -1977,8 +1983,10 @@ KeHoachXuLy.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'HB_XepLoai_DieuKien_Ad/LayDSHB_XepLoai_DieuKien_Ad',
-            'type': 'GET',
+            'func': 'pkg_hocbong_thongtin.LayDSHB_XepLoai_DieuKien_Ad',
+            'iM': edu.system.iM,
+            'action': 'XLHV_HB_ThongTin_MH/DSA4BRIJAx4ZJDENLiAoHgUoJDQKKCQvHgAl',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strPhanLoai_Id': edu.util.getValById('dropAAAA'),
             'strXepLoai_Id': edu.util.getValById('dropAAAA'),
@@ -2082,7 +2090,9 @@ KeHoachXuLy.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'HB_KetQua/LayDanhSach',
+            'func': 'pkg_hocbong_thongtin.LayDSHB_KetQua',
+            'iM': edu.system.iM,
+            'action': 'XLHV_HB_ThongTin_MH/DSA4BRIJAx4KJDUQNCAP',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strHB_KeHoach_Id': strHB_KeHoach_Id,
             'strNguoiTao_Id': edu.util.getValById('dropAAAA'),

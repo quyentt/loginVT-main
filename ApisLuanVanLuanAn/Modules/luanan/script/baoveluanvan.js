@@ -202,7 +202,9 @@ BaoVeLuanVan.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'LVLA_DeCuong_ChinhThuc/LayDanhSach',
+            'func': 'pkg_lvla_kehoach.LayDSLVLA_DeCuong_ChinhThuc',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_KeHoach_MH/DSA4BRINFw0AHgUkAjQuLyYeAikoLykVKTQi',
             'strTuKhoa': edu.util.getValById('txtSearch_TuKhoa'),
             'strQLSV_NguoiHoc_Id': edu.util.getValById('dropAAAA'),
             'strNguoiDangKy_Id': edu.util.getValById('dropAAAA'),
@@ -514,7 +516,9 @@ BaoVeLuanVan.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'LVLA_BaoVe_HoiDong_KetQua/LayDanhSach',
+            'func': 'pkg_lvla_thongtin.LayDSLVLA_BaoVe_HoiDong_KQ',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_ThongTin_MH/DSA4BRINFw0AHgMgLhckHgkuKAUuLyYeChAP',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strLVLA_KeHoach_DeCuong_Id': edu.util.getValById('dropAAAA'),
             'strThanhVien_Id': edu.util.getValById('dropAAAA'),
@@ -709,7 +713,9 @@ BaoVeLuanVan.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'LVLA_KeHoach_DeCuong/LayDanhSach',
+            'func': 'pkg_lvla_kehoach.LayDSLVLA_KeHoach_DeCuong',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_KeHoach_MH/DSA4BRINFw0AHgokCS4gIikeBSQCNC4vJgPP',
             'strTuKhoa': "",
             'strNguoiThucHien_Id': edu.system.userId,
             'pageIndex': 1,
@@ -1193,7 +1199,9 @@ BaoVeLuanVan.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'LVLA_BaoVe_Lich/LayDanhSach',
+            'func': 'pkg_lvla_thongtin.LayDSLVLA_BaoVe_Lich',
+            'iM': edu.system.iM,
+            'action': 'TN_LVLA_ThongTin_MH/DSA4BRINFw0AHgMgLhckHg0oIikP',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strLVLA_KeHoach_DeCuong_Id': edu.util.getValById('dropAAAA'),
             'strLVLA_DeCuong_ChinhThuc_Id': me.strBaoVeLuanVan_Id,

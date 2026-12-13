@@ -105,7 +105,7 @@ KhungDinhMuc.prototype = {
         return;
         //--Edit
         var obj_list = {
-            'action': 'CM_ThoiGianDaoTao/LayDSDAOTAO_NamHoc',
+            'action': 'KHCT_NamHoc/LayDanhSach',
             
 
             'strNguoiThucHien_Id': "",
@@ -170,7 +170,9 @@ KhungDinhMuc.prototype = {
 
         //--Edit
         var obj_list = {
-            'action': 'TKGG_KhungDinhMuc/LayDanhSach',
+            'func': 'pkg_klgd_thamso.LayDSKLGD_KhungDinhMuc',
+            'iM': edu.system.iM,
+            'action': 'NS_KLGD_ThamSo_MH/DSA4BRIKDQYFHgopNC8mBSgvKQw0IgPP',
             
 
             'strKLGD_THOIGIAN_Id': "",
@@ -296,7 +298,9 @@ KhungDinhMuc.prototype = {
         var me = this;
         //view data --Edit
         var obj_detail = {
-            'action': 'TKGG_KhungDinhMuc/LayChiTiet',
+            'func': 'pkg_klgd_thamso.LayThongTinKLGD_KhungDinhMuc',
+            'iM': edu.system.iM,
+            'action': 'NS_KLGD_ThamSo_MH/DSA4FSkuLyYVKC8KDQYFHgopNC8mBSgvKQw0IgPP',
             
             'strId': strId
         };

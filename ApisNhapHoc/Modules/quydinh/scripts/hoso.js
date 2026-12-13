@@ -313,7 +313,9 @@ QuyDinhHoSo.prototype = {
     getList_QDHS: function () {
         var me = this;
         var obj_list = {
-            'action': 'NH_QuyDinhHoSo/LayDanhSach',
+            'func': 'pkg_nhaphoc_thongtin.LayDSNhapHoc_QuyDinhHoSo',
+            'iM': edu.system.iM,
+            'action': 'TS_NH_ThongTin_MH/DSA4BRIPKSAxCS4iHhA0OAUoLykJLhIu',
             'versionAPI': 'v1.0',
             'pageIndex': edu.system.pageIndex_default,
             'pageSize': edu.system.pageSize_default,
@@ -351,7 +353,9 @@ QuyDinhHoSo.prototype = {
     getDetail_QDHS: function (strId) {
         var me = this;
         var obj_detail = {
-            'action': 'NH_QuyDinhHoSo/LayChiTiet',
+            'func': 'pkg_nhaphoc_thongtin.LayTTNhapHoc_QuyDinhHoSo',
+            'iM': edu.system.iM,
+            'action': 'TS_NH_ThongTin_MH/DSA4FRUPKSAxCS4iHhA0OAUoLykJLhIu',
             'versionAPI': 'v1.0',
             'strId': me.input_QDHS.strId
         }
@@ -619,8 +623,10 @@ QuyDinhHoSo.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'NH_ThongTin/LayDSNhapHoc_KeHoachNhanSu',
-            'type': 'GET',
+            'func': 'pkg_nhaphoc_thongtin.LayDSNhapHoc_KeHoachNhanSu',
+            'iM': edu.system.iM,
+            'action': 'TS_NH_ThongTin_MH/DSA4BRIPKSAxCS4iHgokCS4gIikPKSAvEjQP',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strNguoiDung_Id': edu.util.getValById('dropAAAA'),
             'strTaiChinh_KeHoach_Id': edu.util.getValById('dropKeHoachNhapHoc_QDHS'),

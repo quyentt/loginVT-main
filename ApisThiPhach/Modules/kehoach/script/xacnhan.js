@@ -265,8 +265,10 @@ XacNhan.prototype = {
         var me = this;
         //--Edit
         var obj_list = {
-            'action': 'TP_XacNhanSauThi/LayDSVangThiViPhamQuyChe',
-            'type': 'GET',
+            'func': 'pkg_thi_phach_thongtin.LayDSVangThiViPhamQuyChe',
+            'iM': edu.system.iM,
+            'action': 'XLHV_TP_ThongTin_MH/DSA4BRIXIC8mFSkoFygRKSAsEDQ4Aikk',
+            'type': 'POST',
             'strTuKhoa': edu.util.getValById('txtAAAA'),
             'strTinhTrangVangThiViPham_Id': edu.util.getValById('dropSearch_TrangThai'),
             'strDaoTao_HocPhan_Id': edu.util.getValById('dropSearch_MonThi'),
