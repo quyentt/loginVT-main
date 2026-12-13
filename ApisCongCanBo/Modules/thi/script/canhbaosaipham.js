@@ -1,6 +1,6 @@
 /*----------------------------------------------
 --Date of created: 11/12/2026
---Note: Cổng cán bộ — Cảnh báo / thống kê sai phạm phòng thi (UTT)
+--Note: Cổng cán bộ — Thống kê nhập điểm / Kết quả giám sát (UTT; trước: Cảnh báo / thống kê sai phạm)
 --      Biên bản giám sát (ApisGiamSatThi) tại các phòng thi cán bộ đăng nhập coi thi.
 --      Gọi AICREATE_GIAMSAT_GV qua NS_AICreate_GiamSatGV_MH (NhanSuAPI).
 ----------------------------------------------*/
