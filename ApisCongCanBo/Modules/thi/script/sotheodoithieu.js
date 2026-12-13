@@ -69,8 +69,8 @@ SoTheoDoiThieu.prototype = {
             + '</select>'
             + '<div id="btnSearchThieu" class="btn btn-warning ms-2 text-nowrap" title="' + me.escapeHtml(c.tieuDe) + '"><i class="fal fa-exclamation-triangle me-2"></i>Thiếu phân công</div>';
         $("#btnSearch").after(htmlNut);
-        // Ô chứa nút đang là col-lg-2 -> nới rộng để không vỡ dòng
-        $("#btnSearch").parent().removeClass("col-lg-2").addClass("col-lg-auto flex-wrap");
+        // Ô chứa nút đang là col-lg-2 / col-lg-3 -> co theo nội dung để các nút nằm một hàng
+        $("#btnSearch").parent().removeClass("col-lg-2 col-lg-3").addClass("col-lg-auto align-items-start");
 
         var cot = me.strLoai === 'TUI'
             ? ['Đợt thi', 'Đợt phách', 'Túi bài', 'Mã học phần', 'Tên học phần', 'Danh sách thi', 'Ngày thi', 'Số bài']
