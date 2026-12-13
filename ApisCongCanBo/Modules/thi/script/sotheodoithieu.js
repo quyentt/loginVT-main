@@ -11,6 +11,7 @@ SoTheoDoiThieu.prototype = {
     strLoai: 'COI',
     dtThieu: [],
     bDangXem: false,
+    iTrang: 1,
 
     cfg: {
         COI: {
@@ -54,6 +55,19 @@ SoTheoDoiThieu.prototype = {
         $("#btnXuatExcel_Thieu").click(function () {
             me.xuatExcel();
         });
+        $("#dropThieu_PageSize").change(function () {
+            me.iTrang = 1;
+            me.renderTrang();
+        });
+        $("#zoneThieuPhanCong").on("click", ".stdt-pager [data-trang]", function (e) {
+            e.preventDefault();
+            var t = parseInt($(this).attr("data-trang"), 10);
+            if (!t || $(this).closest("li").hasClass("disabled") || $(this).closest("li").hasClass("active")) return;
+            me.iTrang = t;
+            me.renderTrang();
+            var top = $("#zoneThieuPhanCong").offset();
+            if (top) $("html, body").animate({ scrollTop: Math.max(top.top - 70, 0) }, 150);
+        });
         $("#txtSearch").keypress(function (e) {
             if (e.which === 13 && me.bDangXem) {
                 setTimeout(function () { me.getList_Thieu(); }, 0);
@@ -87,9 +101,22 @@ SoTheoDoiThieu.prototype = {
             + '    <div id="btnXuatExcel_Thieu" class="btn btn-outline-success btn-sm ms-auto"><i class="fal fa-file-excel me-1"></i>Xuất Excel</div>'
             + '  </div>'
             + '  <div class="small text-muted mb-2"><i class="fal fa-info-circle me-1"></i>' + c.ghiChu + ' Bộ lọc dùng chung với ô tìm kiếm phía trên.</div>'
+            + '  <div class="d-flex align-items-center flex-wrap gap-2 mb-2 stdt-pager-top">'
+            + '    <span class="text-muted">Hiển thị</span>'
+            + '    <select id="dropThieu_PageSize" class="form-select form-select-sm" style="width:auto">'
+            + '      <option value="10">10</option><option value="25" selected>25</option><option value="50">50</option><option value="100">100</option><option value="0">Tất cả</option>'
+            + '    </select>'
+            + '    <span class="text-muted">dòng / trang</span>'
+            + '    <div class="ms-auto stdt-pager"></div>'
+            + '  </div>'
             + '  <table class="table transcrip-table tabs-scores h-auto table-bordered table-noborder" id="tblThieuPhanCong">'
             + '    <thead><tr>' + th + '</tr></thead><tbody></tbody>'
             + '  </table>'
+            + '  <div class="d-flex align-items-center flex-wrap gap-2 mb-3">'
+            + '    <span id="lblThieu_TrangInfo" class="text-muted small"></span>'
+            + '    <div class="ms-auto stdt-pager"></div>'
+            + '  </div>'
+            + '  <table id="tblThieuPhanCong_Xuat" style="display:none"><thead><tr>' + th + '</tr></thead><tbody></tbody></table>'
             + '</div>';
         var bang = $("#" + c.bangGoc);
         me.zoneGoc = bang.closest(".container-fluid");
@@ -158,52 +185,101 @@ SoTheoDoiThieu.prototype = {
 
     genTable_Thieu: function (data) {
         var me = this;
-        var e = function (v) { return me.escapeHtml(v); };
-        var html = '';
+        me.dtThieu = data || [];
+        me.iTrang = 1;
         var tongThieu = 0, chuaPhan = 0;
-        data.forEach(function (r, i) {
-            var daPhan = parseInt(r.SODAPHAN, 10) || 0;
-            var thieu = parseInt(r.SOTHIEU, 10) || 0;
-            tongThieu += thieu;
-            if (daPhan === 0) chuaPhan++;
-            var mau = daPhan === 0 ? 'bg-danger' : 'bg-warning text-dark';
-            html += '<tr>';
-            html += '<td class="text-center">' + (i + 1) + '</td>';
-            if (me.strLoai === 'TUI') {
-                html += '<td>' + e(r.THI_DOTTHI_TEN) + '</td>';
-                html += '<td>' + e(r.THI_DOTPHACH_TEN) + '</td>';
-                html += '<td>' + e(r.THI_TUIBAI_TEN) + '</td>';
-                html += '<td class="text-center">' + e(r.DAOTAO_HOCPHAN_MA) + '</td>';
-                html += '<td>' + e(r.DAOTAO_HOCPHAN_TEN) + '</td>';
-                html += '<td>' + e(r.THI_DANHSACHTHI_TEN) + '</td>';
-                html += '<td class="text-center">' + e(r.NGAYTHI) + '</td>';
-                html += '<td class="text-center">' + e(r.SOBAI) + '</td>';
-            } else {
-                html += '<td>' + e(r.THI_DOTTHI_TEN) + '</td>';
-                html += '<td class="text-center">' + e(r.DAOTAO_KHOADAOTAO_TEN) + '</td>';
-                html += '<td>' + e(r.THI_DANHSACHTHI_TEN) + '</td>';
-                html += '<td class="text-center">' + e(r.DAOTAO_HOCPHAN_MA) + '</td>';
-                html += '<td>' + e(r.DAOTAO_HOCPHAN_TEN) + '</td>';
-                html += '<td class="text-center">' + e(r.THI_HINHTHUCTHI_TEN) + '</td>';
-                html += '<td class="text-center">' + e(r.NGAYTHI) + '</td>';
-                html += '<td class="text-center">' + e(r.THI_CATHI_TEN) + '</td>';
-                html += '<td class="text-center">' + e(r.TKB_PHONGHOC_TEN) + '</td>';
-                html += '<td class="text-center">' + e(r.SOSV) + '</td>';
-            }
-            html += '<td class="text-center">' + daPhan + '</td>';
-            html += '<td class="text-center">' + e(r.SOCANPHAN) + '</td>';
-            html += '<td class="text-center"><span class="badge ' + mau + '" style="font-size:13px">' + thieu + '</span></td>';
-            html += '<td>' + (r.DSGIANGVIENDAPHAN ? e(r.DSGIANGVIENDAPHAN) : '<i class="text-muted">Chưa phân</i>') + '</td>';
-            html += '</tr>';
+        me.dtThieu.forEach(function (r) {
+            tongThieu += parseInt(r.SOTHIEU, 10) || 0;
+            if ((parseInt(r.SODAPHAN, 10) || 0) === 0) chuaPhan++;
         });
-        if (!data.length) {
+        var donVi = me.strLoai === 'TUI' ? 'túi bài' : 'danh sách thi';
+        $("#lblThieu_TomTat").html(me.dtThieu.length
+            ? '<b>' + me.dtThieu.length + '</b> ' + donVi + ' thiếu (<b class="text-danger">' + chuaPhan + '</b> chưa phân ai), tổng thiếu <b>' + tongThieu + '</b> lượt cán bộ'
+            : '');
+        me.renderTrang();
+    },
+
+    rowHtml: function (r, i) {
+        var me = this;
+        var e = function (v) { return me.escapeHtml(v); };
+        var daPhan = parseInt(r.SODAPHAN, 10) || 0;
+        var thieu = parseInt(r.SOTHIEU, 10) || 0;
+        var mau = daPhan === 0 ? 'bg-danger' : 'bg-warning text-dark';
+        var html = '<tr><td class="text-center">' + (i + 1) + '</td>';
+        if (me.strLoai === 'TUI') {
+            html += '<td>' + e(r.THI_DOTTHI_TEN) + '</td>'
+                + '<td>' + e(r.THI_DOTPHACH_TEN) + '</td>'
+                + '<td>' + e(r.THI_TUIBAI_TEN) + '</td>'
+                + '<td class="text-center">' + e(r.DAOTAO_HOCPHAN_MA) + '</td>'
+                + '<td>' + e(r.DAOTAO_HOCPHAN_TEN) + '</td>'
+                + '<td>' + e(r.THI_DANHSACHTHI_TEN) + '</td>'
+                + '<td class="text-center">' + e(r.NGAYTHI) + '</td>'
+                + '<td class="text-center">' + e(r.SOBAI) + '</td>';
+        } else {
+            html += '<td>' + e(r.THI_DOTTHI_TEN) + '</td>'
+                + '<td class="text-center">' + e(r.DAOTAO_KHOADAOTAO_TEN) + '</td>'
+                + '<td>' + e(r.THI_DANHSACHTHI_TEN) + '</td>'
+                + '<td class="text-center">' + e(r.DAOTAO_HOCPHAN_MA) + '</td>'
+                + '<td>' + e(r.DAOTAO_HOCPHAN_TEN) + '</td>'
+                + '<td class="text-center">' + e(r.THI_HINHTHUCTHI_TEN) + '</td>'
+                + '<td class="text-center">' + e(r.NGAYTHI) + '</td>'
+                + '<td class="text-center">' + e(r.THI_CATHI_TEN) + '</td>'
+                + '<td class="text-center">' + e(r.TKB_PHONGHOC_TEN) + '</td>'
+                + '<td class="text-center">' + e(r.SOSV) + '</td>';
+        }
+        html += '<td class="text-center">' + daPhan + '</td>'
+            + '<td class="text-center">' + e(r.SOCANPHAN) + '</td>'
+            + '<td class="text-center"><span class="badge ' + mau + '" style="font-size:13px">' + thieu + '</span></td>'
+            + '<td>' + (r.DSGIANGVIENDAPHAN ? e(r.DSGIANGVIENDAPHAN) : '<i class="text-muted">Chưa phân</i>') + '</td>'
+            + '</tr>';
+        return html;
+    },
+
+    renderTrang: function () {
+        var me = this;
+        var data = me.dtThieu || [];
+        var tong = data.length;
+        var size = parseInt($("#dropThieu_PageSize").val(), 10) || 0;
+        var soTrang = size > 0 ? Math.max(Math.ceil(tong / size), 1) : 1;
+        if (me.iTrang > soTrang) me.iTrang = soTrang;
+        if (me.iTrang < 1) me.iTrang = 1;
+        var tu = size > 0 ? (me.iTrang - 1) * size : 0;
+        var den = size > 0 ? Math.min(tu + size, tong) : tong;
+
+        var html = '';
+        for (var i = tu; i < den; i++) html += me.rowHtml(data[i], i);
+        if (!tong) {
             html = '<tr><td colspan="20" class="text-center py-4" style="color:#198754"><i class="fal fa-check-circle me-2"></i>Không có ' + (me.strLoai === 'TUI' ? 'túi bài' : 'danh sách thi') + ' nào thiếu phân công theo điều kiện đã chọn.</td></tr>';
         }
         $("#tblThieuPhanCong tbody").html(html);
-        var donVi = me.strLoai === 'TUI' ? 'túi bài' : 'danh sách thi';
-        $("#lblThieu_TomTat").html(data.length
-            ? '<b>' + data.length + '</b> ' + donVi + ' thiếu (<b class="text-danger">' + chuaPhan + '</b> chưa phân ai), tổng thiếu <b>' + tongThieu + '</b> lượt cán bộ'
-            : '');
+        $("#lblThieu_TrangInfo").html(tong ? ((tu + 1) + ' đến ' + den + ' trong ' + tong + ' dữ liệu' + (soTrang > 1 ? ' — trang ' + me.iTrang + '/' + soTrang : '')) : '');
+        $("#zoneThieuPhanCong .stdt-pager").html(me.pagerHtml(me.iTrang, soTrang));
+    },
+
+    pagerHtml: function (trang, soTrang) {
+        if (soTrang <= 1) return '';
+        var li = function (t, nhan, dk, tieuDe) {
+            var cls = 'page-item' + (dk === 'active' ? ' active' : '') + (dk === 'disabled' ? ' disabled' : '');
+            return '<li class="' + cls + '"><a class="page-link" href="#" data-trang="' + t + '"' + (tieuDe ? ' title="' + tieuDe + '"' : '') + '>' + nhan + '</a></li>';
+        };
+        var ds = [];
+        var them = function (t) { if (ds.indexOf(t) < 0 && t >= 1 && t <= soTrang) ds.push(t); };
+        them(1); them(2);
+        for (var k = trang - 2; k <= trang + 2; k++) them(k);
+        them(soTrang - 1); them(soTrang);
+        ds.sort(function (a, b) { return a - b; });
+        var h = '<ul class="pagination pagination-sm mb-0">';
+        h += li(1, '&laquo;', trang === 1 ? 'disabled' : '', 'Trang đầu');
+        h += li(trang - 1, '&lsaquo;', trang === 1 ? 'disabled' : '', 'Trang trước');
+        var truoc = 0;
+        ds.forEach(function (t) {
+            if (truoc && t - truoc > 1) h += '<li class="page-item disabled"><span class="page-link">…</span></li>';
+            h += li(t, t, t === trang ? 'active' : '');
+            truoc = t;
+        });
+        h += li(trang + 1, '&rsaquo;', trang === soTrang ? 'disabled' : '', 'Trang sau');
+        h += li(soTrang, '&raquo;', trang === soTrang ? 'disabled' : '', 'Trang cuối');
+        return h + '</ul>';
     },
 
     xuatExcel: function () {
@@ -213,8 +289,11 @@ SoTheoDoiThieu.prototype = {
             return;
         }
         var c = me.cfg[me.strLoai];
+        var html = '';
+        me.dtThieu.forEach(function (r, i) { html += me.rowHtml(r, i); });
+        $("#tblThieuPhanCong_Xuat tbody").html(html);
         me._ensureExporter(function (exp) {
-            exp.exportTable("tblThieuPhanCong", {
+            exp.exportTable("tblThieuPhanCong_Xuat", {
                 fileName: (me.strLoai === 'COI' ? 'ThieuPhanCoiThi' : me.strLoai === 'CHAM' ? 'ThieuPhanChamThiDST' : 'ThieuPhanChamThiTui'),
                 title: c.tieuDe.toUpperCase(),
                 subTitles: [$("#lblThieu_TomTat").text()]
