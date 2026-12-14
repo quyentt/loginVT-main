@@ -1485,8 +1485,9 @@
       html body .left-sidebar .tc-goiy button:hover{background:rgba(255,255,255,.08);color:#fff}
       html body .left-sidebar .tc-goiy button i{color:#8fa0d0;width:14px;text-align:center}
       html body .left-sidebar .tc-goiy button span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      html body #sidebar-menu:not(#nm) .sidebar-menu-item > a.sidebar-menu-header > span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      html body #sidebar-menu:not(#nm) .sidebar-menu-sub a{white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
+      /* 14/12/2026: tên mục menu dài xuống tối đa 2 dòng thay vì cắt '…' */
+      html body #sidebar-menu:not(#nm) .sidebar-menu-item > a.sidebar-menu-header > span{min-width:0;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.3;word-break:break-word}
+      html body #sidebar-menu:not(#nm) .sidebar-menu-sub a{white-space:normal !important;overflow:hidden !important;text-overflow:clip !important;line-height:1.3 !important;word-break:break-word}
       html body .role-card.tc-dangchon{border-color:#f8843d !important;box-shadow:0 0 0 2px rgba(248,132,61,.25),0 6px 16px rgba(15,23,42,.08) !important}
       html body .role-card.tc-dangchon .role-card-name::after{content:"Đang dùng";display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;background:rgba(248,132,61,.14);color:#c2410c;font-size:11px;font-weight:600;vertical-align:middle}
       html body .dashboard-content .quick-action .welcome{font-style:normal !important;color:#475569 !important;font-size:14px}
