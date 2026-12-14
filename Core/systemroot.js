@@ -1377,7 +1377,7 @@ systemroot.prototype = {
                         //Cập nhật trạng thái load thành công
                         loadFileSuccess = 2;
                         //Thông báo lỗi khi response trả về có chứa "Loi System"
-                        if (response.indexOf('Loi System') != -1) {
+                        if (/loi system/i.test(String(response))) { // [2026-12-14] handler tra 'Loi system' (s thuong) -> so khong phan biet hoa thuong
                             me.alert(response, 'w');
                             return;
                         }
