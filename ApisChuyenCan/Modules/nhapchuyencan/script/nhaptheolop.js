@@ -821,7 +821,7 @@ NhapTheoLop.prototype = {
             $("#tblNhapChuyenCan").before('<div id="ghiChuVangMotPhan" style="margin: 6px 0; font-size: 13px; color: #333">'
                 + '<b>Ghi chú:</b> &ensp;<input type="checkbox" checked disabled style="vertical-align: middle" /> Có mặt (ô số = số tiết có mặt)'
                 + ' &ensp;|&ensp; <span style="display: inline-block; padding: 0 6px; background: #fff3e0; border: 1px solid #f59e0b">2/3</span> Vắng một phần (số tiết có mặt / tổng tiết của buổi)'
-                + ' &ensp;|&ensp; <span style="display: inline-block; padding: 0 6px; background: #fdecea">V3</span> Vắng cả buổi (số tiết vắng)'
+                + ' &ensp;|&ensp; Ô trống: vắng cả buổi'
                 + ' &ensp;|&ensp; Cột cuối: số buổi có mặt (tổng số tiết có mặt)</div>');
         }
         me.dtNhapChuyenCan.rsNgay.forEach(function (ngay) {
@@ -842,10 +842,7 @@ NhapTheoLop.prototype = {
                         .attr("title", "Vắng mặt " + n + " tiết - có mặt " + iCoMat + "/" + iTong + " tiết")
                         .css({ "background-color": "#fff3e0", "border": "1px solid #f59e0b" });
                     $(this).attr("title", ngay.NGAYGHINHAN + ": vắng " + n + "/" + iTong + " tiết");
-                } else {
-                    inp.attr("placeholder", "V" + n).attr("title", "Vắng mặt " + n + " tiết")
-                        .css({ "background-color": "#fdecea" });
-                }
+                } // vang ca buoi: de trong, khong hien gi
             });
         });
     },
