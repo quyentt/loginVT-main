@@ -1,0 +1,115 @@
+﻿<style>
+    #zoneTKD { --l-primary:#1d4ed8; --l-muted:#64748b; --l-border:#e2e8f0; --l-bg:#f8fafc; }
+    #zoneTKD .l-card { background:#fff; border:1px solid var(--l-border); border-radius:12px; padding:16px 18px; margin-bottom:14px; box-shadow:0 1px 2px rgba(15,23,42,.04); }
+    #zoneTKD .l-title { font-size:18px; font-weight:700; color:#0f172a; margin:0; }
+    #zoneTKD .l-sub { color:var(--l-muted); font-size:13px; margin-top:2px; }
+    #zoneTKD .l-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px 14px; }
+    #zoneTKD .l-f { position:relative; min-width:0; }
+    #zoneTKD .l-f label { display:block; font-size:12.5px; font-weight:600; color:#334155; margin-bottom:4px; }
+    #zoneTKD .l-f label .req { color:#dc2626; }
+    #zoneTKD .l-f select { width:100%; height:36px; border:1px solid #cbd5e1; border-radius:8px; padding:0 10px; font-size:13.5px; background:#fff; }
+    /* chọn nhiều */
+    #zoneTKD .ms-btn { width:100%; height:36px; border:1px solid #cbd5e1; border-radius:8px; padding:0 30px 0 10px; font-size:13.5px; background:#fff; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; position:relative; cursor:pointer; color:#0f172a; }
+    #zoneTKD .ms-btn:after { content:"\f107"; font-family:FontAwesome; position:absolute; right:10px; top:9px; color:#64748b; }
+    #zoneTKD .ms-btn.ph { color:#94a3b8; }
+    #zoneTKD .ms-btn:disabled { background:#f1f5f9; color:#94a3b8; cursor:not-allowed; }
+    #zoneTKD .ms-pop { display:none; position:absolute; left:0; top:62px; z-index:30; width:max(100%,420px); max-width:92vw; background:#fff; border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 10px 30px rgba(15,23,42,.15); }
+    #zoneTKD .ms-pop.on { display:block; }
+    #zoneTKD .ms-top { display:flex; gap:6px; padding:8px; border-bottom:1px solid var(--l-border); }
+    #zoneTKD .ms-top input { flex:1; height:32px; border:1px solid #cbd5e1; border-radius:7px; padding:0 9px; font-size:13px; }
+    #zoneTKD .ms-top button { height:32px; border:1px solid #cbd5e1; background:#fff; border-radius:7px; padding:0 9px; font-size:12.5px; cursor:pointer; white-space:nowrap; }
+    #zoneTKD .ms-top button:hover { background:#f1f5f9; }
+    #zoneTKD .ms-list { max-height:300px; overflow:auto; padding:4px 0; }
+    #zoneTKD .ms-it { display:flex; align-items:flex-start; gap:8px; padding:6px 10px; font-size:13px; cursor:pointer; margin:0; font-weight:400; }
+    #zoneTKD .ms-it:hover { background:#f1f5f9; }
+    #zoneTKD .ms-it input { margin-top:2px; width:15px; height:15px; flex:none; }
+    #zoneTKD .ms-it .m { color:var(--l-muted); font-size:12px; }
+    #zoneTKD .ms-empty { padding:14px; text-align:center; color:var(--l-muted); font-size:13px; }
+    #zoneTKD .ms-foot { padding:6px 10px; border-top:1px solid var(--l-border); font-size:12px; color:var(--l-muted); }
+    #zoneTKD .l-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:14px; }
+    #zoneTKD .l-btn { height:36px; border-radius:8px; padding:0 16px; font-weight:600; font-size:13.5px; border:1px solid transparent; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+    #zoneTKD .l-btn-pri { background:var(--l-primary); color:#fff; }
+    #zoneTKD .l-btn-pri:hover { background:#1e40af; }
+    #zoneTKD .l-btn-sec { background:#fff; color:#334155; border-color:#cbd5e1; }
+    #zoneTKD .l-btn-sec:hover { background:#f1f5f9; }
+    #zoneTKD .l-btn:disabled { opacity:.55; cursor:not-allowed; }
+    #zoneTKD .l-hint { color:var(--l-muted); font-size:12.5px; }
+    #zoneTKD .l-kpis { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-bottom:14px; }
+    #zoneTKD .l-kpi { background:#fff; border:1px solid var(--l-border); border-radius:12px; padding:12px 14px; }
+    #zoneTKD .l-kpi .k-n { font-size:22px; font-weight:700; color:#0f172a; line-height:1.2; font-variant-numeric:tabular-nums; }
+    #zoneTKD .l-kpi .k-t { font-size:12.5px; color:var(--l-muted); }
+    #zoneTKD .l-kpi.k-red .k-n { color:#b91c1c; } #zoneTKD .l-kpi.k-amb .k-n { color:#b45309; }
+    #zoneTKD .l-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+    #zoneTKD .l-tbl-wrap { overflow:auto; max-height:calc(100vh - 260px); border:1px solid var(--l-border); border-radius:10px; }
+    #zoneTKD table.l-tbl { width:100%; border-collapse:separate; border-spacing:0; font-size:13px; }
+    #zoneTKD table.l-tbl th { position:sticky; top:0; background:#f1f5f9; color:#334155; font-weight:600; text-align:left; padding:8px 10px; border-bottom:1px solid var(--l-border); white-space:nowrap; z-index:1; }
+    #zoneTKD table.l-tbl th.r, #zoneTKD table.l-tbl td.r { text-align:right; }
+    #zoneTKD table.l-tbl th.c, #zoneTKD table.l-tbl td.c { text-align:center; }
+    #zoneTKD table.l-tbl th.g2 { background:#fef3c7; }
+    #zoneTKD table.l-tbl td.lhp { min-width:180px; }
+    #zoneTKD table.l-tbl td { padding:7px 10px; border-bottom:1px solid #f1f5f9; vertical-align:top; }
+    #zoneTKD table.l-tbl tr:hover td { background:#f8fafc; }
+    #zoneTKD .l-n { font-variant-numeric:tabular-nums; white-space:nowrap; }
+    #zoneTKD .l-n.f { color:#b91c1c; font-weight:700; }
+    #zoneTKD .l-m { color:var(--l-muted); font-size:12px; }
+    #zoneTKD .l-gv { max-width:260px; }
+    #zoneTKD .l-empty { text-align:center; padding:36px 10px; color:var(--l-muted); }
+    #zoneTKD .l-more { text-align:center; padding:10px; }
+    @media (max-width: 768px) { #zoneTKD .l-grid { grid-template-columns:1fr; } }
+</style>
+
+<div id="zoneTKD">
+    <div class="l-card">
+        <h3 class="l-title"><i class="fa fa-table"></i> Thống kê điểm theo CTĐT / học phần / học kỳ</h3>
+        <div class="l-sub">Bảng điểm chuyên cần, kiểm tra, thi và điểm tổng kết của sinh viên theo chương trình đào tạo, học kỳ, lần thi, học phần, kèm giáo viên dạy lớp học phần.</div>
+    </div>
+
+    <div class="l-card">
+        <div class="l-grid">
+            <div class="l-f"><label for="dropTKD_He">Hệ đào tạo</label><select id="dropTKD_He"><option value="">-- Chọn hệ --</option></select></div>
+            <div class="l-f" data-ms="KHOA"><label>Khóa đào tạo</label></div>
+            <div class="l-f" data-ms="CTDT"><label>Chương trình đào tạo</label></div>
+            <div class="l-f" data-ms="HOCKY"><label>Học kỳ <span class="req">*</span></label></div>
+            <div class="l-f"><label for="dropTKD_LanThi">Lần thi</label>
+                <select id="dropTKD_LanThi">
+                    <option value="">Tất cả (lần 1 và lần 2)</option>
+                    <option value="1">Lần 1</option>
+                    <option value="2">Lần 2 (chỉ SV thi lại)</option>
+                </select></div>
+            <div class="l-f" data-ms="HOCPHAN"><label>Học phần</label></div>
+        </div>
+        <div class="l-actions">
+            <button type="button" class="l-btn l-btn-pri" id="btnTKD_Xem"><i class="fa fa-search"></i> Xem bảng điểm</button>
+            <button type="button" class="l-btn l-btn-sec" id="btnTKD_Excel" disabled><i class="fa fa-file-excel-o"></i> Xuất Excel</button>
+            <button type="button" class="l-btn l-btn-sec" id="btnTKD_XoaLoc"><i class="fa fa-eraser"></i> Xóa điều kiện</button>
+            <span class="l-hint">Chọn ít nhất một học kỳ và chương trình đào tạo hoặc học phần. Không chọn học phần = mọi học phần của CTĐT trong các học kỳ đã chọn.</span>
+        </div>
+    </div>
+
+    <div id="zoneTKD_KetQua" style="display:none;">
+        <div class="l-kpis" id="zoneTKD_Kpi"></div>
+        <div class="l-card">
+            <div class="l-bar">
+                <div class="l-m" id="lblTKD_Dem"></div>
+                <div style="min-width:260px;"><input type="text" id="txtTKD_LocNhanh" placeholder="Lọc nhanh: mã SV, tên, học phần, giáo viên…" style="width:100%;height:34px;border:1px solid #cbd5e1;border-radius:8px;padding:0 10px;" /></div>
+            </div>
+            <div class="l-tbl-wrap">
+                <table class="l-tbl" id="tblTKD">
+                    <thead></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div class="l-more" id="zoneTKD_More"></div>
+        </div>
+    </div>
+</div>
+
+<!-- page script -->
+<script src="modules/tracuudiem/script/thongkediem.js?v=1.0.0.1"></script>
+<script type="text/javascript">
+    var main_doc = main_doc || {};
+    main_doc['ThongKeDiem'] = new ThongKeDiem();
+    $(document).ready(function () {
+        main_doc.ThongKeDiem.init();
+    });
+</script>
