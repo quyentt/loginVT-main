@@ -833,6 +833,7 @@ NhapChuyenCan.prototype = {
         // ghi chu cach doc o (chi hien khi dang xem kieu "Co mat")
         var bCoMat_VMP = edu.util.getValById('dropSearch_KieuChuyenCan_IHD') == me.layIdKieuCC_VMP('C', 'có mặt');
         $("#ghiChuVangMotPhan").remove();
+        if (!$("#styleVangMotPhan").length) $("head").append('<style id="styleVangMotPhan">#tblNhapChuyenCan input[data-comat]::placeholder{color:#b45309 !important;font-weight:bold;opacity:1 !important}</style>');
         if (bCoMat_VMP) {
             $("#tblNhapChuyenCan").before('<div id="ghiChuVangMotPhan" style="margin: 6px 0; font-size: 13px; color: #333">'
                 + '<b>Ghi chú:</b> &ensp;<input type="checkbox" checked disabled style="vertical-align: middle" /> Có mặt (ô số = số tiết có mặt)'
