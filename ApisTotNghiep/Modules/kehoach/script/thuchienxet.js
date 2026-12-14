@@ -237,6 +237,17 @@ ThucHienXet.prototype = {
             me["strTN_KeHoach_Id"] = this.id;
             me.getList_KhongDat_ChiTiet(this.id);
         });
+        $("#tblThucHienXet").delegate('.btnDSNangDiem', 'click', function (e) {
+            e.preventDefault();
+            me.strTN_KeHoachNangDiem_Id = this.id.replace('nangdiem_', '');
+            var r = (me.dtThucHienXet || []).find(function (x) { return x.ID === me.strTN_KeHoachNangDiem_Id; });
+            $("#lblNangDiem_KeHoach").html(r ? ' — ' + edu.util.returnEmpty(r.TEN) : '');
+            $('#myModalNangDiem').modal('show');
+            me.getList_NangDiem();
+        });
+        $("#btnSearch_NangDiem").click(function (e) { e.preventDefault(); me.getList_NangDiem(); });
+        $("#dropNangDiem_PhamVi").change(function () { me.getList_NangDiem(); });
+        $("#txtNangDiem_TuKhoa").keypress(function (e) { if (e.which === 13) { e.preventDefault(); me.getList_NangDiem(); } });
         $("#tblThucHienXet").delegate('.btnDSHoanXet', 'click', function (e) {
             $('#myModalHoanXet').modal('show');
             me.strTN_KeHoachView_Id = this.id;
@@ -387,7 +398,7 @@ ThucHienXet.prototype = {
         });
 
         // Click mã SV → mở modal chỉ nhúng trang "Theo dõi kết quả học tập" (không dùng thủ vai full cổng SV vì bảo mật). Pattern giống ApisCongCanBo/Modules/lichgiang/script/lichgiang.js
-        $("#tblQuanSoLop, #tblDat, #tblKhongDat, #tblDaCongNhan, #tblHoanXet").delegate('.btnView_HocTap', 'click', function (e) {
+        $("#tblQuanSoLop, #tblDat, #tblKhongDat, #tblDaCongNhan, #tblHoanXet, #tblNangDiem").delegate('.btnView_HocTap', 'click', function (e) {
             var strMSSV = $(this).data('mssv') || $(this).find('u').text();
             if (!strMSSV) { edu.system.alert("Không lấy được mã số sinh viên."); return; }
             $('#lblHTSinhVien').text('Xem sinh viên: ' + strMSSV);
@@ -673,7 +684,7 @@ ThucHienXet.prototype = {
             },
             aaData: data,
             colPos: {
-                center: [0, 4, 5, 6, 7, 8, 10, 11, 12],
+                center: [0, 4, 5, 6, 7, 8, 10, 11, 12, 13],
             },
             aoColumns: [
                 //{
@@ -731,6 +742,11 @@ ThucHienXet.prototype = {
                     "mData": "SOLUONG",
                     "mRender": function (nRow, aData) {
                         return '<span><a class="btn btn-default btnDSHoanXet" id="' + aData.ID + '" title="Chi tiết">Chi tiết</a></span>';
+                    }
+                },
+                {
+                    "mRender": function (nRow, aData) {
+                        return '<span><a class="btn btn-default btnDSNangDiem" id="nangdiem_' + aData.ID + '" title="SV đủ ĐK TN nhưng đang học nâng điểm">Xem</a></span>';
                     }
                 }
                 ,
@@ -2258,6 +2274,83 @@ ThucHienXet.prototype = {
     },
 
 
+    /*------------------------------------------
+    --Discription: [14/12/2026] UTT — SV đủ ĐK TN nhưng đang học nâng điểm (AICREATE_TN_NANGDIEM.LayDSDangHocNangDiem, chỉ đọc)
+    -------------------------------------------*/
+    getList_NangDiem: function () {
+        var me = this;
+        var obj_list = {
+            'action': 'TN_AICreate_NangDiem_MH/DSA4BRIFIC8mCS4iDyAvJgUoJCwP',
+            'func': 'AICREATE_TN_NANGDIEM.LayDSDangHocNangDiem',
+            'iM': edu.system.iM,
+            'strTuKhoa': edu.util.getValById('txtNangDiem_TuKhoa'),
+            'strTN_KeHoach_Id': me.strTN_KeHoachNangDiem_Id,
+            'strPhamVi': edu.util.getValById('dropNangDiem_PhamVi') || 'KETQUA',
+            'strNguoiThucHien_Id': edu.system.userId,
+        };
+        $("#tblNangDiem tbody").html('<tr><td colspan="12" class="td-center">Đang tải...</td></tr>');
+        edu.system.makeRequest({
+            success: function (data) {
+                if (data.Success) {
+                    me.dtNangDiem = data.Data || [];
+                    me.genTable_NangDiem(me.dtNangDiem);
+                }
+                else {
+                    me.dtNangDiem = [];
+                    me.genTable_NangDiem([]);
+                    edu.system.alert(obj_list.action + ": " + data.Message, "w");
+                }
+            },
+            error: function (er) {
+                edu.system.alert(obj_list.action + " (er): " + JSON.stringify(er), "w");
+            },
+            type: 'POST',
+            action: obj_list.action,
+            contentType: true,
+            data: obj_list,
+            fakedb: []
+        }, false, false, false, null);
+    },
+    genTable_NangDiem: function (data) {
+        var me = this;
+        var v = edu.util.returnEmpty;
+        var dsSV = {};
+        data.forEach(function (r) { dsSV[r.QLSV_NGUOIHOC_ID] = 1; });
+        $("#lblNangDiem_Tong").html('<b>' + Object.keys(dsSV).length + '</b> sinh viên / <b>' + data.length + '</b> học phần');
+        if (!data.length) {
+            $("#tblNangDiem tbody").html('<tr><td colspan="12" class="td-center" style="color:#64748b">Không có sinh viên nào đang học nâng điểm</td></tr>');
+            return;
+        }
+        var jsonForm = {
+            strTable_Id: "tblNangDiem",
+            aaData: data,
+            colPos: { center: [0, 1, 4, 5, 7, 8, 10] },
+            aoColumns: [
+                {
+                    "mRender": function (nRow, aData) {
+                        var maso = v(aData.QLSV_NGUOIHOC_MASO);
+                        return '<div class="btn btn-default min-w-auto btnView_HocTap" id="' + aData.QLSV_NGUOIHOC_ID + '" data-mssv="' + maso + '"><u>' + maso + '</u></div>';
+                    }
+                },
+                { "mRender": function (nRow, aData) { return v(aData.QLSV_NGUOIHOC_HODEM) + " " + v(aData.QLSV_NGUOIHOC_TEN); } },
+                { "mDataProp": "DAOTAO_LOPQUANLY_MA" },
+                { "mDataProp": "DAOTAO_KHOADAOTAO_TEN" },
+                { "mDataProp": "DAOTAO_HOCPHAN_MA" },
+                { "mDataProp": "DAOTAO_HOCPHAN_TEN" },
+                { "mDataProp": "DAOTAO_HOCPHAN_HOCTRINH" },
+                { "mDataProp": "THOIGIAN" },
+                { "mRender": function (nRow, aData) { return v(aData.DANGKY_LOPHOCPHAN_TEN || aData.DANGKY_LOPHOCPHAN_MA); } },
+                { "mDataProp": "DIEM_V1" },
+                {
+                    "mRender": function (nRow, aData) {
+                        var mau = aData.TINHTRANG_MA === 'CHO_V2' ? '#b45309' : '#1d4ed8';
+                        return '<span style="color:' + mau + '">' + v(aData.TINHTRANG) + '</span>';
+                    }
+                }
+            ]
+        };
+        edu.system.loadToTable_data(jsonForm);
+    },
     getList_HoanXet: function (strTN_KeHoach_Id) {
         var me = this;
         var html = "";
@@ -2416,6 +2509,27 @@ ThucHienXet.prototype = {
         });
         edu.exporter.attachTable({ table: "tblDat", before: "#tblDat", block: true, fileName: "KetQuaXetTotNghiepDat", title: "DANH SÁCH SINH VIÊN ĐẠT ĐIỀU KIỆN TỐT NGHIỆP", subTitles: sub, filters: f, paged: true });
         edu.exporter.attachTable({ table: "tblKhongDat", before: "#tblKhongDat", block: true, fileName: "KetQuaXetTotNghiepKhongDat", title: "DANH SÁCH SINH VIÊN KHÔNG ĐẠT ĐIỀU KIỆN TỐT NGHIỆP", subTitles: sub, filters: f, paged: true });
+        edu.exporter.attachTable({
+            table: "tblNangDiem", before: "#tblNangDiem", block: true, fileName: "SVDangHocNangDiem_XetTN", title: "DANH SÁCH SINH VIÊN ĐỦ ĐK TỐT NGHIỆP NHƯNG ĐANG HỌC NÂNG ĐIỂM",
+            subTitles: function () {
+                var r = (me.dtThucHienXet || []).find(function (e) { return e.ID === me.strTN_KeHoachNangDiem_Id; });
+                return (r ? ["Kế hoạch: " + v(r.TEN)] : []).concat(["Phạm vi: " + $("#dropNangDiem_PhamVi option:selected").text()]);
+            },
+            columns: [
+                { header: "Mã số", field: "QLSV_NGUOIHOC_MASO" },
+                { header: "Họ tên", render: function (r) { return v(r.QLSV_NGUOIHOC_HODEM) + " " + v(r.QLSV_NGUOIHOC_TEN); } },
+                { header: "Lớp", field: "DAOTAO_LOPQUANLY_MA" },
+                { header: "Khóa", field: "DAOTAO_KHOADAOTAO_TEN" },
+                { header: "Mã HP", field: "DAOTAO_HOCPHAN_MA" },
+                { header: "Tên học phần", field: "DAOTAO_HOCPHAN_TEN" },
+                { header: "Số TC", field: "DAOTAO_HOCPHAN_HOCTRINH", type: "number", align: "center" },
+                { header: "Học kỳ đăng ký", field: "THOIGIAN", align: "center" },
+                { header: "Lớp học phần", render: function (r) { return v(r.DANGKY_LOPHOCPHAN_TEN || r.DANGKY_LOPHOCPHAN_MA); } },
+                { header: "Điểm V1", field: "DIEM_V1", align: "center" },
+                { header: "Tình trạng", field: "TINHTRANG" }
+            ],
+            fetchAll: function () { return me.dtNangDiem || []; }
+        });
         edu.exporter.attachTable({ table: "tblDaCongNhan", before: "#tblDaCongNhan", block: true, fileName: "DanhSachDaCongNhanTotNghiep", title: "DANH SÁCH SINH VIÊN ĐÃ CÔNG NHẬN TỐT NGHIỆP", subTitles: sub, filters: f, paged: true });
     },
     // Nạp TOÀN BỘ danh sách đối tượng xét (cùng API với danh sách đang xem, pageSize lớn) để xuất Excel đủ chứ không chỉ trang hiện tại

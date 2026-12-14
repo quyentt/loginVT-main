@@ -161,6 +161,7 @@
                                     <th class="td-center">Danh sách không đạt</th>
                                     <th class="td-center">Số công nhận</th>
                                     <th class="td-center">Danh sách đăng ký hoãn - xét sớm</th>
+                                    <th class="td-center">SV đang học nâng điểm</th>
                                     <th class="td-center">Kết quả chính thức</th>
                                     <th class="td-center">Ngày tạo</th>
                                     <th class="td-center">Người tạo</th>
@@ -458,6 +459,60 @@
     </div>
 </div>
 
+<!--[14/12/2026] UTT: SV đủ ĐK TN nhưng đang học nâng điểm (AICREATE_TN_NANGDIEM) — xuất DS gửi P.ĐT rà soát-->
+<div class="modal fade myModalNangDiem" id="myModalNangDiem" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog" style="width: 1300px; max-width: 96vw">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span><span
+                        class="sr-only">Close</span></button>
+                <h4 class="modal-title"><span class="myModalLabel1"><i class="fa-solid fa-user-clock pr10"></i>Sinh viên đang học nâng điểm</span>
+                    <span id="lblNangDiem_KeHoach" style="font-weight: normal"></span></h4>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-10" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 10px 0">
+                    <select id="dropNangDiem_PhamVi" class="form-control" style="width: 260px">
+                        <option value="KETQUA">SV đã có kết quả xét TN</option>
+                        <option value="PHAMVI">Toàn bộ SV trong phạm vi xét</option>
+                    </select>
+                    <input type="text" id="txtNangDiem_TuKhoa" class="form-control" style="width: 280px" placeholder="Mã SV, họ tên, mã học phần, lớp...">
+                    <a id="btnSearch_NangDiem" class="btn btn-default btn-search"><i class="fa fa-search"></i> Tìm kiếm</a>
+                    <span id="lblNangDiem_Tong" style="margin-left: auto; color: #475569"></span>
+                </div>
+                <div class="alert alert-info" style="padding: 8px 12px; margin-bottom: 10px; font-size: 13px">
+                    Lần đăng ký <b>học nâng điểm</b> gần nhất của SV (đã có lớp học phần) mà: chưa có điểm V1 ở học kỳ đăng ký,
+                    hoặc (khóa K74 về trước) đã có điểm V1 nhưng đang trong danh sách thi lần 2 chưa có điểm V2.
+                </div>
+                <div class="aps-table-select">
+                    <table id="tblNangDiem" class="table table-hover table-bordered tblNangDiem">
+                        <thead>
+                            <tr>
+                                <th class="td-fixed td-center">Stt</th>
+                                <th class="td-center">Mã số</th>
+                                <th class="td-center">Họ tên</th>
+                                <th class="td-center">Lớp</th>
+                                <th class="td-center">Khóa</th>
+                                <th class="td-center">Mã HP</th>
+                                <th class="td-center">Tên học phần</th>
+                                <th class="td-center">Số TC</th>
+                                <th class="td-center">Học kỳ đăng ký</th>
+                                <th class="td-center">Lớp học phần</th>
+                                <th class="td-center">Điểm V1</th>
+                                <th class="td-center">Tình trạng</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times-circle-o"></i>
+                    <span class="lang" key="">Đóng</span></button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Modal xem chi tiết học tập sinh viên (chỉ nhúng /modules/hoctap/html/diemhoc.html — không cho phép thao tác toàn cổng SV vì bảo mật). Fullscreen để che modal Danh sách đối tượng xét đứng sau. -->
 <div class="modal fade" id="modalHTSinhVien" tabindex="-1" role="dialog" aria-labelledby="modalHTSinhVienLabel" aria-hidden="true">
     <div class="modal-dialog" style="width: 100vw; max-width: 100vw; height: 100vh; margin: 0; padding: 0">
@@ -473,7 +528,7 @@
 </div>
 
 <!-- page script -->
-<script src="modules/kehoach/script/thuchienxet.js?v=1.0.2.0"></script>
+<script src="modules/kehoach/script/thuchienxet.js?v=1.0.2.1"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['ThucHienXet'] = new ThucHienXet();
