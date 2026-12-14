@@ -17,7 +17,7 @@ ChamThi.prototype = {
         --Discription: Initial system
         -------------------------------------------*/
         me.getList_ThoiGian();
-        me.getList_ChamThi();
+        me.hienChuaChonDot(); // chi tai khi da chon hoc ky + dot thi (UTT yeu cau 14/12)
 
 
         $("#btnSearch").click(function (e) {
@@ -43,7 +43,7 @@ ChamThi.prototype = {
         
         $('#dropSearch_ThoiGian').on('select2:select', function (e) {
 
-            //me.getList_CoiThi();
+            me.hienChuaChonDot();
             me.getList_DotThi();
             me.getList_MonThi();
             me.getList_HinhThucThi();
@@ -51,7 +51,7 @@ ChamThi.prototype = {
             me.getList_PhanGVCoiThi();
         });
         $('#dropSearch_DotThi').on('select2:select', function (e) {
-            
+            me.getList_ChamThi();
             me.getList_MonThi();
             me.getList_HinhThucThi();
             me.getList_GVCoiThi();
@@ -102,6 +102,10 @@ ChamThi.prototype = {
     -------------------------------------------*/
     getList_ChamThi: function () {
         var me = this;
+        if (!edu.system.getValById('dropSearch_ThoiGian') || !edu.system.getValById('dropSearch_DotThi')) {
+            me.hienChuaChonDot(true);
+            return;
+        }
         //--Edit
         var obj_save = {
             'action': 'XLHV_TP_PhanCong_SoTheoDoi_MH/DSA4BRISLhUpJC4FLigCKSAsFSko',
@@ -250,6 +254,12 @@ ChamThi.prototype = {
             ]
         }, false, false, false, null);
     },
+    hienChuaChonDot: function (bThongBao) {
+        // chua chon hoc ky / dot thi: khong tai toan bo du lieu (rat cham), hien huong dan
+        $("#lblChamThi_Tong").html("0");
+        $("#tblChamThi tbody").html('<tr><td colspan="50" style="text-align:center;padding:18px;color:#6b7280">Chọn <b>Học kỳ</b> và <b>Đợt thi</b> để tải dữ liệu.</td></tr>');
+        if (bThongBao) edu.system.alert("Vui lòng chọn Học kỳ và Đợt thi trước khi xem danh sách.", "w");
+    },
     cbGenCombo_ThoiGian: function (data) {
         var me = this;
         var obj = {
@@ -267,6 +277,14 @@ ChamThi.prototype = {
             title: "Chọn thời gian",
         };
         edu.system.loadToCombo_data(obj);
+        // hoc ky mac dinh (dong dau) -> nap luon danh sach dot thi de chon
+        if (edu.system.getValById('dropSearch_ThoiGian')) {
+            me.getList_DotThi();
+            me.getList_MonThi();
+            me.getList_HinhThucThi();
+            me.getList_GVCoiThi();
+            me.getList_PhanGVCoiThi();
+        }
     },
     /*------------------------------------------
     --Discription: [0] GEN HTML ==> Systemroot
