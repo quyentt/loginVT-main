@@ -2275,7 +2275,7 @@ systemextend.prototype = {
                             }
                             if (arr.every(function (row) { return row && row.ID && row.TEN; }) &&
                                 arr.some(function (row) { return row.QUANHECHA_ID === null; })) {
-                                try { localStorage.setItem("strTinhThanh8v2", JSON.stringify(arr)); localStorage.setItem("strTinhThanh8v2_at", String(Date.now())); } catch (cacheError) { }
+                                try { ["strTinhThanh5", "strTinhThanh6", "strTinhThanh7", "strTinhThanh8"].forEach(function (x) { localStorage.removeItem(x); }); localStorage.setItem("strTinhThanh8v2", JSON.stringify(arr)); localStorage.setItem("strTinhThanh8v2_at", String(Date.now())); } catch (cacheError) { }
                             }
                             getData_Tinh(arr);
                         }
@@ -2574,7 +2574,7 @@ systemextend.prototype = {
                             }
                             if (arr.every(function (row) { return row && row.ID && row.TEN; }) &&
                                 arr.some(function (row) { return row.QUANHECHA_ID === null; })) {
-                                try { localStorage.setItem("strTinhThanh8v2", JSON.stringify(arr)); localStorage.setItem("strTinhThanh8v2_at", String(Date.now())); } catch (cacheError) { }
+                                try { ["strTinhThanh5", "strTinhThanh6", "strTinhThanh7", "strTinhThanh8"].forEach(function (x) { localStorage.removeItem(x); }); localStorage.setItem("strTinhThanh8v2", JSON.stringify(arr)); localStorage.setItem("strTinhThanh8v2_at", String(Date.now())); } catch (cacheError) { }
                             }
                             getData_Tinh(arr);
                         }
