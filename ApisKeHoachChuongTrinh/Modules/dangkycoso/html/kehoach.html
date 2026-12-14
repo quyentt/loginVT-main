@@ -1,0 +1,91 @@
+<section class="content dkcs-trang">
+    <!-- MH01: Danh sách kế hoạch đăng ký cơ sở -->
+    <div class="dkcs-the-khung">
+        <div class="dkcs-the-dau"><span><i class="fa fa-calendar-check-o"></i> Quản lý kế hoạch đăng ký cơ sở đào tạo</span><span class="badge bg-light-blue" id="dkcs_lblTong">0</span></div>
+        <div class="dkcs-than">
+            <div class="dkcs-loc">
+                <div><label>Mã kế hoạch</label><input type="text" id="dkcs_locMa" class="form-control" placeholder="Gần đúng"></div>
+                <div><label>Tên kế hoạch</label><input type="text" id="dkcs_locTen" class="form-control" placeholder="Gần đúng"></div>
+                <div><label>Trạng thái</label><select id="dkcs_locTT" class="form-control"><option value="">Tất cả</option><option value="NHAP">Nháp</option><option value="DANG_MO">Đang mở</option><option value="TAM_DUNG">Tạm dừng</option><option value="DA_DONG">Đã đóng</option></select></div>
+                <div><label>Hiệu lực</label><select id="dkcs_locHL" class="form-control"><option value="">Tất cả</option><option value="1">Có hiệu lực</option><option value="0">Hết hiệu lực</option></select></div>
+                <div><label>Từ ngày</label><input type="date" id="dkcs_locTu" class="form-control"></div>
+                <div><label>Đến ngày</label><input type="date" id="dkcs_locDen" class="form-control"></div>
+                <div class="dkcs-nut"><a class="btn btn-primary" id="dkcs_btnTim"><i class="fa fa-search"></i> Tìm kiếm</a><a class="btn btn-default" id="dkcs_btnLamMoi" title="Làm mới"><i class="fa fa-refresh"></i></a></div>
+            </div>
+            <div class="dkcs-thanhcong" style="margin-top:14px">
+                <div class="dkcs-nut"><a class="btn btn-success" id="dkcs_btnThem"><i class="fa fa-plus"></i> Thêm mới</a></div>
+                <div class="dkcs-nut"><span class="dkcs-nhat" style="align-self:center">Bấm vào một dòng để xem chi tiết, mở / tạm dừng / đóng đăng ký</span><a class="btn btn-default" id="dkcs_btnXuatKH"><i class="fa fa-file-excel-o"></i> Xuất Excel</a></div>
+            </div>
+            <div class="dkcs-bang-khung" style="max-height:38vh">
+                <table class="table table-bordered table-condensed dkcs-bang" id="dkcs_bangKH">
+                    <thead><tr><th style="width:44px">STT</th><th>Mã KH</th><th>Tên kế hoạch</th><th>Từ ngày</th><th>Đến ngày</th><th>Trạng thái</th><th>Trong hạn</th><th>Số CS</th><th>Số PV</th><th>Số KQ</th><th>Hiệu lực</th><th class="dkcs-khongxuat" style="width:100px">Thao tác</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <!-- Chi tiết kế hoạch: MH03 / MH04 / MH05 -->
+    <div class="dkcs-the-khung" id="dkcs_chitiet" style="display:none">
+        <div class="dkcs-dau" id="dkcs_dau"></div>
+        <div class="dkcs-tabs" id="dkcs_tabs"><a data-tab="coso" class="active"><i class="fa fa-building"></i> Cơ sở đào tạo</a><a data-tab="phamvi"><i class="fa fa-sitemap"></i> Phạm vi áp dụng</a><a data-tab="ketqua"><i class="fa fa-list-alt"></i> Kết quả đăng ký</a></div>
+        <div class="dkcs-than">
+            <div class="dkcs-tabnd" id="dkcs_tab_coso">
+                <div class="dkcs-thanhcong">
+                    <div class="dkcs-nut"><a class="btn btn-success" id="dkcs_btnThemCS"><i class="fa fa-plus"></i> Thêm cơ sở</a></div>
+                    <div><select id="dkcs_locHLCS" class="form-control"><option value="">Hiệu lực: tất cả</option><option value="1">Đang hiệu lực</option><option value="0">Ngừng hiệu lực</option></select></div>
+                </div>
+                <div class="dkcs-bang-khung">
+                    <table class="table table-bordered table-condensed dkcs-bang" id="dkcs_bangCS">
+                        <thead><tr><th style="width:50px">TT</th><th>Mã CS</th><th>Tên cơ sở</th><th>Địa chỉ</th><th>Chỉ tiêu</th><th>Đã chọn</th><th>Còn lại</th><th>Hiệu lực</th><th>Ghi chú</th><th class="dkcs-khongxuat" style="width:80px">Thao tác</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="dkcs-tabnd" id="dkcs_tab_phamvi" style="display:none">
+                <div class="dkcs-thanhcong">
+                    <div class="dkcs-nut"><a class="btn btn-success" id="dkcs_btnThemPV"><i class="fa fa-plus"></i> Thêm phạm vi</a></div>
+                    <div class="dkcs-nut"><select id="dkcs_locLoaiPV" class="form-control"><option value="">Loại: tất cả</option><option value="HE">Hệ</option><option value="KHOA">Khóa</option></select>
+                        <select id="dkcs_locHLPV" class="form-control"><option value="">Hiệu lực: tất cả</option><option value="1">Đang hiệu lực</option><option value="0">Ngừng hiệu lực</option></select></div>
+                </div>
+                <div class="dkcs-bang-khung">
+                    <table class="table table-bordered table-condensed dkcs-bang" id="dkcs_bangPV">
+                        <thead><tr><th style="width:60px">Thứ tự</th><th>Loại</th><th>Mã</th><th>Tên phạm vi</th><th>Cho phép / Loại trừ</th><th>Hiệu lực</th><th>Ghi chú</th><th class="dkcs-khongxuat" style="width:80px">Thao tác</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="dkcs-tabnd" id="dkcs_tab_ketqua" style="display:none">
+                    <div class="dkcs-theCS" id="dkcs_theCS"></div>
+                    <div class="dkcs-thanhcong">
+                        <div class="dkcs-nut" style="align-items:center">
+                            <div class="dkcs-kqtabs" id="dkcs_kqTabs"><a data-kq="da" class="active"><i class="fa fa-check-circle"></i> Đã đăng ký</a><a data-kq="chua"><i class="fa fa-clock-o"></i> Chưa đăng ký (<span id="dkcs_lblSoChua">…</span>)</a></div>
+                            <select id="dkcs_kqCoSo" class="form-control dkcs-chiDa"><option value="">Tất cả cơ sở</option></select>
+                            <input type="text" id="dkcs_kqMaSV" class="form-control dkcs-chiDa" placeholder="Mã SV (Enter)">
+                            <a class="btn btn-primary dkcs-chiDa" id="dkcs_btnTimKQ"><i class="fa fa-search"></i> Tìm</a>
+                            <input type="text" id="dkcs_kqLoc" class="form-control" placeholder="Lọc nhanh: tên, lớp, CTĐT…">
+                        </div>
+                        <div class="dkcs-nut" style="align-items:center"><span class="dkcs-nhat">Số dòng: <b id="dkcs_lblKQ">0</b></span><a class="btn btn-default" id="dkcs_btnXuatKQ"><i class="fa fa-file-excel-o"></i> Xuất Excel</a></div>
+                    </div>
+                    <div id="dkcs_kqDa" class="dkcs-bang-khung">
+                        <table class="table table-bordered table-condensed dkcs-bang" id="dkcs_bangKQ">
+                            <thead><tr><th style="width:44px">STT</th><th>Mã SV</th><th>Họ tên</th><th>Hệ / Khóa</th><th>Chương trình</th><th>Lớp QL</th><th>Cơ sở</th><th>Lần đổi</th><th>Người TH</th><th>Cập nhật</th><th>Ghi chú</th><th class="dkcs-khongxuat" style="width:96px">Thao tác</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div id="dkcs_kqChua" class="dkcs-bang-khung" style="display:none">
+                        <table class="table table-bordered table-condensed dkcs-bang" id="dkcs_bangChua">
+                            <thead><tr><th style="width:44px">STT</th><th>Mã SV</th><th>Họ tên</th><th>Hệ</th><th>Khóa</th><th>Chương trình</th><th class="dkcs-khongxuat" style="width:120px"></th><th class="dkcs-khongxuat" style="width:44px"></th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+            </div>
+        </div>
+    </div>
+</section>
+<link rel="stylesheet" href="modules/dangkycoso/css/dangkycoso.css?v=1.0.0.1" />
+<script src="modules/dangkycoso/script/dangkycoso.js?v=1.0.0.1"></script>
+<script type="text/javascript">
+    var main_doc = {};
+    main_doc['DangKyCoSo'] = new DangKyCoSo();
+    $(document).ready(function () { main_doc.DangKyCoSo.init(false); });
+</script>

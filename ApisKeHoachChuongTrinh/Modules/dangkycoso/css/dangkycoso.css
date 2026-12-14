@@ -1,0 +1,93 @@
+/* Màn Đăng ký cơ sở đào tạo (kehoach.html, ketqua.html) - 14/12/2026 */
+.dkcs-trang { padding-top: 10px; }
+.dkcs-the-khung { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; box-shadow: 0 1px 2px rgba(15,23,42,.05); margin-bottom: 14px; }
+.dkcs-the-dau { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; border-bottom: 1px solid #eef2f7; font-weight: 600; color: #1e293b; }
+.dkcs-the-dau .badge { margin: 0 !important; }
+.dkcs-than { padding: 14px; }
+.dkcs-loc { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; align-items: end; }
+.dkcs-loc label { font-size: 12.5px; color: #475569; margin-bottom: 3px; font-weight: 500; }
+.dkcs-loc-log { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.dkcs-loc-log .form-control { width: auto; min-width: 140px; }
+.dkcs-nut { display: flex; flex-wrap: wrap; gap: 6px; }
+.dkcs-nut .btn { margin: 0 !important; }
+.dkcs-bang-khung { overflow-x: auto; border: 1px solid #e5e7eb; border-radius: 8px; max-height: 62vh; }
+.dkcs-bang { margin: 0 !important; font-size: 13px; }
+.dkcs-bang thead th { background: #f1f5f9 !important; color: #334155; vertical-align: middle !important; white-space: nowrap; text-align: center; position: sticky; top: 0; z-index: 1; }
+.dkcs-bang td { vertical-align: middle !important; }
+.dkcs-bang tbody tr[data-id] { cursor: pointer; }
+.dkcs-bang tbody tr:hover td { background: #f8fafc; }
+.dkcs-bang tbody tr.dang-chon td { background: #eff6ff !important; }
+.dkcs-bang tr.dkcs-mo td { color: #94a3b8; }
+.dkcs-trong { text-align: center; color: #64748b; padding: 22px 12px !important; font-size: 13px; }
+.dkcs-ma { font-family: Consolas, monospace; font-size: 12px; background: #f1f5f9; border-radius: 4px; padding: 1px 5px; color: #0f172a; white-space: nowrap; }
+a.dkcs-ma { cursor: pointer; color: #1d4ed8; text-decoration: none; }
+a.dkcs-ma:hover { background: #dbeafe; }
+.dkcs-tt { display: inline-block; border-radius: 10px; padding: 2px 9px; font-size: 12px; white-space: nowrap; font-weight: 500; }
+.dkcs-tt-xanh { background: #dcfce7; color: #166534; }
+.dkcs-tt-vang { background: #fef9c3; color: #854d0e; }
+.dkcs-tt-xam { background: #f1f5f9; color: #475569; }
+.dkcs-tt-do { background: #fee2e2; color: #991b1b; }
+.dkcs-cham { color: #16a34a; font-size: 16px; }
+.dkcs-so0 { color: #dc2626; font-weight: 600; }
+.dkcs-xanh { color: #16a34a; }
+.dkcs-nhat { color: #64748b; font-size: 12px; }
+.dkcs-icon { display: inline-block; padding: 2px 6px; color: #2563eb; cursor: pointer; font-size: 15px; }
+.dkcs-icon.dkcs-do { color: #dc2626; }
+.dkcs-icon:hover { opacity: .75; }
+/* đầu chi tiết kế hoạch */
+.dkcs-dau { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 14px; border-bottom: 1px solid #eef2f7; background: linear-gradient(180deg,#f8fbff,#fff); border-radius: 10px 10px 0 0; }
+.dkcs-dau-ten { font-size: 17px; font-weight: 700; color: #1e3a8a; }
+.dkcs-dau-phu { font-size: 13px; color: #475569; margin-top: 4px; }
+.dkcs-tabs { display: flex; gap: 2px; padding: 0 14px; border-bottom: 1px solid #e5e7eb; }
+.dkcs-tabs a { padding: 10px 14px; color: #475569; text-decoration: none; border-bottom: 2px solid transparent; font-weight: 500; cursor: pointer; }
+.dkcs-tabs a.active { color: #1d4ed8; border-bottom-color: #2563eb; }
+.dkcs-tabs a:hover { color: #1d4ed8; }
+.dkcs-thanhcong { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.dkcs-thanhcong .form-control { width: auto; min-width: 150px; display: inline-block; }
+/* thẻ thống kê cơ sở */
+.dkcs-theCS { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.dkcs-the { border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; background: #fff; }
+.dkcs-the-tong { background: #f8fafc; }
+.dkcs-the-ten { font-size: 12.5px; color: #475569; font-weight: 600; }
+.dkcs-the-so { font-size: 15px; color: #0f172a; margin-top: 2px; }
+.dkcs-the-so b { font-size: 20px; color: #1d4ed8; }
+.dkcs-the-phu { font-size: 12px; color: #64748b; }
+.dkcs-thanh { height: 5px; background: #e2e8f0; border-radius: 4px; margin-top: 6px; overflow: hidden; }
+.dkcs-thanh span { display: block; height: 100%; background: #3b82f6; }
+.dkcs-thanh span.day { background: #dc2626; }
+.dkcs-kqtabs { display: inline-flex; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; }
+.dkcs-kqtabs a { padding: 6px 14px; color: #334155; cursor: pointer; text-decoration: none; }
+.dkcs-kqtabs a.active { background: #2563eb; color: #fff; }
+/* modal */
+.dkcs-modal .modal-dialog { margin: 20px auto; }
+.dkcs-md-nho .modal-dialog { width: 96%; max-width: 560px; }
+.dkcs-md-vua .modal-dialog { width: 96%; max-width: 820px; }
+.dkcs-md-lon .modal-dialog { width: 96%; max-width: 1280px; }
+.dkcs-modal .modal-content { max-height: calc(100vh - 40px); display: flex; flex-direction: column; }
+.dkcs-modal .modal-header { display: flex; align-items: center; justify-content: space-between; }
+.dkcs-modal .modal-header .modal-title { margin: 0; font-weight: 600; font-size: 17px; }
+.dkcs-modal .dkcs-x { font-size: 26px; line-height: 1; color: inherit; opacity: .8; text-decoration: none; padding: 0 4px; }
+.dkcs-modal .modal-body { overflow-y: auto; }
+.dkcs-modal .modal-footer { display: flex; justify-content: flex-end; gap: 8px; }
+.dkcs-modal .modal-footer .btn { margin: 0 !important; }
+.dkcs-md-phu { font-size: 13px; opacity: .85; margin-left: 6px; }
+.dkcs-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+.dkcs-form-1 { grid-template-columns: 1fr; }
+.dkcs-form .dkcs-rong { grid-column: 1 / -1; }
+.dkcs-form label { font-size: 13px; color: #334155; font-weight: 500; margin-bottom: 4px; }
+.dkcs-form small { display: block; margin-top: 3px; }
+.dkcs-chk { display: flex !important; align-items: center; gap: 6px; cursor: pointer; margin-top: 6px; }
+.dkcs-chk input { margin: 0; }
+.dkcs-radio { display: flex; gap: 18px; }
+.dkcs-radio label { display: flex; align-items: center; gap: 6px; font-weight: normal; cursor: pointer; }
+.dkcs-bb { color: #dc2626; }
+.dkcs-o-xem { padding-top: 6px; }
+.dkcs-nhom { font-weight: 600; color: #1e3a8a; margin: 16px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #e2e8f0; }
+.dkcs-canhbao { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; font-size: 13px; }
+.dkcs-sv { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 9px 12px; }
+.dkcs-nd { font-size: 12px; word-break: break-word; }
+.dkcs-logo { margin-top: 10px; }
+.dkcs-logo-t { font-weight: 600; font-size: 13px; color: #334155; margin-bottom: 3px; }
+.dkcs-logo pre { white-space: pre-wrap; word-break: break-word; max-height: 260px; overflow: auto; font-size: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px; margin: 0; }
+.dkcs-logo-hang { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 768px) { .dkcs-form, .dkcs-logo-hang { grid-template-columns: 1fr; } .dkcs-dau-ten { font-size: 15px; } }
