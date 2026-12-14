@@ -591,3 +591,25 @@
         #myModal_HeSoQuyMo_Nhieu .hsqm-foot { flex-direction: column; align-items: stretch; }
     }
 </style>
+
+<style>
+    /* 14/12/2026: popup khong vuot qua chieu cao man hinh - chi than popup cuon, tieu de + nut Luu/Dong luon hien (man hinh thap van luu duoc) */
+    #myModal_HeSoQuyMo .modal-dialog, #myModal_HeSoQuyMo_Nhieu .modal-dialog, #myModal_HeSoCTDT .modal-dialog,
+    #myModal_HeSoCTHP .modal-dialog, #myModal_HeSoLHP .modal-dialog { margin-top: 16px !important; margin-bottom: 16px !important; }
+    #myModal_HeSoQuyMo .modal-content, #myModal_HeSoQuyMo_Nhieu .modal-content, #myModal_HeSoCTDT .modal-content,
+    #myModal_HeSoCTHP .modal-content, #myModal_HeSoLHP .modal-content {
+        display: flex !important; flex-direction: column !important; max-height: calc(100vh - 32px) !important; overflow: hidden !important;
+    }
+    #myModal_HeSoQuyMo .modal-header, #myModal_HeSoQuyMo_Nhieu .modal-header, #myModal_HeSoCTDT .modal-header,
+    #myModal_HeSoCTHP .modal-header, #myModal_HeSoLHP .modal-header,
+    #myModal_HeSoQuyMo .modal-footer, #myModal_HeSoQuyMo_Nhieu .modal-footer, #myModal_HeSoCTDT .modal-footer,
+    #myModal_HeSoCTHP .modal-footer, #myModal_HeSoLHP .modal-footer { flex: 0 0 auto !important; }
+    #myModal_HeSoQuyMo .modal-footer, #myModal_HeSoQuyMo_Nhieu .modal-footer, #myModal_HeSoCTDT .modal-footer,
+    #myModal_HeSoCTHP .modal-footer, #myModal_HeSoLHP .modal-footer { border-top: 1px solid #e5e9f0; background: #fff; }
+    #myModal_HeSoQuyMo .modal-body, #myModal_HeSoQuyMo_Nhieu .modal-body, #myModal_HeSoCTDT .modal-body,
+    #myModal_HeSoCTHP .modal-body, #myModal_HeSoLHP .modal-body {
+        flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important; max-height: none !important;
+    }
+    /* Khung danh sach lop HP: vua man hinh, chua cho cho phan He so ben duoi */
+    #myModal_HeSoLHP .hsqm-table-wrap { max-height: max(200px, calc(100vh - 560px)) !important; min-height: 200px !important; }
+</style>
