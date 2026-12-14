@@ -1039,14 +1039,16 @@ HeSoQuyMo.prototype = {
         $("#tblHeSoLHP tbody").html('<tr><td colspan="4" class="td-center hsqm-empty"><i class="fa fa-spinner fa-spin"></i> Đang tải...</td></tr>');
         var obj_list = {
             'action': 'DKH_ThongTin/LayDSLopHocPhan',
-            'strTuKhoa': edu.util.getValById('txtLHP_TuKhoa'),
+            /* pkg_dangkyhoc_thongtin.LayDSLopHocPhan: co tu khoa la tra 0 dong -> lay het roi loc tu khoa tai cho */
+            'strTuKhoa': '',
             'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('dropLHP_ThoiGian'),
             'strDaoTao_HocPhan_Id': '',
             'strNguoiThucHien_Id': edu.system.userId,
-            'pageIndex': edu.system.pageIndex_default,
-            'pageSize': edu.system.pageSize_default,
+            'pageIndex': 1,
+            'pageSize': 100000,
             'strDangKy_KeHoachDangKy_Id': '',
-            'dLocGanTheoCTDT': 0,
+            /* 1 = loc theo CTDT gan voi lop hoc phan (0 = moi lop co hoc phan nam trong CTDT -> ra hang tram lop) */
+            'dLocGanTheoCTDT': 1,
             'dChiLayCacLopChuaPhanCong': 0,
             'strDaoTao_KhoaDaoTao_Id': edu.util.getValById('dropLHP_KhoaDaoTao'),
             'strDaoTao_ChuongTrinh_Id': edu.util.getValById('dropLHP_ChuongTrinh'),
@@ -1056,9 +1058,15 @@ HeSoQuyMo.prototype = {
             'dSoDaDangDenSo': -1,
             'strDaoTao_CoSoDaoTao_Id': '',
         };
-        me.callGet(obj_list, function (data, iPager) {
+        me.callGet(obj_list, function (data) {
+            var strTuKhoa = me.boDau(edu.util.getValById('txtLHP_TuKhoa')).trim();
+            if (strTuKhoa) {
+                data = data.filter(function (x) {
+                    return me.boDau([x.MALOP, x.TENLOP].map(edu.util.returnEmpty).join(" ")).indexOf(strTuKhoa) !== -1;
+                });
+            }
             me.dtLHP = data;
-            me.genTable_KB_LopHocPhan(data, iPager);
+            me.genTable_KB_LopHocPhan(data, data.length);
         });
     },
     genTable_KB_LopHocPhan: function (data, iPager) {
@@ -1072,10 +1080,6 @@ HeSoQuyMo.prototype = {
         var jsonForm = {
             strTable_Id: "tblHeSoLHP",
             aaData: data,
-            bPaginate: {
-                strFuntionName: "main_doc.HeSoQuyMo.getList_KB_LopHocPhan()",
-                iDataRow: iPager
-            },
             colPos: {
                 center: [0, 3],
             },
