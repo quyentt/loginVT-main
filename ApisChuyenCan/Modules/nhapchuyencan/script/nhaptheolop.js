@@ -28,7 +28,7 @@ NhapTheoLop.prototype = {
 
         me.strHead = $("#tblNhapChuyenCan thead").html();
         edu.system.loadToCombo_DanhMucDuLieu("QLSV.TRANGTHAI", "", "", me.genList_TrangThaiSV);
-        edu.system.loadToCombo_DanhMucDuLieu("QLSV.KIEUCHUYENCAN", "dropSearch_KieuChuyenCan_IHD");
+        edu.system.loadToCombo_DanhMucDuLieu("QLSV.KIEUCHUYENCAN", "dropSearch_KieuChuyenCan_IHD", "", function (data) { me.dtKieuCC_VMP = data || []; }); // [AICREATE_VANGMOTPHAN 14/12/2026]
         edu.system.loadToCombo_DanhMucDuLieu("DIEM.LOAIDANHSACH", "dropSearch_LoaiDanhSach");
         $(".btnClose").click(function (e) {
             edu.util.toggle_overide("zone-bus", "zone_notify_detai");
@@ -505,6 +505,9 @@ NhapTheoLop.prototype = {
                     edu.system.alert(obj_list + " : " + data.Message, "s");
                 }
 
+                // [AICREATE_VANGMOTPHAN 14/12/2026] dang xem "Co mat" ma o trong -> lay them dong "Vang mat" cua buoi (vang mot phan so tiet)
+                var bDaCo_VMP = data.Success && (data.Data || []).some(function (r) { return r.GIATRI == 1; });
+                if (!bDaCo_VMP) { me.xemVangMotPhan(obj_list, jsonSV.ID, strNgay_ID, 'GET', function () { edu.system.start_Progress("divprogessquanso", me.endGetData); }); return; }
                 edu.system.start_Progress("divprogessquanso", me.endGetData);
             },
             error: function (er) {
@@ -774,8 +777,71 @@ NhapTheoLop.prototype = {
             $("#tblNhapChuyenCan tbody tr[id=" + data.rs[i].ID + "]").attr("title", data.rs[i].HOTEN);
         }
     },
+    /*------------------------------------------
+    --[AICREATE_VANGMOTPHAN 14/12/2026]
+    --Buoi SV bi ghi "Vang mat" mot phan so tiet: khi dang xem kieu "Co mat" o se trong
+    --=> danh dau o (mau cam, hien "co mat/tong tiet"), cong so tiet co mat vao cot tong
+    -------------------------------------------*/
+    layIdKieuCC_VMP: function (strMa, strTen) {
+        var x = (this.dtKieuCC_VMP || []).find(function (e) {
+            return (e.MA || '').toUpperCase() == strMa || (e.TEN || '').trim().toLowerCase() == strTen;
+        });
+        return x ? x.ID : null;
+    },
+    xemVangMotPhan: function (objGoc, strSV_Id, strNgay_ID, strType, callback) {
+        var me = this;
+        var idCoMat = me.layIdKieuCC_VMP('C', 'có mặt');
+        var idVang = me.layIdKieuCC_VMP('K', 'vắng mặt');
+        if (!idCoMat || !idVang || objGoc.strKieuChuyenCan_Id != idCoMat) { callback(); return; }
+        var obj = $.extend({}, objGoc, { strKieuChuyenCan_Id: idVang });
+        edu.system.makeRequest({
+            success: function (data) {
+                try {
+                    var n = 0;
+                    if (data.Success) (data.Data || []).forEach(function (r) { if (r.GIATRI == 1) n += parseInt(r.SOLUONG) || 0; });
+                    if (n > 0) $("#input_" + strSV_Id + "_" + strNgay_ID).attr("data-vang", n);
+                } catch (e) { }
+                callback();
+            },
+            error: function (er) { callback(); },
+            type: strType,
+            action: obj.action,
+            contentType: true,
+            data: obj,
+            fakedb: []
+        }, false, false, false, null);
+    },
+    danhDauVangMotPhan: function () {
+        var me = this;
+        if (!me.dtNhapChuyenCan || !me.dtNhapChuyenCan.rsNgay) return;
+        me.dtNhapChuyenCan.rsNgay.forEach(function (ngay) {
+            var iTong = 0;
+            $(".checkNgay" + ngay.ID).each(function () {
+                if ($(this).is(':checked')) {
+                    var v = parseInt($("#" + this.id.replace(/chkSelect/g, 'input_')).val()) || 0;
+                    if (v > iTong) iTong = v;
+                }
+            });
+            $(".checkNgay" + ngay.ID).each(function () {
+                var inp = $("#" + this.id.replace(/chkSelect/g, 'input_'));
+                var n = parseInt(inp.attr("data-vang")) || 0;
+                if (!n || $(this).is(':checked')) return;
+                if (iTong > n) {
+                    var iCoMat = iTong - n;
+                    inp.attr("data-comat", iCoMat).attr("placeholder", iCoMat + "/" + iTong)
+                        .attr("title", "Vắng mặt " + n + " tiết - có mặt " + iCoMat + "/" + iTong + " tiết")
+                        .css({ "background-color": "#fff3e0", "border": "1px solid #f59e0b" });
+                    $(this).attr("title", ngay.NGAYGHINHAN + ": vắng " + n + "/" + iTong + " tiết");
+                } else {
+                    inp.attr("placeholder", "V" + n).attr("title", "Vắng mặt " + n + " tiết")
+                        .css({ "background-color": "#fdecea" });
+                }
+            });
+        });
+    },
     endGetData: function () {
         var me = main_doc.NhapTheoLop;
+        me.danhDauVangMotPhan(); // [AICREATE_VANGMOTPHAN 14/12/2026]
         console.log("đã vào");
         var iSumTong = 0;
         var iBuoiTong = 0;
@@ -793,6 +859,9 @@ NhapTheoLop.prototype = {
                             iBuoi += parseInt(temp);
                             iBuoiTong += parseInt(temp);
                         }
+                    } else {
+                        var iCoMat_VMP = parseInt($("#" + x[j].id.replace(/chkSelect/g, 'input_')).attr("data-comat")) || 0; // [AICREATE_VANGMOTPHAN 14/12/2026]
+                        iBuoi += iCoMat_VMP; iBuoiTong += iCoMat_VMP;
                     }
                 }
                 $("#lblSumSV" + strSinhVien_Id).html(iSumSV + "(" + iBuoi + ")"); iSumTong += iSumSV;
@@ -811,6 +880,8 @@ NhapTheoLop.prototype = {
                     if (temp) {
                         iBuoi += parseInt(temp);
                     }
+                } else {
+                    iBuoi += parseInt($("#" + x[j].id.replace(/chkSelect/g, 'input_')).attr("data-comat")) || 0; // [AICREATE_VANGMOTPHAN 14/12/2026]
                 }
             }
             html += '<td style="text-align: center">' + iSumNgay + '(' + iBuoi + ')</td>';
