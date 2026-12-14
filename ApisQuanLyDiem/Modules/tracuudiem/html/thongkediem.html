@@ -55,20 +55,84 @@
     #zoneTKD .l-gv { max-width:260px; }
     #zoneTKD .l-empty { text-align:center; padding:36px 10px; color:var(--l-muted); }
     #zoneTKD .l-more { text-align:center; padding:10px; }
+    #zoneTKD .l-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+    #zoneTKD .l-badge { display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:3px 10px; font-size:12.5px; font-weight:600; margin-top:8px; }
+    #zoneTKD .l-badge.b-all { background:#dcfce7; color:#166534; } #zoneTKD .l-badge.b-ct { background:#dbeafe; color:#1e40af; } #zoneTKD .l-badge.b-gv { background:#fef3c7; color:#92400e; }
+    #zoneTKD .pq-cols { display:grid; grid-template-columns:minmax(300px,1fr) minmax(360px,1.4fr); gap:16px; }
+    #zoneTKD .pq-h { font-size:14px; font-weight:700; color:#0f172a; margin:0 0 10px; }
+    #zoneTKD .pq-row { display:flex; gap:8px; margin-bottom:10px; }
+    #zoneTKD .pq-row input[type=text] { flex:1; height:36px; border:1px solid #cbd5e1; border-radius:8px; padding:0 10px; font-size:13.5px; }
+    #zoneTKD .pq-users { border:1px solid var(--l-border); border-radius:8px; max-height:220px; overflow:auto; margin-bottom:10px; }
+    #zoneTKD .pq-users .ms-it { border-bottom:1px solid #f1f5f9; }
+    #zoneTKD .pq-loai { display:flex; gap:18px; margin:6px 0 10px; font-size:13.5px; }
+    #zoneTKD .pq-loai label { font-weight:500; display:flex; align-items:center; gap:6px; margin:0; cursor:pointer; }
+    #zoneTKD .pq-ct .l-grid { grid-template-columns:1fr; }
+    #zoneTKD .pq-tag { display:inline-block; border-radius:6px; padding:1px 8px; font-size:12px; font-weight:600; }
+    #zoneTKD .pq-tag.t-all { background:#dcfce7; color:#166534; } #zoneTKD .pq-tag.t-ct { background:#dbeafe; color:#1e40af; }
+    @media (max-width: 992px) { #zoneTKD .pq-cols { grid-template-columns:1fr; } }
     @media (max-width: 768px) { #zoneTKD .l-grid { grid-template-columns:1fr; } }
 </style>
 
 <div id="zoneTKD">
     <div class="l-card">
-        <h3 class="l-title"><i class="fa fa-table"></i> Thống kê điểm theo CTĐT / học phần / học kỳ</h3>
-        <div class="l-sub">Bảng điểm chuyên cần, kiểm tra, thi và điểm tổng kết của sinh viên theo chương trình đào tạo, học kỳ, lần thi, học phần, kèm giáo viên dạy lớp học phần.</div>
+        <div class="l-head">
+            <div>
+                <h3 class="l-title"><i class="fa fa-table"></i> Thống kê điểm theo CTĐT / học phần / học kỳ</h3>
+                <div class="l-sub">Bảng điểm chuyên cần, kiểm tra, thi và điểm tổng kết của sinh viên theo chương trình đào tạo, học kỳ, lần thi, học phần, kèm giáo viên dạy lớp học phần.</div>
+                <span class="l-badge" id="lblTKD_PhamVi" style="display:none;"></span>
+            </div>
+            <button type="button" class="l-btn l-btn-sec" id="btnTKD_PQ" style="display:none;"><i class="fa fa-user-secret"></i> Phân quyền xem</button>
+        </div>
+    </div>
+
+    <div class="l-card" id="zoneTKD_PQ" style="display:none;">
+        <div class="pq-cols">
+            <div>
+                <h4 class="pq-h">Gán quyền xem</h4>
+                <div class="pq-row">
+                    <input type="text" id="txtTKD_PQTim" placeholder="Tìm tài khoản / họ tên cán bộ (ít nhất 2 ký tự)" />
+                    <button type="button" class="l-btn l-btn-sec" id="btnTKD_PQTim"><i class="fa fa-search"></i> Tìm</button>
+                </div>
+                <div class="pq-users" id="zoneTKD_PQUser"><div class="ms-empty">Tìm rồi tích chọn người được gán quyền</div></div>
+                <div class="pq-loai">
+                    <label><input type="radio" name="rdTKD_PQLoai" value="CTDT" checked /> Theo chương trình đào tạo</label>
+                    <label><input type="radio" name="rdTKD_PQLoai" value="TATCA" /> Xem tất cả</label>
+                </div>
+                <div class="pq-ct" id="zoneTKD_PQCT">
+                    <div class="l-grid">
+                        <div class="l-f"><label for="dropTKD_PQHe">Hệ đào tạo</label><select id="dropTKD_PQHe"><option value="">-- Chọn hệ --</option></select></div>
+                        <div class="l-f" data-ms="PQKHOA"><label>Khóa đào tạo</label></div>
+                        <div class="l-f" data-ms="PQCTDT"><label>Chương trình đào tạo <span class="req">*</span></label></div>
+                    </div>
+                </div>
+                <div class="l-actions">
+                    <button type="button" class="l-btn l-btn-pri" id="btnTKD_PQGan"><i class="fa fa-check"></i> Gán quyền</button>
+                    <span class="l-hint">Giáo viên không được gán chỉ xem lớp học phần mình dạy.</span>
+                </div>
+            </div>
+            <div>
+                <div class="l-bar">
+                    <h4 class="pq-h" style="margin:0;">Đã phân quyền <span class="l-m" id="lblTKD_PQDem"></span></h4>
+                    <div style="display:flex;gap:8px;">
+                        <input type="text" id="txtTKD_PQLoc" placeholder="Lọc…" style="height:34px;border:1px solid #cbd5e1;border-radius:8px;padding:0 10px;width:180px;" />
+                        <button type="button" class="l-btn l-btn-sec" id="btnTKD_PQXoa" style="color:#b91c1c;"><i class="fa fa-trash"></i> Xóa đã chọn</button>
+                    </div>
+                </div>
+                <div class="l-tbl-wrap" style="max-height:420px;">
+                    <table class="l-tbl" id="tblTKD_PQ">
+                        <thead><tr><th class="c"><input type="checkbox" id="chkTKD_PQAll" /></th><th>Tài khoản</th><th>Họ tên</th><th>Quyền</th><th>Chương trình đào tạo</th><th>Người gán</th></tr></thead>
+                        <tbody><tr><td colspan="6" class="l-empty">Đang tải…</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="l-card">
         <div class="l-grid">
-            <div class="l-f"><label for="dropTKD_He">Hệ đào tạo</label><select id="dropTKD_He"><option value="">-- Chọn hệ --</option></select></div>
-            <div class="l-f" data-ms="KHOA"><label>Khóa đào tạo</label></div>
-            <div class="l-f" data-ms="CTDT"><label>Chương trình đào tạo</label></div>
+            <div class="l-f tkd-ct"><label for="dropTKD_He">Hệ đào tạo</label><select id="dropTKD_He"><option value="">-- Chọn hệ --</option></select></div>
+            <div class="l-f tkd-ct" data-ms="KHOA"><label>Khóa đào tạo</label></div>
+            <div class="l-f tkd-ct" data-ms="CTDT"><label>Chương trình đào tạo</label></div>
             <div class="l-f" data-ms="HOCKY"><label>Học kỳ <span class="req">*</span></label></div>
             <div class="l-f"><label for="dropTKD_LanThi">Lần thi</label>
                 <select id="dropTKD_LanThi">
@@ -82,7 +146,7 @@
             <button type="button" class="l-btn l-btn-pri" id="btnTKD_Xem"><i class="fa fa-search"></i> Xem bảng điểm</button>
             <button type="button" class="l-btn l-btn-sec" id="btnTKD_Excel" disabled><i class="fa fa-file-excel-o"></i> Xuất Excel</button>
             <button type="button" class="l-btn l-btn-sec" id="btnTKD_XoaLoc"><i class="fa fa-eraser"></i> Xóa điều kiện</button>
-            <span class="l-hint">Chọn ít nhất một học kỳ và chương trình đào tạo hoặc học phần. Không chọn học phần = mọi học phần của CTĐT trong các học kỳ đã chọn.</span>
+            <span class="l-hint" id="lblTKD_Hint">Chọn ít nhất một học kỳ và chương trình đào tạo hoặc học phần. Không chọn học phần = mọi học phần của CTĐT trong các học kỳ đã chọn.</span>
         </div>
     </div>
 
@@ -105,7 +169,7 @@
 </div>
 
 <!-- page script -->
-<script src="modules/tracuudiem/script/thongkediem.js?v=1.0.0.1"></script>
+<script src="modules/tracuudiem/script/thongkediem.js?v=1.0.0.3"></script>
 <script type="text/javascript">
     var main_doc = main_doc || {};
     main_doc['ThongKeDiem'] = new ThongKeDiem();
