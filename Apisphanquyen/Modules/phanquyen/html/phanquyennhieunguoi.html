@@ -391,11 +391,13 @@
 <!-- page script -->
 <script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.22"></script>
 <script src="modules/phanquyen/script/pqb.js?v=1.0.0.6"></script>
+<script src="modules/phanquyen/script/admincon.js?v=1.0.0.2"></script>
 <script src="modules/phanquyen/script/phanquyennhieunguoi.js?v=1.0.0.8"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['PhanQuyenNhieuNguoi'] = new PhanQuyenNhieuNguoi();
     $(document).ready(function () {
         main_doc.PhanQuyenNhieuNguoi.init();
+        if (window.PQQT) PQQT.locAdminCon(main_doc.PhanQuyenNhieuNguoi);   // [14/12/2026] chế độ admin con
     });
 </script>

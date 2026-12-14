@@ -296,11 +296,13 @@
 <!-- page script -->
 <script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.22"></script>
 <script src="modules/phanquyen/script/pqb.js?v=1.0.0.6"></script>
+<script src="modules/phanquyen/script/admincon.js?v=1.0.0.2"></script>
 <script src="modules/phanquyen/script/vaitrotheomau.js?v=1.0.0.4"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['VaiTroTheoMau'] = new VaiTroTheoMau();
     $(document).ready(function () {
         main_doc.VaiTroTheoMau.init();
+        if (window.PQQT) new PQQT.VaiTro().init();   // [14/12/2026] admin con gán vai trò
     });
 </script>

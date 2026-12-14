@@ -28,6 +28,8 @@ NguoiQuanTri.prototype = {
             me.dsLoai = $.grep(kq[1], function (r) { return String(r.MA).toUpperCase() !== 'TOANTRUONG'; });
             me.dsCN = kq[2];
         });
+        // [14/12/2026] Admin con — phân quyền 2 cấp (admincon.js, chỉ admin root thấy)
+        if (window.PQQT) { me.qt = new PQQT.Root(me); me.qt.init(); }
         $('#dropNQT_PhanHe').on('change', function () { me.chon($(this).val()); });
         $('#dropNQT_Loc').on('change', function () { me.ve(); });
         $('#dropNQT_Loai').on('change', function () {
@@ -48,6 +50,7 @@ NguoiQuanTri.prototype = {
     chon: function (id) {
         var me = this;
         me.strPH = id || '';
+        if (me.qt) me.qt.doiPhanHe();
         $('#btnNQT_Giao').hide();
         if (!id) { $('#zoneNQT_Chinh').hide(); $('#zoneNQT_Trong').show(); $('#lblNQT_Count').text(''); return; }
         $('#zoneNQT_Trong').hide(); $('#zoneNQT_Chinh').show();
