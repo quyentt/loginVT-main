@@ -44,6 +44,10 @@ PhanChamThi.prototype = {
             me.strPhanChamThi_Id = arrChecked_Id.toString();
             me.getList_PhanCong();
         });
+        $("#tblPhanCong").on("click", ".btnQuyenNhapDiem", function (e) {
+            e.preventDefault();
+            me.doiQuyenNhapDiem($(this));
+        });
         $("#btnAddGiangVien").click(function () {
             edu.extend.genModal_NhanSu(arrChecked_Id => {
                 me.showPreview_ChonNhanSu(arrChecked_Id);
@@ -655,6 +659,13 @@ PhanChamThi.prototype = {
                 },
                 {
                     "mRender": function (nRow, aData) {
+                        var strDst = me.layDstTheoMa(aData.THONGTIN);
+                        if (!strDst) return '';
+                        return '<button type="button" class="btn btn-sm btn-outline-secondary btnQuyenNhapDiem text-nowrap" data-dst="' + strDst + '" data-ns="' + edu.util.returnEmpty(aData.NHANSU_HOSOCANBO_V2_ID) + '" disabled><i class="fal fa-spinner fa-spin"></i></button>';
+                    }
+                },
+                {
+                    "mRender": function (nRow, aData) {
                         return edu.util.returnEmpty(aData.STT);
                     }
                 },
@@ -671,8 +682,119 @@ PhanChamThi.prototype = {
             ]
         };
         edu.system.loadToTable_data(jsonForm);
-
+        me.napQuyenNhapDiem();
         /*III. Callback*/
+    },
+
+    /*------------------------------------------
+    --Discription: Quyền nhập điểm thi theo DST (THI_GIAOVIEN_NHAPDIEM) cho cán bộ đã phân chấm
+    --  Giao quyền = thêm THEM, SUA, XEM, XOA; bỏ quyền = xóa mọi dòng của cán bộ đó trên DST
+    -------------------------------------------*/
+    layDstTheoMa: function (strMa) {
+        var me = this;
+        var arrChon = (me.strPhanChamThi_Id || '').split(',');
+        var r = (me.dtPhanChamThi || []).find(function (x) { return x.MADANHSACHTHI == strMa && arrChon.indexOf(x.ID) >= 0; });
+        if (!r) r = (me.dtPhanChamThi || []).find(function (x) { return x.MADANHSACHTHI == strMa; });
+        return r ? r.ID : '';
+    },
+    layHanhDongNhap: function (callback) {
+        var me = this;
+        if (me.arrHanhDongNhap) { callback(me.arrHanhDongNhap); return; }
+        edu.system.makeRequest({
+            success: function (data) {
+                if (data.Success) {
+                    me.arrHanhDongNhap = (data.Data || []).filter(function (x) { return ['THEM', 'SUA', 'XEM', 'XOA'].indexOf(x.MA) >= 0; });
+                    callback(me.arrHanhDongNhap);
+                } else {
+                    edu.system.alert("CHUNG.HANHDONG: " + data.Message, "w");
+                }
+            },
+            error: function (er) { edu.system.alert("CHUNG.HANHDONG (er): " + JSON.stringify(er), "w"); },
+            type: 'GET',
+            action: 'CMS_DanhMucThuocTinh/LayDanhSachDuLieuTheoBangDM',
+            contentType: true,
+            data: { 'strMaBangDanhMuc': 'CHUNG.HANHDONG', 'strTieuChiSapXep': '', 'dTrangThai': 1 },
+            fakedb: []
+        }, false, false, false, null);
+    },
+    napQuyenNhapDiem: function (strChiDst) {
+        var me = this;
+        me.quyenNhap = me.quyenNhap || {};
+        var arrDst = [];
+        $("#tblPhanCong .btnQuyenNhapDiem").each(function () {
+            var d = $(this).attr("data-dst");
+            if (d && arrDst.indexOf(d) < 0 && (!strChiDst || strChiDst == d)) arrDst.push(d);
+        });
+        arrDst.forEach(function (strDst) {
+            edu.system.makeRequest({
+                success: function (data) {
+                    if (data.Success) {
+                        me.quyenNhap[strDst] = data.Data || [];
+                    } else {
+                        edu.system.alert("Lấy quyền nhập điểm: " + data.Message, "w");
+                    }
+                    me.veQuyenNhapDiem(strDst);
+                },
+                error: function (er) { edu.system.alert("Lấy quyền nhập điểm (er): " + JSON.stringify(er), "w"); },
+                type: 'GET',
+                action: 'CMS_PhanQuyenDuLieu/LayDSQuyenThi_GV_NhapDiem',
+                contentType: true,
+                data: { 'strDST_Tui_Id': strDst, 'strNguoiThucHien_Id': edu.system.userId },
+                fakedb: []
+            }, false, false, false, null);
+        });
+    },
+    veQuyenNhapDiem: function (strDst) {
+        var me = this;
+        var dt = (me.quyenNhap && me.quyenNhap[strDst]) || [];
+        $('#tblPhanCong .btnQuyenNhapDiem[data-dst="' + strDst + '"]').each(function () {
+            var ns = $(this).attr("data-ns");
+            var co = dt.some(function (x) { return x.NGUOIDUNG_ID == ns && (x.HANHDONG_MA == 'THEM' || x.HANHDONG_MA == 'SUA'); });
+            $(this).prop("disabled", false).attr("data-co", co ? 1 : 0)
+                .toggleClass("btn-success", co).toggleClass("btn-outline-secondary", !co)
+                .attr("title", co ? "Đang có quyền nhập điểm thi - bấm để bỏ" : "Bấm để giao quyền nhập điểm thi")
+                .html(co ? '<i class="fal fa-check me-1"></i>Nhập điểm' : '<i class="fal fa-plus me-1"></i>Giao quyền');
+        });
+    },
+    doiQuyenNhapDiem: function ($btn) {
+        var me = this;
+        var strDst = $btn.attr("data-dst"), strNs = $btn.attr("data-ns");
+        if (!strDst || !strNs) return;
+        var bDangCo = $btn.attr("data-co") == "1";
+        $('#tblPhanCong .btnQuyenNhapDiem[data-dst="' + strDst + '"][data-ns="' + strNs + '"]').prop("disabled", true).html('<i class="fal fa-spinner fa-spin"></i>');
+        var xong = function (strLoi) {
+            if (strLoi) edu.system.alert(strLoi, "w");
+            me.napQuyenNhapDiem(strDst);
+        };
+        if (bDangCo) {
+            var strIds = ((me.quyenNhap && me.quyenNhap[strDst]) || []).filter(function (x) { return x.NGUOIDUNG_ID == strNs; }).map(function (x) { return x.ID; }).join(',');
+            if (!strIds) { xong(); return; }
+            edu.system.makeRequest({
+                success: function (data) { xong(data.Success ? '' : "Bỏ quyền nhập điểm: " + data.Message); },
+                error: function (er) { xong("Bỏ quyền nhập điểm (er): " + JSON.stringify(er)); },
+                type: 'POST',
+                action: 'CMS_PhanQuyenDuLieu/Xoa_Thi_GiaoVien_NhapDiem',
+                contentType: true,
+                data: { 'strId': strIds, 'strNguoiThucHien_Id': edu.system.userId },
+                fakedb: []
+            }, false, false, false, null);
+            return;
+        }
+        me.layHanhDongNhap(function (arrHD) {
+            if (!arrHD.length) { xong("Không tìm thấy hành động THEM/SUA/XEM/XOA trong danh mục CHUNG.HANHDONG"); return; }
+            var conLai = arrHD.length, loi = '';
+            arrHD.forEach(function (hd) {
+                edu.system.makeRequest({
+                    success: function (data) { if (!data.Success) loi = "Giao quyền nhập điểm: " + data.Message; if (--conLai == 0) xong(loi); },
+                    error: function (er) { loi = "Giao quyền nhập điểm (er): " + JSON.stringify(er); if (--conLai == 0) xong(loi); },
+                    type: 'POST',
+                    action: 'CMS_PhanQuyenDuLieu/Them_Thi_GiaoVien_NhapDiem',
+                    contentType: true,
+                    data: { 'strDST_Tui_Id': strDst, 'strNguoiDung_Id': strNs, 'strHanhDong_Id': hd.ID, 'strGhiChu': 'Phân chấm thi VĐ/TH', 'strNguoiThucHien_Id': edu.system.userId },
+                    fakedb: []
+                }, false, false, false, null);
+            });
+        });
     },
 
     showPreview_ChonNhanSu: function (arrChecked_Id) {

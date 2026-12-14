@@ -225,6 +225,7 @@
                                 <th scope="col">Tên</th>
                                 <th class="text-center" scope="col">Mã số</th>
                                 <th class="text-center" scope="col">Thông tin phân công</th>
+                                <th class="text-center" scope="col" style="width:150px" title="Trong số cán bộ được phân chấm, chọn người được nhập điểm thi">Nhập điểm thi</th>
                                 <th class="text-center" scope="col" style="width:90px">Thứ tự</th>
                                 <th class="text-center" scope="col" style="width:90px">Số lượng</th>
                                 <th scope="col"><input class="chkSystemSelectAll" type="checkbox" name="" id=""></th>
@@ -233,6 +234,7 @@
                         <tbody>
                         </tbody>
                     </table>
+                    <div class="small text-muted mt-2"><i class="fal fa-info-circle me-1"></i>Cột <b>Nhập điểm thi</b>: bấm để giao / bỏ quyền nhập điểm thi cho cán bộ đã được phân chấm. Với danh sách thi <b>vấn đáp</b>, khi đã giao quyền nhập cho ai thì chỉ người đó nhập được điểm và bị báo nhập muộn; các cán bộ chấm còn lại chỉ chấm. Hình thức thi khác: cán bộ được phân chấm vẫn nhập được điểm như trước.</div>
                 </div>
 
             </div>
@@ -254,7 +256,7 @@
     <div class="modal-dialog modal-dialog-centered modal-1800">
     </div>
 </div>
-<script src="modules/thi/script/PhanChamThi.js?v=1.0.0.0"></script>
+<script src="modules/thi/script/PhanChamThi.js?v=1.0.0.1"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['PhanChamThi'] = new PhanChamThi();
