@@ -7,6 +7,13 @@
 --  DB : PKG_CORE_DK_COSO (bảng DANGKY_COSO_*). Mọi luật nghiệp vụ kiểm tra trong PKG, giao diện chỉ ẩn/khóa nút.
 --  API: KHCT_DKCoSo_MH (kehoachchuongtrinhapi). Danh mục cơ sở: KHCT_CoSoDaoTao/LayDanhSach
 ----------------------------------------------*/
+// Nạp CSS: khung chỉ thêm tiền tố ứng dụng cho <script>, không cho <link> → tự gắn theo thư mục của trang (vd /qtdh/)
+(function () {
+    if (document.getElementById('dkcs-css')) return;
+    var l = document.createElement('link'); l.id = 'dkcs-css'; l.rel = 'stylesheet';
+    l.href = location.pathname.replace(/[^\/]*$/, '') + 'ApisKeHoachChuongTrinh/Modules/dangkycoso/css/dangkycoso.css?v=1.0.0.2';
+    document.head.appendChild(l);
+})();
 function DangKyCoSo() { };
 DangKyCoSo.prototype = {
     ACT: {
