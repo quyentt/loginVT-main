@@ -478,10 +478,12 @@
                     <input type="text" id="txtNangDiem_TuKhoa" class="form-control" style="width: 280px" placeholder="Mã SV, họ tên, mã học phần, lớp...">
                     <a id="btnSearch_NangDiem" class="btn btn-default btn-search"><i class="fa fa-search"></i> Tìm kiếm</a>
                     <span id="lblNangDiem_Tong" style="margin-left: auto; color: #475569"></span>
+                    <a id="btnGui_NangDiem" class="btn btn-primary" disabled title="Gửi đề nghị 1 cửa: P.Đào tạo rà soát → P.Khảo thí duyệt → tự loại SV khỏi phạm vi xét"><i class="fa fa-paper-plane"></i> Gửi P.ĐT rà soát<span class="lblSoChon"></span></a>
                 </div>
                 <div class="alert alert-info" style="padding: 8px 12px; margin-bottom: 10px; font-size: 13px">
                     Lần đăng ký <b>học nâng điểm</b> gần nhất của SV (đã có lớp học phần) mà: chưa có điểm V1 ở học kỳ đăng ký,
                     hoặc (khóa K74 về trước) đã có điểm V1 nhưng đang trong danh sách thi lần 2 chưa có điểm V2.
+                    Tích SV rồi bấm <b>Gửi P.ĐT rà soát</b>: đề nghị đi qua hệ thống 1 cửa, khi P.Khảo thí duyệt thì SV bị loại khỏi <b>phạm vi xét</b> của kế hoạch (không xóa kết quả xét đã có).
                 </div>
                 <div class="aps-table-select">
                     <table id="tblNangDiem" class="table table-hover table-bordered tblNangDiem">
@@ -499,6 +501,7 @@
                                 <th class="td-center">Lớp học phần</th>
                                 <th class="td-center">Điểm V1</th>
                                 <th class="td-center">Tình trạng</th>
+                                <th class="td-center td-fixed"><input type="checkbox" id="chkNangDiem_All" aria-label="Chọn tất cả"/></th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -528,7 +531,7 @@
 </div>
 
 <!-- page script -->
-<script src="modules/kehoach/script/thuchienxet.js?v=1.0.2.1"></script>
+<script src="modules/kehoach/script/thuchienxet.js?v=1.0.2.2"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['ThucHienXet'] = new ThucHienXet();

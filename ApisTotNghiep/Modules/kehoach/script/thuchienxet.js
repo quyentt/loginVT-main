@@ -248,6 +248,13 @@ ThucHienXet.prototype = {
         $("#btnSearch_NangDiem").click(function (e) { e.preventDefault(); me.getList_NangDiem(); });
         $("#dropNangDiem_PhamVi").change(function () { me.getList_NangDiem(); });
         $("#txtNangDiem_TuKhoa").keypress(function (e) { if (e.which === 13) { e.preventDefault(); me.getList_NangDiem(); } });
+        $("#chkNangDiem_All").on("click", function () { $("#tblNangDiem .chkNangDiem").prop("checked", this.checked); me.demChon_NangDiem(); });
+        $("#tblNangDiem").delegate('.chkNangDiem', 'change', function () {
+            // 1 SV co nhieu dong hoc phan: tich 1 dong = tich ca SV
+            $('#tblNangDiem .chkNangDiem[data-sv="' + $(this).attr('data-sv') + '"]').prop("checked", this.checked);
+            me.demChon_NangDiem();
+        });
+        $("#btnGui_NangDiem").click(function (e) { e.preventDefault(); me.gui_NangDiem(); });
         $("#tblThucHienXet").delegate('.btnDSHoanXet', 'click', function (e) {
             $('#myModalHoanXet').modal('show');
             me.strTN_KeHoachView_Id = this.id;
@@ -2288,7 +2295,7 @@ ThucHienXet.prototype = {
             'strPhamVi': edu.util.getValById('dropNangDiem_PhamVi') || 'KETQUA',
             'strNguoiThucHien_Id': edu.system.userId,
         };
-        $("#tblNangDiem tbody").html('<tr><td colspan="12" class="td-center">Đang tải...</td></tr>');
+        $("#tblNangDiem tbody").html('<tr><td colspan="13" class="td-center">Đang tải...</td></tr>');
         edu.system.makeRequest({
             success: function (data) {
                 if (data.Success) {
@@ -2318,13 +2325,13 @@ ThucHienXet.prototype = {
         data.forEach(function (r) { dsSV[r.QLSV_NGUOIHOC_ID] = 1; });
         $("#lblNangDiem_Tong").html('<b>' + Object.keys(dsSV).length + '</b> sinh viên / <b>' + data.length + '</b> học phần');
         if (!data.length) {
-            $("#tblNangDiem tbody").html('<tr><td colspan="12" class="td-center" style="color:#64748b">Không có sinh viên nào đang học nâng điểm</td></tr>');
+            $("#tblNangDiem tbody").html('<tr><td colspan="13" class="td-center" style="color:#64748b">Không có sinh viên nào đang học nâng điểm</td></tr>');
             return;
         }
         var jsonForm = {
             strTable_Id: "tblNangDiem",
             aaData: data,
-            colPos: { center: [0, 1, 4, 5, 7, 8, 10] },
+            colPos: { center: [0, 1, 4, 5, 7, 8, 10, 12] },
             aoColumns: [
                 {
                     "mRender": function (nRow, aData) {
@@ -2346,10 +2353,118 @@ ThucHienXet.prototype = {
                         var mau = aData.TINHTRANG_MA === 'CHO_V2' ? '#b45309' : '#1d4ed8';
                         return '<span style="color:' + mau + '">' + v(aData.TINHTRANG) + '</span>';
                     }
+                },
+                {
+                    "mRender": function (nRow, aData) {
+                        return '<input type="checkbox" class="chkNangDiem" data-sv="' + v(aData.QLSV_NGUOIHOC_ID) + '" aria-label="Chọn ' + v(aData.QLSV_NGUOIHOC_MASO) + '"/>';
+                    }
                 }
             ]
         };
         edu.system.loadToTable_data(jsonForm);
+        $("#chkNangDiem_All").prop("checked", false);
+        me.demChon_NangDiem();
+    },
+    demChon_NangDiem: function () {
+        var ds = {};
+        $("#tblNangDiem .chkNangDiem:checked").each(function () { ds[$(this).attr('data-sv')] = 1; });
+        var n = Object.keys(ds).length;
+        $("#btnGui_NangDiem").prop("disabled", !n).find(".lblSoChon").text(n ? ' (' + n + ' SV)' : '');
+        return Object.keys(ds);
+    },
+    /*------------------------------------------
+    --Discription: [14/12/2026] UTT — gửi đề nghị 1 cửa XETTN_NANGDIEM (P.ĐT rà soát -> P.Khảo thí duyệt -> tự loại SV khỏi phạm vi xét)
+    --  PKG_MC_DENGHI.Gui_MC_DeNghi, ngữ cảnh TN_KEHOACH; DS SV: QLSV_NGUOIHOC_ID#:#học phần#:#tình trạng, cách nhau #;#
+    -------------------------------------------*/
+    gui_NangDiem: function () {
+        var me = this;
+        var v = edu.util.returnEmpty;
+        var dsId = me.demChon_NangDiem();
+        if (!dsId.length) { edu.system.alert("Chưa chọn sinh viên nào", "w"); return; }
+        var sv = {};
+        (me.dtNangDiem || []).forEach(function (r) {
+            if (dsId.indexOf(r.QLSV_NGUOIHOC_ID) < 0) return;
+            var x = sv[r.QLSV_NGUOIHOC_ID] = sv[r.QLSV_NGUOIHOC_ID] || { r: r, hp: [], tt: {} };
+            x.hp.push(v(r.DAOTAO_HOCPHAN_MA) + ' ' + v(r.DAOTAO_HOCPHAN_TEN) + ' (' + v(r.THOIGIAN) + ')');
+            x.tt[v(r.TINHTRANG)] = 1;
+        });
+        var sach = function (s) { return String(s || '').replace(/#[;:]#/g, ' '); };
+        var dsSV = [], dong = [];
+        dsId.forEach(function (id) {
+            var x = sv[id]; if (!x) return;
+            var hp = x.hp.join('; '), tt = Object.keys(x.tt).join('; ');
+            dsSV.push(id + '#:#' + sach(hp).substring(0, 1000) + '#:#' + sach(tt).substring(0, 300));
+            dong.push('- ' + v(x.r.QLSV_NGUOIHOC_MASO) + ' ' + v(x.r.QLSV_NGUOIHOC_HODEM) + ' ' + v(x.r.QLSV_NGUOIHOC_TEN) + ' (' + v(x.r.DAOTAO_LOPQUANLY_MA) + '): ' + hp);
+        });
+        var kh = (me.dtThucHienXet || []).find(function (e) { return e.ID === me.strTN_KeHoachNangDiem_Id; }) || {};
+        var nd = 'Đề nghị loại ' + dsSV.length + ' SV đủ ĐK tốt nghiệp nhưng đang học nâng điểm khỏi phạm vi xét của kế hoạch "' + v(kh.TEN) + '":\n' + dong.join('\n');
+        if (nd.length > 3900) nd = nd.substring(0, 3880) + '\n... (xem danh sách SV kèm đề nghị)';
+        var strDS = dsSV.join('#;#');
+        if (strDS.length > 30000) { edu.system.alert("Chọn quá nhiều sinh viên, hãy tách thành nhiều đề nghị", "w"); return; }
+        if (!window.confirm('Gửi đề nghị 1 cửa cho P.Đào tạo rà soát ' + dsSV.length + ' SV?\nKhi P.Khảo thí duyệt bước cuối, các SV này sẽ bị loại khỏi phạm vi xét của kế hoạch (không xóa kết quả xét đã có).')) return;
+        var $b = $("#btnGui_NangDiem").prop("disabled", true);
+        if (!me.strMC_LoaiNangDiem_Id) {
+            // tra id loai de nghi theo ma XETTN_NANGDIEM (ngu canh TN_KEHOACH)
+            edu.system.makeRequest({
+                success: function (data) {
+                    var r = (!data.Success ? [] : Array.isArray(data.Data) ? data.Data : (data.Data && Array.isArray(data.Data.rs) ? data.Data.rs : [])).filter(function (x) { return x.MA === 'XETTN_NANGDIEM'; })[0];
+                    if (!r) { $b.prop("disabled", false); edu.system.alert("Chưa cấu hình loại đề nghị 1 cửa XETTN_NANGDIEM" + (data.Message ? ": " + data.Message : ""), "w"); return; }
+                    me.strMC_LoaiNangDiem_Id = r.ID;
+                    guiThat();
+                },
+                error: function (er) { $b.prop("disabled", false); edu.system.alert("LayDSLoaiDuocGui (er): " + JSON.stringify(er), "w"); },
+                type: 'POST',
+                action: 'CMS_MotCua_MH/DSA4BRINLiAoBTQuIgY0KAPP',
+                contentType: true,
+                data: {
+                    'action': 'CMS_MotCua_MH/DSA4BRINLiAoBTQuIgY0KAPP',
+                    'func': 'PKG_MC_DENGHI.LayDSLoaiDuocGui',
+                    'iM': edu.system.iM,
+                    'strMaChucNang': '',
+                    'strNguCanh_Loai': 'TN_KEHOACH',
+                    'strLoaiDoiTuong': 'CANBO',
+                    'strNguoiThucHien_Id': edu.system.userId
+                },
+                fakedb: []
+            }, false, false, false, null);
+        } else guiThat();
+        function guiThat() {
+        edu.system.makeRequest({
+            success: function (data) {
+                $b.prop("disabled", false);
+                if (data.Success) {
+                    edu.system.alert("Đã gửi đề nghị. Theo dõi ở Một cửa → Đề nghị của tôi.", "s");
+                    $("#tblNangDiem .chkNangDiem, #chkNangDiem_All").prop("checked", false);
+                    me.demChon_NangDiem();
+                } else {
+                    edu.system.alert("Gửi đề nghị: " + v(data.Message), "w");
+                }
+            },
+            error: function (er) { $b.prop("disabled", false); edu.system.alert("Gửi đề nghị (er): " + JSON.stringify(er), "w"); },
+            type: 'POST',
+            action: 'CMS_MotCua_MH/BjQoHgwCHgUkDyYpKAPP',
+            contentType: true,
+            data: {
+                'action': 'CMS_MotCua_MH/BjQoHgwCHgUkDyYpKAPP',
+                'func': 'PKG_MC_DENGHI.Gui_MC_DeNghi',
+                'iM': edu.system.iM,
+                'strMC_Loai_Id': me.strMC_LoaiNangDiem_Id || '',
+                'strTieuDe': 'Loại SV học nâng điểm khỏi DS xét TN — ' + v(kh.TEN),
+                'strNoiDung': nd,
+                'strMaChucNang': '',
+                'strTenChucNang': 'Thực hiện xét tốt nghiệp',
+                'strNguCanh_Loai': 'TN_KEHOACH',
+                'strNguCanh_Id': me.strTN_KeHoachNangDiem_Id,
+                'strNguoiNhanChon_Id': '',
+                'strLoaiDoiTuong': 'CANBO',
+                'strDSTruong': '',
+                'strDSDiem': strDS,
+                'strDSTep': '',
+                'strNguoiThucHien_Id': edu.system.userId
+            },
+            fakedb: []
+        }, false, false, false, null);
+        }
     },
     getList_HoanXet: function (strTN_KeHoach_Id) {
         var me = this;
