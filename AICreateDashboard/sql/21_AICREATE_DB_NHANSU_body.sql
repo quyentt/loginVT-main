@@ -198,17 +198,19 @@ create or replace package body AICREATE_DB_NHANSU is
               from tkb_lichgiang_xacnhandoilich x join chung_dulieudanhmuc d on d.id = x.tinhtrang_id
               group by x.sanpham_id
             ),
-            yc as (  -- 1 dong = 1 buoi xin doi (nghi day / day bu / doi phong, gio)
-              select /*+ materialize */ lop.dv_id, y.tkb_lichgiang_doi_thongtin_id ttin, y.giangvien_id, nvl(xn.tt, 'CHO') tt
+            yc as (  -- 1 dong = 1 buoi xin doi (nghi day / day bu / doi phong, gio); so tiet = tiet ket thuc - tiet bat dau + 1
+              select /*+ materialize */ lop.dv_id, y.tkb_lichgiang_doi_thongtin_id ttin, y.giangvien_id, nvl(xn.tt, 'CHO') tt,
+                     greatest(nvl(to_number(y.tietketthuc default null on conversion error) - to_number(y.tietbatdau default null on conversion error) + 1, 0), 0) sotiet
               from tkb_lichgiang_doi_yeucau y
               join lop on lop.id = y.idlophocphan
               left join xn on xn.sanpham_id = y.tkb_lichgiang_doi_thongtin_id
             ),
             lich as (
               select lop.dv_id,
-                     sum(case when x.ngay_dau > x.kt then 0 else floor((x.kt - x.ngay_dau) / 7) + 1 end) so_buoi
+                     sum(case when x.ngay_dau > x.kt then 0 else floor((x.kt - x.ngay_dau) / 7) + 1 end) so_buoi,
+                     sum(case when x.ngay_dau > x.kt then 0 else (floor((x.kt - x.ngay_dau) / 7) + 1) * nvl(x.sotiet, 0) end) so_tiet
               from (
-                select tt.idlophocphan idlop, trunc(tt.ngayketthuc) kt,
+                select tt.idlophocphan idlop, trunc(tt.ngayketthuc) kt, tl.sotiet,
                        trunc(tt.ngaybatdau) + mod((tl.thu - 2) - (trunc(tt.ngaybatdau) - trunc(tt.ngaybatdau, 'IW')) + 7, 7) ngay_dau
                 from tkb_thoigianhoc tt join tkb_lichhoc tl on tl.idthoigianhoc = tt.id
                 where tt.idlophocphan in (select id from lop)
@@ -220,17 +222,24 @@ create or replace package body AICREATE_DB_NHANSU is
                      sum(case when tt = 'DUYET' then 1 else 0 end) buoi_da_duyet,
                      sum(case when tt = 'KHONGDUYET' then 1 else 0 end) buoi_khong_duyet,
                      sum(case when tt not in ('DUYET', 'KHONGDUYET') then 1 else 0 end) buoi_cho_xu_ly,
-                     count(distinct giangvien_id) so_gv_co_yeucau
+                     count(distinct giangvien_id) so_gv_co_yeucau,
+                     sum(sotiet) so_tiet_yeucau,
+                     sum(case when tt = 'DUYET' then sotiet else 0 end) tiet_da_duyet,
+                     sum(case when tt = 'KHONGDUYET' then sotiet else 0 end) tiet_khong_duyet,
+                     sum(case when tt not in ('DUYET', 'KHONGDUYET') then sotiet else 0 end) tiet_cho_xu_ly
               from yc group by rollup(dv_id)
             )
             select case when a.dv_id is null then 1 else 0 end thutu, a.dv_id donvi_id,
                    case when a.dv_id is null then 'Tổng theo bộ lọc' else nvl(c.ten, '(Chưa gán đơn vị)') end donvi,
                    a.so_yeucau, a.so_buoi_yeucau, a.buoi_da_duyet, a.buoi_khong_duyet, a.buoi_cho_xu_ly, a.so_gv_co_yeucau,
                    nvl(case when a.dv_id is null then (select sum(so_buoi) from lich) else l.so_buoi end, 0) tong_buoi_tkb,
-                   round(100 * a.buoi_da_duyet / nullif(case when a.dv_id is null then (select sum(so_buoi) from lich) else l.so_buoi end, 0), 1) tyle_buoi_doi_lich_pct
+                   round(100 * a.buoi_da_duyet / nullif(case when a.dv_id is null then (select sum(so_buoi) from lich) else l.so_buoi end, 0), 1) tyle_buoi_doi_lich_pct,
+                   a.so_tiet_yeucau, a.tiet_da_duyet, a.tiet_khong_duyet, a.tiet_cho_xu_ly,
+                   nvl(case when a.dv_id is null then (select sum(so_tiet) from lich) else l.so_tiet end, 0) tong_tiet_tkb,
+                   round(100 * a.tiet_da_duyet / nullif(case when a.dv_id is null then (select sum(so_tiet) from lich) else l.so_tiet end, 0), 1) tyle_tiet_doi_lich_pct
             from a left join daotao_cocautochuc c on c.id = a.dv_id left join lich l on l.dv_id = a.dv_id
             where a.so_buoi_yeucau > 0
-            order by thutu, a.so_buoi_yeucau desc;
+            order by thutu, a.so_tiet_yeucau desc, a.so_buoi_yeucau desc;
         ELSIF ParamKhoi = 'GIANGDAY_KHOA' THEN
             OPEN rs FOR
             with hk as (select /*+ materialize */ nvl(v_hocky, AICREATE_DB_CHUNG.HocKyHienTai) id from dual),

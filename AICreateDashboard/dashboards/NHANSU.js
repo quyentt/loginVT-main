@@ -222,23 +222,23 @@
             subtitle: 'Yêu cầu nghỉ dạy / dạy bù / đổi giờ, phòng của giảng viên — theo trạng thái xử lý mới nhất',
             columns: [
               { col: 'DONVI', label: 'Khoa quản lý HP', fmt: 'text' },
-              { col: 'SO_BUOI_YEUCAU', label: 'Buổi xin đổi', fmt: 'num', bar: true },
-              { col: 'BUOI_DA_DUYET', label: 'Đã duyệt', fmt: 'num' },
-              { col: 'BUOI_KHONG_DUYET', label: 'Không duyệt', fmt: 'num' },
-              { col: 'BUOI_CHO_XU_LY', label: 'Chưa xử lý', fmt: 'num', status: function (r) { var v = Number(r.BUOI_CHO_XU_LY) || 0; return v > 0 ? ['warn', n0(v)] : ['good', '0']; } },
+              { col: 'SO_TIET_YEUCAU', label: 'Tiết xin đổi', fmt: 'num', bar: true },
+              { col: 'TIET_DA_DUYET', label: 'Đã duyệt (tiết)', fmt: 'num' },
+              { col: 'TIET_KHONG_DUYET', label: 'Không duyệt (tiết)', fmt: 'num' },
+              { col: 'TIET_CHO_XU_LY', label: 'Chưa xử lý (tiết)', fmt: 'num', status: function (r) { var v = Number(r.TIET_CHO_XU_LY) || 0; return v > 0 ? ['warn', n0(v)] : ['good', '0']; } },
               { col: 'SO_GV_CO_YEUCAU', label: 'GV có yêu cầu', fmt: 'num' },
-              { col: 'TONG_BUOI_TKB', label: 'Buổi theo TKB', fmt: 'num' },
-              { col: 'TYLE_BUOI_DOI_LICH_PCT', label: 'Đã duyệt / buổi TKB', fmt: 'pct', status: function (r) { var p = r.TYLE_BUOI_DOI_LICH_PCT; if (p === null || p === undefined) return ['info', '–']; return [p <= 10 ? 'good' : p <= 25 ? 'warn' : 'crit', pctTxt(p)]; } }
+              { col: 'TONG_TIET_TKB', label: 'Tiết theo TKB', fmt: 'num' },
+              { col: 'TYLE_TIET_DOI_LICH_PCT', label: 'Đã duyệt / tiết TKB', fmt: 'pct', status: function (r) { var p = r.TYLE_TIET_DOI_LICH_PCT; if (p === null || p === undefined) return ['info', '–']; return [p <= 10 ? 'good' : p <= 25 ? 'warn' : 'crit', pctTxt(p)]; } }
             ],
             nguon: 'Yêu cầu đổi lịch giảng (TKB_LICHGIANG_DOI_YEUCAU) + xác nhận đổi lịch (TKB_LICHGIANG_XACNHANDOILICH) — cùng nguồn màn duyệt đổi lịch giảng (PKG_LICHGIANG_DOILICH)',
             empty: 'Học kỳ này không có yêu cầu đổi lịch giảng trong phạm vi đang chọn.',
-            def: 'Mỗi dòng yêu cầu = 1 buổi giảng xin nghỉ / dạy bù / đổi giờ, phòng. Trạng thái lấy thao tác xác nhận mới nhất (Duyệt / Không duyệt); chưa có xác nhận hoặc "Đang xem xét" tính là chưa xử lý. Lịch đã duyệt được ghi thẳng vào thời khóa biểu, nên "Buổi theo TKB" là số sau khi đổi lịch. "Đã duyệt / buổi TKB" là tỉ lệ tham chiếu về mức độ thay đổi lịch (màu chỉ để tham khảo: ≤ 10% xanh, ≤ 25% vàng, > 25% đỏ). Dòng cuối là tổng theo bộ lọc.',
+            def: 'Mỗi dòng yêu cầu = 1 buổi giảng xin nghỉ / dạy bù / đổi giờ, phòng; số liệu quy đổi ra tiết = tiết kết thúc − tiết bắt đầu + 1 của buổi đó. Trạng thái lấy thao tác xác nhận mới nhất (Duyệt / Không duyệt); chưa có xác nhận hoặc "Đang xem xét" tính là chưa xử lý. Lịch đã duyệt được ghi thẳng vào thời khóa biểu, nên "Tiết theo TKB" (số buổi trong thời gian học × số tiết mỗi buổi) là số sau khi đổi lịch. "Đã duyệt / tiết TKB" là tỉ lệ tham chiếu về mức độ thay đổi lịch (màu chỉ để tham khảo: ≤ 10% xanh, ≤ 25% vàng, > 25% đỏ). Dòng cuối là tổng theo bộ lọc.',
             insight: function (r, f) {
-              var t = r.filter(function (x) { return Number(x.THUTU) === 1; })[0], k = r.filter(function (x) { return Number(x.THUTU) === 0 && Number(x.TONG_BUOI_TKB) >= 200; });
+              var t = r.filter(function (x) { return Number(x.THUTU) === 1; })[0], k = r.filter(function (x) { return Number(x.THUTU) === 0 && Number(x.TONG_TIET_TKB) >= 600; });
               if (!t) return '';
-              var m = maxBy(k, 'TYLE_BUOI_DOI_LICH_PCT');
-              return f.num(t.BUOI_DA_DUYET) + ' buổi được duyệt đổi lịch (' + pctTxt(t.TYLE_BUOI_DOI_LICH_PCT) + ' số buổi TKB), ' + f.num(t.BUOI_KHONG_DUYET) + ' không duyệt, ' + f.num(t.BUOI_CHO_XU_LY) + ' chưa xử lý; ' + f.num(t.SO_GV_CO_YEUCAU) + ' giảng viên có yêu cầu.'
-                + (m && k.length > 1 ? ' Tỉ lệ cao nhất: ' + m.DONVI + ' (' + pctTxt(m.TYLE_BUOI_DOI_LICH_PCT) + ').' : '');
+              var m = maxBy(k, 'TYLE_TIET_DOI_LICH_PCT');
+              return f.num(t.TIET_DA_DUYET) + ' tiết được duyệt đổi lịch (' + pctTxt(t.TYLE_TIET_DOI_LICH_PCT) + ' số tiết TKB), ' + f.num(t.TIET_KHONG_DUYET) + ' tiết không duyệt, ' + f.num(t.TIET_CHO_XU_LY) + ' tiết chưa xử lý; ' + f.num(t.SO_GV_CO_YEUCAU) + ' giảng viên có yêu cầu.'
+                + (m && k.length > 1 ? ' Tỉ lệ cao nhất: ' + m.DONVI + ' (' + pctTxt(m.TYLE_TIET_DOI_LICH_PCT) + ').' : '');
             } },
           {
             khoi: 'NHANSU.KL_TOP_GV', viz: 'table', title: 'Giảng viên nhiều giờ chuẩn nhất (phần kế hoạch đã tổng hợp)', span: 12, rank: true, limit: 15,
