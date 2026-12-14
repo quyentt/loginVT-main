@@ -2238,7 +2238,7 @@ systemextend.prototype = {
         function getList_TinhThanh() {
             // Chi dung cache co du lieu tinh/thanh; cache rong/hong thi goi API lai.
             try {
-                var cached = JSON.parse(localStorage.getItem("strTinhThanh8v2") || "null");
+                var cached = ((Date.now() - Number(localStorage.getItem("strTinhThanh8v2_at") || 0) < 86400000) ? JSON.parse(localStorage.getItem("strTinhThanh8v2") || "null") : null);
                 if (Array.isArray(cached) && cached.length > 0 &&
                     cached.every(function (row) { return row && row.ID && row.TEN; }) &&
                     cached.some(function (row) { return row.QUANHECHA_ID === null; })) {
@@ -2275,7 +2275,7 @@ systemextend.prototype = {
                             }
                             if (arr.every(function (row) { return row && row.ID && row.TEN; }) &&
                                 arr.some(function (row) { return row.QUANHECHA_ID === null; })) {
-                                try { localStorage.setItem("strTinhThanh8v2", JSON.stringify(arr)); } catch (cacheError) { }
+                                try { localStorage.setItem("strTinhThanh8v2", JSON.stringify(arr)); localStorage.setItem("strTinhThanh8v2_at", String(Date.now())); } catch (cacheError) { }
                             }
                             getData_Tinh(arr);
                         }
@@ -2536,7 +2536,7 @@ systemextend.prototype = {
         function getList_TinhThanh() {
             // Chi dung cache co du lieu tinh/thanh; cache rong/hong thi goi API lai.
             try {
-                var cached = JSON.parse(localStorage.getItem("strTinhThanh8v2") || "null");
+                var cached = ((Date.now() - Number(localStorage.getItem("strTinhThanh8v2_at") || 0) < 86400000) ? JSON.parse(localStorage.getItem("strTinhThanh8v2") || "null") : null);
                 if (Array.isArray(cached) && cached.length > 0 &&
                     cached.every(function (row) { return row && row.ID && row.TEN; }) &&
                     cached.some(function (row) { return row.QUANHECHA_ID === null; })) {
@@ -2574,7 +2574,7 @@ systemextend.prototype = {
                             }
                             if (arr.every(function (row) { return row && row.ID && row.TEN; }) &&
                                 arr.some(function (row) { return row.QUANHECHA_ID === null; })) {
-                                try { localStorage.setItem("strTinhThanh8v2", JSON.stringify(arr)); } catch (cacheError) { }
+                                try { localStorage.setItem("strTinhThanh8v2", JSON.stringify(arr)); localStorage.setItem("strTinhThanh8v2_at", String(Date.now())); } catch (cacheError) { }
                             }
                             getData_Tinh(arr);
                         }
