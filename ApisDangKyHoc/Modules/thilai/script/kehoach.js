@@ -863,6 +863,7 @@ KeHoachXuLy.prototype = {
     -------------------------------------------*/
     getList_KeHoachXuLy: function (strDanhSach_Id) {
         var me = this;
+        edu.system.pageIndex_default = 1;
         //--Edit
         var obj_list = {
             'action': 'DKH_DangKyThi_MonThi_Chung/LayDSKeHoach',
@@ -1351,19 +1352,27 @@ KeHoachXuLy.prototype = {
     --Discription: [0] GEN HTML ==> Systemroot
     --ULR: Modules
     -------------------------------------------*/
+    // Đổi trang / đổi số dòng hiển thị: vẽ lại từ danh sách đã tải, không gọi lại API
+    veTrang_KeHoachXuLy: function () {
+        this.genTable_KeHoachXuLy(this.dtKeHoachXuLy, $("#lblKeHoachXuLy_Tong").html());
+    },
     genTable_KeHoachXuLy: function (data, iPager) {
         var me = this;
         $("#lblKeHoachXuLy_Tong").html(iPager);
+        // [14/12/2026] UTT: phân trang tại trình duyệt (danh sách tải 1 lần) — ô "Hiển thị" 10/15/20...
+        data = data || [];
+        me.dtKeHoachXuLy = data;
+        var iTong = data.length, iSize = parseInt(edu.system.pageSize_default) || 10, iTrang = parseInt(edu.system.pageIndex_default) || 1;
+        if ((iTrang - 1) * iSize >= iTong) { iTrang = 1; edu.system.pageIndex_default = 1; }
         var jsonForm = {
             strTable_Id: "tblKeHoachXuLy",
-
-            //bPaginate: {
-            //    strFuntionName: "main_doc.KeHoachXuLy.getList_KeHoachXuLy()",
-            //    iDataRow: iPager,
-            //},
-            aaData: data,
+            bPaginate: {
+                strFuntionName: "main_doc.KeHoachXuLy.veTrang_KeHoachXuLy()",
+                iDataRow: iTong,
+            },
+            aaData: data.slice((iTrang - 1) * iSize, iTrang * iSize),
             colPos: {
-                center: [0, 4, 5, 6, 7, 8, 9],
+                center: [0, 4, 5, 6],
             },
             aoColumns: [
                 //{
@@ -1387,16 +1396,6 @@ KeHoachXuLy.prototype = {
                 {
                     "mDataProp": "NGAYHANNOPPHI"
                 },
-                {
-                    "mDataProp": "TRINHDO"
-                },
-                {
-                    "mDataProp": "THOIGIANTHIDUKIEN"
-                },
-                {
-                    "mDataProp": "DIADIEMDUKIEN"
-                },
-
                 {
                     //"mDataProp": "TUNGAY"
                     "mRender": function (nRow, aData) {
