@@ -388,7 +388,7 @@
                 </div>
                 <div class="hsqm-table-head">
                     <span>Danh sách lớp học phần <span class="badge bg-light-blue" id="lblLHP_Tong">0</span></span>
-                    <span class="hsqm-picked"><i class="fa fa-check-square-o"></i> Đã chọn <b id="lblLHP_SoChon">0</b> lớp · <a href="#" id="btnLHP_BoChon">bỏ chọn</a></span>
+                    <span class="hsqm-picked"><i class="fa fa-check-square-o"></i> Đã chọn <b id="lblLHP_SoChon">0</b> lớp · <a href="#" id="btnLHP_ChonTatCa" class="hsqm-link-all"><i class="fa fa-check-square"></i> Chọn tất cả</a> · <a href="#" id="btnLHP_BoChon">bỏ chọn</a></span>
                 </div>
                 <div class="scroll-table-x hsqm-table-wrap">
                     <table id="tblHeSoLHP" class="table table-hover table-bordered">
@@ -397,12 +397,13 @@
                                 <th class="td-center td-fixed">Stt</th>
                                 <th class="td-center">Mã lớp</th>
                                 <th class="td-center">Tên lớp</th>
-                                <th class="td-center td-fixed"><input type="checkbox" id="chkLHP_All" title="Chọn cả trang"></th>
+                                <th class="td-center td-fixed" style="white-space:nowrap"><label style="margin:0;font-weight:600;cursor:pointer"><input type="checkbox" id="chkLHP_All" title="Chọn tất cả lớp trong danh sách" style="vertical-align:middle"> Tất cả</label></th>
                             </tr>
                         </thead>
                         <tbody><tr><td colspan="4" class="td-center hsqm-empty">Chọn thời gian rồi bấm Tìm kiếm</td></tr></tbody>
                     </table>
                 </div>
+                <div class="hsqm-more" id="lblLHP_CuonThem" style="display:none"></div>
                 <div class="hsqm-section">2. Hệ số</div>
                 <div class="hsqm-grid">
                     <label for="dropLHP_LoaiBang">Loại hệ số</label>
@@ -612,4 +613,9 @@
     }
     /* Khung danh sach lop HP: vua man hinh, chua cho cho phan He so ben duoi */
     #myModal_HeSoLHP .hsqm-table-wrap { max-height: max(200px, calc(100vh - 560px)) !important; min-height: 200px !important; }
+</style>
+<style>
+    /* 14/12/2026: nhac con lop phia duoi khung cuon + nut Chon tat ca */
+    #myModal_HeSoLHP .hsqm-more { margin-top: 6px; padding: 6px 10px; border-radius: 6px; background: #fff7e6; color: #8a5a00; font-size: 13px; cursor: pointer; }
+    #myModal_HeSoLHP .hsqm-link-all { font-weight: 600; }
 </style>

@@ -662,6 +662,20 @@ HeSoQuyMo.prototype = {
                 }
             });
         });
+        $("#btnLHP_ChonTatCa").click(function (e) {
+            e.preventDefault();
+            $("#chkLHP_All").prop("checked", true);
+            $("#tblHeSoLHP .chkLHP").each(function () {
+                if (!this.checked) { this.checked = true; $(this).trigger("change"); }
+            });
+        });
+        $("#myModal_HeSoLHP .hsqm-table-wrap").on("scroll", function () { me.capNhatCuonThem_LHP(); });
+        $("#lblLHP_CuonThem").click(function () {
+            var w = $("#myModal_HeSoLHP .hsqm-table-wrap")[0];
+            if (w) $(w).animate({ scrollTop: w.scrollHeight }, 300);
+        });
+        $("#myModal_HeSoLHP").on("shown.bs.modal", function () { me.capNhatCuonThem_LHP(); });
+        $(window).on("resize", function () { me.capNhatCuonThem_LHP(); });
         $("#btnLHP_BoChon").click(function (e) {
             e.preventDefault();
             me.objLHPChon = {};
@@ -951,6 +965,17 @@ HeSoQuyMo.prototype = {
         if (!Array.isArray(v)) v = [v];
         return v.filter(function (x) { return x; });
     },
+    capNhatCuonThem_LHP: function () {
+        // Bao so lop con khuat ben duoi khung cuon (nguoi dung tuong danh sach chi co bay nhieu dong)
+        var w = $("#myModal_HeSoLHP .hsqm-table-wrap")[0];
+        var $lbl = $("#lblLHP_CuonThem");
+        if (!w) return;
+        var rows = $("#tblHeSoLHP tbody tr .chkLHP").closest("tr");
+        var bottom = w.getBoundingClientRect().bottom, an = 0;
+        rows.each(function () { if (this.getBoundingClientRect().top >= bottom - 4) an++; });
+        if (an > 0) $lbl.html('<i class="fa fa-arrow-down"></i> Còn <b>' + an + '</b> lớp phía dưới — cuộn trong khung danh sách (hoặc bấm vào đây) để xem hết').show();
+        else $lbl.hide();
+    },
     capNhatSoChon_LHP: function () {
         $("#lblLHP_SoChon").html(Object.keys(this.objLHPChon).length);
     },
@@ -1075,6 +1100,7 @@ HeSoQuyMo.prototype = {
         $("#chkLHP_All").prop("checked", false);
         if (!data.length) {
             $("#tblHeSoLHP tbody").html('<tr><td colspan="4" class="td-center hsqm-empty">Không có lớp học phần phù hợp</td></tr>');
+            $("#lblLHP_CuonThem").hide();
             return;
         }
         var jsonForm = {
@@ -1100,6 +1126,7 @@ HeSoQuyMo.prototype = {
         };
         edu.system.loadToTable_data(jsonForm);
         $("#tblHeSoLHP .chkLHP:checked").closest("tr").addClass("hsqm-row-picked");
+        setTimeout(function () { me.capNhatCuonThem_LHP(); }, 50);
     },
     genCombo_KB: function (data, arrPlace, strName, strTitle) {
         var obj = {
