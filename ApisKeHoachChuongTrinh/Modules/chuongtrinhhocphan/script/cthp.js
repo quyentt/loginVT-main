@@ -2538,7 +2538,7 @@ ChuongTrinhHocPhan.prototype = {
         $("#tblDaGanPhamVi tbody").html('');
         for (var i = 0; i < data.length; i++) {
             var obj = data[i];
-            var strId = obj.ID || obj.QLSV_NGUOIHOC_ID || obj.QLSV_NGUOIHOC_ID || '';
+            var strId = obj.HPTT_SINHVIEN_ID || obj.HPTD_SINHVIEN_ID || obj.ID || ''; // ID bản ghi gán phạm vi (không phải ID người học)
             var strMa = edu.util.returnEmpty(obj.QLSV_NGUOIHOC_MASO || obj.MASO || obj.MANGUOIHOC || '');
             var strHoTen = edu.util.returnEmpty(obj.QLSV_NGUOIHOC_HOTEN || obj.HOTEN || obj.TEN || '');
             var strLop = edu.util.returnEmpty(obj.LOP || obj.TENLOP || obj.LOPHOC || '');
