@@ -91,6 +91,7 @@ ThucHienXet.prototype = {
                 'strPhanLoai_Id': edu.util.getValById('dropSearch_PhanLoai'),
                 'strDaoTao_ThoiGianDaoTao_Id': edu.util.getValById('dropSearch_ThoiGianDaoTao'),
                 'strKhoaHoc_Id': edu.util.getValById('dropSearch_KhoaHoc'),
+                'strDaoTao_LopQuanLy_Id': edu.util.getValById('dropSearch_LopQuanLy'), // 14/12/2026: xuat bao cao theo lop quan ly
                 'strTN_KeHoach_Id': arrChecked_Id.toString(),
                 'strQLSV_NguoiHoc_Id': arrCheckedDat_Id.toString()
             };
