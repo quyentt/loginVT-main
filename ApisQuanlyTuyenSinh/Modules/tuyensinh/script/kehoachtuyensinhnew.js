@@ -4383,7 +4383,8 @@ KeHoachTuyenSinhNew.prototype = {
         },
         { key: 'i44', i: 44, ten: 'Mã lớp QL', css: 'td-center', w: 110 },
         { key: 'i51', i: 51, ten: 'Nguồn khai thác', css: 'td-left', w: 170 },
-        { key: 'i41', i: 41, ten: 'Ngày BH QĐ', css: 'td-center', w: 130 }
+        // [15/12/2026] Vĩnh Phúc: thay cột Ngày BH QĐ (đang trống) bằng Ngày tiếp nhận (INTAKE_NGAYTIEPNHAN)
+        { key: 'i64', i: 64, ten: 'Ngày tiếp nhận', css: 'td-center', w: 150 }
     ],
 
     _kqTableMode: '',
