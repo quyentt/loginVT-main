@@ -96,14 +96,28 @@ NhatKyPhanQuyen.prototype = {
         var dau = '<div class="nkp-cu-head"><span class="pq-tablebar-title"><i class="fa fa-archive"></i> Lịch sử ở hệ phân quyền cũ <small class="pq-sub">(toàn bộ thời gian, không theo ô Từ ngày / Đến ngày)</small></span><span class="pq-count" id="lblNKP_CuCount"></span></div>';
         if (!nd) { $z.html(dau + '<div class="nkp-cu-note">Chọn một người ở ô <b>Người liên quan</b> rồi bấm Xem để xem thêm các lần gán vai trò / cấp quyền ở hệ phân quyền cũ.</div>'); return; }
         $z.html(dau + '<div class="nkp-cu-note">Đang tải...</div>');
-        var khoa = nd + '||'; me.khoaCu = khoa; // hệ cũ ít thao tác, lấy toàn bộ thời gian
+        var khoa = nd + '||'; me.khoaCu = khoa; me.locCu = 'ALL'; // hệ cũ ít thao tác, lấy toàn bộ thời gian
         PQ.call(me.API_LOGCU, { 'strNguoiThucHien_Id': edu.system.userId, 'strChucNang_Id': khoa, 'strLoaiDoiTuong_Ma': 'LOGCU' }, function (data) {
             if (me.khoaCu !== khoa) return;
             if (!data || !data.Success) { $z.html(dau + '<div class="nkp-cu-note">Không tải được: ' + PQ.esc(data ? data.Message : '') + '</div>'); return; }
             me.veCu(data.Data || [], dau);
         }, function (er) { if (me.khoaCu === khoa) $z.html(dau + '<div class="nkp-cu-note">Không tải được: ' + PQ.esc(PQ.msgLoi(er)) + '</div>'); });
     },
-    veCu: function (ds, dau) {
+    veCu: function (dsAll, dau) {
+        // [2026-12-15] Lọc Tất cả / <người> thực hiện / <người> được nhận — so mã tài khoản ở đầu chuỗi "MA - Họ tên"
+        var me = this; me.dsCu = dsAll; me.dauCu = dau;
+        var txt = $.trim($('#dropNKP_NguoiDung option:selected').text() || ''), m = /\(([^()]+)\)\s*$/.exec(txt), ma = m ? $.trim(m[1]) : '';
+        var ten = m ? $.trim(txt.replace(/\s*\([^()]+\)\s*$/, '')) : 'Người này';
+        var la = function (v) { return ma !== '' && String(v || '').indexOf(ma + ' - ') === 0; };
+        var hop = function (r, loc) { return loc === 'ALL' || (loc === 'LAM' ? la(PQ.g(r, 'NGUOITAO')) : la(PQ.g(r, 'NGUOINHAN'))); };
+        var loc = me.locCu || 'ALL';
+        var ds = $.grep(dsAll, function (r) { return hop(r, loc); });
+        var dem = function (l) { return $.grep(dsAll, function (r) { return hop(r, l); }).length; };
+        var nut = '<div class="nkp-cu-locbar"><span class="nkp-cu-loclbl">Xem:</span><div class="nkp-quick-group">'
+            + $.map([['ALL', 'Tất cả'], ['LAM', PQ.esc(ten) + ' thực hiện'], ['NHAN', PQ.esc(ten) + ' được nhận']], function (x) {
+                return '<button type="button" class="nkp-qbtn nkp-cubtn' + (x[0] === loc ? ' active' : '') + '" data-loc="' + x[0] + '">' + x[1] + ' <span class="nkp-cu-sl">' + dem(x[0]) + '</span></button>';
+            }).join('') + '</div></div>';
+        $('#zoneNKP_Cu').off('click.loccu').on('click.loccu', '.nkp-cubtn', function () { me.locCu = $(this).attr('data-loc'); me.veCu(me.dsCu, me.dauCu); });
         var ngay = function (v) { v = String(v || ''); return v.length >= 8 ? v.substr(6, 2) + '/' + v.substr(4, 2) + '/' + v.substr(0, 4) : v; };
         var gio = function (v) { v = String(v || ''); return v.length >= 12 ? v.substr(8, 2) + ':' + v.substr(10, 2) : ''; };
         var tong = 0, tr = '';
@@ -118,12 +132,12 @@ NhatKyPhanQuyen.prototype = {
                 + (PQ.g(r, 'CHUCNANG') ? ' · ' + PQ.esc(PQ.g(r, 'CHUCNANG')) : '') + '</td>'
                 + '<td class="pqb-left">' + PQ.esc(PQ.g(r, 'NGUOINHAN') || '') + '</td></tr>';
         });
-        $('#zoneNKP_Cu').html(dau
+        $('#zoneNKP_Cu').html(dau + nut
             + '<div class="nkp-cu-note"><i class="fa fa-info-circle"></i> Các thay đổi làm ở <b>màn phân quyền cũ</b> (gán vai trò, phân quyền dữ liệu cũ). Màn cũ không lưu lý do và không hoàn tác được; với quyền dữ liệu cũ, hệ thống chỉ ghi tài khoản của chính người được cấp.</div>'
             + '<div class="scroll-table-x"><table class="table table-bordered pq-table"><thead><tr><th class="td-center" style="width:52px">Stt</th><th class="td-center" style="width:120px">Ngày</th>'
             + '<th class="td-center" style="width:220px">Tài khoản thực hiện</th><th class="td-center">Nội dung</th><th class="td-center" style="width:240px">Người nhận</th></tr></thead><tbody>'
-            + (tr || '<tr><td colspan="5" class="td-center pq-sub" style="padding:18px">Người này không có thay đổi nào ở hệ phân quyền cũ.</td></tr>') + '</tbody></table></div>');
-        $('#lblNKP_CuCount').text(ds.length ? PQB.soVN(ds.length) + ' mục' : '');
+            + (tr || '<tr><td colspan="5" class="td-center pq-sub" style="padding:18px">' + (loc === 'ALL' ? 'Người này không có thay đổi nào ở hệ phân quyền cũ.' : 'Không có mục nào theo lựa chọn này.') + '</td></tr>') + '</tbody></table></div>');
+        $('#lblNKP_CuCount').text(dsAll.length ? (loc === 'ALL' ? PQB.soVN(dsAll.length) + ' mục' : PQB.soVN(ds.length) + ' / ' + PQB.soVN(dsAll.length) + ' mục') : '');
     },
 
     cau: function (r) {
