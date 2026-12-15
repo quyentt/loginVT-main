@@ -255,16 +255,19 @@ PhanQuyenNhieuNguoi.prototype = {
             if (ph !== $('#dropPQN_PhanHe').val()) return;
             me.dsCN = $.grep(dt, function (r) { return String(PQ.g(r, 'MACHUCNANG')).toUpperCase() !== 'CN_QT_PQ'; });
             if (!me.dsCN.length) { $('#zonePQN_CN').html('<span class="pq-sub">Phân hệ chưa có chức năng nào áp dụng phân quyền dữ liệu.</span>'); me.tomTat(); return; }
-            var h = '<div class="pqn-cn pqn-cn-all"><label class="pqn-cn-chon"><input type="checkbox" id="chkPQN_TatCa" /> <span class="pqn-cn-t">Chọn tất cả (' + me.dsCN.length + ' chức năng)</span></label>'
-                + $.map(me.HD, function (x) { return '<label class="pqn-o" title="Tick / bỏ cả cột ' + PQB.tenHanhDong(x) + '"><input type="checkbox" data-cot="' + x + '" /><span>' + PQB.tenHanhDong(x) + '</span></label>'; }).join('')
-                + '<span class="pqn-o-all">Tất cả</span><span class="pqn-o-loc"></span></div>';
+            // [2026-12-15 v2] Bảng kiểu ma trận: ô thao tác là ô vuông mềm (tick = nền xanh + dấu ✓, bỏ = gạch "–"); trạng thái lọc nằm dưới tên chức năng
+            var o = function (attr, ten) { return '<label class="pqn-o" title="' + ten + '"><input type="checkbox" ' + attr + ' /><span class="pqn-box"></span></label>'; };
+            var h = '<div class="pqn-cn pqn-cn-all"><label class="pqn-cn-chon"><input type="checkbox" id="chkPQN_TatCa" /><span class="pqn-cn-t">Chức năng <span class="pqn-dem">' + me.dsCN.length + '</span></span></label>'
+                + $.map(me.HD, function (x) { return '<label class="pqn-o pqn-o-h" title="Tick / bỏ cả cột ' + PQB.tenHanhDong(x) + ' cho mọi chức năng"><span class="pqn-o-ten">' + PQB.tenHanhDong(x) + '</span><input type="checkbox" data-cot="' + x + '" /><span class="pqn-box pqn-box-sm"></span></label>'; }).join('')
+                + '<span class="pqn-o-all">Tất cả</span></div>';
             $.each(me.dsCN, function (i, r) {
                 var bat = PQ.isTrue(PQ.g(r, 'TRANGTHAI')), cid = PQ.esc(PQ.g(r, 'CHUCNANG_ID'));
                 h += '<div class="pqn-cn" data-dong="' + cid + '"><label class="pqn-cn-chon"><input type="checkbox" data-cn="' + cid + '" data-ten="' + PQ.esc(PQ.g(r, 'TENCHUCNANG')) + '" />'
-                    + '<span class="pqn-cn-t">' + PQ.esc(PQ.g(r, 'TENCHUCNANG')) + '</span></label>'
-                    + $.map(me.HD, function (x) { return '<label class="pqn-o" title="' + PQB.tenHanhDong(x) + '"><input type="checkbox" data-cnhd="' + cid + '" data-hd="' + x + '" /></label>'; }).join('')
-                    + '<span class="pqn-o-all"><a href="#" class="pqn-btn-all" data-cnall="' + cid + '">Chọn hết</a></span><span class="pqn-o-loc">'
-                    + (bat ? '<span class="pqb-hl pqb-allow" title="Đã bật phân quyền dữ liệu: người dùng chỉ thấy phần dữ liệu được cấp"><i class="fa fa-filter"></i> Đang lọc</span>' : '<span class="pq-pill pq-pill-grey" title="Chức năng chưa bật phân quyền dữ liệu: ai được cấp chức năng đều thấy toàn bộ dữ liệu, phần Dữ liệu được cấp chưa có tác dụng. Bật ở màn Áp dụng phân quyền dữ liệu theo phân hệ.">Chưa bật lọc – thấy toàn bộ dữ liệu</span>') + '</span></div>';
+                    + '<span class="pqn-cn-t">' + PQ.esc(PQ.g(r, 'TENCHUCNANG'))
+                    + (bat ? '<span class="pqn-tag pqn-tag-on" title="Đã bật phân quyền dữ liệu: người dùng chỉ thấy phần dữ liệu được cấp"><i class="fa fa-filter"></i> Đang lọc</span>' : '<span class="pqn-tag" title="Chức năng chưa bật phân quyền dữ liệu: ai được cấp chức năng đều thấy toàn bộ dữ liệu, phần Dữ liệu được cấp chưa có tác dụng. Bật ở màn Áp dụng phân quyền dữ liệu theo phân hệ.">Chưa bật lọc – thấy toàn bộ dữ liệu</span>')
+                    + '</span></label>'
+                    + $.map(me.HD, function (x) { return o('data-cnhd="' + cid + '" data-hd="' + x + '"', PQB.tenHanhDong(x)); }).join('')
+                    + '<span class="pqn-o-all"><a href="#" class="pqn-btn-all" data-cnall="' + cid + '">Chọn hết</a></span></div>';
             });
             $('#zonePQN_CN').html(h);
             me.veMaTran();

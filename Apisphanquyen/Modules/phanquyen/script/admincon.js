@@ -525,7 +525,7 @@ PQQT.locAdminCon = function (page) {
                 $('#zonePQN_CN input[data-cn]').each(function () { if (!me.pqqt.cn[$(this).attr('data-cn')]) $(this).closest('.pqn-cn').remove(); });
                 var n = $('#zonePQN_CN input[data-cn]').length;
                 if (!n) $('#zonePQN_CN').html('<span class="pq-sub">Bạn chưa được giao chức năng nào trong phân hệ này.</span>');
-                else $('#zonePQN_CN .pqn-cn-all .pqn-cn-t').text('Chọn tất cả (' + n + ' chức năng được giao)');
+                else if ($('#zonePQN_CN .pqn-dem').length) $('#zonePQN_CN .pqn-dem').text(n + ' được giao'); else $('#zonePQN_CN .pqn-cn-all .pqn-cn-t').text('Chọn tất cả (' + n + ' chức năng được giao)');
             }, 150);
         };
         // Kiểm tra người nhận theo từng chức năng đã chọn trước khi lưu
