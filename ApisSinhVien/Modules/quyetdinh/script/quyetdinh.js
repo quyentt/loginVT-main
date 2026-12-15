@@ -264,6 +264,37 @@ QuyetDinh.prototype = {
         });
 
         $("#tblQuyetDinh").delegate('.btnViewHocPhan', 'click', function (e) {
+            // [15/12/2026 CMC] Bam "So sinh vien": hien danh sach SV cua quyet dinh; QD cong nhan diem van mo duoc bang hoc phan qua nut trong popup
+            var aQD = edu.util.objGetOneDataInData(this.id, me.dtQuyetDinh || [], "ID");
+            if (aQD) {
+                e.preventDefault();
+                edu.util.setOne_BgRow(this.id, "tblQuyetDinh");
+                me.view_SVQuyetDinh(aQD);
+                return;
+            }
+            me.open_HocPhanCongNhan(this.id);
+        });
+        $("#btnSVQuyetDinh_HocPhan").click(function (e) {
+            e.preventDefault();
+            $("#myModalSVQuyetDinh").modal("hide");
+            if (me.aQD_XemSV) me.open_HocPhanCongNhan(me.aQD_XemSV.ID);
+        });
+        $("#btnSVQuyetDinh_Xuat").click(function (e) {
+            e.preventDefault();
+            if (!me.aQD_XemSV) return;
+            me.exportExcel_ChiTiet_Generate([{ qd: me.aQD_XemSV, sv: me.dtSV_XemQD || [], err: false }], 'DSSinhVien_QD_' + String(edu.util.returnEmpty(me.aQD_XemSV.SOQUYETDINH)).replace(/[\\/:*?"<>|]/g, '-'));
+        });
+        // [15/12/2026 CMC] Them nhieu SV theo danh sach ma
+        $("#btnThemTheoMaSV").click(function (e) {
+            e.preventDefault();
+            $("#lblThemTheoMaSV_KetQua").html("");
+            $("#myModalThemTheoMaSV").modal("show");
+        });
+        $("#btnThemTheoMaSV_Them").click(function (e) {
+            e.preventDefault();
+            me.themTheoMaSV();
+        });
+        $("#tblQuyetDinh").delegate('.btnViewHocPhan_Old', 'click', function (e) {
             var strId = this.id;
             me.strQuyetDinh_Id = strId;
             me.toggle_viewhocphan()
@@ -1438,7 +1469,7 @@ QuyetDinh.prototype = {
         // Bảng vừa vẽ lại (mở form sửa / sau khi đổi trạng thái, lớp, % phí...) → áp lại từ khóa đang gõ ở ô lọc
         me.filter_SinhVien();
     },
-    addHTMLinto_SinhVien: function (strNhanSu_Id) {
+    addHTMLinto_SinhVien: function (strNhanSu_Id, aDataIn) {
         var me = main_doc.QuyetDinh;
         //[1] add to arrNhanSu_Id
         if (edu.util.arrEqualVal(me.arrSinhVien_Id, strNhanSu_Id)) {
@@ -1459,7 +1490,7 @@ QuyetDinh.prototype = {
             edu.system.notifyLocal(obj_notify);
             me.arrSinhVien_Id.push(strNhanSu_Id);
         }
-        var aData = edu.util.objGetOneDataInData(strNhanSu_Id, edu.extend.dtSinhVien, "ID");
+        var aData = aDataIn || edu.util.objGetOneDataInData(strNhanSu_Id, edu.extend.dtSinhVien, "ID");
         me.arrSinhVien.push(aData);
         // Đang lọc mà thêm sinh viên mới: xóa bộ lọc để dòng vừa thêm không bị ẩn mất
         if ($.trim($("#txtLoc_SinhVien").val()) !== "") {
@@ -3484,6 +3515,174 @@ QuyetDinh.prototype = {
     },
     /* Xuất báo cáo: 1 sheet Excel, mỗi dòng = 1 sinh viên kèm thông tin quyết định (quyết định chưa có sinh viên vẫn có 1 dòng) */
     // [15/12/2026 CMC] Xuat Excel danh sach SV cua quyet dinh dang mo (du lieu me.dtSinhVien da tai khi mo form)
+    /* [15/12/2026 CMC] Mo bang hoc phan cong nhan diem (chuc nang cu khi bam so SV) */
+    open_HocPhanCongNhan: function (strId) {
+        var me = this;
+        me.strQuyetDinh_Id = strId;
+        me.toggle_viewhocphan();
+        strId = edu.util.cutPrefixId(/edit/g, strId);
+        edu.util.setOne_BgRow(strId, "tblQuyetDinh");
+        if (edu.util.checkValue(strId)) {
+            me.getList_HocPhan_QuyetDinh();
+        }
+        else {
+            edu.system.alert(edu.constant.getting("NOTIFY", "SELECT_F"));
+        }
+    },
+    laQD_CongNhanDiem: function (aQD) {
+        var strMa = String(edu.util.returnEmpty(aQD.LOAIQUYETDINH_MA)).toUpperCase();
+        var strTen = String(edu.util.returnEmpty(aQD.LOAIQUYETDINH_TEN)).toLowerCase();
+        return strMa.indexOf('CONGNHANDIEM') >= 0 || strTen.indexOf('công nhận điểm') >= 0;
+    },
+    /* [15/12/2026 CMC] Popup danh sach SV cua 1 quyet dinh (bam o "So sinh vien") */
+    view_SVQuyetDinh: function (aQD) {
+        var me = this;
+        var esc = function (x) { return me.esc_ChiTiet(x); };
+        me.aQD_XemSV = aQD;
+        me.dtSV_XemQD = [];
+        $("#lblSVQuyetDinh_So").text(edu.util.returnEmpty(aQD.SOQUYETDINH) + ' - ' + edu.util.returnEmpty(aQD.LOAIQUYETDINH_TEN));
+        $("#btnSVQuyetDinh_HocPhan").toggle(me.laQD_CongNhanDiem(aQD));
+        $("#tblSVQuyetDinh tbody").html('<tr><td colspan="9" class="td-center">Đang tải dữ liệu…</td></tr>');
+        $("#myModalSVQuyetDinh").modal("show");
+        me.fetch_SinhVien_QuyetDinh(aQD.ID).then(function (r) {
+            if (me.aQD_XemSV !== aQD) return;
+            if (r.error) {
+                $("#tblSVQuyetDinh tbody").html('<tr><td colspan="9" class="td-center color-red">Không tải được danh sách sinh viên: ' + esc(r.error) + '</td></tr>');
+                return;
+            }
+            var arrSV = r.data || [];
+            me.dtSV_XemQD = arrSV;
+            var html = '';
+            for (var i = 0; i < arrSV.length; i++) {
+                var s = arrSV[i];
+                html += '<tr>';
+                html += '<td class="td-center">' + (i + 1) + '</td>';
+                html += '<td class="td-left">' + esc(s.QLSV_NGUOIHOC_MASO) + '</td>';
+                html += '<td class="td-left">' + esc(s.QLSV_NGUOIHOC_HODEM) + ' ' + esc(s.QLSV_NGUOIHOC_TEN) + '</td>';
+                html += '<td class="td-left">' + esc(s.DAOTAO_LOPQUANLY_TEN) + '</td>';
+                html += '<td class="td-left">' + esc(s.DAOTAO_TOCHUCCHUONGTRINH_TEN) + '</td>';
+                html += '<td class="td-left">' + esc(s.DAOTAO_KHOADAOTAO_TEN) + '</td>';
+                html += '<td class="td-left">' + esc(s.TRANGTHAINGUOIHOC_MOI_TEN) + '</td>';
+                html += '<td class="td-left">' + esc(s.DAOTAO_LOPQUANLY_MOI_TEN) + '</td>';
+                html += '<td class="td-left">' + esc(s.DSKETQUANHIEUKY) + '</td>';
+                html += '</tr>';
+            }
+            if (!html) html = '<tr><td colspan="9" class="td-center">Quyết định chưa có sinh viên</td></tr>';
+            $("#tblSVQuyetDinh tbody").html(html);
+        });
+    },
+    /* [15/12/2026 CMC] Xuat Excel cac quyet dinh da tich chon (lay du SV tung QD) */
+    exportExcel_QDDaChon: function (arrChecked) {
+        var me = this;
+        var arrQD = [];
+        arrChecked.forEach(function (id) {
+            var a = edu.util.objGetOneDataInData(id, me.dtQuyetDinh || [], "ID");
+            if (a) arrQD.push(a);
+        });
+        if (arrQD.length === 0) {
+            edu.system.alert('Không tìm thấy quyết định đã chọn, vui lòng tìm kiếm lại.', 'w');
+            return;
+        }
+        me.showStatus_ChiTiet('Đang lấy sinh viên của ' + arrQD.length + ' quyết định đã chọn…', 0);
+        var arrResult = new Array(arrQD.length), iDone = 0;
+        arrQD.forEach(function (qd, i) {
+            me.fetch_SinhVien_QuyetDinh(qd.ID).then(function (r) {
+                arrResult[i] = { qd: qd, sv: r.data || [], err: !!r.error };
+                iDone++;
+                me.showStatus_ChiTiet('Đã tải sinh viên của ' + iDone + '/' + arrQD.length + ' quyết định đã chọn', Math.round(iDone * 100 / arrQD.length));
+                if (iDone === arrQD.length) {
+                    me.hideStatus_ChiTiet();
+                    me.exportExcel_ChiTiet_Generate(arrResult);
+                }
+            });
+        });
+    },
+    /* [15/12/2026 CMC] Them SV vao quyet dinh theo danh sach ma dan vao (tra tung ma bang PKG_CORE_NGUOIHOC_01.LayDSNguoiHoc, khop dung ma) */
+    themTheoMaSV: function () {
+        var me = this;
+        var arrMa = [];
+        String($("#txtThemTheoMaSV").val() || "").split(/[\s,;]+/).forEach(function (x) {
+            x = $.trim(x);
+            if (x && arrMa.indexOf(x.toUpperCase()) < 0) arrMa.push(x.toUpperCase());
+        });
+        if (arrMa.length === 0) {
+            edu.system.alert('Chưa nhập mã sinh viên.', 'w');
+            return;
+        }
+        if (me.bDangThemTheoMa) return;
+        me.bDangThemTheoMa = true;
+        var arrKhongThay = [], arrDaCo = [], iThem = 0, iDone = 0, iNext = 0, iRunning = 0;
+        function tim(strMa) {
+            return new Promise(function (resolve) {
+                var obj = {
+                    'action': 'SV_NGUOIHOC_01_MH/DSA4BRIPJjQuKAkuIgPP',
+                    'func': 'PKG_CORE_NGUOIHOC_01.LayDSNguoiHoc',
+                    'iM': edu.system.iM,
+                    'strTuKhoa': strMa,
+                    'strNguoiThucHien_Id': edu.system.userId,
+                    'strDaoTao_HeDaoTao_Id': '',
+                    'strDaoTao_KhoaDaoTao_Id': '',
+                    'strDaoTao_ChuongTrinh_Id': '',
+                    'strDaoTao_KhoaQuanLy_Id': '',
+                    'strDaoTao_LopQuanLy_Id': '',
+                    'strStudyStatus_Ids': '',
+                    'dIsPrimary': '',
+                    'dBoQuaPhamVi': '',
+                    'pageIndex': 1,
+                    'pageSize': 50,
+                };
+                edu.system.makeRequest({
+                    success: function (data) {
+                        var arr = (data && data.Success && data.Data) ? data.Data : [];
+                        resolve(arr.filter(function (r) { return String(edu.util.returnEmpty(r.QLSV_NGUOIHOC_MASO)).toUpperCase() === strMa; })[0] || null);
+                    },
+                    error: function () { resolve(null); },
+                    type: 'POST',
+                    action: obj.action,
+                    contentType: true,
+                    data: obj,
+                    fakedb: []
+                }, false, false, false, null);
+            });
+        }
+        function capNhat() {
+            var html = 'Đã xử lý ' + iDone + '/' + arrMa.length + ' mã · thêm mới <b>' + iThem + '</b>';
+            if (arrDaCo.length) html += ' · đã có sẵn: ' + arrDaCo.length;
+            if (arrKhongThay.length) html += '<div class="color-red mt-5">Không tìm thấy (' + arrKhongThay.length + '): ' + me.esc_ChiTiet(arrKhongThay.join(', ')) + '</div>';
+            $("#lblThemTheoMaSV_KetQua").html(html);
+        }
+        function tick() {
+            while (iRunning < 5 && iNext < arrMa.length) {
+                (function (strMa) {
+                    iRunning++;
+                    tim(strMa).then(function (aSV) {
+                        iRunning--; iDone++;
+                        if (!aSV) arrKhongThay.push(strMa);
+                        else if (edu.util.arrEqualVal(me.arrSinhVien_Id, aSV.ID)) arrDaCo.push(strMa);
+                        else {
+                            me.addHTMLinto_SinhVien(aSV.ID, aSV);
+                            iThem++;
+                        }
+                        capNhat();
+                        if (iDone === arrMa.length) {
+                            me.bDangThemTheoMa = false;
+                            if (arrKhongThay.length === 0) {
+                                $("#txtThemTheoMaSV").val("");
+                                edu.system.alert('Đã thêm ' + iThem + ' sinh viên vào danh sách' + (arrDaCo.length ? (' (' + arrDaCo.length + ' mã đã có sẵn)') : '') + '. Bấm "Lưu" để lưu quyết định.', 's');
+                                $("#myModalThemTheoMaSV").modal("hide");
+                            }
+                            else {
+                                $("#txtThemTheoMaSV").val(arrKhongThay.join('\n'));
+                            }
+                        }
+                        else tick();
+                    });
+                })(arrMa[iNext++]);
+            }
+        }
+        capNhat();
+        tick();
+    },
     exportExcel_SinhVienQD: function () {
         var me = this;
         var v = edu.util.returnEmpty;
@@ -3536,16 +3735,22 @@ QuyetDinh.prototype = {
             edu.system.alert('Thư viện Excel chưa load xong. Vui lòng thử lại sau vài giây.', 'w');
             return;
         }
+        // [15/12/2026 CMC] Co tich chon quyet dinh o bang danh sach -> chi xuat cac QD da tich (du SV cua tung QD)
+        var arrChecked = edu.util.getArrCheckedIds("tblQuyetDinh", "checkX");
+        if (arrChecked.length > 0) {
+            me.exportExcel_QDDaChon(arrChecked);
+            return;
+        }
         if (!me.objParam_QuyetDinh_Last) {
             edu.system.alert('Vui lòng tìm kiếm trước khi xuất báo cáo.', 'w');
             return;
         }
         me.loadChiTiet(false, function () { me.exportExcel_ChiTiet_Generate(); });
     },
-    exportExcel_ChiTiet_Generate: function () {
+    exportExcel_ChiTiet_Generate: function (arrDataIn, strTenFile) {
         var me = this;
         var v = edu.util.returnEmpty;
-        var arrData = me.dtChiTiet || [];
+        var arrData = arrDataIn || me.dtChiTiet || [];
         var iFail = arrData.filter(function (e) { return e.err; }).length;
         var iRows = 0;
         arrData.forEach(function (e) { iRows += Math.max(e.sv.length, 1); });
@@ -3607,6 +3812,6 @@ QuyetDinh.prototype = {
         var pad = function (n) { return n < 10 ? '0' + n : n; };
         var stamp = now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate())
             + '_' + pad(now.getHours()) + pad(now.getMinutes());
-        XLSX.writeFile(wb, 'DSChiTietQuyetDinh_' + stamp + '.xlsx');
+        XLSX.writeFile(wb, (strTenFile || ('DSChiTietQuyetDinh_' + stamp)) + '.xlsx');
     },
 }

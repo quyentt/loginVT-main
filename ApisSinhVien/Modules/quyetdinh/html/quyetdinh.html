@@ -290,7 +290,7 @@
                     <div class="box-tools pull-right d-flex">
                         <a id="btnXoaQuyetDinh" class="btn btn-danger"><i class="fa fa-trash"></i>Xóa</a>
                         <a id="btnExportQuyetDinh" class="btn btn-success" href="#"
-                            title="Xuất Excel toàn bộ kết quả tìm kiếm (thông tin quyết định + danh sách sinh viên của từng quyết định)">
+                            title="Xuất Excel danh sách sinh viên: các quyết định đã tích chọn; không tích thì toàn bộ kết quả tìm kiếm">
                             <i class="fa-solid fa-file-excel"></i>Xuất báo cáo</a>
                         <a class="btn btnAdd btn-primary" id="btnAddQuyetDinh" href="#">
                             <i class="fa fa-plus"></i>Thêm mới</a>
@@ -576,6 +576,9 @@
                             <div class="title-name d-flex color-666 line-38">
                                 Bổ sung sinh viên <a class="btn btn-default btnSearchDTSV_SinhVien ml-15" id="">
                                     <i class="fa fa-search color-active"></i></a>
+                                <!-- [15/12/2026 CMC] Them nhieu SV bang cach dan danh sach ma SV -->
+                                <a class="btn btn-default ml-10" id="btnThemTheoMaSV" href="#" title="Dán danh sách mã sinh viên (mỗi dòng 1 mã) để thêm nhiều sinh viên cùng lúc">
+                                    <i class="fa fa-list-ol color-active"></i> Thêm theo mã SV</a>
                             </div>
                         </div>
                         <div class="pull-right d-flex aps-list-btn">
@@ -844,6 +847,60 @@
 </div>
 
 <!-- Học kỳ -->
+<!-- [15/12/2026 CMC] Them sinh vien theo danh sach ma -->
+<div class="modal fade" id="myModalThemTheoMaSV" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Thêm sinh viên theo mã</h4>
+            </div>
+            <div class="modal-body">
+                <div class="color-666 mb-10">Dán danh sách mã sinh viên (copy cột mã số từ Excel), mỗi dòng 1 mã; có thể cách nhau bằng dấu phẩy hoặc dấu cách.</div>
+                <textarea id="txtThemTheoMaSV" class="form-control" rows="10" style="min-height: 200px; height: 200px" placeholder="BIT250091&#10;BAI250046&#10;..."></textarea>
+                <div id="lblThemTheoMaSV_KetQua" class="mt-10"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times-circle-o"></i> Đóng</button>
+                <a id="btnThemTheoMaSV_Them" class="btn btn-primary" href="#"><i class="fa fa-plus"></i> Thêm vào danh sách</a>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- [15/12/2026 CMC] Bam "So sinh vien" o danh sach quyet dinh -> xem danh sach SV cua quyet dinh -->
+<div class="modal fade" id="myModalSVQuyetDinh" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" style="width: 92%; max-width: 1400px">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Danh sách sinh viên - <span id="lblSVQuyetDinh_So"></span></h4>
+            </div>
+            <div class="modal-body" style="max-height: 70vh; overflow: auto">
+                <table id="tblSVQuyetDinh" class="table table-hover table-bordered">
+                    <thead>
+                        <tr>
+                            <th class="td-center">Stt</th>
+                            <th class="td-center">Mã số</th>
+                            <th class="td-center">Họ tên</th>
+                            <th class="td-center">Lớp</th>
+                            <th class="td-center">Chương trình</th>
+                            <th class="td-center">Khóa</th>
+                            <th class="td-center">Trạng thái mới</th>
+                            <th class="td-center">Lớp mới</th>
+                            <th class="td-center">Kỳ hiệu lực</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times-circle-o"></i> Đóng</button>
+                <a id="btnSVQuyetDinh_HocPhan" class="btn btn-default" href="#" style="display: none"><i class="fa fa-book"></i> Học phần công nhận điểm</a>
+                <a id="btnSVQuyetDinh_Xuat" class="btn btn-success" href="#"><i class="fa-solid fa-file-excel"></i> Xuất danh sách SV</a>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="modal fade" id="myModalHocKyApDung" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -1019,7 +1076,7 @@
         tryNext();
     })();
 </script>
-<script src="modules/quyetdinh/script/quyetdinh.js?v=1.0.0.4"></script>
+<script src="modules/quyetdinh/script/quyetdinh.js?v=1.0.0.5"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['QuyetDinh'] = new QuyetDinh();
