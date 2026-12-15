@@ -1172,8 +1172,8 @@
     } catch (e) { return null; }
   }
   function cXoa() { try { for (var i = sessionStorage.length - 1; i >= 0; i--) { var k = sessionStorage.key(i); if (k && k.indexOf(CT) === 0) sessionStorage.removeItem(k); } } catch (e) { } }
-  function cSet(key, rows) {
-    var v; try { v = JSON.stringify({ t: Date.now(), r: rows }); } catch (e) { return; }
+  function cSet(key, rows, tl) {
+    var v; try { v = JSON.stringify({ t: Date.now(), r: rows, tl: tl || 0 }); } catch (e) { return; }
     if (v.length > 400000) return;
     try { sessionStorage.setItem(CT + key, v); } catch (e) { cXoa(); try { sessionStorage.setItem(CT + key, v); } catch (e2) { } }
   }
@@ -1183,9 +1183,14 @@
     var me = this, key = JSON.stringify(P); me._cache = me._cache || {};
     if (!me._cache[key]) {
       var c = me._force ? null : cGet(key);
-      if (c) { me._tuLuu = Math.min(me._tuLuu || Infinity, c.t); me._cache[key] = Promise.resolve(c.r); }
+      if (c) { me._tuLuu = Math.min(me._tuLuu || Infinity, c.t); me.ghiTinhLuc(c.tl); me._cache[key] = Promise.resolve(c.r); }
       else {
-        me._cache[key] = limited(function () { return apiCall('LayKhoi', P); }).then(function (r) { cSet(key, r); return r; });
+        // [2026-12-15] số liệu đọc từ vùng lưu sẵn (AICREATE_DBCACHE); nút Làm mới gửi AIDB_LAMTUOI=1 để DB tính lại
+        var P2 = P;
+        if (me._force) { P2 = {}; for (var k in P) P2[k] = P[k]; P2.strThamSo = (P.strThamSo ? P.strThamSo + ';' : '') + 'AIDB_LAMTUOI=1'; }
+        me._cache[key] = limited(function () { return apiCall('LayKhoi', P2); }).then(function (r) {
+          var tl = tachTinhLuc(r); me.ghiTinhLuc(tl); cSet(key, r, tl); return r;
+        });
         me._cache[key].catch(function () { delete me._cache[key]; });
       }
     }
@@ -1339,13 +1344,31 @@
     sec.style.display = any ? '' : 'none';
   };
   Dash.prototype.redraw = function () { var me = this; me.blocks.forEach(function (h) { if (h.rows || h.err) me.draw(h); }); };
+  // cột AIDB_TINHLUC ('dd/mm/yyyy hh:mi', lúc DB tính khối) → bỏ khỏi dòng, trả mốc thời gian (ms)
+  function tachTinhLuc(rows) {
+    var tl = 0;
+    (rows || []).forEach(function (r) {
+      if (r && Object.prototype.hasOwnProperty.call(r, 'AIDB_TINHLUC')) {
+        if (!tl && r.AIDB_TINHLUC) { var m = String(r.AIDB_TINHLUC).match(/(\d+)\/(\d+)\/(\d+) (\d+):(\d+)/); if (m) tl = new Date(+m[3], m[2] - 1, +m[1], +m[4], +m[5]).getTime(); }
+        delete r.AIDB_TINHLUC;
+      }
+    });
+    return tl;
+  }
+  Dash.prototype.ghiTinhLuc = function (tl) { if (tl) this._tinhLuc = Math.min(this._tinhLuc || Infinity, tl); };
   Dash.prototype.stamp = function () {
-    var d = new Date(this._tuLuu || Date.now()), p = function (n) { return String(n).padStart(2, '0'); };
-    this._stampTxt = (this._tuLuu ? 'Dữ liệu lưu tạm lúc ' : 'Dữ liệu trực tiếp · cập nhật ') + p(d.getHours()) + ':' + p(d.getMinutes()) + ' ' + p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + (this._tuLuu ? ' · bấm Làm mới để lấy số mới nhất' : '');
+    var p = function (n) { return String(n).padStart(2, '0'); }, f = function (d) { return p(d.getHours()) + ':' + p(d.getMinutes()) + ' ' + p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear(); };
+    if (this._tinhLuc) {
+      // số liệu tính sẵn: tự làm tươi 04:00, 12:15, 19:00; Làm mới = tính lại ngay (mỗi mục tối đa 5 phút/lần)
+      this._stampTxt = 'Số liệu tính lúc ' + f(new Date(this._tinhLuc)) + ' · tự cập nhật 4h, 12h, 19h · bấm Làm mới để tính lại';
+    } else {
+      var d = new Date(this._tuLuu || Date.now());
+      this._stampTxt = (this._tuLuu ? 'Dữ liệu lưu tạm lúc ' : 'Dữ liệu trực tiếp · cập nhật ') + f(d) + (this._tuLuu ? ' · bấm Làm mới để lấy số mới nhất' : '');
+    }
     if ((this._tong || 0) <= (this._xong || 0)) { this.stampEl.classList.remove('is-tai'); this.stampEl.textContent = this._stampTxt; } // còn mục đang tải → giữ chữ "Đang tải…"
   };
   Dash.prototype.loadAll = function (force) {
-    var me = this, seq = ++me.seq; me._cache = {}; me._tong = 0; me._xong = 0; me._force = !!force; me._tuLuu = null;
+    var me = this, seq = ++me.seq; me._cache = {}; me._tong = 0; me._xong = 0; me._force = !!force; me._tuLuu = null; me._tinhLuc = null;
     var ps = me.blocks.map(function (h) {
       if (h.sec && !h.sec.seen) { h.pendSeq = seq; return null; } // chờ cuộn tới
       h.pendSeq = 0; return me.loadBlock(h, seq);

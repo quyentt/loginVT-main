@@ -120,6 +120,21 @@ create or replace package body AICREATE_DASHBOARD is
             MoRong(rs); RETURN;
         END IF;
         vKhoi := UPPER(SUBSTR(ParamKhoi, INSTR(ParamKhoi, '.') + 1, 150));
+        -- [2026-12-15] doc tu vung luu san (AICREATE_DBCACHE): moi khoi + bo loc chi tinh 1 lan, lam tuoi theo job /
+        -- nut Lam moi. Package cache chua co (DB chua cai) -> tinh truc tiep nhu cu.
+        BEGIN
+            EXECUTE IMMEDIATE 'BEGIN AICREATE_DBCACHE.Lay(:1,:2,:3,:4,:5,:6,:7,:8,:9,:10,:11,:12); END;'
+                USING IN vMang, IN vKhoi, IN ParamHocKy_Id, IN ParamNamHoc, IN ParamDonVi_Id, IN ParamHe_Id,
+                      IN ParamTuNgay, IN ParamDenNgay, IN ParamThamSo, IN ParamNguoiThucHien_Id, OUT vLoi, OUT vCur;
+            ParamErr := vLoi;
+            rs := vCur;
+            RETURN;
+        EXCEPTION WHEN OTHERS THEN
+            IF SQLCODE NOT IN (-6550, -4068, -4061, -4065, -6508) THEN
+                ParamErr := SUBSTR(SQLERRM, 1, 3000);
+                MoRong(rs); RETURN;
+            END IF;
+        END;
         vSql := 'BEGIN AICREATE_DB_' || vMang || '.LayKhoi(:1,:2,:3,:4,:5,:6,:7,:8,:9,:10,:11); END;';
         FOR vLan IN 1 .. 2 LOOP
             BEGIN
