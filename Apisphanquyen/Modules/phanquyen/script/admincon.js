@@ -156,7 +156,7 @@ PQQT.Root.prototype = {
             + '<a class="btn btn-default" id="btnPQQT_GiaoVT" href="javascript:void(0)"><i class="fa fa-id-badge"></i> Giao vai trò được gán</a>'
             + '<a class="btn btn-default" id="btnPQQT_ThemPV" href="javascript:void(0)"><i class="fa fa-users"></i> Thêm phạm vi người nhận</a>'
             + '</div></div>'
-            + '<p class="pq-mota" style="margin-bottom:10px">Admin root giao cho <b>admin con</b>: (1) chức năng + phạm vi dữ liệu được phân quyền, (2) vai trò (menu) được gán, (3) <b>phạm vi người nhận</b> — admin con chỉ cấp quyền / gán vai trò cho người nằm trong phạm vi này. Admin con làm việc ở màn <b>Phân quyền cho người dùng</b> và <b>Gán vai trò theo mẫu</b>.</p>'
+            + '<p class="pq-mota" style="margin-bottom:10px">Admin root giao cho <b>admin con</b>: (1) chức năng + phạm vi dữ liệu được phân quyền, (2) vai trò (menu) được gán, (3) <b>phạm vi người nhận</b> — admin con chỉ cấp quyền / gán vai trò cho người nằm trong phạm vi này. Admin con làm việc ở màn <b>Phân quyền cho người dùng</b>.</p>'
             + '<div class="pqqt-sub">Chức năng & dữ liệu đã giao <span class="pq-count" id="lblPQQT_AC"></span></div>'
             + '<div class="scroll-table-x"><table id="tblPQQT_AC" class="table table-hover table-bordered pq-table"><thead><tr>'
             + '<th class="td-center td-fixed">Stt</th><th class="td-center">Admin con</th><th class="td-center">Chức năng</th><th class="td-center">Phạm vi dữ liệu</th>'
