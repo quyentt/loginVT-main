@@ -93,10 +93,10 @@ NhatKyPhanQuyen.prototype = {
     API_LOGCU: { action: 'CMS_AICreate_PQQT_MH/DSA4BRIFLigVNC4vJgAlLCgvAi4v', func: 'AICREATE_PQ_QT.LayDSDoiTuongAdminCon' },
     xemCu: function (tu, den) {
         var me = this, nd = $('#dropNKP_NguoiDung').val() || '', $z = $('#zoneNKP_Cu');
-        var dau = '<div class="nkp-cu-head"><span class="pq-tablebar-title"><i class="fa fa-archive"></i> Lịch sử ở hệ phân quyền cũ</span><span class="pq-count" id="lblNKP_CuCount"></span></div>';
+        var dau = '<div class="nkp-cu-head"><span class="pq-tablebar-title"><i class="fa fa-archive"></i> Lịch sử ở hệ phân quyền cũ <small class="pq-sub">(toàn bộ thời gian, không theo ô Từ ngày / Đến ngày)</small></span><span class="pq-count" id="lblNKP_CuCount"></span></div>';
         if (!nd) { $z.html(dau + '<div class="nkp-cu-note">Chọn một người ở ô <b>Người liên quan</b> rồi bấm Xem để xem thêm các lần gán vai trò / cấp quyền ở hệ phân quyền cũ.</div>'); return; }
         $z.html(dau + '<div class="nkp-cu-note">Đang tải...</div>');
-        var khoa = nd + '|' + tu + '|' + den; me.khoaCu = khoa;
+        var khoa = nd + '||'; me.khoaCu = khoa; // hệ cũ ít thao tác, lấy toàn bộ thời gian
         PQ.call(me.API_LOGCU, { 'strNguoiThucHien_Id': edu.system.userId, 'strChucNang_Id': khoa, 'strLoaiDoiTuong_Ma': 'LOGCU' }, function (data) {
             if (me.khoaCu !== khoa) return;
             if (!data || !data.Success) { $z.html(dau + '<div class="nkp-cu-note">Không tải được: ' + PQ.esc(data ? data.Message : '') + '</div>'); return; }
@@ -122,7 +122,7 @@ NhatKyPhanQuyen.prototype = {
             + '<div class="nkp-cu-note"><i class="fa fa-info-circle"></i> Các thay đổi làm ở <b>màn phân quyền cũ</b> (gán vai trò, phân quyền dữ liệu cũ). Màn cũ không lưu lý do và không hoàn tác được; với quyền dữ liệu cũ, hệ thống chỉ ghi tài khoản của chính người được cấp.</div>'
             + '<div class="scroll-table-x"><table class="table table-bordered pq-table"><thead><tr><th class="td-center" style="width:52px">Stt</th><th class="td-center" style="width:120px">Ngày</th>'
             + '<th class="td-center" style="width:220px">Tài khoản thực hiện</th><th class="td-center">Nội dung</th><th class="td-center" style="width:240px">Người nhận</th></tr></thead><tbody>'
-            + (tr || '<tr><td colspan="5" class="td-center pq-sub" style="padding:18px">Không có thay đổi nào ở hệ cũ trong khoảng thời gian này.</td></tr>') + '</tbody></table></div>');
+            + (tr || '<tr><td colspan="5" class="td-center pq-sub" style="padding:18px">Người này không có thay đổi nào ở hệ phân quyền cũ.</td></tr>') + '</tbody></table></div>');
         $('#lblNKP_CuCount').text(ds.length ? PQB.soVN(ds.length) + ' mục' : '');
     },
 
@@ -174,7 +174,7 @@ NhatKyPhanQuyen.prototype = {
                 + '<td class="td-center">' + me.nutHoanTac(n) + '</td></tr>';
             $.each(n.DS, function (j, r) { me.dsXuat.push(r); });
         });
-        $('#tblNKP tbody').html(h || PQB.dongTrong(6, 'Không có thay đổi nào ở hệ phân quyền mới trong khoảng thời gian này.'));
+        $('#tblNKP tbody').html(h || PQB.dongTrong(6, 'Không có thay đổi nào ở hệ phân quyền mới trong khoảng thời gian này' + ($('#dropNKP_NguoiDung').val() ? ' — thử chọn 30 ngày / Tháng này hoặc nới Từ ngày. Lịch sử hệ cũ xem ở bảng bên dưới.' : '.')));
         $('#lblNKP_Count').text(nhom.length ? PQB.soVN(nhom.length) + ' lượt · ' + PQB.soVN(dt.length) + ' dòng' : '');
         PQB.bangXuat('tblNKP', me.dsXuat, [
             function (r) { return PQ.dmyHms(PQ.g(r, 'THOIDIEM')); },
