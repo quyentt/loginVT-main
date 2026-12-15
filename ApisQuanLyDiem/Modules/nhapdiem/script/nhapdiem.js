@@ -791,6 +791,7 @@ NhapDiem.prototype = {
     -------------------------------------------*/
     getList_NguoiHoc: function (strDanhSach_Id) {
         var me = this;
+        me._strDSHocXLVP = strDanhSach_Id;//[14/12/2026] cột Đánh giá xử lý vi phạm (UTT)
 
         //--Edit
         var obj_list = {
@@ -846,6 +847,62 @@ NhapDiem.prototype = {
             me.getList_Diem(data, me.arrHeadDiem_Id[j].MACOT, me.arrHeadDiem_Id[j].CHIXEM);
         }
         /*III. Callback*/
+        me._napCotXLVP(me._strDSHocXLVP);
+    },
+    /*------------------------------------------
+    --Discription: [14/12/2026] UTT - cột "Đánh giá xử lý vi phạm" đặt sau cột Đánh giá.
+    --  Xử lý vi phạm thi lại (Kế hoạch thi lại) không ghi đè đánh giá lần thi cũ nữa; kết quả (Học lại) ghi riêng ở nhật ký
+    --  AICREATE_DKT_XULYVIPHAM_LOG, đọc qua AICREATE_DKT_XLVP_TT.LayDSDaXuLy(strLoai = THEOLOP, mã = DIEM_DANHSACHHOC_ID).
+    --  Chỉ bật ở *.utt.edu.vn; danh sách không có SV bị xử lý thì không thêm cột.
+    -------------------------------------------*/
+    _napCotXLVP: function (strDanhSach_Id) {
+        var me = this;
+        $("#tblNhapDiem .xlvp-col").remove();
+        if (!strDanhSach_Id || !/(^|\.)utt\.edu\.vn$/i.test(location.hostname)) return;
+        var obj_list = {
+            'action': 'D_AICreate_DKTXLVP_MH/DSA4BRIFIBk0DTgP',
+            'func': 'AICREATE_DKT_XLVP_TT.LayDSDaXuLy',
+            'iM': edu.system.iM,
+            'strDangKy_Thi_HP_KeHoach_Id': strDanhSach_Id,
+            'strLoai': 'THEOLOP',
+            'strNguoiThucHien_Id': edu.system.userId,
+        };
+        edu.system.makeRequest({
+            success: function (data) {
+                if (!data.Success || me._strDSHocXLVP !== strDanhSach_Id) return;
+                var dt = data.Data || [];
+                if (!dt.length) return;
+                var map = {};
+                dt.forEach(function (r) { map[r.QLSV_NGUOIHOC_ID] = r; });
+                me._veCotXLVP(map);
+            },
+            error: function (er) { },
+            type: "POST",
+            action: obj_list.action,
+            contentType: true,
+            data: obj_list,
+            fakedb: []
+        }, false, false, false, null);
+    },
+    _veCotXLVP: function (map) {
+        var v = edu.util.returnEmpty;
+        var $t = $("#tblNhapDiem");
+        $t.find(".xlvp-col").remove();
+        var thDG = null;
+        $t.find("thead th").each(function () {
+            if (!thDG && $(this).text().trim().toLowerCase() === 'đánh giá') thDG = this;
+        });
+        var iRow = $t.find("thead tr").filter(function () { return $(this).children().length > 0; }).length || 1;
+        var thHtml = '<th class="td-center xlvp-col" style="min-width:120px;background:#fff7ed;color:#9a3412" title="Kết quả Xử lý vi phạm ở Kế hoạch thi lại (SV không đăng ký thi lại / quá hạn lệ phí → Học lại). Ghi riêng, không thay đổi Đánh giá của lần thi.">Đánh giá xử lý vi phạm</th>';
+        var strMaCot = thDG ? thDG.id : '';
+        if (thDG) $(thDG).after($(thHtml).attr('rowspan', thDG.rowSpan));
+        else $t.find("thead tr:first").append($(thHtml).attr('rowspan', iRow));
+        $t.find("tbody tr").each(function () {
+            var x = map[this.id];
+            var td = '<td class="xlvp-col" style="background:#fff7ed">' + (x ? '<span class="fw-bold text-danger">' + v(x.DANHGIA_MOI_TEN || 'Học lại') + '</span><br/><small title="' + v(x.TENKEHOACH) + '">' + v(x.NGAYXULY) + (v(x.NGUOIXULY) ? ' - ' + v(x.NGUOIXULY) : '') + '</small>' : '') + '</td>';
+            var tdDG = strMaCot ? document.getElementById(this.id + '_' + strMaCot) : null;
+            if (tdDG) $(tdDG).after(td); else $(this).append(td);
+        });
     },
     actionTable_NguoiHoc: function () {
         setTimeout(function () {

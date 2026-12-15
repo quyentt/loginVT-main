@@ -1546,6 +1546,7 @@ KeHoachXuLy.prototype = {
                     }
                     me["dtKetQua"] = dtResult;
                     me.genTable_SinhVien(dtResult, iPager);
+                    me._napTrangThaiSV(function () { me.genTable_SinhVien(me["dtKetQua"], iPager); });
                     //Tình trạng xử lý: lượt đã Xử lý vi phạm (quá hạn lệ phí) bị hủy khỏi danh sách → ghép lại ở trang 1
                     if (edu.system.pageIndex_default == 1 && edu.util.getValById('dropTinhTrangNop') != '1') {
                         me.getList_DaXuLy('QUAHANLEPHI', function (dtXL) {
@@ -4755,6 +4756,7 @@ KeHoachXuLy.prototype = {
                     dtResult = data.Data;
                     me.dtChuaDangKy = dtResult || [];//dùng cho Xử lý vi phạm / Hủy (tra dòng tick theo ID)
                     me.genTable_ChuaDangKy(me.dtChuaDangKy);
+                    me._napTrangThaiSV(function () { me.genTable_ChuaDangKy(me.dtChuaDangKy); });
                     //Tình trạng xử lý: SV đã Xử lý vi phạm (đã chuyển Học lại) không còn trong danh sách → ghép lại đầu bảng
                     me.getList_DaXuLy('CHUADANGKY', function (dtXL) {
                         if (!dtXL.length) return;
@@ -4887,10 +4889,57 @@ KeHoachXuLy.prototype = {
             fakedb: []
         }, false, false, false, null);
     },
+    /*------------------------------------------
+    --Discription: [12/12/2026] SV đã tốt nghiệp / thôi học / buộc thôi học / xóa tên / chuyển trường đi / dừng học,
+    --  hoặc bảo lưu trước / trong thời gian đăng ký thi lại (ghi "Bảo lưu từ dd/mm/yyyy (QĐ ...)"):
+    --  Xử lý vi phạm không tác động (AICREATE_DKT_XULYVIPHAM), cột Tình trạng xử lý ghi trạng thái hiện có của SV.
+    --  Nguồn: AICREATE_DKT_XLVP_TT.LayDSDaXuLy với strLoai = TRANGTHAISV (nạp 1 lần cho mỗi kế hoạch)
+    --  [14/12/2026] + strLoai = DANGKYKHAC: SV đã đăng ký thi lại cùng mã học phần, cùng thời gian (học kỳ, đợt)
+    --  ở kế hoạch khác → "Đã ĐK thi lại ở kế hoạch ..." (khóa SV|học phần|thời gian), Xử lý vi phạm cũng bỏ qua.
+    -------------------------------------------*/
+    _napTrangThaiSV: function (callback) {
+        var me = this, kh = me.strKeHoachXuLy_Id;
+        if (me._ttSV && me._ttSV.kh === kh) { if (me._ttSV.n) callback(); return; }
+        me._ttSV = { kh: kh, map: {}, hp: {}, n: 0 };
+        me.getList_DaXuLy('TRANGTHAISV', function (dt) {
+            if (!me._ttSV || me._ttSV.kh !== kh) return;
+            (dt || []).forEach(function (r) {
+                me._ttSV.map[r.QLSV_NGUOIHOC_ID + '|' + (r.DAOTAO_CHUONGTRINH_ID || '')] = r.TRANGTHAI_TEN;
+                if (!me._ttSV.map[r.QLSV_NGUOIHOC_ID]) me._ttSV.map[r.QLSV_NGUOIHOC_ID] = r.TRANGTHAI_TEN;
+            });
+            me._ttSV.n += (dt || []).length;
+            if ((dt || []).length) callback();
+        });
+        me.getList_DaXuLy('DANGKYKHAC', function (dt) {
+            if (!me._ttSV || me._ttSV.kh !== kh) return;
+            (dt || []).forEach(function (r) {
+                me._ttSV.hp[[r.QLSV_NGUOIHOC_ID, r.DAOTAO_HOCPHAN_ID, r.DAOTAO_THOIGIANDAOTAO_ID || ''].join('|')] = r.TRANGTHAI_TEN;
+                if (!me._ttSV.hp[r.QLSV_NGUOIHOC_ID + '|' + r.DAOTAO_HOCPHAN_ID]) me._ttSV.hp[r.QLSV_NGUOIHOC_ID + '|' + r.DAOTAO_HOCPHAN_ID] = r.TRANGTHAI_TEN;
+            });
+            me._ttSV.n += (dt || []).length;
+            if ((dt || []).length) callback();
+        });
+    },
+    _layTrangThaiSV: function (aData) {
+        var m = this._ttSV && this._ttSV.kh === this.strKeHoachXuLy_Id ? this._ttSV.map : null;
+        if (!m || !aData.QLSV_NGUOIHOC_ID) return '';
+        var ct = aData.DAOTAO_CHUONGTRINH_ID || aData.DAOTAO_TOCHUCCHUONGTRINH_ID || '';
+        var tt = m[aData.QLSV_NGUOIHOC_ID + '|' + ct] || (ct ? '' : m[aData.QLSV_NGUOIHOC_ID]) || '';
+        if (tt || !aData.DAOTAO_HOCPHAN_ID) return tt;
+        var hp = this._ttSV.hp || {};
+        return (aData.DAOTAO_THOIGIANDAOTAO_ID ? hp[[aData.QLSV_NGUOIHOC_ID, aData.DAOTAO_HOCPHAN_ID, aData.DAOTAO_THOIGIANDAOTAO_ID].join('|')] : hp[aData.QLSV_NGUOIHOC_ID + '|' + aData.DAOTAO_HOCPHAN_ID]) || '';
+    },
     _htmlTinhTrangXL: function (aData) {
         var v = edu.util.returnEmpty;
         var x = aData._XL;
-        if (!x) return '';
+        if (!x) {
+            //[15/12/2026] UTT: đăng ký đã "Duyệt" thủ công (lệ phí nhiều môn bị gạch hết vào 1 môn) → không xử lý vi phạm
+            if (aData.TINHTRANG_TEN && String(aData.TINHTRANG_TEN).trim() === 'Duyệt') {
+                return '<div style="min-width:170px" title="Đăng ký đã được Duyệt (duyệt thủ công lệ phí): Xử lý vi phạm không tác động"><span class="fw-bold" style="color:#5b6b7f">Đã duyệt</span><br/><small>Không xử lý vi phạm</small></div>';
+            }
+            var tt = this._layTrangThaiSV(aData);
+            return tt ? '<div style="min-width:170px" title="Sinh viên đã tốt nghiệp / thôi học, bảo lưu trước hay trong thời gian đăng ký thi lại, hoặc đã đăng ký thi lại cùng mã học phần, cùng thời gian ở kế hoạch khác: Xử lý vi phạm không tác động"><span class="fw-bold" style="color:#5b6b7f">' + v(tt) + '</span><br/><small>Không xử lý vi phạm</small></div>' : '';
+        }
         var strNguoi = v(x.NGUOIXULY) ? ' - ' + v(x.NGUOIXULY) : '';
         if (x.CONHIEULUC == 0) {
             return '<div style="min-width:170px"><span class="text-warning fw-bold">Đã xử lý, đánh giá đã bị tính lại</span><br/><small>' + v(x.NGAYXULY) + strNguoi + '</small></div>';
