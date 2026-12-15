@@ -1,4 +1,5 @@
 create or replace package body AICREATE_DBCACHE is
+    -- --cho-phep-dong: package nay CHI ghi vao 3 bang rieng AICREATE_DB_CACHE, AICREATE_DB_CACHE_COT, AICREATE_DB_CACHE_DONG
 
     C_LAMTUOI   CONSTANT VARCHAR2(30) := 'AIDB_LAMTUOI=1';
     C_CHAN_PHUT CONSTANT NUMBER := 5;          -- nut Lam moi: khong tinh lai neu lan truoc chua qua 5 phut

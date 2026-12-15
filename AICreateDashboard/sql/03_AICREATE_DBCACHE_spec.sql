@@ -5,7 +5,7 @@ create or replace package AICREATE_DBCACHE is
     -- Doc: tra dung cot / kieu nhu khoi goc + cot AIDB_TINHLUC ('dd/mm/yyyy hh24:mi', aidb.js tach ra de hien "So lieu tinh luc").
     -- Chua co so lieu -> tinh 1 lan (moi khoa chi 1 phien tinh cung luc, phien khac tra "dang tinh" ngay, khong cho).
     -- ParamThamSo co 'AIDB_LAMTUOI=1' (nut Lam moi) -> tinh lai neu lan tinh truoc da qua 5 phut.
-    -- Job AICREATE_DB_LAMTUOI goi LamTuoiTatCa (04:00, 12:15, 19:00): tinh lai cac khoa co nguoi xem trong 7 ngay.
+    -- Job AICREATE_DB_LAMTUOI goi LamTuoiTatCa (04:00, 12:00, 19:00): tinh lai cac khoa co nguoi xem trong 7 ngay.
     PROCEDURE Lay
     (
         ParamMang               IN VARCHAR2,

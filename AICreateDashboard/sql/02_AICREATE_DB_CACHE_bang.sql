@@ -1,6 +1,6 @@
 -- [2026-12-15] Vung du lieu rieng cho dashboard (theo kien truc cache anh Tuan chot):
 --   dashboard KHONG tinh truc tiep moi lan mo trang; so lieu tinh san va luu o 3 bang duoi,
---   lam tuoi dinh ky (job AICREATE_DB_LAMTUOI: 04:00, 12:15, 19:00) + nut "Lam moi" cua nguoi dung.
+--   lam tuoi dinh ky (job AICREATE_DB_LAMTUOI: 04:00, 12:00, 19:00) + nut "Lam moi" cua nguoi dung.
 -- Chay 1 lan tren moi DB (moi lenh rieng). Bang AICREATE_* chi dung cho dashboard, khong thuoc ban thiet ke.
 
 -- 1 dong / 1 khoi + 1 bo tham so

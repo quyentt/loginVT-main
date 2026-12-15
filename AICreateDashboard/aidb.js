@@ -1359,7 +1359,7 @@
   Dash.prototype.stamp = function () {
     var p = function (n) { return String(n).padStart(2, '0'); }, f = function (d) { return p(d.getHours()) + ':' + p(d.getMinutes()) + ' ' + p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear(); };
     if (this._tinhLuc) {
-      // số liệu tính sẵn: tự làm tươi 04:00, 12:15, 19:00; Làm mới = tính lại ngay (mỗi mục tối đa 5 phút/lần)
+      // số liệu tính sẵn: tự làm tươi 04:00, 12:00, 19:00; Làm mới = tính lại ngay (mỗi mục tối đa 5 phút/lần)
       this._stampTxt = 'Số liệu tính lúc ' + f(new Date(this._tinhLuc)) + ' · tự cập nhật 4h, 12h, 19h · bấm Làm mới để tính lại';
     } else {
       var d = new Date(this._tuLuu || Date.now());
