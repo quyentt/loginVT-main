@@ -30,6 +30,7 @@ RutTien.prototype = {
 
         me.getList_DMLKT();
         me.getList_TrangThaiSV();
+        me.getList_CoSoDaoTao(); // [15/12/2026 CMC] loc co so dao tao
         me.getList_HeDaoTao();
         me.getList_KhoaDaoTao();
         me.getList_ChuongTrinhDaoTao();
@@ -52,6 +53,9 @@ RutTien.prototype = {
             }
         });
 
+        $('#dropSearch_CoSoDaoTao_RT').on('change', function () { // [15/12/2026 CMC] loc co so dao tao
+            me.getList_LopQuanLy();
+        });
         $('#dropSearch_HeDaoTao_RT').on('select2:select', function (e) {
             
             me.getList_KhoaDaoTao();
@@ -257,10 +261,34 @@ RutTien.prototype = {
         }
         edu.system.getList_ChuongTrinhDaoTao(objList, "", "", me.cbGenCombo_ChuongTrinhDaoTao);
     },
+    getList_CoSoDaoTao: function () { // [15/12/2026 CMC] loc co so dao tao
+        var me = this;
+        var obj_list = { 'action': 'KHCT_CoSoDaoTao/LayDanhSach', 'type': 'GET', 'pageIndex': 1, 'pageSize': 10000 };
+        edu.system.makeRequest({
+            success: function (data) {
+                if (data.Success) {
+                    edu.system.loadToCombo_data({
+                        data: data.Data,
+                        renderInfor: { id: "ID", parentId: "", name: "TEN", code: "", avatar: "" },
+                        renderPlace: ["dropSearch_CoSoDaoTao_RT"],
+                        type: "",
+                        title: "Tất cả cơ sở đào tạo",
+                    });
+                }
+                else console.log("KHCT_CoSoDaoTao/LayDanhSach: " + data.Message);
+            },
+            error: function (er) { console.log("KHCT_CoSoDaoTao/LayDanhSach (er): " + JSON.stringify(er)); },
+            type: 'GET',
+            action: obj_list.action,
+            contentType: true,
+            data: obj_list,
+            fakedb: []
+        }, false, false, false, null);
+    },
     getList_LopQuanLy: function () {
         var me = this;
         var objList = {
-            strCoSoDaoTao_Id: "",
+            strCoSoDaoTao_Id: edu.util.getValById("dropSearch_CoSoDaoTao_RT"), // [15/12/2026 CMC] loc co so dao tao
             strDaoTao_HeDaoTao_Id: edu.util.getValCombo("dropSearch_HeDaoTao_RT"),
             strKhoaDaoTao_Id: edu.util.getValById("dropSearch_KhoaDaoTao_RT"),
             strNganh_Id: "",
@@ -629,6 +657,7 @@ RutTien.prototype = {
         }
         var obj_list = {
             'action': 'TC_NguoiHoc_DuTien/LayDanhSach',
+            'strDaoTao_CoSoDaoTao_Id': edu.util.getValById("dropSearch_CoSoDaoTao_RT"), // [15/12/2026 CMC] loc co so dao tao
             'versionAPI': 'v1.0',
             'pageIndex': edu.system.pageIndex_default,
             'pageSize': edu.system.pageSize_default,

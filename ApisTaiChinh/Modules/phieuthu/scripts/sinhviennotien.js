@@ -27,6 +27,7 @@ SinhVienNoTien.prototype = {
         me.getList_TrangThaiSV();
         //me.getList_KhoanThu_ChuaXuat();
 
+        me.getList_CoSoDaoTao(); // [15/12/2026 CMC] loc co so dao tao
         me.getList_HeDaoTao();
         me.getList_KhoaDaoTao();
         me.getList_ChuongTrinhDaoTao();
@@ -50,6 +51,9 @@ SinhVienNoTien.prototype = {
             }
         });
 
+        $('#dropSearch_CoSoDaoTao_NT').on('change', function () { // [15/12/2026 CMC] loc co so dao tao
+            me.getList_LopQuanLy();
+        });
         $('#dropSearch_HeDaoTao_NT').on('select2:select', function (e) {
             e.stopImmediatePropagation();
             me.getList_KhoaDaoTao();
@@ -286,10 +290,34 @@ SinhVienNoTien.prototype = {
         }
         edu.system.getList_ChuongTrinhDaoTao(objList, "", "", me.cbGenCombo_ChuongTrinhDaoTao);
     },
+    getList_CoSoDaoTao: function () { // [15/12/2026 CMC] loc co so dao tao
+        var me = this;
+        var obj_list = { 'action': 'KHCT_CoSoDaoTao/LayDanhSach', 'type': 'GET', 'pageIndex': 1, 'pageSize': 10000 };
+        edu.system.makeRequest({
+            success: function (data) {
+                if (data.Success) {
+                    edu.system.loadToCombo_data({
+                        data: data.Data,
+                        renderInfor: { id: "ID", parentId: "", name: "TEN", code: "", avatar: "" },
+                        renderPlace: ["dropSearch_CoSoDaoTao_NT"],
+                        type: "",
+                        title: "Tất cả cơ sở đào tạo",
+                    });
+                }
+                else console.log("KHCT_CoSoDaoTao/LayDanhSach: " + data.Message);
+            },
+            error: function (er) { console.log("KHCT_CoSoDaoTao/LayDanhSach (er): " + JSON.stringify(er)); },
+            type: 'GET',
+            action: obj_list.action,
+            contentType: true,
+            data: obj_list,
+            fakedb: []
+        }, false, false, false, null);
+    },
     getList_LopQuanLy: function () {
         var me = this;
         var objList = {
-            strCoSoDaoTao_Id: "",
+            strCoSoDaoTao_Id: edu.util.getValById("dropSearch_CoSoDaoTao_NT"), // [15/12/2026 CMC] loc co so dao tao
             strDaoTao_HeDaoTao_Id: edu.util.getValCombo("dropSearch_HeDaoTao_NT"),
             strKhoaDaoTao_Id: edu.util.getValById("dropSearch_KhoaDaoTao_NT"),
             strNganh_Id: "",
@@ -769,6 +797,7 @@ SinhVienNoTien.prototype = {
         var obj_list = {
             'action': 'TC_NguoiHoc/LayDSNguoiHocConNoTien',
             'versionAPI': 'v1.0',
+            'strDaoTao_CoSoDaoTao_Id': edu.util.getValById("dropSearch_CoSoDaoTao_NT"), // [15/12/2026 CMC] loc co so dao tao
             'pageIndex': edu.system.pageIndex_default,
             'pageSize': edu.system.pageSize_default,
             'strTrangThaiNguoiHoc_Id': strTrangThaiNguoiHoc_Id,
@@ -989,6 +1018,7 @@ SinhVienNoTien.prototype = {
             return {
                 'action': 'TC_NguoiHoc/LayDSNguoiHocConNoTien',
                 'versionAPI': 'v1.0',
+                'strDaoTao_CoSoDaoTao_Id': edu.util.getValById("dropSearch_CoSoDaoTao_NT"), // [15/12/2026 CMC] loc co so dao tao
                 'pageIndex': pageIndex,
                 'pageSize': CHUNK_SIZE,
                 'strTrangThaiNguoiHoc_Id': strTrangThaiNguoiHoc_Id,
