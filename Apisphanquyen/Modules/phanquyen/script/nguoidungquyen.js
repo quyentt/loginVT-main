@@ -1,5 +1,5 @@
 /*----------------------------------------------
---Màn hình : Xem / sửa quyền của một người (bản nghiệp vụ B1.1 + B1.2)
+--Màn hình : Tra cứu quyền theo người dùng (bản nghiệp vụ B1.1 + B1.2)
 --Hàm gọi  : PKG_CORE_QUANTRI_05.LayDSQuyenNguoiDung / LayDSDieuHuong / LayTongQuan / DemDoiTuongPhu / LuuNhieuDong / KhoaNguoiDung / MoKhoaNguoiDung
 --            + AICREATE_PQDL_HIENTHI.LayDSNguoiDungTheoId (tên người cấp) + danh mục chức năng / loại đối tượng / phân hệ (pqcommon)
 --            + AICREATE_PQ_QT.LayDSDoiTuongAdminCon(LoaiDoiTuong_Ma='QUYENCU', ChucNang_Id = người dùng): quyền ở hệ phân quyền CŨ (chỉ xem, 2026-12-15)
@@ -117,7 +117,7 @@ NguoiDungQuyen.prototype = {
         me.strND = id || '';
         me.strNDNhan = id ? $('#dropNDQ_NguoiDung option:selected').text() : '';
         me.xoa = {}; me.them = []; me.dtGoc = []; me.dtDH = [];
-        if (!id) { $('#zoneNDQ_QuyenCu').empty(); $('#zoneNDQ_Chinh').hide(); $('#zoneNDQ_Trong').show(); $('#btnNDQ_Them,#btnNDQ_Khoa').hide(); return; }
+        if (!id) { $('#zoneNDQ_QuyenCu,#zoneNDQ_VaiTro').empty(); $('#zoneNDQ_Chinh').hide(); $('#zoneNDQ_Trong').show(); $('#btnNDQ_Them,#btnNDQ_Khoa').hide(); return; }
         $('#zoneNDQ_Trong').hide(); $('#zoneNDQ_Chinh').show(); $('#btnNDQ_Them,#btnNDQ_Khoa').show();
         var ten = me.strNDNhan.replace(/\s*\(.*\)\s*$/, '');
         $('#lblNDQ_Avatar').text((ten.split(' ').pop() || '?').charAt(0).toUpperCase());
@@ -133,15 +133,22 @@ NguoiDungQuyen.prototype = {
     taiQuyenCu: function (id) {
         var me = this, $z = $('#zoneNDQ_QuyenCu');
         var hop = function (x) { return '<div class="ndq-cu"><div class="ndq-cu-head"><i class="fa fa-history"></i> Quyền đang có ở hệ phân quyền cũ</div>' + x + '</div>'; };
-        $z.html(hop('<div class="ndq-cu-note">Đang tải...</div>'));
+        $z.html(hop('<div class="ndq-cu-note">Đang tải...</div>')); $('#zoneNDQ_VaiTro').empty();
         PQ.call(me.API_QUYENCU, { 'strNguoiThucHien_Id': edu.system.userId, 'strChucNang_Id': id, 'strLoaiDoiTuong_Ma': 'QUYENCU' }, function (data) {
             if (id !== me.strND) return;
             if (!data || !data.Success) { $z.html(hop('<div class="ndq-cu-note">Không tải được: ' + PQ.esc(data ? data.Message : '') + '</div>')); return; }
             me.veQuyenCu(data.Data || []);
         }, function (er) { if (id === me.strND) $z.html(hop('<div class="ndq-cu-note">Không tải được: ' + PQ.esc(PQ.msgLoi(er)) + '</div>')); });
     },
-    veQuyenCu: function (ds) {
-        var nhom = [], map = {}, gioiHan = 300;
+    veQuyenCu: function (dsAll) {
+        var nhom = [], map = {}, gioiHan = 300, vt = [], ds = [];
+        $.each(dsAll, function (i, r) { (PQ.g(r, 'NHOM') === 'VAITRO' ? vt : ds).push(r); });
+        var ngayVT = function (v) { v = String(v || ''); return /^\d{8}/.test(v) ? v.substr(6, 2) + '/' + v.substr(4, 2) + '/' + v.substr(0, 4) : v; };
+        $('#zoneNDQ_VaiTro').html('<div class="ndq-cu ndq-vt"><div class="ndq-cu-head"><i class="fa fa-id-badge"></i> Vai trò đang được gán <span class="ndq-cu-so">' + vt.length + ' vai trò</span></div>'
+            + (vt.length ? '<div class="ndq-vt-list">' + $.map(vt, function (r) {
+                return '<span class="ndq-vt-chip" title="Gán ngày ' + PQ.esc(ngayVT(PQ.g(r, 'NGAYTAO'))) + (PQ.g(r, 'NGUOITAO') ? ' · ' + PQ.esc(PQ.g(r, 'NGUOITAO')) : '') + '">' + PQ.esc(PQ.g(r, 'DOITUONG')) + '</span>';
+            }).join('') + '</div><div class="ndq-cu-note" style="background:#f8fafc;border-color:#e2e8f0">Vai trò quyết định người này thấy <b>menu / chức năng</b> nào; quyền dữ liệu bên dưới quyết định thấy <b>dữ liệu</b> nào.</div>'
+               : '<div class="ndq-cu-note">Người này chưa được gán vai trò nào.</div>') + '</div>');
         $.each(ds, function (i, r) {
             var k = PQ.g(r, 'NHOM') || 'Khác';
             if (!map[k]) { map[k] = []; nhom.push(k); }

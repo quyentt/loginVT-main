@@ -192,7 +192,7 @@ ApDungPhanHe.prototype = {
         $('#btnADP_GiaoDau').toggle(khai && soQT === 0);
         $('#lblADP_GiaoDau').text(!khai ? 'Cần khai “Phân quyền dữ liệu” cho phân hệ trước.'
             : (soQT === 0 ? 'Phân hệ chưa có người phân quyền — chọn người đầu tiên (thường là trưởng phòng / chuyên viên phụ trách).'
-                : 'Phân hệ đã có người phân quyền; giao thêm ở màn Người được giao quyền phân quyền.'));
+                : 'Phân hệ đã có người phân quyền; giao thêm ở màn Phân quyền quản trị cho người dùng.'));
     },
 
     giaoDau: function () {

@@ -1,5 +1,5 @@
 /*----------------------------------------------
---Màn hình : Nhật ký phân quyền (bản nghiệp vụ B3.4)
+--Màn hình : Tra log phân quyền (bản nghiệp vụ B3.4)
 --Hàm gọi  : PKG_CORE_QUANTRI_05.LayDSNhatKy (mặc định 7 ngày gần nhất; chỉ dòng người xem quản trị được)
 --            + AICREATE_PQDL_HIENTHI.LayDSNguoiDungTheoId (tên người làm / người nhận)
 --Phụ thuộc: pqcommon.js, pqb.js

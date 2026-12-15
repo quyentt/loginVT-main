@@ -1,5 +1,5 @@
 /*----------------------------------------------
---Màn hình : Ủy quyền tạm thời cho người khác (dulieu_nguoidung_phamvi)
+--Màn hình : Quyền data theo cá nhân (dulieu_nguoidung_phamvi)
 --Hàm gọi  : PKG_CORE_QUANTRI_04.dulieu_ND_PV_LayDS / _LayTT / _Them / _Sua / _Xoa
 --            + danh mục (qua pqcommon.js): chức năng (+ ứng dụng), loại đối tượng; tìm người dùng theo từ khóa
 --Phụ thuộc: pqcommon.js (PQ.call, PQ.g, PQ.esc, PQ.dmy, PQ.pickerNguoiDung, PQ.nguoiDungHtml, ...) — nạp trước file này.

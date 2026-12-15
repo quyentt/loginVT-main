@@ -1,11 +1,11 @@
 /*----------------------------------------------
 --Màn hình : Tổng quan hệ thống phân quyền dữ liệu (bản kỹ thuật — trang đầu của module, html/tongquan.html)
 --Hàm gọi  : chỉ ĐỌC, đúng hàm + tham số mà màn đích gửi khi mở không lọc:
---             PKG_CORE_QUANTRI_05.LayTongQuan (toàn bộ) → 4 thẻ số liệu + số ở thẻ Áp dụng / Tổng quan cấp quyền / Xem / sửa quyền của một người
+--             PKG_CORE_QUANTRI_05.LayTongQuan (toàn bộ) → 4 thẻ số liệu + số ở thẻ Áp dụng / Tổng quan nghiệp vụ / Tra cứu quyền theo người dùng
 --             PKG_CORE_QUANTRI_04.dm_loaidoituong_LayDS, dm_quanhe_phancap_LayDS, chucnang_duong_LT_LayDS, dm_nguon_phamvi_NV_LayDS,
 --               dulieu_vaitro_PV_LayDS, dulieu_ND_PV_LayDS, pq_phamvi_nguon_LayDS (THUCONG) + pq_dieukien_bosung_LayDS,
 --               dongbo_phamvi_log_LayDS (hôm nay)
---             PKG_CORE_QUANTRI_05.LayDSMauDongBo, LayDSNhatKy (30 ngày gần nhất, như Tổng quan cấp quyền)
+--             PKG_CORE_QUANTRI_05.LayDSMauDongBo, LayDSNhatKy (30 ngày gần nhất, như Tổng quan nghiệp vụ)
 --           KHÔNG tải 2 bảng rất lớn (Cây Khoa – Lớp – Sinh viên = closure, Quyền đang có hiệu lực) — thẻ ghi "Bảng lớn, không đếm sẵn".
 --Phụ thuộc: pqcommon.js, pqb.js
 --Ghi chú  : Số trên thẻ = số dòng hàm LayDS trả về. 1 hàm lỗi → thẻ đó hiện "—", thẻ vẫn bấm mở màn được.
@@ -93,7 +93,7 @@ TongQuan.prototype = {
         me.datSo(strId);
         PQB.goi(PQB.API.MAU_DONGBO, {}, function (dt) { me.datSo(strId, dt.length); }, function () { me.datSo(strId, null); });
     },
-    // Nhật ký phân quyền 30 ngày: đếm LƯỢT lưu (gộp theo mã thao tác như màn Nhật ký phân quyền), không đếm từng dòng
+    // Tra log phân quyền 30 ngày: đếm LƯỢT lưu (gộp theo mã thao tác như màn Tra log phân quyền), không đếm từng dòng
     demNhatKyPQ: function () {
         var me = this, strId = 'lblTQ_SL_NhatKyPQ';
         var den = new Date(), tu = new Date(den.getTime() - 30 * 86400000);
@@ -119,7 +119,7 @@ TongQuan.prototype = {
             var m = {};
             $.each(dt, function (i, r) { m[PQ.g(r, 'MA_CHISO')] = +PQ.g(r, 'SO_LUONG') || 0; });
             var g = function (k) { return m[k] || 0; };
-            // Cùng 4 mục "Cần xử lý" của Tổng quan cấp quyền
+            // Cùng 4 mục "Cần xử lý" của Tổng quan nghiệp vụ
             var nViec = (g('DONG_BO_LOI_24H') ? 1 : 0) + (g('DA_HET_HAN') ? 1 : 0) + (g('SAP_HET_HAN_30_NGAY') ? 1 : 0) + (g('DANG_TAM_KHOA') ? 1 : 0);
             me.datSo('lblTQ_SL_ApDung', g('CHUC_NANG_DA_BAT_LOC'));
             me.datSo('lblTQ_SL_CanXuLy', nViec, nViec > 0);

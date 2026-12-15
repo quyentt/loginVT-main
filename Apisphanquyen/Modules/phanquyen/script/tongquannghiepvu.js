@@ -1,5 +1,5 @@
 /*----------------------------------------------
---Màn hình : Tổng quan cấp quyền phân quyền dữ liệu (bản nghiệp vụ B3.1)
+--Màn hình : Tổng quan nghiệp vụ phân quyền dữ liệu (bản nghiệp vụ B3.1)
 --Hàm gọi  : PKG_CORE_QUANTRI_05.LayTongQuan (toàn bộ + từng phân hệ đã khai CN_QT_PQ) / LayDSNhatKy (30 ngày gần nhất)
 --Phụ thuộc: pqcommon.js, pqb.js
 --Ghi chú  : "Cần xử lý" lấy từ chỉ số của LayTongQuan (LayDSCanhBao của bản V7 chưa có trên DB).

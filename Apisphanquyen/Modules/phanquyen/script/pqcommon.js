@@ -62,7 +62,7 @@ var PQ = {
         var $bar = PQ.thanhBang(cfg.table, cfg.barTitle);
         if (!(window.edu && edu.exporter && typeof edu.exporter.attachTable === 'function' && typeof edu.exporter.columnsFromTable === 'function')) return;
         // Cột thao tác không xuất: mặc định + cột riêng của màn (cfg.omit) + cột nút gộp "Thao tác" (th.pq-col-act, v3).
-        // Chỉ bỏ "Thao tác" khi đó là cột NÚT: bảng Xem / sửa quyền của một người (tblNDQ) có cột DỮ LIỆU "Thao tác" (Xem/Thêm/Sửa/Xóa) phải giữ.
+        // Chỉ bỏ "Thao tác" khi đó là cột NÚT: bảng Tra cứu quyền theo người dùng (tblNDQ) có cột DỮ LIỆU "Thao tác" (Xem/Thêm/Sửa/Xóa) phải giữ.
         var omit = ['Sửa', 'Xóa', 'Xem'].concat(cfg.omit || []);
         if ($('#' + cfg.table + ' > thead th.pq-col-act').length) omit.push('Thao tác');
         var o = {

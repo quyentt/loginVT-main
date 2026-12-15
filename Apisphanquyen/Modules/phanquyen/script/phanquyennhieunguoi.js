@@ -1,5 +1,5 @@
 /*----------------------------------------------
---Màn hình : Cấp quyền cho nhiều người / cả nhóm (bản nghiệp vụ B2.3)
+--Màn hình : Phân quyền cho người dùng / cả nhóm (bản nghiệp vụ B2.3)
 --Hàm gọi  : PKG_CORE_QUANTRI_05.LayDSChucNangApDung / DemDoiTuongPhu / LuuNhieuDong
 --            + PKG_CORE_QUANTRI_01.LayDSNguoiDungVaiTro (lấy người đang giữ vai trò để thêm cả nhóm)
 --Phụ thuộc: pqcommon.js, pqb.js
@@ -405,7 +405,7 @@ PhanQuyenNhieuNguoi.prototype = {
             $('#btnPQN_Luu').addClass('disabled');
             PQB.goi(PQB.API.LUU, { 'strDsDong': dong.join('\n'), 'strLyDo': lyDo }, function (dt, data) {
                 $('#btnPQN_Luu').removeClass('disabled');
-                PQB.toastHoanTac(PQB.out(data, 0), 'Đã lưu ' + (PQB.out(data, 1) || dong.length) + ' dòng quyền (xem lại ở Nhật ký phân quyền).');
+                PQB.toastHoanTac(PQB.out(data, 0), 'Đã lưu ' + (PQB.out(data, 1) || dong.length) + ' dòng quyền (xem lại ở Tra log phân quyền).');
                 me.nguoi = []; me.dt = []; me.veNguoi(); me.veDT(); $('#txtPQN_LyDo').val('');
             }, function (s) {
                 $('#btnPQN_Luu').removeClass('disabled');

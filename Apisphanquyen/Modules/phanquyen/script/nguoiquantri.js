@@ -1,5 +1,5 @@
 /*----------------------------------------------
---Màn hình : Người được giao quyền phân quyền (bản nghiệp vụ B2.4)
+--Màn hình : Phân quyền quản trị cho người dùng (bản nghiệp vụ B2.4)
 --Hàm gọi  : PKG_CORE_QUANTRI_05.LayDSNguoiQuanTri / LayDSDoiTuongQuanTri (cờ toàn trường) / LayTongQuan
 --            / LayDSNhatKy (thao tác của 1 người) / LuuNhieuDong (GAN / THUHOI trên chức năng CN_QT_PQ của phân hệ)
 --Phụ thuộc: pqcommon.js, pqb.js

@@ -1,5 +1,5 @@
 /*----------------------------------------------
---Màn hình : Quyền dữ liệu theo vai trò (dulieu_vaitro_phamvi)
+--Màn hình : Quyền data theo vai trò (dulieu_vaitro_phamvi)
 --Hàm gọi  : PKG_CORE_QUANTRI_04.dulieu_vaitro_PV_LayDS / _LayTT / _Them / _Sua / _Xoa
 --            + danh mục cho các ô chọn (qua pqcommon.js): vai trò, chức năng (+ ứng dụng), loại đối tượng
 --Phụ thuộc: pqcommon.js (PQ.call, PQ.g, PQ.esc, ...) — nạp trước file này.

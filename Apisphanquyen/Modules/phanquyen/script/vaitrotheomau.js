@@ -70,7 +70,7 @@ VaiTroTheoMau.prototype = {
         PQB.goi(PQB.API.DOITUONG_QT, { 'strUngDung_Id': id, 'strLoaiDoiTuong_Ma': '' }, function (dt, data) {
             if (id !== me.strPH) return;
             if (PQB.out(data, 0) !== '1') {
-                $('#zoneVTM_KhongDuoc').html('<div class="pqb-banner" style="border-color:#fcd34d;background:#fffbeb;color:#92400e"><i class="fa fa-lock"></i><span>Chỉ người phân quyền toàn trường được cấp quyền theo vai trò tự cập nhật. Bạn có thể cấp cho từng người ở màn <b>Cấp quyền cho nhiều người</b>.</span></div>').show();
+                $('#zoneVTM_KhongDuoc').html('<div class="pqb-banner" style="border-color:#fcd34d;background:#fffbeb;color:#92400e"><i class="fa fa-lock"></i><span>Chỉ người phân quyền toàn trường được cấp quyền theo vai trò tự cập nhật. Bạn có thể cấp cho từng người ở màn <b>Phân quyền cho người dùng</b>.</span></div>').show();
                 return;
             }
             $('#zoneVTM_Chinh').show();
