@@ -177,7 +177,7 @@ baocaothi.prototype = {
                     return edu.util.returnEmpty(aData.TEN) + " - " + edu.util.returnEmpty(aData.MA)
                 }
             },
-            renderPlace: ["dropSearch_MonThi"],
+            renderPlace: ["dropSearch_HocPhan"],
             type: "",
             title: "Chọn môn thi",
         };
