@@ -1,5 +1,5 @@
 /*----------------------------------------------
---Màn hình : Kiểm tra quyền dữ liệu (bản nghiệp vụ B3.3 + B3.2)
+--Màn hình : Kiểm tra: ai được xem dữ liệu gì (bản nghiệp vụ B3.3 + B3.2)
 --Hàm gọi  : PKG_CORE_QUANTRI_05.GiaiThichQuyen (OUT KetQua|DangKhoa|DaBatLoc + các dòng góp phần)
 --            PKG_CORE_QUANTRI_05.LayDSAiCoQuyen + AICREATE_PQDL_HIENTHI.LayDSNguoiDungTheoId (tên)
 --Phụ thuộc: pqcommon.js, pqb.js

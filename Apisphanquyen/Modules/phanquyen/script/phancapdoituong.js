@@ -1,5 +1,5 @@
 /*----------------------------------------------
---Màn hình : Phân cấp đối tượng — Closure (dulieu_phancap_doituong)
+--Màn hình : Cây Khoa – Lớp – Sinh viên — Closure (dulieu_phancap_doituong)
 --Hàm gọi  : PKG_CORE_QUANTRI_04.dulieu_phancap_DT_LayDS / _Them / _Xoa
 --            + danh mục cho các ô chọn (qua pqcommon.js): loại đối tượng, quan hệ phân cấp
 --Phụ thuộc: pqcommon.js (PQ.call, PQ.g, PQ.esc, ...) — nạp trước file này.
@@ -43,7 +43,7 @@ PhanCapDoiTuong.prototype = {
             subTitles: function () {
                 var a = [];
                 if (me.objTim) {
-                    a.push('Loại đối tượng con: ' + me._tenLoai(me.objTim.loaiCon));
+                    a.push('Loại dữ liệu con: ' + me._tenLoai(me.objTim.loaiCon));
                     if (me.objTim.maCon) a.push('Mã đối tượng con: ' + me.objTim.maCon);
                 }
                 return a;
@@ -154,7 +154,7 @@ PhanCapDoiTuong.prototype = {
         var strLoaiCon = objTim ? objTim.loaiCon : edu.util.getValById('dropSearch_PC_LoaiCon');
         var strMaCon = objTim ? objTim.maCon : $.trim(edu.util.getValById('txtSearch_Closure'));
         if (!strLoaiCon) {
-            edu.system.alert("Vui lòng chọn Loại đối tượng con trước khi tìm kiếm.", "w");
+            edu.system.alert("Vui lòng chọn Loại dữ liệu con trước khi tìm kiếm.", "w");
             return;
         }
         PQ.call(me.API.LAYDS, { 'strloai_con_ma': strLoaiCon, 'strdoituongcon_id': strMaCon }, function (data) {
@@ -288,11 +288,11 @@ PhanCapDoiTuong.prototype = {
         var strQh = edu.util.getValById("dropPC_QuanHe");
 
         var strThieu = [];
-        if (!strLoaiCha) strThieu.push("Loại đối tượng cha");
+        if (!strLoaiCha) strThieu.push("Loại dữ liệu cha");
         if (!strMaCha) strThieu.push("Mã đối tượng cha");
-        if (!strLoaiCon) strThieu.push("Loại đối tượng con");
+        if (!strLoaiCon) strThieu.push("Loại dữ liệu con");
         if (!strMaCon) strThieu.push("Mã đối tượng con");
-        if (!strQh) strThieu.push("Quan hệ phân cấp");
+        if (!strQh) strThieu.push("Quan hệ cấp trên – cấp dưới");
         if (strThieu.length > 0) {
             edu.system.alertOnModal({ type: "w", content: "Vui lòng nhập/chọn: " + strThieu.join(", ") + "." });
             return;

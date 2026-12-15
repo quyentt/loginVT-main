@@ -1,9 +1,9 @@
 /*----------------------------------------------
---Màn hình : Nguồn tự sinh — Kênh 4 (dm_nguon_phamvi_nghiepvu)
+--Màn hình : Quyền tự sinh từ nghiệp vụ (dm_nguon_phamvi_nghiepvu)
 --Hàm gọi  : PKG_CORE_QUANTRI_04.dm_nguon_phamvi_NV_LayDS / _LayTT / _Them / _Sua / _Xoa
 --            + danh mục cho các ô chọn (qua pqcommon.js): chức năng (+ ứng dụng), loại đối tượng
 --Phụ thuộc: pqcommon.js (PQ.call, PQ.g, PQ.esc, ...) — nạp trước file này.
---Ghi chú  : - Khóa bản ghi là strid = "Mã nguồn" do người dùng NHẬP khi Thêm (khác Kênh 2/3: không tự sinh)
+--Ghi chú  : - Khóa bản ghi là strid = "Mã nguồn" do người dùng NHẬP khi Thêm (khác vai trò / ủy quyền: không tự sinh)
 --             → khi Sửa khóa ô Mã nguồn.
 --           - LayDS chỉ nhận strtukhoa (không phân trang) → bảng vẽ toàn bộ kết quả (nguồn khai báo rất ít).
 --           - dlam_tuoi_phut là cột số của Oracle: luôn gửi số nguyên >= 1, không gửi rỗng.
@@ -30,7 +30,7 @@ NguonTuSinh.prototype = {
     init: function () {
         var me = this;
         // Xuất Excel bằng chuẩn chung (edu.exporter). colOptions đánh chỉ số theo aoColumns (0 = cột đầu sau STT):
-        // 0 Mã nguồn | 1 Chức năng | 2 Loại đối tượng | 3 Làm tươi (phút) — ghi ô số trong Excel | 4 Thao tác
+        // 0 Mã nguồn | 1 Chức năng | 2 Loại dữ liệu | 3 Làm tươi (phút) — ghi ô số trong Excel | 4 Thao tác
         PQ.attachExport({
             table: 'tblNguonTuSinh', title: 'DANH SÁCH NGUỒN TỰ SINH', fileName: 'NguonTuSinh',
             barTitle: 'Danh sách nguồn tự sinh',
@@ -126,7 +126,7 @@ NguonTuSinh.prototype = {
         var jsonForm = {
             strTable_Id: "tblNguonTuSinh",
             aaData: data,
-            // Cột 0 là STT do hệ thống tự thêm: 0 Stt | 1 Mã nguồn | 2 Chức năng | 3 Loại đối tượng | 4 Làm tươi (phút) | 5 Thao tác (Sửa + Xóa)
+            // Cột 0 là STT do hệ thống tự thêm: 0 Stt | 1 Mã nguồn | 2 Chức năng | 3 Loại dữ liệu | 4 Làm tươi (phút) | 5 Thao tác (Sửa + Xóa)
             // Cột 4 là số → căn phải (pq-num, tiêu đề cũng pq-num)
             colPos: {
                 center: [0, 5],
@@ -248,7 +248,7 @@ NguonTuSinh.prototype = {
         var strThieu = [];
         if (!strId) strThieu.push("Mã nguồn");
         if (!strCn) strThieu.push("Chức năng");
-        if (!strLoai) strThieu.push("Loại đối tượng");
+        if (!strLoai) strThieu.push("Loại dữ liệu");
         if (!strSql) strThieu.push("Câu truy vấn đồng bộ");
         if (!strPhut) strThieu.push("Chu kỳ làm tươi (phút)");
         if (strThieu.length > 0) {

@@ -1,5 +1,5 @@
 /*----------------------------------------------
---Màn hình : Quan hệ phân cấp (dm_quanhe_phancap)
+--Màn hình : Quan hệ cấp trên – cấp dưới (dm_quanhe_phancap)
 --Hàm gọi  : PKG_CORE_QUANTRI_04.dm_quanhe_phancap_LayDS / _LayTT / _Them / _Sua / _Xoa
 --            + dm_loaidoituong_LayDS (danh mục cho 2 ô chọn loại con / loại cha, qua PQ.loadLoaiDoiTuong)
 --Phụ thuộc: pqcommon.js (PQ.call, PQ.g, PQ.esc, ...) — nạp trước file này.
@@ -263,8 +263,8 @@ QuanHePhanCap.prototype = {
 
         var strThieu = [];
         if (!strId) strThieu.push("Mã quan hệ");
-        if (!strCon) strThieu.push("Loại đối tượng con");
-        if (!strCha) strThieu.push("Loại đối tượng cha");
+        if (!strCon) strThieu.push("Loại dữ liệu con");
+        if (!strCha) strThieu.push("Loại dữ liệu cha");
         if (strThieu.length > 0) {
             edu.system.alertOnModal({ type: "w", content: "Vui lòng nhập: " + strThieu.join(", ") + "." });
             return;

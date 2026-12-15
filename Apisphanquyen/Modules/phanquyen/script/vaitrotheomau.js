@@ -1,5 +1,5 @@
 /*----------------------------------------------
---Màn hình : Quyền tự cập nhật theo vai trò (bản nghiệp vụ B2.5)
+--Màn hình : Gán vai trò theo mẫu (bản nghiệp vụ B2.5)
 --Hàm gọi  : PKG_CORE_QUANTRI_05.LayDSDoiTuongQuanTri (cờ toàn trường) / LayDSMauDongBo / LayDSChucNangApDung
 --            / GanVaiTroTheoMau (1 lần gọi cho mỗi chức năng × thao tác)
 --            + PKG_CORE_QUANTRI_01.LayDSNguoiDungVaiTro (đếm người đang giữ vai trò)
@@ -64,13 +64,13 @@ VaiTroTheoMau.prototype = {
         if (!id) { $('#zoneVTM_Trong').show(); return; }
         $('#zoneVTM_Trong').hide();
         if (me.udKhai && !me.udKhai[$.trim($('#dropVTM_PhanHe option:selected').text())]) {
-            $('#zoneVTM_KhongDuoc').html('<div class="pqb-banner" style="border-color:#fcd34d;background:#fffbeb;color:#92400e"><i class="fa fa-info-circle"></i><span>Phân hệ này chưa được khai <b>Phân quyền dữ liệu</b>. Người phụ trách cần khai ở màn <b>Áp dụng theo phân hệ</b> (chỉ định người phân quyền đầu tiên) trước.</span></div>').show();
+            $('#zoneVTM_KhongDuoc').html('<div class="pqb-banner" style="border-color:#fcd34d;background:#fffbeb;color:#92400e"><i class="fa fa-info-circle"></i><span>Phân hệ này chưa được khai <b>Phân quyền dữ liệu</b>. Người phụ trách cần khai ở màn <b>Bật phân quyền dữ liệu theo phân hệ</b> (chỉ định người phân quyền đầu tiên) trước.</span></div>').show();
             return;
         }
         PQB.goi(PQB.API.DOITUONG_QT, { 'strUngDung_Id': id, 'strLoaiDoiTuong_Ma': '' }, function (dt, data) {
             if (id !== me.strPH) return;
             if (PQB.out(data, 0) !== '1') {
-                $('#zoneVTM_KhongDuoc').html('<div class="pqb-banner" style="border-color:#fcd34d;background:#fffbeb;color:#92400e"><i class="fa fa-lock"></i><span>Chỉ người phân quyền toàn trường được cấp quyền theo vai trò tự cập nhật. Bạn có thể cấp cho từng người ở màn <b>Phân quyền nhiều người</b>.</span></div>').show();
+                $('#zoneVTM_KhongDuoc').html('<div class="pqb-banner" style="border-color:#fcd34d;background:#fffbeb;color:#92400e"><i class="fa fa-lock"></i><span>Chỉ người phân quyền toàn trường được cấp quyền theo vai trò tự cập nhật. Bạn có thể cấp cho từng người ở màn <b>Cấp quyền cho nhiều người</b>.</span></div>').show();
                 return;
             }
             $('#zoneVTM_Chinh').show();
@@ -114,7 +114,7 @@ VaiTroTheoMau.prototype = {
                 var bat = PQ.isTrue(PQ.g(r, 'TRANGTHAI'));
                 h += '<label class="pqn-cn"><input type="checkbox" data-cn="' + PQ.esc(PQ.g(r, 'CHUCNANG_ID')) + '" data-ten="' + PQ.esc(PQ.g(r, 'TENCHUCNANG')) + '" />'
                     + '<span class="pqn-cn-t">' + PQ.esc(PQ.g(r, 'TENCHUCNANG')) + '</span>'
-                    + (bat ? '<span class="pqb-hl pqb-allow" title="Đã bật phân quyền dữ liệu: người dùng chỉ thấy phần dữ liệu được cấp"><i class="fa fa-filter"></i> Đang lọc</span>' : '<span class="pq-pill pq-pill-grey" title="Chức năng chưa bật phân quyền dữ liệu: ai được cấp chức năng đều thấy toàn bộ dữ liệu, phần Dữ liệu được cấp chưa có tác dụng. Bật ở màn Áp dụng phân quyền dữ liệu theo phân hệ.">Chưa bật lọc – thấy toàn bộ dữ liệu</span>') + '</label>';
+                    + (bat ? '<span class="pqb-hl pqb-allow" title="Đã bật phân quyền dữ liệu: người dùng chỉ thấy phần dữ liệu được cấp"><i class="fa fa-filter"></i> Đang lọc</span>' : '<span class="pq-pill pq-pill-grey" title="Chức năng chưa bật phân quyền dữ liệu: ai được cấp chức năng đều thấy toàn bộ dữ liệu, phần Dữ liệu được cấp chưa có tác dụng. Bật ở màn Bật phân quyền dữ liệu theo phân hệ.">Chưa bật lọc – thấy toàn bộ dữ liệu</span>') + '</label>';
             });
             $('#zoneVTM_CN').html(h);
         }, function (s) { $('#zoneVTM_CN').html('<span class="pq-sub">' + PQ.esc(s) + '</span>'); });

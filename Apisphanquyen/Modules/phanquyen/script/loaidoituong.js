@@ -1,5 +1,5 @@
 /*----------------------------------------------
---Màn hình : Loại đối tượng (dm_loaidoituong)
+--Màn hình : Loại dữ liệu (dm_loaidoituong)
 --Hàm gọi  : PKG_CORE_QUANTRI_04.dm_loaidoituong_LayDS / _LayTT / _Them / _Sua / _Xoa
 --Phụ thuộc: pqcommon.js (PQ.call, PQ.g, PQ.esc, ...) — nạp trước file này.
 --Ghi chú  : Khóa bản ghi là strma (mã) nên khi Sửa không cho đổi mã.

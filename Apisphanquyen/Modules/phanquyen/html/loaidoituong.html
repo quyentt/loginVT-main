@@ -3,7 +3,7 @@
         <div class="col-lg-12">
             <div class="box box-solid">
                     <div class="box-header with-border">
-                        <h3 class="box-title"><i class="fa fa-cubes"></i> Loại đối tượng<small class="pq-tbl">dm_loaidoituong</small><span class="pq-chip">DBA/dev khai báo</span></h3>
+                        <h3 class="box-title"><i class="fa fa-cubes"></i> Loại dữ liệu<small class="pq-tbl">dm_loaidoituong</small><span class="pq-chip">DBA/dev khai báo</span></h3>
                     <div class="pull-right">
                         <a class="btn btn-primary btnAdd" id="btnAdd_LoaiDoiTuong" href="javascript:void(0)"><i class="fa fa-plus"></i> Thêm loại đối tượng</a>
                     </div>
@@ -53,7 +53,7 @@
             <div class="col-sm-3 aps-form-lable"><label style="font-weight: normal">Mã loại đối tượng<span class="pq-req">*</span></label></div>
             <div class="col-sm-9 aps-form-input">
             <input type="text" id="txtLDT_Ma" class="form-control" placeholder="vd: sinhvien, lop, donvi" />
-            <small class="pq-hint">Mã ngắn, không dấu — là khóa của bản ghi và được các màn Quan hệ phân cấp, Quyền theo vai trò... tham chiếu tới, nên không đổi được khi Sửa.</small>
+            <small class="pq-hint">Mã ngắn, không dấu — là khóa của bản ghi và được các màn Quan hệ cấp trên – cấp dưới, Quyền theo vai trò... tham chiếu tới, nên không đổi được khi Sửa.</small>
             </div>
             <div class="clear"></div>
         </div>
@@ -245,8 +245,8 @@
     })();
 </script>
 <!-- page script -->
-<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.23"></script>
-<script src="modules/phanquyen/script/loaidoituong.js?v=1.0.0.5"></script>
+<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.24"></script>
+<script src="modules/phanquyen/script/loaidoituong.js?v=1.0.0.6"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['LoaiDoiTuong'] = new LoaiDoiTuong();

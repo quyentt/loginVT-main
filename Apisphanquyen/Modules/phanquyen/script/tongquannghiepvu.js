@@ -1,9 +1,9 @@
 /*----------------------------------------------
---Màn hình : Tổng quan nghiệp vụ phân quyền dữ liệu (bản nghiệp vụ B3.1)
+--Màn hình : Tổng quan cấp quyền phân quyền dữ liệu (bản nghiệp vụ B3.1)
 --Hàm gọi  : PKG_CORE_QUANTRI_05.LayTongQuan (toàn bộ + từng phân hệ đã khai CN_QT_PQ) / LayDSNhatKy (30 ngày gần nhất)
 --Phụ thuộc: pqcommon.js, pqb.js
 --Ghi chú  : "Cần xử lý" lấy từ chỉ số của LayTongQuan (LayDSCanhBao của bản V7 chưa có trên DB).
---           Thẻ quyền theo nhóm (trước để mờ "Sắp có") nay mở màn Quyền tự cập nhật theo vai trò (vaitrotheomau.html).
+--           Thẻ quyền theo nhóm (trước để mờ "Sắp có") nay mở màn Gán vai trò theo mẫu (vaitrotheomau.html).
 --           Bảng "Quyền theo phân hệ": cột số căn phải (pq-num), số 0 tô nhạt.
 ----------------------------------------------*/
 function TongQuanNghiepVu() { };

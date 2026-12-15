@@ -1,5 +1,5 @@
 /*----------------------------------------------
---Màn hình : Phân quyền nhiều người / cả nhóm (bản nghiệp vụ B2.3)
+--Màn hình : Cấp quyền cho nhiều người / cả nhóm (bản nghiệp vụ B2.3)
 --Hàm gọi  : PKG_CORE_QUANTRI_05.LayDSChucNangApDung / DemDoiTuongPhu / LuuNhieuDong
 --            + PKG_CORE_QUANTRI_01.LayDSNguoiDungVaiTro (lấy người đang giữ vai trò để thêm cả nhóm)
 --Phụ thuộc: pqcommon.js, pqb.js
@@ -137,7 +137,7 @@ PhanQuyenNhieuNguoi.prototype = {
         if (!vt) { PQB.baoLoi('Hãy chọn một vai trò.'); return; }
         var ten = $('#dropPQN_VaiTro option:selected').text();
         PQB.goi(me.API_ND_VAITRO, { 'strVaiTro_Id': vt, 'strTuKhoa': '', 'strHanhDong_Id': '', 'pageIndex': 1, 'pageSize': 5000 }, function (dt) {
-            if (dt.length >= 5000) { PQB.baoLoi('Vai trò "' + ten + '" có hơn 5.000 người — quá lớn để cấp từng người. Hãy dùng màn "Quyền tự cập nhật theo vai trò".'); return; }
+            if (dt.length >= 5000) { PQB.baoLoi('Vai trò "' + ten + '" có hơn 5.000 người — quá lớn để cấp từng người. Hãy dùng màn "Gán vai trò theo mẫu".'); return; }
             var ds = $.map(dt, function (r) {
                 var id = PQ.g(r, 'ID'), tk = PQ.g(r, 'NAME'), hoTen = PQ.g(r, 'FULLNAME');
                 if (id) PQB.cacheND[id] = { TEN: hoTen, TK: tk, EMAIL: PQ.g(r, 'EMAIL') };
@@ -264,7 +264,7 @@ PhanQuyenNhieuNguoi.prototype = {
                 var bat = PQ.isTrue(PQ.g(r, 'TRANGTHAI')), cid = PQ.esc(PQ.g(r, 'CHUCNANG_ID'));
                 h += '<div class="pqn-cn" data-dong="' + cid + '"><label class="pqn-cn-chon"><input type="checkbox" data-cn="' + cid + '" data-ten="' + PQ.esc(PQ.g(r, 'TENCHUCNANG')) + '" />'
                     + '<span class="pqn-cn-t">' + PQ.esc(PQ.g(r, 'TENCHUCNANG'))
-                    + (bat ? '<span class="pqn-tag pqn-tag-on" title="Đã bật phân quyền dữ liệu: người dùng chỉ thấy phần dữ liệu được cấp"><i class="fa fa-filter"></i> Đang lọc</span>' : '<span class="pqn-tag" title="Chức năng chưa bật phân quyền dữ liệu: ai được cấp chức năng đều thấy toàn bộ dữ liệu, phần Dữ liệu được cấp chưa có tác dụng. Bật ở màn Áp dụng phân quyền dữ liệu theo phân hệ.">Chưa bật lọc – thấy toàn bộ dữ liệu</span>')
+                    + (bat ? '<span class="pqn-tag pqn-tag-on" title="Đã bật phân quyền dữ liệu: người dùng chỉ thấy phần dữ liệu được cấp"><i class="fa fa-filter"></i> Đang lọc</span>' : '<span class="pqn-tag" title="Chức năng chưa bật phân quyền dữ liệu: ai được cấp chức năng đều thấy toàn bộ dữ liệu, phần Dữ liệu được cấp chưa có tác dụng. Bật ở màn Bật phân quyền dữ liệu theo phân hệ.">Chưa bật lọc – thấy toàn bộ dữ liệu</span>')
                     + '</span></label>'
                     + $.map(me.HD, function (x) { return o('data-cnhd="' + cid + '" data-hd="' + x + '"', PQB.tenHanhDong(x)); }).join('')
                     + '<span class="pqn-o-all"><a href="#" class="pqn-btn-all" data-cnall="' + cid + '">Chọn hết</a></span></div>';

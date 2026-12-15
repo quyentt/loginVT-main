@@ -129,7 +129,7 @@ var PQQT = {
 };
 
 /* =================================================================================================
-   1) Trang "Người quản trị phân quyền" — khối Admin con (chỉ admin root thấy)
+   1) Trang "Người được giao quyền phân quyền" — khối Admin con (chỉ admin root thấy)
    ================================================================================================= */
 PQQT.Root = function (host) { this.host = host; };
 PQQT.Root.prototype = {
@@ -156,7 +156,7 @@ PQQT.Root.prototype = {
             + '<a class="btn btn-default" id="btnPQQT_GiaoVT" href="javascript:void(0)"><i class="fa fa-id-badge"></i> Giao vai trò được gán</a>'
             + '<a class="btn btn-default" id="btnPQQT_ThemPV" href="javascript:void(0)"><i class="fa fa-users"></i> Thêm phạm vi người nhận</a>'
             + '</div></div>'
-            + '<p class="pq-mota" style="margin-bottom:10px">Admin root giao cho <b>admin con</b>: (1) chức năng + phạm vi dữ liệu được phân quyền, (2) vai trò (menu) được gán, (3) <b>phạm vi người nhận</b> — admin con chỉ cấp quyền / gán vai trò cho người nằm trong phạm vi này. Admin con làm việc ở màn <b>Phân quyền nhiều người</b> và <b>Quyền tự cập nhật theo vai trò</b>.</p>'
+            + '<p class="pq-mota" style="margin-bottom:10px">Admin root giao cho <b>admin con</b>: (1) chức năng + phạm vi dữ liệu được phân quyền, (2) vai trò (menu) được gán, (3) <b>phạm vi người nhận</b> — admin con chỉ cấp quyền / gán vai trò cho người nằm trong phạm vi này. Admin con làm việc ở màn <b>Cấp quyền cho nhiều người</b> và <b>Gán vai trò theo mẫu</b>.</p>'
             + '<div class="pqqt-sub">Chức năng & dữ liệu đã giao <span class="pq-count" id="lblPQQT_AC"></span></div>'
             + '<div class="scroll-table-x"><table id="tblPQQT_AC" class="table table-hover table-bordered pq-table"><thead><tr>'
             + '<th class="td-center td-fixed">Stt</th><th class="td-center">Admin con</th><th class="td-center">Chức năng</th><th class="td-center">Phạm vi dữ liệu</th>'
@@ -374,7 +374,7 @@ PQQT.Root.prototype = {
             $('#txtPQQTC_DT, #txtPQQTC_TuNgay, #txtPQQTC_DenNgay, #txtPQQTC_LyDo').val('');
             $('#rowPQQTC_DT').show();
             $('#titlemyModalPQQT_CN').text('Giao chức năng & dữ liệu cho admin con — ' + $.trim($('#dropNQT_PhanHe option:selected').text()));
-            $('#notemyModalPQQT_CN').html('<div class="pq-note"><i class="fa fa-info-circle"></i><span>Admin con nhận quyền <b>Phân quyền (admin con)</b> trên các chức năng + dữ liệu dưới đây — tức được cấp quyền Xem/Thêm/Sửa/Xóa cho người khác, <b>không</b> tự thấy dữ liệu. Muốn admin con cũng xem được dữ liệu thì cấp thêm quyền Xem ở màn Phân quyền nhiều người.</span></div>');
+            $('#notemyModalPQQT_CN').html('<div class="pq-note"><i class="fa fa-info-circle"></i><span>Admin con nhận quyền <b>Phân quyền (admin con)</b> trên các chức năng + dữ liệu dưới đây — tức được cấp quyền Xem/Thêm/Sửa/Xóa cho người khác, <b>không</b> tự thấy dữ liệu. Muốn admin con cũng xem được dữ liệu thì cấp thêm quyền Xem ở màn Cấp quyền cho nhiều người.</span></div>');
             $('#myModalPQQT_CN').modal('show');
         });
     },
@@ -498,7 +498,7 @@ PQQT.Root.prototype = {
 };
 
 /* =================================================================================================
-   2) Trang "Phân quyền nhiều người" — chế độ admin con
+   2) Trang "Cấp quyền cho nhiều người" — chế độ admin con
    ================================================================================================= */
 PQQT.locAdminCon = function (page) {
     PQQT.css();
@@ -554,7 +554,7 @@ PQQT.locAdminCon = function (page) {
 };
 
 /* =================================================================================================
-   3) Trang "Quyền tự cập nhật theo vai trò" — admin con gán vai trò (menu) cho người trong phạm vi
+   3) Trang "Gán vai trò theo mẫu" — admin con gán vai trò (menu) cho người trong phạm vi
    ================================================================================================= */
 PQQT.VaiTro = function () { };
 PQQT.VaiTro.prototype = {
@@ -581,7 +581,7 @@ PQQT.VaiTro.prototype = {
     taoHtml: function () {
         var h = '<div class="pqqt-zone" id="zonePQQTG" style="margin:0 0 22px">'
             + '<div class="pqqt-head"><h4><i class="fa fa-id-badge"></i> Gán vai trò (admin con)</h4><div class="pqqt-btns"><a class="btn btn-default" id="btnPQQTG_NK" href="javascript:void(0)"><i class="fa fa-history"></i> Nhật ký gán vai trò</a></div></div>'
-            + '<div class="pqqt-banner"><i class="fa fa-info-circle"></i><span>Admin root đã giao cho bạn các vai trò dưới đây. Gán vai trò = người nhận thấy các menu (chức năng) của vai trò; chỉ gán được cho người trong <b>phạm vi người nhận</b> được giao. Muốn người nhận thấy dữ liệu thì cấp thêm ở màn <b>Phân quyền nhiều người</b>.</span></div>'
+            + '<div class="pqqt-banner"><i class="fa fa-info-circle"></i><span>Admin root đã giao cho bạn các vai trò dưới đây. Gán vai trò = người nhận thấy các menu (chức năng) của vai trò; chỉ gán được cho người trong <b>phạm vi người nhận</b> được giao. Muốn người nhận thấy dữ liệu thì cấp thêm ở màn <b>Cấp quyền cho nhiều người</b>.</span></div>'
             + '<div class="pq-filter"><div class="pq-f pq-f-wide"><label for="dropPQQTG_VaiTro">Vai trò được giao</label><select id="dropPQQTG_VaiTro" class="select-opt"><option value="">-- Chọn vai trò được giao --</option></select></div>'
             + '<div class="pq-f pq-f-wide" style="max-width:none"><label>Thêm người vào vai trò</label><div class="pq-picker" style="margin:0"><input type="text" id="txtPQQTG_Tim" class="form-control" placeholder="Gõ tên / tài khoản rồi bấm Tìm" />'
             + '<a class="btn btn-default" id="btnPQQTG_Tim" href="javascript:void(0)"><i class="fa fa-search"></i> Tìm</a></div>'

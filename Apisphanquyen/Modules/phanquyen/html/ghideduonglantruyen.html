@@ -3,13 +3,13 @@
         <div class="col-lg-12">
             <div class="box box-solid">
                     <div class="box-header with-border">
-                        <h3 class="box-title"><i class="fa fa-ban"></i> Ghi đè đường lan truyền<small class="pq-tbl">chucnang_duong_lantruyen</small><span class="pq-chip">DBA/dev khai báo</span></h3>
+                        <h3 class="box-title"><i class="fa fa-ban"></i> Chỉnh đường kế thừa quyền<small class="pq-tbl">chucnang_duong_lantruyen</small><span class="pq-chip">DBA/dev khai báo</span></h3>
                     <div class="pull-right">
                         <a class="btn btn-primary btnAdd" id="btnAdd_GhiDe" href="javascript:void(0)"><i class="fa fa-plus"></i> Thêm ghi đè</a>
                     </div>
                     </div>
                     <div class="box-body pd20">
-                        <p class="pq-mota">Ngoại lệ lan quyền cho đúng <b>1 cặp (chức năng, quan hệ)</b>: thay thiết lập "Mặc định dùng phân quyền" của quan hệ đó, chỉ với chức năng đó. Cặp nào không có dòng ở đây vẫn theo mặc định của quan hệ (màn Quan hệ phân cấp). Hiếm đổi — cân nhắc kỹ vì ảnh hưởng trực tiếp phạm vi dữ liệu.</p>
+                        <p class="pq-mota">Ngoại lệ lan quyền cho đúng <b>1 cặp (chức năng, quan hệ)</b>: thay thiết lập "Mặc định dùng phân quyền" của quan hệ đó, chỉ với chức năng đó. Cặp nào không có dòng ở đây vẫn theo mặc định của quan hệ (màn Quan hệ cấp trên – cấp dưới). Hiếm đổi — cân nhắc kỹ vì ảnh hưởng trực tiếp phạm vi dữ liệu.</p>
                         <div class="pq-filter">
                             <div class="pq-f pq-f-wide"><label for="txtSearch_GhiDe">Tìm kiếm</label><input id="txtSearch_GhiDe" type="text" class="form-control" placeholder="Chức năng hoặc quan hệ..." /></div>
                             <div class="pq-f"><label for="dropSearch_GD_ApDungChan">Áp dụng chặn</label><select id="dropSearch_GD_ApDungChan" class="select-opt"><option value="">Tất cả</option><option value="0">Cho phép</option><option value="1">Chặn</option></select></div>
@@ -58,7 +58,7 @@
             <div class="clear"></div>
         </div>
         <div class="row aps-form-item">
-            <div class="col-sm-3 aps-form-lable"><label style="font-weight: normal">Quan hệ phân cấp<span class="pq-req">*</span></label></div>
+            <div class="col-sm-3 aps-form-lable"><label style="font-weight: normal">Quan hệ cấp trên – cấp dưới<span class="pq-req">*</span></label></div>
             <div class="col-sm-9 aps-form-input">
             <select id="dropGD_QuanHe" class="select-opt"><option value="">-- Chọn quan hệ phân cấp --</option></select>
             </div>
@@ -237,8 +237,8 @@
     })();
 </script>
 <!-- page script -->
-<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.23"></script>
-<script src="modules/phanquyen/script/ghideduonglantruyen.js?v=1.0.0.3"></script>
+<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.24"></script>
+<script src="modules/phanquyen/script/ghideduonglantruyen.js?v=1.0.0.4"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['GhiDeDuongLanTruyen'] = new GhiDeDuongLanTruyen();

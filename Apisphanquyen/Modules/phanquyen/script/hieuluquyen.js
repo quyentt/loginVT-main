@@ -1,5 +1,5 @@
 /*----------------------------------------------
---Màn hình : Hiệu lực quyền — CHỈ XEM (phanquyen_phamvi_hieuluc)
+--Màn hình : Quyền đang có hiệu lực — CHỈ XEM (phanquyen_phamvi_hieuluc)
 --Hàm gọi  : PKG_CORE_QUANTRI_04.pq_phamvi_hieuluc_LayDS / _LayTT
 --            + danh mục (qua pqcommon.js): chức năng (+ ứng dụng), loại đối tượng
 --Phụ thuộc: pqcommon.js (PQ.call, PQ.g, PQ.esc, PQ.nguoiDungHtml, PQ.chucNangHtml, ...) — nạp trước file này.
@@ -113,7 +113,7 @@ HieuLucQuyen.prototype = {
         return '<span class="pq-pill pq-pill-grey">' + PQ.esc(h) + '</span>';
     },
     // Mã nguồn (NGUON_LOAI) → tên ngắn; mã lạ hiện nguyên. Mã + NGUON_ID ở tooltip cho người kiểm tra.
-    // Cùng cách gọi với Nhật ký đồng bộ (nhatkydongbo.js) và ô lọc Nguồn gốc
+    // Cùng cách gọi với Nhật ký đồng bộ tự động (nhatkydongbo.js) và ô lọc Nguồn gốc
     TEN_NGUON: { VAITRO: 'Vai trò', UYQUYEN: 'Ủy quyền cá nhân', NGHIEPVU: 'Nguồn tự sinh', THUCONG: 'Thủ công' },
     _pillNguon: function (row) {
         var ma = String(PQ.g(row, 'NGUON_LOAI')), id = PQ.g(row, 'NGUON_ID');
@@ -146,14 +146,14 @@ HieuLucQuyen.prototype = {
     _lanXuongCon: function (row) {
         return PQ.isTrue(PQ.g(row, 'LAN_QUYEN_XUONG_CON')) ? 'Có' : 'Không';
     },
-    // Có điều kiện bổ sung? Cờ 0/1 → "Có — xem ở Quản lý thủ công"; giá trị khác (chữ / số > 1) → hiện nguyên giá trị; không có → "—"
+    // Có điều kiện bổ sung? Cờ 0/1 → "Có — xem ở Sửa tay quan hệ cấp trên – cấp dưới"; giá trị khác (chữ / số > 1) → hiện nguyên giá trị; không có → "—"
     _dieuKienBoSung: function (row) {
         var me = this;
         var keys = ['CO_DIEUKIEN_BOSUNG', 'CO_DIEUKIEN', 'DIEUKIEN_BOSUNG', 'SO_DIEUKIEN_BOSUNG'];
         for (var i = 0; i < keys.length; i++) {
             var v = PQ.g(row, keys[i]);
             if (v === '') continue;
-            if (PQ.isTrue(v)) return 'Có — xem ở Quản lý thủ công';
+            if (PQ.isTrue(v)) return 'Có — xem ở Sửa tay quan hệ cấp trên – cấp dưới';
             if (v === 0 || v === '0' || v === false || String(v).toLowerCase() === 'false') return '—';
             return String(v);
         }

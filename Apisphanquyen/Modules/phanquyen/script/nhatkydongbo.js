@@ -1,5 +1,5 @@
 /*----------------------------------------------
---Màn hình : Nhật ký đồng bộ — CHỈ XEM (dongbo_phamvi_log)
+--Màn hình : Nhật ký đồng bộ tự động — CHỈ XEM (dongbo_phamvi_log)
 --Hàm gọi  : PKG_CORE_QUANTRI_04.dongbo_phamvi_log_LayDS / _LayTT
 --Phụ thuộc: pqcommon.js (PQ.call, PQ.g, PQ.esc, PQ.dmyHms, PQ.parseNgayGio, ...) — nạp trước file này.
 --Ghi chú  : - LayDS nhận (strtrangthai, strnguon_loai, strtungay, strdenngay) — KHÔNG có từ khóa, KHÔNG phân trang,

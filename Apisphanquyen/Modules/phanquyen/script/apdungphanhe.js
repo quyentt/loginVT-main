@@ -1,5 +1,5 @@
 /*----------------------------------------------
---Màn hình : Áp dụng phân quyền dữ liệu theo phân hệ (bản nghiệp vụ B5.1 + B5.2)
+--Màn hình : Bật phân quyền dữ liệu theo phân hệ (bản nghiệp vụ B5.1 + B5.2)
 --Hàm gọi  : PKG_CORE_QUANTRI_05.LayTongQuan / LayDSChucNangApDung / BatLocChucNang / LayDSNguoiQuanTri / KhaiChucNangQuanTri
 --            + AICREATE_PQDL_HIENTHI.LayDSNguoiDungTheoId; danh mục chức năng (để biết phân hệ đã khai "CN_QT_PQ" chưa)
 --Phụ thuộc: pqcommon.js, pqb.js
@@ -94,7 +94,7 @@ ApDungPhanHe.prototype = {
                     var bat = PQ.isTrue(PQ.g(r, 'TRANGTHAI')), n = +PQ.g(r, 'SO_NGUOI_CO_QUYEN') || 0, cid = PQ.esc(PQ.g(r, 'CHUCNANG_ID'));
                     var cn = PQ.g(r, 'NGUOICAPNHAT_ID') ? 'Cập nhật bởi ' + PQB.tenND(PQ.g(r, 'NGUOICAPNHAT_ID')) + ' ' + PQ.dmyHms(PQ.g(r, 'NGAYCAPNHAT')) : '';
                     h += '<tr><td class="td-center">' + (i + 1) + '</td><td class="pqb-left">' + PQ.esc(PQ.g(r, 'TENCHUCNANG')) + '</td>'
-                        + '<td class="td-center">' + (bat ? '<span class="pqb-hl pqb-allow" title="Đã bật phân quyền dữ liệu: người dùng chỉ thấy phần dữ liệu được cấp"><i class="fa fa-filter"></i> Đang lọc</span>' : '<span class="pq-pill pq-pill-grey" title="Chức năng chưa bật phân quyền dữ liệu: ai được cấp chức năng đều thấy toàn bộ dữ liệu, phần Dữ liệu được cấp chưa có tác dụng. Bật ở màn Áp dụng phân quyền dữ liệu theo phân hệ.">Chưa bật lọc – thấy toàn bộ dữ liệu</span>') + '</td>'
+                        + '<td class="td-center">' + (bat ? '<span class="pqb-hl pqb-allow" title="Đã bật phân quyền dữ liệu: người dùng chỉ thấy phần dữ liệu được cấp"><i class="fa fa-filter"></i> Đang lọc</span>' : '<span class="pq-pill pq-pill-grey" title="Chức năng chưa bật phân quyền dữ liệu: ai được cấp chức năng đều thấy toàn bộ dữ liệu, phần Dữ liệu được cấp chưa có tác dụng. Bật ở màn Bật phân quyền dữ liệu theo phân hệ.">Chưa bật lọc – thấy toàn bộ dữ liệu</span>') + '</td>'
                         + '<td class="pq-num">' + PQB.soVN(n) + (bat && n === 0 ? '<div class="pqb-warn">Chưa ai có quyền → không ai thấy dữ liệu</div>' : '') + '</td>'
                         + '<td class="td-center">' + PQ.esc(PQ.dmy(PQ.g(r, 'NGAY_BATDAU'))) + '</td>'
                         + '<td class="pqb-left" title="' + PQ.esc(cn) + '">' + PQ.esc(PQ.g(r, 'GHICHU')) + '</td>'
@@ -192,7 +192,7 @@ ApDungPhanHe.prototype = {
         $('#btnADP_GiaoDau').toggle(khai && soQT === 0);
         $('#lblADP_GiaoDau').text(!khai ? 'Cần khai “Phân quyền dữ liệu” cho phân hệ trước.'
             : (soQT === 0 ? 'Phân hệ chưa có người phân quyền — chọn người đầu tiên (thường là trưởng phòng / chuyên viên phụ trách).'
-                : 'Phân hệ đã có người phân quyền; giao thêm ở màn Người quản trị phân quyền.'));
+                : 'Phân hệ đã có người phân quyền; giao thêm ở màn Người được giao quyền phân quyền.'));
     },
 
     giaoDau: function () {

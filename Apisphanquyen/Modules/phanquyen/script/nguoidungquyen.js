@@ -1,5 +1,5 @@
 /*----------------------------------------------
---Màn hình : Quyền dữ liệu theo người dùng (bản nghiệp vụ B1.1 + B1.2)
+--Màn hình : Xem / sửa quyền của một người (bản nghiệp vụ B1.1 + B1.2)
 --Hàm gọi  : PKG_CORE_QUANTRI_05.LayDSQuyenNguoiDung / LayDSDieuHuong / LayTongQuan / DemDoiTuongPhu / LuuNhieuDong / KhoaNguoiDung / MoKhoaNguoiDung
 --            + AICREATE_PQDL_HIENTHI.LayDSNguoiDungTheoId (tên người cấp) + danh mục chức năng / loại đối tượng / phân hệ (pqcommon)
 --Phụ thuộc: pqcommon.js, pqb.js

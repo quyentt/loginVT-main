@@ -1,5 +1,5 @@
 /*----------------------------------------------
---Màn hình : Ghi đè đường lan truyền (chucnang_duong_lantruyen)
+--Màn hình : Chỉnh đường kế thừa quyền (chucnang_duong_lantruyen)
 --Hàm gọi  : PKG_CORE_QUANTRI_04.chucnang_duong_LT_LayDS / _LayTT / _Them / _Sua / _Xoa
 --            + danh mục cho các ô chọn (qua pqcommon.js): chức năng + ứng dụng, quan hệ phân cấp, loại đối tượng
 --Phụ thuộc: pqcommon.js (PQ.call, PQ.g, PQ.esc, ...) — nạp trước file này.
@@ -271,7 +271,7 @@ GhiDeDuongLanTruyen.prototype = {
 
         var strThieu = [];
         if (!strCn) strThieu.push("Chức năng");
-        if (!strQh) strThieu.push("Quan hệ phân cấp");
+        if (!strQh) strThieu.push("Quan hệ cấp trên – cấp dưới");
         if (strChan === '' || strChan === null) strThieu.push("Áp dụng chặn");
         if (strThieu.length > 0) {
             edu.system.alertOnModal({ type: "w", content: "Vui lòng chọn: " + strThieu.join(", ") + "." });

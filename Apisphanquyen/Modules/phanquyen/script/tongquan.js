@@ -1,12 +1,12 @@
 /*----------------------------------------------
 --Màn hình : Tổng quan hệ thống phân quyền dữ liệu (bản kỹ thuật — trang đầu của module, html/tongquan.html)
 --Hàm gọi  : chỉ ĐỌC, đúng hàm + tham số mà màn đích gửi khi mở không lọc:
---             PKG_CORE_QUANTRI_05.LayTongQuan (toàn bộ) → 4 thẻ số liệu + số ở thẻ Áp dụng / Tổng quan nghiệp vụ / Quyền theo người dùng
+--             PKG_CORE_QUANTRI_05.LayTongQuan (toàn bộ) → 4 thẻ số liệu + số ở thẻ Áp dụng / Tổng quan cấp quyền / Xem / sửa quyền của một người
 --             PKG_CORE_QUANTRI_04.dm_loaidoituong_LayDS, dm_quanhe_phancap_LayDS, chucnang_duong_LT_LayDS, dm_nguon_phamvi_NV_LayDS,
 --               dulieu_vaitro_PV_LayDS, dulieu_ND_PV_LayDS, pq_phamvi_nguon_LayDS (THUCONG) + pq_dieukien_bosung_LayDS,
 --               dongbo_phamvi_log_LayDS (hôm nay)
---             PKG_CORE_QUANTRI_05.LayDSMauDongBo, LayDSNhatKy (30 ngày gần nhất, như Tổng quan nghiệp vụ)
---           KHÔNG tải 2 bảng rất lớn (Phân cấp đối tượng = closure, Hiệu lực quyền) — thẻ ghi "Bảng lớn, không đếm sẵn".
+--             PKG_CORE_QUANTRI_05.LayDSMauDongBo, LayDSNhatKy (30 ngày gần nhất, như Tổng quan cấp quyền)
+--           KHÔNG tải 2 bảng rất lớn (Cây Khoa – Lớp – Sinh viên = closure, Quyền đang có hiệu lực) — thẻ ghi "Bảng lớn, không đếm sẵn".
 --Phụ thuộc: pqcommon.js, pqb.js
 --Ghi chú  : Số trên thẻ = số dòng hàm LayDS trả về. 1 hàm lỗi → thẻ đó hiện "—", thẻ vẫn bấm mở màn được.
 --           Bấm thẻ = PQB.moManHinh (bấm mục menu bên trái trỏ tới file đó).
@@ -70,7 +70,7 @@ TongQuan.prototype = {
             me.datSo(strId, (data && data.Success) ? (data.Data || []).length : null);
         }, function () { me.datSo(strId, null); });
     },
-    // Quản lý thủ công = gán thẳng (nguồn THUCONG, tab 1) + điều kiện bổ sung (mọi nguồn, tab 2)
+    // Sửa tay quan hệ cấp trên – cấp dưới = gán thẳng (nguồn THUCONG, tab 1) + điều kiện bổ sung (mọi nguồn, tab 2)
     demThuCong: function () {
         var me = this, strId = 'lblTQ_SL_ThuCong';
         var goi = function (api, params) {
@@ -119,7 +119,7 @@ TongQuan.prototype = {
             var m = {};
             $.each(dt, function (i, r) { m[PQ.g(r, 'MA_CHISO')] = +PQ.g(r, 'SO_LUONG') || 0; });
             var g = function (k) { return m[k] || 0; };
-            // Cùng 4 mục "Cần xử lý" của Tổng quan nghiệp vụ
+            // Cùng 4 mục "Cần xử lý" của Tổng quan cấp quyền
             var nViec = (g('DONG_BO_LOI_24H') ? 1 : 0) + (g('DA_HET_HAN') ? 1 : 0) + (g('SAP_HET_HAN_30_NGAY') ? 1 : 0) + (g('DANG_TAM_KHOA') ? 1 : 0);
             me.datSo('lblTQ_SL_ApDung', g('CHUC_NANG_DA_BAT_LOC'));
             me.datSo('lblTQ_SL_CanXuLy', nViec, nViec > 0);
@@ -132,7 +132,7 @@ TongQuan.prototype = {
                 PQB.kpiHtml((nSap || nHet) ? 'pq-warn' : '', 'fa-clock-o', nSap, 'Quyền sắp hết hạn (30 ngày)',
                     nHet ? PQB.soVN(nHet) + ' dòng đã hết hạn — nên thu hồi hoặc gia hạn' : 'không có dòng nào đã hết hạn') +
                 PQB.kpiHtml(nLoi ? 'pq-err' : 'pq-ok', nLoi ? 'fa-exclamation-triangle' : 'fa-check-circle', nLoi, 'Đồng bộ lỗi (24 giờ)',
-                    nLoi ? 'xem Nhật ký đồng bộ' : 'quyền tự động cập nhật bình thường'));
+                    nLoi ? 'xem Nhật ký đồng bộ tự động' : 'quyền tự động cập nhật bình thường'));
         }, function (s) {
             $.each(arrSo, function (i, k) { me.datSo(k, null); });
             $('#zoneTQ_Kpi .pq-kpi-num').text('—');

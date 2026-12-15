@@ -1,5 +1,5 @@
 /*----------------------------------------------
---Màn hình : Quản lý thủ công — 2 tab
+--Màn hình : Sửa tay quan hệ cấp trên – cấp dưới — 2 tab
 --  TAB 1 "Gán quyền thẳng" (phanquyen_phamvi_nguon, nguon_loai = THUCONG): PKG_CORE_QUANTRI_04.pq_phamvi_nguon_LayDS / _Them / _Xoa
 --  TAB 2 "Điều kiện bổ sung" (phanquyen_dieukien_bosung): PKG_CORE_QUANTRI_04.pq_dieukien_bosung_LayDS / _Them / _Xoa
 --            + danh mục (qua pqcommon.js): chức năng (+ ứng dụng), loại đối tượng; tìm người dùng theo từ khóa
@@ -37,9 +37,9 @@ QuanLyThuTay.prototype = {
     iTongDK: undefined,
     // Tên hiển thị của loại nguồn (mã gửi BE giữ nguyên) — khớp chữ trong ô chọn "Loại nguồn"
     NHAN_NGUON: {
-        VAITRO: 'Kênh 2 · Theo vai trò',
-        UYQUYEN: 'Kênh 3 · Ủy quyền cá nhân',
-        NGHIEPVU: 'Kênh 4 · Nguồn tự sinh',
+        VAITRO: 'Theo vai trò',
+        UYQUYEN: 'Ủy quyền tạm thời',
+        NGHIEPVU: 'Tự sinh từ nghiệp vụ',
         THUCONG: 'Gán quyền thẳng'
     },
 
@@ -269,7 +269,7 @@ QuanLyThuTay.prototype = {
         if (!strNguonId) strThieu.push("Mã lần gán");
         if (!strNd) strThieu.push("Người dùng");
         if (!strCn) strThieu.push("Chức năng");
-        if (!strLoai) strThieu.push("Loại đối tượng");
+        if (!strLoai) strThieu.push("Loại dữ liệu");
         if (!strDoiTuong) strThieu.push("Mã đối tượng");
         if (!strHl) strThieu.push("Hiệu lực");
         if (strThieu.length > 0) {
@@ -504,7 +504,7 @@ QuanLyThuTay.prototype = {
         var strThieu = [];
         if (!strNguonLoai) strThieu.push("Loại nguồn");
         if (!strNguonId) strThieu.push("Mã nguồn");
-        if (!strLoai) strThieu.push("Loại đối tượng");
+        if (!strLoai) strThieu.push("Loại dữ liệu");
         if (!strDoiTuong) strThieu.push("Mã đối tượng");
         if (strThieu.length > 0) {
             me._canhBaoDK("Vui lòng nhập/chọn: " + strThieu.join(", ") + ".");

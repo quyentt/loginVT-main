@@ -3,16 +3,16 @@
         <div class="col-lg-12">
             <div class="box box-solid">
                     <div class="box-header with-border">
-                        <h3 class="box-title"><i class="fa fa-eye"></i> Hiệu lực quyền (xem)<small class="pq-tbl">phanquyen_phamvi_hieuluc</small><span class="pq-chip pq-chip-grey">Chỉ xem</span></h3>
+                        <h3 class="box-title"><i class="fa fa-eye"></i> Quyền đang có hiệu lực<small class="pq-tbl">phanquyen_phamvi_hieuluc</small><span class="pq-chip pq-chip-grey">Chỉ xem</span></h3>
                     <div class="pull-right">
                         <a class="btn pq-btn-build" id="btnDongBo_HieuLuc" href="javascript:void(0)" title="Chạy đồng bộ lại toàn bộ dữ liệu quyền"><i class="fa fa-refresh"></i> Đồng bộ dữ liệu quyền</a>
                     </div>
                     </div>
                     <div class="box-body pd20">
-                        <p class="pq-mota">Quyền thực tế mà mọi lần kiểm tra quyền đọc tới — gộp từ mọi kênh (vai trò, ủy quyền cá nhân, nguồn tự sinh, thủ công) và tự cập nhật khi nguồn thay đổi. Chỉ để xem / kiểm tra: muốn đổi quyền, vào màn quản lý nguồn tương ứng (Kênh 2, Kênh 3 hoặc Quản lý thủ công).</p>
+                        <p class="pq-mota">Quyền thực tế mà mọi lần kiểm tra quyền đọc tới — gộp từ mọi kênh (vai trò, ủy quyền cá nhân, nguồn tự sinh, thủ công) và tự cập nhật khi nguồn thay đổi. Chỉ để xem / kiểm tra: muốn đổi quyền, vào màn quản lý nguồn tương ứng (vai trò, ủy quyền hoặc Sửa tay quan hệ cấp trên – cấp dưới).</p>
                         <div class="pq-filter">
                             <div class="pq-f pq-f-wide"><label for="txtSearch_HieuLuc">Tìm kiếm</label><input id="txtSearch_HieuLuc" type="text" class="form-control" placeholder="Người dùng, chức năng, đối tượng..." /></div>
-                            <div class="pq-f"><label for="dropSearch_HL_Nguon">Nguồn gốc</label><select id="dropSearch_HL_Nguon" class="select-opt"><option value="">Tất cả</option><option value="VAITRO">Vai trò (Kênh 2)</option><option value="UYQUYEN">Ủy quyền cá nhân (Kênh 3)</option><option value="NGHIEPVU">Nguồn tự sinh (Kênh 4)</option><option value="THUCONG">Thủ công</option></select></div>
+                            <div class="pq-f"><label for="dropSearch_HL_Nguon">Nguồn gốc</label><select id="dropSearch_HL_Nguon" class="select-opt"><option value="">Tất cả</option><option value="VAITRO">Vai trò (theo vai trò)</option><option value="UYQUYEN">Ủy quyền cá nhân (ủy quyền)</option><option value="NGHIEPVU">Nguồn tự sinh (tự sinh)</option><option value="THUCONG">Thủ công</option></select></div>
                             <div class="pq-f"><label for="dropSearch_HL_HieuLuc">Hiệu lực</label><select id="dropSearch_HL_HieuLuc" class="select-opt"><option value="">Tất cả</option><option value="ALLOW">Cho phép</option><option value="DENY">Chặn</option></select></div>
                             <div class="pq-f pq-f-btn"><a class="btn btn-default" id="btnSearch_HieuLuc" href="javascript:void(0)"><i class="fa fa-search"></i> Tìm kiếm</a></div>
                         </div>
@@ -216,7 +216,7 @@
     .pq-modal .pq-kv-title { margin: 6px 0; font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #475569; }
 </style>
 <style>
-    /* Nút "Đồng bộ dữ liệu quyền" (chạy job): hành động phụ → viền cam, cùng kiểu nút "Tạo dữ liệu" ở trang Phân cấp đối tượng.
+    /* Nút "Đồng bộ dữ liệu quyền" (chạy job): hành động phụ → viền cam, cùng kiểu nút "Tạo dữ liệu" ở trang Cây Khoa – Lớp – Sinh viên.
        Không dùng class btn-default vì shell ép .box-header .pull-right > a.btn-default trong suốt + chữ trắng (indexi.aspx ~998). */
     html body.skin-blue #main-content-wrapper .aps-pq-hieuluquyen .box-header .pull-right { display: flex; align-items: center; gap: 10px; }
     html body.skin-blue #main-content-wrapper .aps-pq-hieuluquyen .box-header .pull-right > a.pq-btn-build { display: inline-flex; align-items: center; gap: 6px; background: #fff !important; color: #b45309 !important; border: 1px solid #f59e0b !important; font-weight: 600; }
@@ -230,8 +230,8 @@
     .aps-pq-hieuluquyen .pq-hl-pv .pq-mono { display: inline-block; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
 </style>
 <!-- page script -->
-<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.23"></script>
-<script src="modules/phanquyen/script/hieuluquyen.js?v=1.0.0.7"></script>
+<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.24"></script>
+<script src="modules/phanquyen/script/hieuluquyen.js?v=1.0.0.8"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['HieuLucQuyen'] = new HieuLucQuyen();

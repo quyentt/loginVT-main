@@ -1,5 +1,5 @@
 /*----------------------------------------------
---Màn hình : Ủy quyền cá nhân — Kênh 3 (dulieu_nguoidung_phamvi)
+--Màn hình : Ủy quyền tạm thời cho người khác (dulieu_nguoidung_phamvi)
 --Hàm gọi  : PKG_CORE_QUANTRI_04.dulieu_ND_PV_LayDS / _LayTT / _Them / _Sua / _Xoa
 --            + danh mục (qua pqcommon.js): chức năng (+ ứng dụng), loại đối tượng; tìm người dùng theo từ khóa
 --Phụ thuộc: pqcommon.js (PQ.call, PQ.g, PQ.esc, PQ.dmy, PQ.pickerNguoiDung, PQ.nguoiDungHtml, ...) — nạp trước file này.
@@ -334,7 +334,7 @@ UyQuyenCaNhan.prototype = {
         var strThieu = [];
         if (!strNd) strThieu.push("Người dùng");
         if (!strCn) strThieu.push("Chức năng");
-        if (!strLoai) strThieu.push("Loại đối tượng");
+        if (!strLoai) strThieu.push("Loại dữ liệu");
         if (!strDoiTuong) strThieu.push("Mã đối tượng");
         if (!strHl) strThieu.push("Hiệu lực");
         if (strThieu.length > 0) {

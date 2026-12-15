@@ -3,7 +3,7 @@
         <div class="col-lg-12">
             <div class="box box-solid">
                     <div class="box-header with-border">
-                        <h3 class="box-title"><i class="fa fa-code-fork"></i> Quan hệ phân cấp<small class="pq-tbl">dm_quanhe_phancap</small><span class="pq-chip">DBA/dev khai báo</span></h3>
+                        <h3 class="box-title"><i class="fa fa-code-fork"></i> Quan hệ cấp trên – cấp dưới<small class="pq-tbl">dm_quanhe_phancap</small><span class="pq-chip">DBA/dev khai báo</span></h3>
                     <div class="pull-right">
                         <a class="btn btn-primary btnAdd" id="btnAdd_QuanHe" href="javascript:void(0)"><i class="fa fa-plus"></i> Thêm quan hệ</a>
                     </div>
@@ -59,14 +59,14 @@
             <div class="clear"></div>
         </div>
         <div class="row aps-form-item">
-            <div class="col-sm-3 aps-form-lable"><label style="font-weight: normal">Loại đối tượng con<span class="pq-req">*</span></label></div>
+            <div class="col-sm-3 aps-form-lable"><label style="font-weight: normal">Loại dữ liệu con<span class="pq-req">*</span></label></div>
             <div class="col-sm-9 aps-form-input">
             <select id="dropQH_LoaiCon" class="select-opt"><option value="">-- Chọn loại đối tượng con --</option></select>
             </div>
             <div class="clear"></div>
         </div>
         <div class="row aps-form-item">
-            <div class="col-sm-3 aps-form-lable"><label style="font-weight: normal">Loại đối tượng cha<span class="pq-req">*</span></label></div>
+            <div class="col-sm-3 aps-form-lable"><label style="font-weight: normal">Loại dữ liệu cha<span class="pq-req">*</span></label></div>
             <div class="col-sm-9 aps-form-input">
             <select id="dropQH_LoaiCha" class="select-opt"><option value="">-- Chọn loại đối tượng cha --</option></select>
             </div>
@@ -76,7 +76,7 @@
             <div class="col-sm-3 aps-form-lable"><label style="font-weight: normal">Nguồn truy vấn</label></div>
             <div class="col-sm-9 aps-form-input">
             <textarea id="txtQH_NguonTruyVan" class="form-control pq-sql" rows="5" placeholder="SELECT ..."></textarea>
-            <small class="pq-hint">Câu truy vấn lấy các cặp con → cha của quan hệ này (dùng khi build bảng Phân cấp đối tượng).</small>
+            <small class="pq-hint">Câu truy vấn lấy các cặp con → cha của quan hệ này (dùng khi build bảng Cây Khoa – Lớp – Sinh viên).</small>
             </div>
             <div class="clear"></div>
         </div>
@@ -92,7 +92,7 @@
             <div class="col-sm-3 aps-form-lable"><label style="font-weight: normal">Mặc định dùng phân quyền</label></div>
             <div class="col-sm-9 aps-form-input">
             <label class="pq-check"><input type="checkbox" id="chkQH_MacDinhDungPhanQuyen" /> <span>Quyền được lan truyền qua quan hệ này theo mặc định</span></label>
-            <small class="pq-hint">Có thể ghi đè riêng cho từng chức năng ở màn Ghi đè đường lan truyền.</small>
+            <small class="pq-hint">Có thể ghi đè riêng cho từng chức năng ở màn Chỉnh đường kế thừa quyền.</small>
             </div>
             <div class="clear"></div>
         </div>
@@ -261,8 +261,8 @@
     })();
 </script>
 <!-- page script -->
-<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.23"></script>
-<script src="modules/phanquyen/script/quanhephancap.js?v=1.0.0.3"></script>
+<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.24"></script>
+<script src="modules/phanquyen/script/quanhephancap.js?v=1.0.0.4"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['QuanHePhanCap'] = new QuanHePhanCap();

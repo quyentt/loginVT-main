@@ -1,5 +1,5 @@
 /*----------------------------------------------
---Màn hình : Người quản trị phân quyền (bản nghiệp vụ B2.4)
+--Màn hình : Người được giao quyền phân quyền (bản nghiệp vụ B2.4)
 --Hàm gọi  : PKG_CORE_QUANTRI_05.LayDSNguoiQuanTri / LayDSDoiTuongQuanTri (cờ toàn trường) / LayTongQuan
 --            / LayDSNhatKy (thao tác của 1 người) / LuuNhieuDong (GAN / THUHOI trên chức năng CN_QT_PQ của phân hệ)
 --Phụ thuộc: pqcommon.js, pqb.js
@@ -91,7 +91,7 @@ NguoiQuanTri.prototype = {
     veToi: function () {
         var me = this;
         if (!me.strPH) return;
-        if (!me.strCNQT) { $('#zoneNQT_Toi').html('<div class="pqb-banner" style="border-color:#fcd34d;background:#fffbeb;color:#92400e"><i class="fa fa-info-circle"></i><span>Phân hệ này chưa được khai <b>Phân quyền dữ liệu</b> nên chưa có người quản trị. Người phụ trách cần khai ở màn <b>Áp dụng theo phân hệ</b> (chỉ định người phân quyền đầu tiên) trước.</span></div>'); return; }
+        if (!me.strCNQT) { $('#zoneNQT_Toi').html('<div class="pqb-banner" style="border-color:#fcd34d;background:#fffbeb;color:#92400e"><i class="fa fa-info-circle"></i><span>Phân hệ này chưa được khai <b>Phân quyền dữ liệu</b> nên chưa có người quản trị. Người phụ trách cần khai ở màn <b>Bật phân quyền dữ liệu theo phân hệ</b> (chỉ định người phân quyền đầu tiên) trước.</span></div>'); return; }
         var cua = $.grep(me.dt || [], function (r) { return me.laToi(PQ.g(r, 'NGUOIDUNG_ID')); });
         var pv = me.toanTruong ? '<span class="pqb-toan"><i class="fa fa-globe"></i> Toàn trường</span> — bạn giao được quyền quản trị cho mọi phạm vi, kể cả toàn trường.'
             : (cua.length ? $.map(cua, function (r) { return (String(PQ.g(r, 'LOAI_HIEULUC')).toUpperCase() === 'DENY' ? '⊘ ' : '') + PQB.phamViHtml(PQ.g(r, 'LOAIDOITUONG_MA'), PQ.g(r, 'DOITUONG_ID')); }).join('; ')
