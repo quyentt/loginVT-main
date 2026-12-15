@@ -194,9 +194,12 @@ GSPhongThi.prototype = {
         var cbct = arrCB.length ? arrCB.map(function (s) {
             return '<div class="gs-nguoi"><span class="gs-avatar">' + GSThi.esc(GSThi.vietTat(s)) + '</span><span>' + GSThi.esc(s) + '</span></div>';
         }).join('') : '<div class="gs-nguoi" style="color:#c62828"><span class="gs-avatar" style="background:#fdecec;color:#c62828">!</span><span>Chưa phân cán bộ coi thi</span></div>';
+        //[15/12/2026] UTT: hien ten dot thi tren the phong (lay tu danh sach dot thi da nap o o loc)
+        var tenDot = e.TENDOTTHI || (e.IDDOTTHI ? $.trim($('#dropGS_DotThi option[value="' + e.IDDOTTHI + '"]').text()) : '');
         return '<div class="gs-the tt-' + (tt === 'ok' ? 'binhthuong' : tt === 'bad' ? 'batthuong' : 'chua') + '" tabindex="0" role="button" data-id="' + GSThi.esc(e.ID) + '" aria-label="Phòng ' + GSThi.esc(e.TENPHONGHOC || '') + '">'
             + '<div class="gs-the-dau"><div><div class="gs-phong">' + GSThi.esc(e.TENPHONGHOC || e.MAPHONGHOC || '(Chưa xếp phòng)') + '</div>'
             + (e.TENTOANHA ? '<div class="gs-toanha"><i class="fa fa-building-o"></i> ' + GSThi.esc(e.TENTOANHA) + '</div>' : '') + '</div>' + nhan + '</div>'
+            + (tenDot ? '<div class="gs-dotthi" title="Đợt thi"><i class="fa fa-calendar-o"></i> ' + GSThi.esc(tenDot) + '</div>' : '')
             + '<div class="gs-hocphan">' + GSThi.esc(e.TENHOCPHAN || '') + (e.MAHOCPHAN ? ' <span class="gs-ma">· ' + GSThi.esc(e.MAHOCPHAN) + '</span>' : '') + '</div>'
             + (e.TENHINHTHUCTHI ? '<div class="gs-hinhthuc"><i class="fa fa-pencil-square-o"></i> Hình thức thi: <b>' + GSThi.esc(e.TENHINHTHUCTHI) + '</b></div>' : '')
             + '<div class="gs-cbct">' + cbct + '</div>'

@@ -94,6 +94,7 @@
 .gs-trang .gs-the-dau { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .gs-trang .gs-phong { font-size: 17px; font-weight: 700; line-height: 1.25; color: var(--gs-chu); }
 .gs-trang .gs-toanha { font-size: 12.5px; color: var(--gs-phu); margin-top: 2px; }
+.gs-trang .gs-dotthi { font-size: 12.5px; color: #1d4ed8; font-weight: 600; margin: 4px 0 2px; line-height: 1.35; }
 .gs-trang .gs-hocphan { font-size: 13.5px; color: #374151; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 39px; }
 .gs-trang .gs-hocphan .gs-ma { color: var(--gs-phu); font-size: 12px; }
 .gs-trang .gs-hinhthuc { font-size: 12.5px; color: #4b5563; margin-top: 4px; }
