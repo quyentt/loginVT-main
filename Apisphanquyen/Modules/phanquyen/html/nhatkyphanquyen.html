@@ -61,6 +61,7 @@
                             <tbody></tbody>
                         </table>
                     </div>
+                    <div id="zoneNKP_Cu" class="nkp-cu"></div>
                 </div>
             </div>
         </div>
@@ -68,6 +69,14 @@
 </section>
 
 <style>
+    /* [2026-12-15] Lịch sử hệ phân quyền cũ */
+    .aps-phanquyen .nkp-cu { margin-top: 18px; }
+    .aps-phanquyen .nkp-cu-head { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
+    .aps-phanquyen .nkp-cu-note { font-size: 13px; color: #475569; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; }
+    .aps-phanquyen .nkp-cu-loai { display: inline-block; font-size: 11.5px; font-weight: 600; border-radius: 999px; padding: 1px 8px; margin-right: 4px; }
+    .aps-phanquyen .nkp-cu-vt { color: #1e3a8a; background: #eef2ff; }
+    .aps-phanquyen .nkp-cu-dl { color: #166534; background: #ecfdf5; }
+
     /* Phân quyền dữ liệu — giao diện dùng chung cho cả 11 trang (v2). Prefix pq- để không đụng class của shell.
        Quy tắc nào đè shell (indexi.aspx) đều scope theo .aps-phanquyen (trang) hoặc .pq-modal (modal) — không sửa CSS dùng chung. */
 
@@ -292,7 +301,7 @@
 <!-- page script -->
 <script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.25"></script>
 <script src="modules/phanquyen/script/pqb.js?v=1.0.0.6"></script>
-<script src="modules/phanquyen/script/nhatkyphanquyen.js?v=1.0.0.5"></script>
+<script src="modules/phanquyen/script/nhatkyphanquyen.js?v=1.0.0.6"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['NhatKyPhanQuyen'] = new NhatKyPhanQuyen();

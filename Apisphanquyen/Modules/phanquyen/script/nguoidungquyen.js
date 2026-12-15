@@ -160,17 +160,20 @@ NguoiDungQuyen.prototype = {
             $('#zoneNDQ_QuyenCu').html(h + '<div class="ndq-cu-note">Người này không có quyền dữ liệu nào ở hệ phân quyền cũ.</div></div>');
             return;
         }
-        h += '<div class="ndq-cu-note"><i class="fa fa-info-circle"></i> Các quyền dưới đây được cấp ở <b>màn phân quyền dữ liệu cũ</b> nên <b>không nằm trong bảng ở trên</b> (bảng trên chỉ gồm quyền cấp ở hệ mới). Các màn nghiệp vụ hiện vẫn dùng các quyền này. Ở đây chỉ để xem.</div>';
+        h += '<div class="ndq-cu-note"><i class="fa fa-info-circle"></i> Các quyền dưới đây được cấp ở <b>màn phân quyền dữ liệu cũ</b> nên <b>không nằm trong bảng ở trên</b> (bảng trên chỉ gồm quyền cấp ở hệ mới). Các màn nghiệp vụ hiện vẫn dùng các quyền này. Ở đây chỉ để xem — bấm vào từng nhóm để mở danh sách.</div>';
+        h += '<div class="ndq-cu-tags">' + $.map(nhom, function (k) { return '<span class="ndq-cu-tag">' + PQ.esc(k) + ' <b>' + map[k].length + '</b></span>'; }).join('') + '</div>';
         $.each(nhom, function (i, k) {
-            var rs = map[k], li = '';
+            var rs = map[k], tr = '';
             $.each(rs.slice(0, gioiHan), function (j, r) {
-                var cn = PQ.g(r, 'CHUCNANG');
-                li += '<li><span class="ndq-cu-dt">' + PQ.esc(PQ.g(r, 'DOITUONG') || '(không xác định)') + '</span>'
-                    + '<span class="ndq-cu-cn">' + (cn ? PQ.esc(cn) : 'mọi chức năng') + '</span>'
-                    + '<span class="ndq-cu-ng">' + PQ.esc(ngay(PQ.g(r, 'NGAYTAO'))) + (PQ.g(r, 'NGUOITAO') ? ' · ' + PQ.esc(PQ.g(r, 'NGUOITAO')) : '') + '</span></li>';
+                tr += '<tr><td class="td-center">' + (j + 1) + '</td><td class="pqb-left">' + PQ.esc(PQ.g(r, 'DOITUONG') || '(không xác định)') + '</td>'
+                    + '<td class="pqb-left">' + (PQ.g(r, 'CHUCNANG') ? PQ.esc(PQ.g(r, 'CHUCNANG')) : '<span class="pq-sub">—</span>') + '</td>'
+                    + '<td class="td-center">' + PQ.esc(ngay(PQ.g(r, 'NGAYTAO'))) + '</td>'
+                    + '<td class="pqb-left">' + PQ.esc(PQ.g(r, 'NGUOITAO') || '') + '</td></tr>';
             });
-            if (rs.length > gioiHan) li += '<li class="ndq-cu-them">... và ' + (rs.length - gioiHan) + ' dòng nữa</li>';
-            h += '<details class="ndq-cu-nhom"><summary><b>' + PQ.esc(k) + '</b><span class="ndq-cu-dem">' + rs.length + '</span></summary><ul>' + li + '</ul></details>';
+            if (rs.length > gioiHan) tr += '<tr><td colspan="5" class="td-center pq-sub">... và ' + (rs.length - gioiHan) + ' dòng nữa</td></tr>';
+            h += '<details class="ndq-cu-nhom"><summary><i class="fa fa-angle-right ndq-cu-mui"></i><b>' + PQ.esc(k) + '</b><span class="ndq-cu-dem">' + rs.length + '</span></summary>'
+                + '<div class="ndq-cu-bang"><table class="table table-bordered pq-table"><thead><tr><th class="td-center" style="width:52px">Stt</th><th class="td-center">Dữ liệu được quyền</th>'
+                + '<th class="td-center" style="width:220px">Chức năng</th><th class="td-center" style="width:110px">Ngày cấp</th><th class="td-center" style="width:150px">Tài khoản ghi</th></tr></thead><tbody>' + tr + '</tbody></table></div></details>';
         });
         $('#zoneNDQ_QuyenCu').html(h + '</div>');
     },
