@@ -595,6 +595,11 @@ QuyetDinh.prototype = {
             e.preventDefault();
             me.switch_TabQuyetDinh($(this).attr("data-tab"));
         });
+        // [15/12/2026 CMC] Xuat danh sach SV cua quyet dinh dang mo (form Sua)
+        $("#btnXuat_SinhVienQD").click(function (e) {
+            e.preventDefault();
+            me.exportExcel_SinhVienQD();
+        });
         $("#btnExportQuyetDinh").click(function (e) {
             e.preventDefault();
             me.exportExcel_ChiTiet();
@@ -3478,6 +3483,53 @@ QuyetDinh.prototype = {
         $("#lblQD_ChiTietTong").html(strTong);
     },
     /* Xuất báo cáo: 1 sheet Excel, mỗi dòng = 1 sinh viên kèm thông tin quyết định (quyết định chưa có sinh viên vẫn có 1 dòng) */
+    // [15/12/2026 CMC] Xuat Excel danh sach SV cua quyet dinh dang mo (du lieu me.dtSinhVien da tai khi mo form)
+    exportExcel_SinhVienQD: function () {
+        var me = this;
+        var v = edu.util.returnEmpty;
+        if (typeof XLSX === 'undefined') {
+            edu.system.alert('Thư viện Excel chưa load xong. Vui lòng thử lại sau vài giây.', 'w');
+            return;
+        }
+        var arrSV = me.dtSinhVien || [];
+        if (!me.strQuyetDinh_Id || arrSV.length === 0) {
+            edu.system.alert('Quyết định chưa có sinh viên để xuất (lưu quyết định và thêm sinh viên trước).', 'w');
+            return;
+        }
+        var strSo = v(edu.util.getValById("txtQuyetDinh_So"));
+        var strLoai = $("#dropQuyetDinh_Loai option:selected").text() || '';
+        var rows = arrSV.map(function (s, i) {
+            return {
+                'STT': i + 1,
+                'Mã số': v(s.QLSV_NGUOIHOC_MASO),
+                'Họ đệm': v(s.QLSV_NGUOIHOC_HODEM),
+                'Tên': v(s.QLSV_NGUOIHOC_TEN),
+                'Lớp': v(s.DAOTAO_LOPQUANLY_TEN),
+                'Nhóm lớp': v(s.NHOMLOP_TEN),
+                'Chương trình': v(s.DAOTAO_TOCHUCCHUONGTRINH_TEN),
+                'Khóa': v(s.DAOTAO_KHOADAOTAO_TEN),
+                'Trạng thái mới': v(s.TRANGTHAINGUOIHOC_MOI_TEN),
+                'Lớp mới': v(s.DAOTAO_LOPQUANLY_MOI_TEN),
+                '% tính phí': v(s.PHAMTRAMTINHPHI),
+                'Lớp ngành 2': v(s.DAOTAO_LOPQUANLY_N2_TEN),
+                'Kỳ hiệu lực': v(s.DSKETQUANHIEUKY),
+                'Số quyết định': strSo,
+                'Ngày quyết định': v(edu.util.getValById("txtQuyetDinh_Ngay")),
+                'Loại quyết định': strLoai
+            };
+        });
+        var ws = XLSX.utils.json_to_sheet(rows);
+        var headers = Object.keys(rows[0]);
+        ws['!cols'] = headers.map(function (h) {
+            var maxLen = h.length;
+            rows.forEach(function (r) { var l = String(r[h] || '').length; if (l > maxLen) maxLen = l; });
+            return { wch: Math.min(maxLen + 2, 45) };
+        });
+        var wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Danh sách sinh viên');
+        var strTen = (strSo || 'QuyetDinh').replace(/[\\\/:*?"<>|\s]+/g, '_');
+        XLSX.writeFile(wb, 'DSSinhVien_QD_' + strTen + '.xlsx');
+    },
     exportExcel_ChiTiet: function () {
         var me = this;
         if (typeof XLSX === 'undefined') {
