@@ -63,6 +63,16 @@ GSPhanCong.prototype = {
             $("#zonePC_ChonDot").toggle(this.value === "2");
             $("#zonePC_ToanQuyen").toggle(this.value === "1");
         });
+        $("#zonePC_DSDot").on("change", ".chkPC_Dot", function () {
+            $(this).closest(".gs-pcdot-dong").toggleClass("on", this.checked);
+            me.demDot();
+        });
+        $("#chkPC_DotTatCa").on("change", function () {
+            var on = this.checked;
+            $("#zonePC_DSDot .gs-pcdot-dong:visible .chkPC_Dot").prop("checked", on).closest(".gs-pcdot-dong").toggleClass("on", on);
+            me.demDot();
+        });
+        $("#txtPC_TimDot").on("input", function () { me.locDot(); });
         $("#txtPC_TimCB").on("input", function () {
             clearTimeout(me.tgTim);
             var q = $.trim(this.value);
@@ -167,20 +177,45 @@ GSPhanCong.prototype = {
         me.veKQTrong();
         $('input[name=rdPC_Loai][value=2]').prop("checked", true).trigger("change");
         me.veDaChon();
-        var $d = $("#dropPC_MDotThi");
+        $("#txtPC_TimDot").val('');
+        $("#chkPC_DotTatCa").prop({ checked: false, indeterminate: false });
+        $("#zonePC_DSDot").html('<div class="gs-pcdot-trong">Đang tải đợt thi…</div>');
+        $("#lblPC_DotDem").text('Đã chọn 0');
         $("#modalPC").modal("show");
         GSThi.goi('LayDSDotThi', {}, function (dt) {
-            var html = '';
+            var loc = $("#dropPC_DotThi").val(), html = '';
             (dt || []).forEach(function (e) {
-                html += '<option value="' + GSThi.esc(e.ID) + '" data-dang="' + (e.DANGDIENRA == 1 ? 1 : 0) + '" data-ngay="'
-                    + GSThi.esc(e.NGAYBATDAU ? e.NGAYBATDAU + ' – ' + (e.NGAYKETTHUC || '') : '') + '">' + GSThi.esc(e.TENDOTTHI) + '</option>';
+                var ngay = e.NGAYBATDAU ? e.NGAYBATDAU + ' – ' + (e.NGAYKETTHUC || '') : '';
+                var on = loc && loc === e.ID;
+                html += '<label class="gs-pcdot-dong' + (on ? ' on' : '') + '" data-tim="' + GSThi.esc(GSThi.boDau(e.TENDOTTHI + ' ' + ngay)) + '">'
+                    + '<input type="checkbox" class="chkPC_Dot" value="' + GSThi.esc(e.ID) + '"' + (on ? ' checked' : '') + ' />'
+                    + '<span style="min-width:0"><div class="gs-pcdot-ten">' + GSThi.esc(e.TENDOTTHI) + '</div><div class="gs-pcdot-phu">'
+                    + (ngay ? '<span><i class="fa fa-calendar-o"></i> ' + GSThi.esc(ngay) + '</span>' : '')
+                    + (e.DANGDIENRA == 1 ? '<span class="gs-pcdot-nhan">Đang diễn ra</span>' : '') + '</div></span></label>';
             });
-            $d.html(html);
-            var loc = $("#dropPC_DotThi").val();
-            if (loc) $d.val([loc]);
-            GSThi.chonTimKiem($d, 'Gõ tên đợt thi (chọn được nhiều đợt)…');
+            $("#zonePC_DSDot").html(html || '<div class="gs-pcdot-trong">Chưa có đợt thi nào.</div>');
+            me.demDot();
         });
         setTimeout(function () { $("#txtPC_TimCB").focus(); }, 400);
+    },
+
+    /* 15/12: danh sach tick dot thi */
+    layDotChon: function () {
+        return $("#zonePC_DSDot .chkPC_Dot:checked").map(function () { return this.value; }).get();
+    },
+    demDot: function () {
+        var $tat = $("#zonePC_DSDot .chkPC_Dot"), $hien = $("#zonePC_DSDot .gs-pcdot-dong:visible .chkPC_Dot");
+        var nChon = $tat.filter(":checked").length, nHienChon = $hien.filter(":checked").length;
+        $("#lblPC_DotDem").text('Đã chọn ' + nChon + '/' + $tat.length);
+        $("#chkPC_DotTatCa").prop({ checked: $hien.length > 0 && nHienChon === $hien.length, indeterminate: nHienChon > 0 && nHienChon < $hien.length });
+    },
+    locDot: function () {
+        var q = GSThi.boDau($.trim($("#txtPC_TimDot").val() || '')), ds = q ? q.split(/\s+/) : [];
+        $("#zonePC_DSDot .gs-pcdot-dong").each(function () {
+            var s = $(this).attr("data-tim") || '';
+            $(this).toggleClass("gs-an", !ds.every(function (w) { return s.indexOf(w) >= 0; }));
+        });
+        this.demDot();
     },
 
     timCB: function (q) {
@@ -218,7 +253,7 @@ GSPhanCong.prototype = {
         var me = this;
         var loai = $('input[name=rdPC_Loai]:checked').val();
         var dsCB = Object.keys(me.dsChon);
-        var dsDot = loai === "2" ? ($("#dropPC_MDotThi").val() || []) : [];
+        var dsDot = loai === "2" ? me.layDotChon() : [];
         if (!dsCB.length) { edu.system.alert('Vui lòng chọn ít nhất 1 cán bộ.', 'w'); return; }
         if (loai === "2" && !dsDot.length) { edu.system.alert('Vui lòng chọn đợt thi.', 'w'); return; }
         var $b = $("#btnPC_Luu").prop("disabled", true);
