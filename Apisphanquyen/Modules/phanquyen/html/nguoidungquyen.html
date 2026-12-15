@@ -68,6 +68,7 @@
                             </table>
                         </div>
                         <div id="zoneNDQ_DieuHuong"></div>
+                        <div id="zoneNDQ_QuyenCu"></div>
                         <div class="pqb-bar" id="barNDQ" style="display:none">
                             <span class="pqb-bar-txt"><i class="fa fa-pencil-square-o"></i> <span id="lblNDQ_SoThayDoi"></span></span>
                             <input type="text" id="txtNDQ_LyDo" class="form-control" maxlength="1000" placeholder="Lý do thay đổi (bắt buộc, lưu vào nhật ký)" />
@@ -182,6 +183,20 @@
 </div>
 
 <style>
+    /* [2026-12-15] Khối quyền hệ cũ (chỉ xem) */
+    #zoneNDQ_QuyenCu .ndq-cu { margin: 14px 0 4px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fbfcfe; padding: 12px 14px; }
+    #zoneNDQ_QuyenCu .ndq-cu-head { font-weight: 600; font-size: 14px; color: #1e293b; display: flex; align-items: center; gap: 8px; }
+    #zoneNDQ_QuyenCu .ndq-cu-so { margin-left: auto; font-size: 12px; font-weight: 600; color: #0369a1; background: #e0f2fe; border-radius: 999px; padding: 2px 10px; }
+    #zoneNDQ_QuyenCu .ndq-cu-note { margin: 8px 0 10px; font-size: 13px; color: #475569; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 8px 10px; }
+    #zoneNDQ_QuyenCu .ndq-cu-nhom { border-top: 1px solid #eef2f7; }
+    #zoneNDQ_QuyenCu .ndq-cu-nhom summary { cursor: pointer; padding: 8px 2px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: #1e293b; }
+    #zoneNDQ_QuyenCu .ndq-cu-dem { margin-left: auto; min-width: 34px; text-align: center; font-size: 12px; color: #334155; background: #f1f5f9; border-radius: 999px; padding: 1px 8px; }
+    #zoneNDQ_QuyenCu .ndq-cu-nhom ul { list-style: none; margin: 0 0 8px; padding: 0; max-height: 320px; overflow: auto; }
+    #zoneNDQ_QuyenCu .ndq-cu-nhom li { display: grid; grid-template-columns: minmax(0,1fr) 160px 170px; gap: 10px; padding: 5px 8px; font-size: 13px; border-radius: 6px; }
+    #zoneNDQ_QuyenCu .ndq-cu-nhom li:nth-child(odd) { background: #f8fafc; }
+    #zoneNDQ_QuyenCu .ndq-cu-cn, #zoneNDQ_QuyenCu .ndq-cu-ng { color: #64748b; font-size: 12px; }
+    #zoneNDQ_QuyenCu .ndq-cu-them { color: #64748b; font-style: italic; display: block !important; }
+
     /* Phân quyền dữ liệu — giao diện dùng chung cho cả 11 trang (v2). Prefix pq- để không đụng class của shell.
        Quy tắc nào đè shell (indexi.aspx) đều scope theo .aps-phanquyen (trang) hoặc .pq-modal (modal) — không sửa CSS dùng chung. */
 
@@ -352,7 +367,7 @@
 <!-- page script -->
 <script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.24"></script>
 <script src="modules/phanquyen/script/pqb.js?v=1.0.0.6"></script>
-<script src="modules/phanquyen/script/nguoidungquyen.js?v=1.0.0.8"></script>
+<script src="modules/phanquyen/script/nguoidungquyen.js?v=1.0.0.9"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['NguoiDungQuyen'] = new NguoiDungQuyen();
