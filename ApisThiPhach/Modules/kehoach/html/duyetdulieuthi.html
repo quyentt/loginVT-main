@@ -1,4 +1,10 @@
 ﻿<section class="content aps-thiphach">
+    <style>
+        /* [2026-12-15] Danh sach SV cua lop (zoneEdit, position absolute) dai qua ~10000px bi .content-wrapper (overflow hidden, min-height 10000px) cat mat
+           -> lop > ~240 SV khong thay het. Cho bang SV cuon trong khung rieng, giu dong tieu de. */
+        #zoneEdit.aps-tt-danhsach .aps-table-select { max-height: calc(100vh - 230px); min-height: 300px; overflow: auto; }
+        #zoneEdit.aps-tt-danhsach #tblSinhVien thead td, #zoneEdit.aps-tt-danhsach #tblSinhVien thead th { position: sticky; top: 0; z-index: 2; background: #fff; }
+    </style>
     <div class="row aps-duyetdulieuthi">
         <div class="box box-solid zone-bus pd0" id="zonebatdau">
             <!--Box search-->
