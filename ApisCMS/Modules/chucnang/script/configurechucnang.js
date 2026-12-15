@@ -819,6 +819,26 @@ ConfigureChucNang.prototype = {
         }, false, false, false, null);
     },
     
+    // [AICREATE_PINXOR 15/12/2026] cmsapi da nang cap: API co ma PIN (CreatAndAlterTable...) chi nhan POST JSON {A: AE(json, "Tcknxt")}.
+    // May chua nang cap tra "Ma pin khong dung" (khong doc duoc A) -> goi lai kieu cu qua edu.system.makeRequest.
+    makeRequestPin: function (op) {
+        var key = op.action.substring(0, op.action.indexOf("_"));
+        var base = edu.system.objApi[key] || "";
+        var url = (base.indexOf("http") === 0 ? base : edu.system.apiUrlTemp + base) + "/" + op.action;
+        var d = $.extend({}, op.data); delete d.action;
+        $.ajax({
+            type: "POST", url: url, cache: false, dataType: "json",
+            headers: { 'Authorization': 'Bearer ' + edu.system.tokenJWT },
+            contentType: "application/json; charset=UTF-8",
+            data: JSON.stringify({ A: AE(JSON.stringify(d), "Tcknxt") }),
+            success: function (data) {
+                var msg = (data && data.Message) || "";
+                if (data && !data.Success && /m[a\u00e3] ?pin/i.test(msg) && !/XOR/.test(msg)) { edu.system.makeRequest(op, false, false, false, null); return; }
+                if (op.success) op.success(data);
+            },
+            error: function (er) { if (op.error) op.error(er); }
+        });
+    },
     save_SQL: function (strSQL) {
         var me = this;
         var obj = {};
@@ -831,7 +851,7 @@ ConfigureChucNang.prototype = {
         };
         //default
 
-        edu.system.makeRequest({
+        me.makeRequestPin({
             success: function (data) {
                 if (data.Success) {
                     edu.system.alert("Thực hiện thành công");
