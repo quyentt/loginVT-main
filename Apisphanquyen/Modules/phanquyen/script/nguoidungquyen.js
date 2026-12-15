@@ -533,7 +533,6 @@ NguoiDungQuyen.prototype = {
     luu: function () {
         var me = this, lyDo = $.trim($('#txtNDQ_LyDo').val());
         if (!me.soThayDoi()) return;
-        if (!lyDo) { PQB.baoLoi('Vui lòng nhập lý do. Lý do được lưu vào nhật ký để đối chiếu sau này.'); $('#txtNDQ_LyDo').focus(); return; }
         if (/[\r\n]/.test(lyDo)) lyDo = lyDo.replace(/[\r\n]+/g, ' ');
         var dong = [], k;
         for (k in me.xoa) if (me.xoa[k]) dong.push('THUHOI|NGUOIDUNG|' + k);
@@ -574,7 +573,6 @@ NguoiDungQuyen.prototype = {
         var me = this, den = $.trim($('#txtNDQ_KhoaDen').val()), lyDo = $.trim($('#txtNDQ_KhoaLyDo').val());
         var cb = function (s) { edu.system.alertOnModal({ type: 'w', content: s, prePos: '#notifyNDQ_Khoa' }); };
         if (den && (!edu.util.dateValid(den) || PQ.parseNgay(den) < PQ.homNay())) { cb('Ngày khóa đến không hợp lệ.'); return; }
-        if (!lyDo) { cb('Vui lòng nhập lý do tạm khóa.'); return; }
         PQB.goi(PQB.API.KHOA, { 'strNguoiDung_Id': me.strND, 'strDenNgay': den, 'strLyDo': lyDo }, function () {
             PQ.alertSauKhiDongModal('myModalNDQ_Khoa', 'Đã tạm khóa mọi quyền dữ liệu của người này.');
             me.tai();

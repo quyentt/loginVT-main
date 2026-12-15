@@ -212,7 +212,7 @@ PQQT.Root.prototype = {
                 + o('', 'Từ ngày', '<input type="text" id="txtPQQTC_TuNgay" class="form-control input-datepicker" placeholder="dd/mm/yyyy" />')
                 + o('', 'Đến ngày', '<input type="text" id="txtPQQTC_DenNgay" class="form-control input-datepicker" placeholder="dd/mm/yyyy" /><small class="pqb-hint">Để trống = không giới hạn.</small>')
                 + pvNN('PQQTC')
-                + o('', 'Lý do', '<input type="text" id="txtPQQTC_LyDo" class="form-control" maxlength="1000" placeholder="Ví dụ: giao trưởng phòng CTSV phân quyền ĐRL" />', true),
+                + o('', 'Lý do', '<input type="text" id="txtPQQTC_LyDo" class="form-control" maxlength="1000" placeholder="Không bắt buộc — ví dụ: giao trưởng phòng CTSV phân quyền ĐRL" />'),
                 'btnPQQTC_Luu')
             + modal('myModalPQQT_VT', 'fa-id-badge', 'Giao vai trò được gán cho admin con',
                 o('', 'Admin con', nguoi('PQQTV'), true)
@@ -392,7 +392,6 @@ PQQT.Root.prototype = {
         if ((tu && !edu.util.dateValid(tu)) || (den && !edu.util.dateValid(den))) { me.bao(id, 'Ngày phải có dạng dd/mm/yyyy.'); return; }
         var pv = me.layPV('PQQTC');
         if (typeof pv === 'string') { me.bao(id, pv); return; }
-        if (!lyDo) { me.bao(id, 'Vui lòng nhập lý do.'); return; }
         var dong = [];
         $.each(cn, function (i, c) { $.each(dsDT, function (j, x) { dong.push(['GAN', 'NGUOIDUNG', nd, c, loai, x, 'ALLOW', PQB.iso(tu), PQB.iso(den), 'PQ', '', ''].join('|')); }); });
         $('#btnPQQTC_Luu').addClass('disabled');
@@ -413,10 +412,9 @@ PQQT.Root.prototype = {
         if (!r) return;
         edu.system.confirm('Thu hồi quyền admin con của <b>' + PQ.esc(PQ.g(r, 'ADMINCON_TEN')) + '</b> trên <b>' + PQ.esc(PQ.g(r, 'TENCHUCNANG')) + '</b>?'
             + '<div class="pq-sub" style="margin-top:6px">Quyền người này đã cấp cho người khác vẫn giữ nguyên.</div>'
-            + '<div style="margin-top:10px"><input type="text" id="txtPQQT_LyDoThu" class="form-control" maxlength="1000" placeholder="Lý do (bắt buộc)" /></div>', 'q');
+            + '<div style="margin-top:10px"><input type="text" id="txtPQQT_LyDoThu" class="form-control" maxlength="1000" placeholder="Lý do (không bắt buộc)" /></div>', 'q');
         $('#btnYes').off('click.pqb').on('click.pqb', function () {
             var lyDo = $.trim($('#txtPQQT_LyDoThu').val());
-            if (!lyDo) { setTimeout(function () { $('#btnYes').show(); $('#txtPQQT_LyDoThu').focus(); }, 0); return; }
             PQQT.luu(['THUHOI|NGUOIDUNG|' + dongId], lyDo, function () { $('#myModalAlert').modal('hide'); PQB.baoOk('Đã thu hồi.'); me.taiLai(); });
         });
     },

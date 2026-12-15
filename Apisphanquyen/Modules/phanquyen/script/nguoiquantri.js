@@ -208,7 +208,6 @@ NguoiQuanTri.prototype = {
         if ($.grep(dsDT, function (x) { return /[|\r\n]/.test(x); }).length) { me.canhBao('Mã dữ liệu không được chứa ký tự | hoặc xuống dòng.'); return; }
         if ((tu && !edu.util.dateValid(tu)) || (den && !edu.util.dateValid(den))) { me.canhBao('Ngày phải có dạng dd/mm/yyyy.'); return; }
         if (tu && den && PQ.parseNgay(tu) > PQ.parseNgay(den)) { me.canhBao('Từ ngày không được sau đến ngày.'); return; }
-        if (!lyDo) { me.canhBao('Vui lòng nhập lý do.'); return; }
         var dong = $.map(dsDT, function (x) { return ['GAN', 'NGUOIDUNG', nd, me.strCNQT, loai, x, me.hl, PQB.iso(tu), PQB.iso(den), '', '', ''].join('|'); });
         var strSo = dsDT.length > 1 ? ' (' + dsDT.length + ' mục dữ liệu)' : '';
         PQB.goi(PQB.API.LUU, { 'strDsDong': dong.join('\n'), 'strLyDo': lyDo }, function (dt, data) {
@@ -226,10 +225,9 @@ NguoiQuanTri.prototype = {
         var deny = String(PQ.g(r, 'LOAI_HIEULUC')).toUpperCase() === 'DENY';
         edu.system.confirm((deny ? 'Bỏ chặn' : 'Thu hồi quyền quản trị') + ' của <b>' + PQ.esc(PQB.tenND(PQ.g(r, 'NGUOIDUNG_ID'))) + '</b> trên '
             + PQB.phamViHtml(PQ.g(r, 'LOAIDOITUONG_MA'), PQ.g(r, 'DOITUONG_ID')) + '?'
-            + '<div style="margin-top:10px"><input type="text" id="txtNQT_LyDoThu" class="form-control" maxlength="1000" placeholder="Lý do (bắt buộc)" /></div>', 'q');
+            + '<div style="margin-top:10px"><input type="text" id="txtNQT_LyDoThu" class="form-control" maxlength="1000" placeholder="Lý do (không bắt buộc)" /></div>', 'q');
         $('#btnYes').off('click.pqb').on('click.pqb', function () {
             var lyDo = $.trim($('#txtNQT_LyDoThu').val());
-            if (!lyDo) { setTimeout(function () { $('#btnYes').show(); $('#txtNQT_LyDoThu').focus(); }, 0); if (!$('#lblNQT_LyDoThu').length) $('#txtNQT_LyDoThu').after('<div id="lblNQT_LyDoThu" style="color:#b91c1c;margin-top:4px">Vui lòng nhập lý do.</div>'); return; }
             PQB.goi(PQB.API.LUU, { 'strDsDong': 'THUHOI|NGUOIDUNG|' + strNguon, 'strLyDo': lyDo }, function (dt, data) {
                 $('#myModalAlert').modal('hide');
                 PQB.toastHoanTac(PQB.out(data, 0), deny ? 'Đã bỏ chặn.' : 'Đã thu hồi quyền quản trị.', function () { me.tai(); });

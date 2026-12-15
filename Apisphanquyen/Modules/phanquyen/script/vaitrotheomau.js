@@ -158,7 +158,6 @@ VaiTroTheoMau.prototype = {
         if (can && !dt) { PQB.baoLoi('Mẫu này cần chọn dữ liệu cụ thể.'); return; }
         if (!me.soCN()) { PQB.baoLoi('Hãy chọn ít nhất một chức năng.'); return; }
         if (!hd.length) { PQB.baoLoi('Hãy chọn ít nhất một thao tác.'); return; }
-        if (!lyDo) { PQB.baoLoi('Vui lòng nhập lý do.'); $('#txtVTM_LyDo').focus(); return; }
         var viec = [];
         $.each(me.cnChon, function (cn, ten) { $.each(hd, function (i, h) { viec.push({ CN: cn, TEN: ten, HD: h }); }); });
         PQB.hoi('Lưu <b>' + viec.length + '</b> quyền theo vai trò?<br/>' + $('#lblVTM_Cau').html(), function () {

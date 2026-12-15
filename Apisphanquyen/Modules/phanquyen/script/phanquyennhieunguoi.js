@@ -390,7 +390,6 @@ PhanQuyenNhieuNguoi.prototype = {
         if (tu && den && PQ.parseNgay(tu) > PQ.parseNgay(den)) { PQB.baoLoi('Từ ngày không được sau đến ngày.'); return; }
         if (me.moiNguoi > me.MAX_NGUOI) { PQB.baoLoi('Mỗi người sẽ nhận ' + me.moiNguoi + ' dòng quyền (tối đa ' + me.MAX_NGUOI + '). Hãy giảm chức năng / dữ liệu hoặc chọn phạm vi cấp trên.'); return; }
         if (me.tong > me.MAX_TONG) { PQB.baoLoi('Cả lô ' + PQB.soVN(me.tong) + ' dòng — quá ' + PQB.soVN(me.MAX_TONG) + '. Hãy chia thành nhiều lần lưu.'); return; }
-        if (!lyDo) { PQB.baoLoi('Vui lòng nhập lý do.'); $('#txtPQN_LyDo').focus(); return; }
         var dong = [];
         $.each(me.nguoi, function (i, n) {
             $.each(me.cnChon, function (cn) {
