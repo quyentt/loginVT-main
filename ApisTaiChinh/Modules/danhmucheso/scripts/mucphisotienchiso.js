@@ -31,6 +31,7 @@ MucPhiChiSo.prototype = {
         me.getList_KhoanThu();
         me.getList_HeDaoTao();
         me.getList_KhoaDaoTao();
+        CoSoLoc.gan({ truoc: "dropHeDaoTao_MPCS", khoa: ["dropKhoaDaoTao_MPCS", "dropNew_KhoaDaoTao_MPCS"], ct: [], onChange: function () { me.trang = 1; me.getList_DuLieu(); me.getList_CTDTNew(); } }); // [15/12/2026 CMC] loc co so dao tao
         me.getList_DuLieu();
 
         $("#btnSearch_MPCS").click(function () { me.trang = 1; me.getList_DuLieu(); });
@@ -284,7 +285,7 @@ MucPhiChiSo.prototype = {
     },
     genTable: function (data) {
         var me = this;
-        me.dtDuLieu = data || [];
+        me.dtDuLieu = CoSoLoc.locCT(data || [], "PHAMVIAPDUNG_ID") || []; // [15/12/2026 CMC] loc co so dao tao
         me.chon = {};
         me.locNhanh(true); // giu trang dang xem (sau khi sua/xoa)
     },
@@ -623,6 +624,7 @@ MucPhiChiSo.prototype = {
         }
         $("#tblNew_MPCS tbody").html('<tr><td colspan="8" class="td-center mpcs-muted"><i class="fa fa-spinner fa-spin"></i> Đang tải...</td></tr>');
         me.getCTDT(he, khoa, function (data) {
+            data = CoSoLoc.locCT(data, "ID"); // [15/12/2026 CMC] loc co so dao tao
             data.sort(function (a, b) { return String(me.g(a, "MACHUONGTRINH")).localeCompare(String(me.g(b, "MACHUONGTRINH"))); });
             me.dtCTDTNew = data;
             if (data.length === 0) {

@@ -203,6 +203,7 @@ MucDonViPhi.prototype = {
 
         me.getList_HeDaoTao();
         me.getList_KhoaDaoTao("");
+        CoSoLoc.gan({ truoc: "dropHeDaoTao", khoa: ["dropKhoaDaoTao"], ct: [], onChange: function () { me.getList_ChuongTrinhDaoTao(); } }); // [15/12/2026 CMC] loc co so dao tao
         me.getList_ChuongTrinhDaoTao("");
         me.getList_ThoiGianDaoTao();
         me.getList_LoaiKhoan();
@@ -990,6 +991,7 @@ MucDonViPhi.prototype = {
 	-------------------------------------------*/
     cbGenTreeJs_ChuongTrinhDaoTao: function (data, iPager) {
         var me = main_doc.MucDonViPhi;
+        data = CoSoLoc.locCT(data, "ID"); // [15/12/2026 CMC] loc co so dao tao
         //if (!edu.util.checkValue(me.dtChuongTrinhDaoTao)) {//attch only one time
             me.dtChuongTrinhDaoTao = data;
         //    if (!edu.util.checkValue(edu.util.getValById("dropKhoaDaoTao"))) {// the first time load

@@ -28,6 +28,7 @@ MucMienGiamMoi.prototype = {
         me.getList_ThoiGianDaoTao();
         me.getList_LoaiKhoan();
         me.getList_KieuHoc();
+        CoSoLoc.gan({ truoc: "dropHeDaoTao_MMG", khoa: ["dropKhoaDaoTao_MMG"], ct: ["dropChuongTrinhDaoTao_MMG"], onChange: function () { me.getList_ThoiGian_MucMienGiam(); } }); // [15/12/2026 CMC] loc co so dao tao
         /*------------------------------------------
         --Discription: Initial page KhoanThu
         -------------------------------------------*/

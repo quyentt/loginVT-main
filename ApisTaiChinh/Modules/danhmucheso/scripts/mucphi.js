@@ -24,6 +24,7 @@ MucPhi.prototype = {
 
         me.getList_HeDaoTao();
         me.getList_KhoaDaoTao("");
+        CoSoLoc.gan({ truoc: "dropHeDaoTao_MP", khoa: ["dropKhoaDaoTao_MP"], ct: ["dropNew_ChuongTrinh"], onChange: function () { me.getList_ThoiGian_MucPhi_SoTien(); } }); // [15/12/2026 CMC] loc co so dao tao
         //me.getList_ThoiGianDaoTao();
         //me.getList_ChuongTrinhDaoTao_ComBo();
         me.getList_LoaiKhoan();
@@ -496,7 +497,7 @@ MucPhi.prototype = {
                     else {
                         dtResult = [];
                     }
-                    me.genTable_ChuongTrinhDaoTao(dtResult);
+                    me.genTable_ChuongTrinhDaoTao(CoSoLoc.locCT(dtResult, "PHAMVIAPDUNG_ID")); // [15/12/2026 CMC] loc co so dao tao
                 }
                 else {
                     edu.system.alert("CM_ThoiGianDaoTao.LayDanhSach_ThoiGianDaoTao: " + data.Message, "w");

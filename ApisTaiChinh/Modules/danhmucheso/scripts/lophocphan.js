@@ -26,6 +26,7 @@ LopHocPhan.prototype = {
         me.getList_KhoaQuanLy();
         me.getList_ThoiGianDaoTao();
         me.getList_DMLKT();
+        CoSoLoc.gan({ truoc: "dropSearch_HeDaoTao", khoa: ["dropSearch_KhoaDaoTao"], ct: ["dropSearch_ChuongTrinh"], onChange: function () { me.getList_LopHocPhan(); } }); // [15/12/2026 CMC] loc co so dao tao
 
         $(".btnClose").click(function () {
             me.toggle_form();

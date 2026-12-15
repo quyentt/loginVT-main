@@ -28,6 +28,7 @@ SoThangTinhTien.prototype = {
         //me.getList_ChuongTrinhDaoTao_ComBo();
         me.getList_LoaiKhoan();
         me.getList_KieuHoc();
+        CoSoLoc.gan({ truoc: "dropHeDaoTao_STTT", khoa: ["dropKhoaDaoTao_STTT"], ct: ["dropNew_ChuongTrinh"], onChange: function () { me.getList_ThoiGian_SoThangTinhTien(); } }); // [15/12/2026 CMC] loc co so dao tao
         /*------------------------------------------
         --Discription: Initial page KhoanThu
         -------------------------------------------*/
@@ -496,7 +497,7 @@ SoThangTinhTien.prototype = {
                     else {
                         dtResult = [];
                     }
-                    me.genTable_ChuongTrinhDaoTao(dtResult);
+                    me.genTable_ChuongTrinhDaoTao(CoSoLoc.locCT(dtResult, "PHAMVIAPDUNG_ID")); // [15/12/2026 CMC] loc co so dao tao
                 }
                 else {
                     edu.system.alert("CM_ThoiGianDaoTao.LayDanhSach_ThoiGianDaoTao: " + data.Message, "w");

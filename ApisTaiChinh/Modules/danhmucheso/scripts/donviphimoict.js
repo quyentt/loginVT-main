@@ -25,6 +25,7 @@ DonViPhi.prototype = {
 
         me.getList_HeDaoTao();
         me.getList_KhoaDaoTao("");
+        CoSoLoc.gan({ truoc: "dropHeDaoTao_DVP", khoa: ["dropKhoaDaoTao_DVP", "dropKhoaDaoTao_DVP_Edit"], ct: ["dropChuongTrinh_DVP"], onChange: function () { me.getList_ThoiGian_DonViPhi_SoTien(); } }); // [15/12/2026 CMC] loc co so dao tao
         me.getList_ThoiGianDaoTao();
         me.getList_LoaiKhoan();
         me.getList_KieuHoc();

@@ -81,6 +81,7 @@ ChuongTrinhHocPhan.prototype = {
         
         me.getList_HeDaoTao();
         me.getList_KhoaDaoTao();
+        CoSoLoc.gan({ truoc: "dropSearch_HeDaoTao", khoa: ["dropSearch_KhoaDaoTao"], ct: [], onChange: function () { me.getList_ChuongTrinh(); } }); // [15/12/2026 CMC] loc co so dao tao
         $("#dropSearch_HeDaoTao").on("select2:select", function () {
             me.getList_KhoaDaoTao();
         });
@@ -328,7 +329,7 @@ ChuongTrinhHocPhan.prototype = {
                     var dtResult = [];
                     var iPager = 0;
                     if (edu.util.checkValue(data.Data)) {
-                        dtResult = data.Data;
+                        dtResult = CoSoLoc.locCT(data.Data, "ID"); // [15/12/2026 CMC] loc co so dao tao
                         iPager = data.Pager;
                         me.dtChuongTrinh = dtResult;
                     }

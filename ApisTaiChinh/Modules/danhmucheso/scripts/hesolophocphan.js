@@ -200,6 +200,7 @@ HeSoLopHocPhan.prototype = {
         me.getList_ThoiGianDaoTao();
         me.getList_LoaiKhoan();
         me.getList_KieuHoc();
+        CoSoLoc.gan({ truoc: "dropHeDaoTao_HSLHP", khoa: ["dropKhoaDaoTao_HSLHP"], ct: ["dropChuongTrinhDaoTao_HSLHP", "dropChuongTrinhDaoTao_Form_HSLHP"], onChange: function () { var strCT = edu.util.getValById("dropChuongTrinhDaoTao_HSLHP"); if (strCT) me.getList_LopHocPhan(strCT); } }); // [15/12/2026 CMC] loc co so dao tao
 
         me.valid_TKKBP = [
             { "MA": "dropHocKy_HSLHP", "THONGTIN1": "1" },

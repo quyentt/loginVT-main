@@ -249,6 +249,7 @@ DinhMucMienGiam.prototype = {
         me.getList_LoaiKhoan();
         me.getList_KieuHoc();
         me.getList_DoiTuong();
+        CoSoLoc.gan({ truoc: "dropHeDaoTao_DMMG", khoa: ["dropKhoaDaoTao_DMMG", "dropKhoaDaoTaoEdit_DMMG"], ct: ["dropChuongTrinhDaoTao_DMMG", "dropChuongTrinhDaoTaoOnModal_DMMG", "dropChuongTrinhDaoTaoEdit_DMMG"], onChange: function () { if (me.dtCTBang_CoSo) me.genTable_ChuongTrinhDaoTao(me.dtCTBang_CoSo); if (edu.util.getValById("dropChuongTrinhDaoTao_DMMG")) me.getList_DinhMucMienGiam(); } }); // [15/12/2026 CMC] loc co so dao tao
         //edu.system.loadToCombo_DanhMucDuLieu("QLSV.DOITUONG", "dropDoiTuong_DMMG", "Chọn đối tượng đào tạo");
         me.valid_TKKBP = [
             { "MA": "dropHocKy_DMMG", "THONGTIN1": "1" },
@@ -968,7 +969,9 @@ DinhMucMienGiam.prototype = {
         edu.system.loadToCombo_data(obj);
     },
     genTable_ChuongTrinhDaoTao: function (data, iPager) {
-        var me = this;//global variable
+        var me = main_doc.DinhMucMienGiam;//global variable // [15/12/2026 CMC] loc co so dao tao
+        me.dtCTBang_CoSo = data; // [15/12/2026 CMC] loc co so dao tao
+        data = CoSoLoc.locCT(data); // [15/12/2026 CMC] loc co so dao tao
 
         var jsonForm = {
             strTable_Id: "tblInput_ChuongTrinh",

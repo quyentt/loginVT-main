@@ -28,6 +28,7 @@ MucPhiLop.prototype = {
         //me.getList_ChuongTrinhDaoTao_ComBo();
         me.getList_LoaiKhoan();
         me.getList_KieuHoc();
+        CoSoLoc.gan({ truoc: "dropHeDaoTao_MPL", khoa: ["dropKhoaDaoTao_MPL"], ct: ["dropChuongTrinhDaoTao_MPL"], onChange: function () { me.getList_ThoiGian_MucPhi_SoTien(); if (edu.util.getValById("dropChuongTrinhDaoTao_MPL")) me.getList_LopQuanLy(); } }); // [15/12/2026 CMC] loc co so dao tao
         /*------------------------------------------
         --Discription: Initial page KhoanThu
         -------------------------------------------*/
@@ -509,7 +510,7 @@ MucPhiLop.prototype = {
                     else {
                         dtResult = [];
                     }
-                    me.genTable_ChuongTrinhDaoTao(dtResult);
+                    me.genTable_ChuongTrinhDaoTao(me.locCoSo_Lop(dtResult)); // [15/12/2026 CMC] loc co so dao tao
                 }
                 else {
                     edu.system.alert("CM_ThoiGianDaoTao.LayDanhSach_ThoiGianDaoTao: " + data.Message, "w");
@@ -666,7 +667,20 @@ MucPhiLop.prototype = {
         }
         edu.system.loadToCombo_data(obj);
     },
+    //[15/12/2026 CMC] loc co so dao tao: danh sach theo lop quan ly -> uu tien DAOTAO_COSODAOTAO_ID cua lop, khong co thi theo CTDT (DAOTAO_TOCHUCCHUONGTRINH_ID), khong co ca hai thi giu nguyen
+    locCoSo_Lop: function (data) {
+        var strCoSo = CoSoLoc.giaTri();
+        if (!strCoSo || !data || !data.length) return data;
+        if (data[0].DAOTAO_COSODAOTAO_ID !== undefined) {
+            var tap = {};
+            strCoSo.split(",").forEach(function (x) { if (x) tap[x] = 1; });
+            return data.filter(function (r) { return tap[r.DAOTAO_COSODAOTAO_ID]; });
+        }
+        if (data[0].DAOTAO_TOCHUCCHUONGTRINH_ID !== undefined) return CoSoLoc.locCT(data, "DAOTAO_TOCHUCCHUONGTRINH_ID");
+        return data;
+    },
     cbGenCombo_LopQuanLy: function (data) {
+        data = main_doc.MucPhiLop.locCoSo_Lop(data); // [15/12/2026 CMC] loc co so dao tao
         var me = main_doc.MucPhiLop;
         if (!edu.util.checkValue(me.dtLopQuanLy)) {//attch only one time
             me.dtLopQuanLy = data;

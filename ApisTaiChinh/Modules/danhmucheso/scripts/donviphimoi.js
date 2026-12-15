@@ -28,6 +28,7 @@ DonViPhi.prototype = {
         me.getList_ThoiGianDaoTao();
         me.getList_LoaiKhoan();
         me.getList_KieuHoc();
+        CoSoLoc.gan({ truoc: "dropHeDaoTao_DVP", khoa: ["dropKhoaDaoTao_DVP", "dropKhoaDaoTao_DVP_Edit", "dropKhoaDaoTao_KT"], ct: ["dropNew_ChuongTrinh"], onChange: function () { me.getList_ThoiGian_DonViPhi_SoTien(); } }); // [15/12/2026 CMC] loc co so dao tao
         /*------------------------------------------
         --Discription: Initial page KhoanThu
         -------------------------------------------*/
@@ -762,6 +763,7 @@ DonViPhi.prototype = {
                         dtResult = [];
                     }
                     // FIX 2026-09-16: nap map ID -> MA nganh truoc khi dung bang (cot "Ma nganh")
+                    if (dtResult.length && dtResult[0].DAOTAO_TOCHUCCHUONGTRINH_ID !== undefined) dtResult = CoSoLoc.locCT(dtResult); // [15/12/2026 CMC] loc co so dao tao (hang khong co ID CTDT -> PHAMVIAPDUNG_ID co the la nganh, khong loc)
                     me.loadMap_MaNganh(function () {
                         me.genTable_ChuongTrinhDaoTao(dtResult);
                     });

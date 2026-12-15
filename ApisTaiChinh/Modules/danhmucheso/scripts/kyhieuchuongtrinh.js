@@ -20,6 +20,7 @@ KyHieuChuongTrinh.prototype = {
         me.getList_KyHieuChuongTrinh();
         edu.extend.genBoLoc_HeKhoa("_SR");
         edu.extend.genBoLoc_HeKhoa("_Add");
+        CoSoLoc.gan({ truoc: "dropHeDaoTao_SR", khoa: ["dropKhoaDaoTao_SR", "dropKhoaDaoTao_Add"], ct: ["dropChuongTrinh_SR", "dropChuongTrinh_Add"], onChange: function () { me.getList_KyHieuChuongTrinh(); } }); // [15/12/2026 CMC] loc co so dao tao
         //me.getList_ThoiGianDaoTao();
         //edu.system.loadToCombo_DanhMucDuLieu("KHCT.LOAICHUONGTRINH", "dropSearch_MoHinhHoc,dropMoHinhHoc");
         //edu.system.loadToCombo_DanhMucDuLieu("KLGD.HOATDONG", "dropSearch_HoatDong,dropHoatDong");
@@ -228,6 +229,11 @@ KyHieuChuongTrinh.prototype = {
             success: function (data) {
                 if (data.Success) {
                     var dtReRult = data.Data;
+                    if (dtReRult && dtReRult.length) { // [15/12/2026 CMC] loc co so dao tao
+                        if (dtReRult[0].DAOTAO_CHUONGTRINH_ID !== undefined) dtReRult = CoSoLoc.locCT(dtReRult, "DAOTAO_CHUONGTRINH_ID");
+                        else if (dtReRult[0].DAOTAO_TOCHUCCHUONGTRINH_ID !== undefined) dtReRult = CoSoLoc.locCT(dtReRult);
+                        else if (dtReRult[0].DAOTAO_KHOADAOTAO_ID !== undefined) dtReRult = CoSoLoc.locKhoa(dtReRult, "DAOTAO_KHOADAOTAO_ID");
+                    }
                     me.dtKyHieuChuongTrinh = dtReRult;
                     me.genTable_KyHieuChuongTrinh(dtReRult, data.Pager);
                 }

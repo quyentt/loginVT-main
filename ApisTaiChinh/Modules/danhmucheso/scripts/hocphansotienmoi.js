@@ -28,6 +28,7 @@ HocPhanSoTienMoi.prototype = {
         me.getList_ThoiGianDaoTao();
         me.getList_LoaiKhoan();
         me.getList_KieuHoc();
+        CoSoLoc.gan({ truoc: "dropHeDaoTao_HPST", khoa: ["dropKhoaDaoTao_HPST", "dropKhoaDaoTao_KT"], ct: ["dropChuongTrinhDaoTao_HPST"], onChange: function () { if (edu.util.getValById("dropChuongTrinhDaoTao_HPST")) me.getList_ThoiGian_HocPhan_SoTien(); } }); // [15/12/2026 CMC] loc co so dao tao
         /*------------------------------------------
         --Discription: Initial page KhoanThu
         -------------------------------------------*/

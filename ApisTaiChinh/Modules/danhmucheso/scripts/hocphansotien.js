@@ -195,6 +195,7 @@ HeSoHocPhan.prototype = {
         me.getList_HeDaoTao();
         me.getList_KhoaDaoTao("");
         me.getList_ChuongTrinhDaoTao("");
+        CoSoLoc.gan({ truoc: "dropHeDaoTao_HSHP", khoa: ["dropKhoaDaoTao_HSHP"], ct: ["dropChuongTrinhDaoTao_HSHP", "dropChuongTrinhDaoTao_Form_HSHP"], onChange: function () { me.getList_ChuongTrinhDaoTao(edu.util.getValById("dropKhoaDaoTao_HSHP")); } }); // [15/12/2026 CMC] loc co so dao tao
         me.getList_ThoiGianDaoTao();
         me.getList_LoaiKhoan();
         me.getList_KieuHoc();

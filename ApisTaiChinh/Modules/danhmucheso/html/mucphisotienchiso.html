@@ -5,11 +5,15 @@
             <div class="box box-solid box-search">
                 <div class="box-body">
                     <div class="row mpcs-search">
-                        <div class="col-sm-3 mb-10">
+                        <div class="col-sm-2 mb-10"><!-- [15/12/2026 CMC] loc co so dao tao: col-sm-3 -> 2 -->
                             <label>Khoản thu</label>
                             <select id="dropKhoanThu_MPCS" class="select-opt"><option value="">-- Tất cả khoản thu --</option></select>
                         </div>
-                        <div class="col-sm-3 mb-10">
+                        <div class="col-sm-2 mb-10"><!-- [15/12/2026 CMC] loc co so dao tao -->
+                            <label>Cơ sở đào tạo</label>
+                            <select id="dropSearch_CoSoLoc" class="select-opt" style="width:100% !important" multiple="multiple"></select>
+                        </div>
+                        <div class="col-sm-2 mb-10"><!-- [15/12/2026 CMC] loc co so dao tao: col-sm-3 -> 2 -->
                             <label>Hệ đào tạo</label>
                             <select id="dropHeDaoTao_MPCS" class="select-opt"><option value="">-- Tất cả hệ --</option></select>
                         </div>
@@ -258,7 +262,8 @@
     .mpcs-err { color: #b42318; font-size: 12.5px; }
     .mpcs-money { text-align: right; }
 </style>
-<script src="modules/danhmucheso/scripts/mucphisotienchiso.js?v=1.0.1.0"></script>
+<script src="modules/danhmucheso/scripts/cosoloc.js?v=1.0.2"></script>
+<script src="modules/danhmucheso/scripts/mucphisotienchiso.js?v=1.0.1.1"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['MucPhiChiSo'] = new MucPhiChiSo();

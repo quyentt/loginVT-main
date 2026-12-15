@@ -26,6 +26,7 @@ ApDungCongThuc.prototype = {
         me.getList_KhoaDaoTao("");
         me.getList_ThoiGianDaoTao();
         me.getList_CauTruc_TuKhoa();
+        CoSoLoc.gan({ truoc: "dropHeDaoTao_ADCT", khoa: ["dropKhoaDaoTao_ADCT"], ct: ["dropNew_ChuongTrinh"], onChange: function () { me.getList_ThoiGian_ApDungCongThuc(); } }); // [15/12/2026 CMC] loc co so dao tao
         /*------------------------------------------
         --Discription: Initial page KhoanThu
         -------------------------------------------*/
@@ -529,6 +530,7 @@ ApDungCongThuc.prototype = {
         edu.system.loadToCombo_data(obj);
     },
     genTable_ChuongTrinhDaoTao: function (data) {
+        data = CoSoLoc.locCT(data, "ID"); // [15/12/2026 CMC] loc co so dao tao
         var me = main_doc.ApDungCongThuc;
         var jsonForm = {
             strTable_Id: "tblApDungCongThuc",
