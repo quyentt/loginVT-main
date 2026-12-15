@@ -23,7 +23,7 @@
     #zoneLSCD .l-kpi { background:#fff; border:1px solid var(--l-border); border-radius:12px; padding:12px 14px; }
     #zoneLSCD .l-kpi .k-n { font-size:22px; font-weight:700; color:#0f172a; line-height:1.2; }
     #zoneLSCD .l-kpi .k-t { font-size:12.5px; color:var(--l-muted); }
-    #zoneLSCD .l-kpi.k-them .k-n { color:#15803d; } #zoneLSCD .l-kpi.k-sua .k-n { color:#b45309; } #zoneLSCD .l-kpi.k-xoa .k-n { color:#b91c1c; }
+    #zoneLSCD .l-kpi.k-tao .k-n { color:#1d4ed8; } #zoneLSCD .l-kpi.k-them .k-n { color:#15803d; } #zoneLSCD .l-kpi.k-sua .k-n { color:#b45309; } #zoneLSCD .l-kpi.k-xoa .k-n { color:#b91c1c; }
     #zoneLSCD .l-chips { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
     #zoneLSCD .l-chip { border:1px solid var(--l-border); background:var(--l-bg); border-radius:999px; padding:3px 10px; font-size:12.5px; cursor:pointer; color:#334155; }
     #zoneLSCD .l-chip.on { background:#dbeafe; border-color:#93c5fd; color:#1e3a8a; font-weight:600; }
@@ -33,7 +33,7 @@
     #zoneLSCD table.l-tbl td { padding:7px 10px; border-bottom:1px solid #f1f5f9; vertical-align:top; }
     #zoneLSCD table.l-tbl tr:hover td { background:#f8fafc; }
     #zoneLSCD .l-b { display:inline-block; border-radius:6px; padding:1px 8px; font-size:12px; font-weight:600; white-space:nowrap; }
-    #zoneLSCD .b-them { background:#dcfce7; color:#166534; } #zoneLSCD .b-sua { background:#fef3c7; color:#92400e; } #zoneLSCD .b-xoa { background:#fee2e2; color:#991b1b; }
+    #zoneLSCD .b-tao { background:#dbeafe; color:#1e40af; } #zoneLSCD .b-them { background:#dcfce7; color:#166534; } #zoneLSCD .b-sua { background:#fef3c7; color:#92400e; } #zoneLSCD .b-xoa { background:#fee2e2; color:#991b1b; }
     #zoneLSCD .b-nguon { background:#e0e7ff; color:#3730a3; font-weight:500; }
     #zoneLSCD .b-ht { background:#f1f5f9; color:#475569; font-weight:500; }
     #zoneLSCD .l-diem { white-space:nowrap; font-variant-numeric:tabular-nums; }
@@ -75,7 +75,7 @@
             <div class="l-f"><label for="txtLSCD_Lop">Lớp / danh sách thi</label><input type="text" id="txtLSCD_Lop" placeholder="Mã hoặc tên lớp, mã DS thi" /></div>
             <div class="l-f"><label for="txtLSCD_TaiKhoan">Tài khoản cập nhật</label><input type="text" id="txtLSCD_TaiKhoan" placeholder="Tên đăng nhập" /></div>
             <div class="l-f"><label for="dropLSCD_HanhDong">Hành động</label>
-                <select id="dropLSCD_HanhDong"><option value="">-- Tất cả --</option><option value="THEM">Nhập mới</option><option value="SUA">Sửa</option><option value="XOA">Xóa</option></select></div>
+                <select id="dropLSCD_HanhDong"><option value="">-- Tất cả --</option><option value="TAO">Tạo ban đầu</option><option value="THEM">Nhập mới</option><option value="SUA">Sửa</option><option value="XOA">Xóa</option></select></div>
             <div class="l-f"><label for="txtLSCD_SoDong">Số dòng tối đa</label><input type="number" id="txtLSCD_SoDong" value="3000" min="100" max="20000" step="100" /></div>
         </div>
         <div class="l-grid" style="margin-top:12px; grid-template-columns:1fr;">
@@ -85,6 +85,7 @@
                     <label><input type="checkbox" class="chkLSCD_Loai" value="DST" checked /> Nhập theo danh sách thi</label>
                     <label><input type="checkbox" class="chkLSCD_Loai" value="PHACH" checked /> Nhập theo phách</label>
                     <label title="Bảng lớn, tra cứu chậm hơn (khoảng 15 giây)"><input type="checkbox" class="chkLSCD_Loai" value="TK" /> Điểm tổng kết học phần (chậm)</label>
+                    <label title="Người và ngày tạo dòng điểm đang có (cả điểm nạp thẳng, chuyển điểm, import không có lịch sử). Cần mã người học, mã học phần, tài khoản hoặc khoảng ngày ≤ 31 ngày."><input type="checkbox" class="chkLSCD_Loai" value="TAO" checked /> Tạo ban đầu (người nhập đầu tiên)</label>
                     <span style="width:1px;height:20px;background:#e2e8f0;"></span>
                     <label title="Bỏ các lượt lưu lại mà điểm không thay đổi"><input type="checkbox" id="chkLSCD_ChiThayDoi" checked /> Chỉ lượt có đổi điểm</label>
                 </div>

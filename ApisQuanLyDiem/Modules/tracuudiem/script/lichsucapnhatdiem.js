@@ -3,6 +3,7 @@
 --Package: AICREATE_DIEM_CHUNG.LayDSLichSuCapNhatDiem (chỉ đọc)
 --API    : QuanLyDiemAPI D_AICreate_DiemChung_MH
 --Date   : 10/12/2026
+--15/12/2026: thêm nguồn TAO (Tạo ban đầu: người/ngày tạo dòng điểm đang có, cho điểm nạp thẳng không có lịch sử)
 ----------------------------------------------*/
 function LichSuCapNhatDiem() { };
 LichSuCapNhatDiem.prototype = {
@@ -15,7 +16,7 @@ LichSuCapNhatDiem.prototype = {
         PHACH: "Phách"
     },
     BANG: { TP: "Điểm thành phần", TK: "Tổng kết HP", DST: "Nhập theo DS thi", PHACH: "Phách" },
-    HANHDONG: { THEM: "Nhập mới", SUA: "Sửa", XOA: "Xóa" },
+    HANHDONG: { TAO: "Tạo ban đầu", THEM: "Nhập mới", SUA: "Sửa", XOA: "Xóa" },
     ds: [],
     dsLoc: [],
     soHien: 0,
@@ -153,11 +154,11 @@ LichSuCapNhatDiem.prototype = {
 
     /* ---------- tóm tắt + lọc ---------- */
     veKpi: function () {
-        var me = this, d = me.ds, c = { THEM: 0, SUA: 0, XOA: 0 }, ht = 0, nguoi = {}, sv = {};
+        var me = this, d = me.ds, c = { TAO: 0, THEM: 0, SUA: 0, XOA: 0 }, ht = 0, nguoi = {}, sv = {};
         d.forEach(function (r) { c[r.HANHDONG] = (c[r.HANHDONG] || 0) + 1; if (!r.TAIKHOAN) ht++; else nguoi[r.TAIKHOAN] = 1; if (r.MASO) sv[r.MASO] = 1; });
         var k = function (cls, n, t) { return '<div class="l-kpi ' + cls + '"><div class="k-n">' + me.soDep(n) + '</div><div class="k-t">' + t + '</div></div>'; };
         var h = k("", d.length, "Tổng lượt cập nhật" + (me.soDongToiDa && d.length >= me.soDongToiDa ? " (đã chạm giới hạn)" : ""))
-            + k("k-them", c.THEM, "Nhập mới") + k("k-sua", c.SUA, "Sửa") + k("k-xoa", c.XOA, "Xóa")
+            + k("k-tao", c.TAO, "Tạo ban đầu") + k("k-them", c.THEM, "Nhập mới") + k("k-sua", c.SUA, "Sửa") + k("k-xoa", c.XOA, "Xóa")
             + k("", Object.keys(nguoi).length, "Người cập nhật") + k("", Object.keys(sv).length, "Người học")
             + k("", ht, "Không rõ người (hệ thống)");
         $("#zoneLSCD_Kpi").html(h);
@@ -199,7 +200,7 @@ LichSuCapNhatDiem.prototype = {
         var me = this;
         var cu = (r.DIEM_CU != null ? r.DIEM_CU : "") + (r.DIEMDACBIET_CU ? " (" + r.DIEMDACBIET_CU + ")" : "");
         var moi = (r.DIEM_MOI != null ? r.DIEM_MOI : "") + (r.DIEMDACBIET_MOI ? " (" + r.DIEMDACBIET_MOI + ")" : "");
-        if (r.HANHDONG === "THEM") return '<span class="moi">' + me.e(moi || "—") + '</span>';
+        if (r.HANHDONG === "THEM" || r.HANHDONG === "TAO") return '<span class="moi">' + me.e(moi || "—") + '</span>';
         if (r.HANHDONG === "XOA") return '<span class="cu">' + me.e(cu || "—") + '</span> <span class="kd">đã xóa</span>';
         if (cu === moi) return '<span class="moi">' + me.e(moi || "—") + '</span> <span class="kd">không đổi</span>';
         return '<span class="cu">' + me.e(cu || "trống") + '</span> → <span class="moi">' + me.e(moi || "trống") + '</span>';
@@ -240,7 +241,7 @@ LichSuCapNhatDiem.prototype = {
         $("#zoneLSCD_TimeLine").html('<div class="l-empty"><i class="fa fa-spinner fa-spin"></i> Đang tải…</div>');
         $("#mdLSCD_TimeLine").modal("show");
         me.goi(me.ACT.LICHSU, {
-            strLoai: "TP,TK,DST,PHACH", strTuNgay: "", strDenNgay: "", strDaoTao_ThoiGianDaoTao_Id: "",
+            strLoai: "TP,TK,DST,PHACH,TAO", strTuNgay: "", strDenNgay: "", strDaoTao_ThoiGianDaoTao_Id: "",
             strDaoTao_HeDaoTao_Id: "", strDaoTao_KhoaDaoTao_Id: "", strMaHocPhan: r.MAHOCPHAN, strMaNguoiHoc: r.MASO,
             strTaiKhoanCapNhat: "", strTuKhoaLop: "", strHanhDong: "", strChiThayDoi: "0", strSoDong: "2000"
         }).then(function (ds) {
