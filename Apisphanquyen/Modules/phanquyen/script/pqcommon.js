@@ -945,23 +945,40 @@ var PQ = {
                 }
                 var strDangChon = self.layId();
                 var strNhanDangChon = $('#' + cfg.drop + ' option:selected').text();
+                // [2026-12-15] Gõ đúng tài khoản (vd "01") thì người đó lên đầu và được chọn luôn; nếu không nằm trong trang đầu thì tìm thêm
+                var khop = function (r) { return String(r.TAIKHOAN || '').toLowerCase() === strTuKhoa.toLowerCase(); };
                 PQ.timNguoiDung(strTuKhoa, iToiDa, function (items, strLoi) {
                     if (strLoi) {
                         canhBao(strLoi);
                         return;
                     }
+                    var dung = $.grep(items, khop)[0];
+                    if (!dung && items.length >= iToiDa) {
+                        PQ.timNguoiDung(strTuKhoa, 5000, function (all) {
+                            var x = $.grep(all || [], khop)[0];
+                            if (x) { items = $.grep(items, function (r) { return r.ID !== x.ID; }); items.unshift(x); }
+                            ve(items, x);
+                        });
+                        return;
+                    }
+                    if (dung) { items = $.grep(items, function (r) { return r.ID !== dung.ID; }); items.unshift(dung); }
+                    ve(items, dung);
+                });
+                var ve = function (items, dung) {
                     var ds = $.map(items, function (r) { return { ID: r.ID, TEN: r.LABEL }; });
                     // Người đang chọn (nếu không nằm trong kết quả mới) vẫn được giữ lại ở đầu danh sách
                     if (strDangChon && !$.grep(ds, function (r) { return r.ID === strDangChon; }).length) {
                         ds.unshift({ ID: strDangChon, TEN: strNhanDangChon });
                     }
                     PQ.loadCombo([cfg.drop], ds, '-- Chọn người dùng (' + items.length + ' kết quả) --');
-                    if (strDangChon) edu.util.viewValById(cfg.drop, strDangChon);
+                    if (dung && dung.ID !== strDangChon) { edu.util.viewValById(cfg.drop, dung.ID); $('#' + cfg.drop).trigger('change'); }
+                    else if (strDangChon) edu.util.viewValById(cfg.drop, strDangChon);
                     else if (items.length === 1) edu.util.viewValById(cfg.drop, items[0].ID);
                     if (items.length === 0) datHint('Không tìm thấy người dùng nào khớp "' + strTuKhoa + '".');
+                    else if (dung) datHint('Đã chọn đúng tài khoản "' + dung.TAIKHOAN + '"' + (items.length > 1 ? ' · còn ' + (items.length - 1) + ' người khác chứa "' + strTuKhoa + '" trong danh sách.' : '.'));
                     else if (items.length >= iToiDa) datHint('Hiển thị ' + items.length + ' người đầu tiên — có thể còn thêm, hãy thu hẹp từ khóa.');
                     else datHint('Tìm thấy ' + items.length + ' người dùng.');
-                });
+                };
             }
         };
         $('#' + cfg.btn).click(function () { self.tim(); });
