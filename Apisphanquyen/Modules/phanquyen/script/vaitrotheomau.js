@@ -114,7 +114,7 @@ VaiTroTheoMau.prototype = {
                 var bat = PQ.isTrue(PQ.g(r, 'TRANGTHAI'));
                 h += '<label class="pqn-cn"><input type="checkbox" data-cn="' + PQ.esc(PQ.g(r, 'CHUCNANG_ID')) + '" data-ten="' + PQ.esc(PQ.g(r, 'TENCHUCNANG')) + '" />'
                     + '<span class="pqn-cn-t">' + PQ.esc(PQ.g(r, 'TENCHUCNANG')) + '</span>'
-                    + (bat ? '<span class="pqb-hl pqb-allow"><i class="fa fa-filter"></i> Đang lọc</span>' : '<span class="pq-pill pq-pill-grey">Chưa lọc</span>') + '</label>';
+                    + (bat ? '<span class="pqb-hl pqb-allow" title="Đã bật phân quyền dữ liệu: người dùng chỉ thấy phần dữ liệu được cấp"><i class="fa fa-filter"></i> Đang lọc</span>' : '<span class="pq-pill pq-pill-grey" title="Chức năng chưa bật phân quyền dữ liệu: ai được cấp chức năng đều thấy toàn bộ dữ liệu, phần Dữ liệu được cấp chưa có tác dụng. Bật ở màn Áp dụng phân quyền dữ liệu theo phân hệ.">Chưa bật lọc – thấy toàn bộ dữ liệu</span>') + '</label>';
             });
             $('#zoneVTM_CN').html(h);
         }, function (s) { $('#zoneVTM_CN').html('<span class="pq-sub">' + PQ.esc(s) + '</span>'); });

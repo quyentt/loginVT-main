@@ -94,7 +94,7 @@ ApDungPhanHe.prototype = {
                     var bat = PQ.isTrue(PQ.g(r, 'TRANGTHAI')), n = +PQ.g(r, 'SO_NGUOI_CO_QUYEN') || 0, cid = PQ.esc(PQ.g(r, 'CHUCNANG_ID'));
                     var cn = PQ.g(r, 'NGUOICAPNHAT_ID') ? 'Cập nhật bởi ' + PQB.tenND(PQ.g(r, 'NGUOICAPNHAT_ID')) + ' ' + PQ.dmyHms(PQ.g(r, 'NGAYCAPNHAT')) : '';
                     h += '<tr><td class="td-center">' + (i + 1) + '</td><td class="pqb-left">' + PQ.esc(PQ.g(r, 'TENCHUCNANG')) + '</td>'
-                        + '<td class="td-center">' + (bat ? '<span class="pqb-hl pqb-allow"><i class="fa fa-filter"></i> Đang lọc</span>' : '<span class="pq-pill pq-pill-grey">Chưa lọc — thấy toàn bộ</span>') + '</td>'
+                        + '<td class="td-center">' + (bat ? '<span class="pqb-hl pqb-allow" title="Đã bật phân quyền dữ liệu: người dùng chỉ thấy phần dữ liệu được cấp"><i class="fa fa-filter"></i> Đang lọc</span>' : '<span class="pq-pill pq-pill-grey" title="Chức năng chưa bật phân quyền dữ liệu: ai được cấp chức năng đều thấy toàn bộ dữ liệu, phần Dữ liệu được cấp chưa có tác dụng. Bật ở màn Áp dụng phân quyền dữ liệu theo phân hệ.">Chưa bật lọc – thấy toàn bộ dữ liệu</span>') + '</td>'
                         + '<td class="pq-num">' + PQB.soVN(n) + (bat && n === 0 ? '<div class="pqb-warn">Chưa ai có quyền → không ai thấy dữ liệu</div>' : '') + '</td>'
                         + '<td class="td-center">' + PQ.esc(PQ.dmy(PQ.g(r, 'NGAY_BATDAU'))) + '</td>'
                         + '<td class="pqb-left" title="' + PQ.esc(cn) + '">' + PQ.esc(PQ.g(r, 'GHICHU')) + '</td>'
@@ -106,7 +106,7 @@ ApDungPhanHe.prototype = {
                 me.dtCN = dt;
                 PQB.bangXuat('tblADP_CN', dt, [
                     function (r) { return PQ.g(r, 'TENCHUCNANG'); },
-                    function (r) { return PQ.isTrue(PQ.g(r, 'TRANGTHAI')) ? 'Đang lọc' : 'Chưa lọc'; },
+                    function (r) { return PQ.isTrue(PQ.g(r, 'TRANGTHAI')) ? 'Đang lọc' : 'Chưa bật lọc'; },
                     function (r) { return PQ.g(r, 'SO_NGUOI_CO_QUYEN'); },
                     function (r) { return PQ.dmy(PQ.g(r, 'NGAY_BATDAU')); },
                     function (r) { return PQ.g(r, 'GHICHU'); },
