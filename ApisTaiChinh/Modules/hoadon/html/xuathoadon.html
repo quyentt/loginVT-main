@@ -1014,6 +1014,7 @@
     </section>
 </div>
 <!-- page script -->
+<script src="modules/danhmucheso/scripts/cosoloc.js?v=1.0.3"></script>
 <script src="modules/hoadon/scripts/xuathoadon.js?v=1.0.1.0"></script>
 <script src="modules/hoadon/scripts/n2vi.min.js"></script>
 <script src="modules/hoadon/scripts/qrcode.min.js"></script>
@@ -1023,4 +1024,8 @@
     $(document).ready(function () {
         main_doc.HoaDon.init();
     });
+</script>
+<script type="text/javascript">
+    // [15/12/2026 CMC] loc co so dao tao (chon 1 / nhieu / tat ca): loc o Khoa + gui co so len API danh sach SV
+    $(function () { if (window.CoSoLoc && CoSoLoc.ganSV) CoSoLoc.ganSV({ truoc: "dropSearch_KhoaDaoTao_HD", khoa: ["dropSearch_KhoaDaoTao_HD"] }); });
 </script>

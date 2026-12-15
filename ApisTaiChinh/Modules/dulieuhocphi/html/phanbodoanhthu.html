@@ -220,6 +220,7 @@
     </div>
 </section>
 <!-- page script -->
+<script src="modules/danhmucheso/scripts/cosoloc.js?v=1.0.3"></script>
 <script src="modules/dulieuhocphi/scripts/phanbodoanhthu.js?v=1.0.2.0"></script>
 <script type="text/javascript">
     var main_doc = {};
@@ -227,4 +228,8 @@
     $(document).ready(function () {
         main_doc.PhanBoDoanhThu.init();
     });
+</script>
+<script type="text/javascript">
+    // [15/12/2026 CMC] loc co so dao tao: chon co so -> o Khoa / CTDT chi con khoa, CTDT co lop thuoc co so do
+    $(function () { if (window.CoSoLoc) CoSoLoc.gan({ truoc: "dropHeDaoTao_TP", khoa: ["dropKhoaDaoTao_TP"], ct: ["dropChuongTrinh_TP"] }); });
 </script>

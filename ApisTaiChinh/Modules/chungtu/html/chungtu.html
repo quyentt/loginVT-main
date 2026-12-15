@@ -1232,6 +1232,7 @@
     </section>
 </div>
 <!-- page script -->
+<script src="modules/danhmucheso/scripts/cosoloc.js?v=1.0.3"></script>
 <script src="modules/chungtu/scripts/chungtu.js?v=1.0.0.0"></script>
 <script src="modules/chungtu/scripts/n2vi.min.js"></script>
 <script type="text/javascript">
@@ -1240,4 +1241,8 @@
     $(document).ready(function () {
         main_doc.ChungTu.init();
     });
+</script>
+<script type="text/javascript">
+    // [15/12/2026 CMC] loc co so dao tao (chon 1 / nhieu / tat ca): loc o Khoa + gui co so len API danh sach SV
+    $(function () { if (window.CoSoLoc && CoSoLoc.ganSV) CoSoLoc.ganSV({ truoc: "dropSearch_KhoaDaoTao_CT", khoa: ["dropSearch_KhoaDaoTao_CT"] }); });
 </script>

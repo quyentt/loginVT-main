@@ -294,6 +294,7 @@
     </div>
 </div>
 <!-- page script -->
+<script src="modules/danhmucheso/scripts/cosoloc.js?v=1.0.3"></script>
 <script src="modules/miengiam/scripts/sinhviensotienmien.js?v=1.0.5.5"></script>
 <script type="text/javascript">
     var main_doc = {};
@@ -331,3 +332,7 @@
         overflow-y: auto !important;
     }
 </style>
+<script type="text/javascript">
+    // [15/12/2026 CMC] loc co so dao tao (chon 1 / nhieu / tat ca): loc o Khoa + gui co so len API danh sach SV
+    $(function () { if (window.CoSoLoc && CoSoLoc.ganSV) CoSoLoc.ganSV({ truoc: "dropKhoaDaoTao_SVMG", khoa: ["dropKhoaDaoTao_SVMG"] }); });
+</script>

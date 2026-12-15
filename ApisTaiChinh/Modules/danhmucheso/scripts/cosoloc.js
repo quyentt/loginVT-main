@@ -5,6 +5,9 @@
 --Cach dung trong init cua man hinh:
 --    CoSoLoc.gan({ truoc: "dropHeDaoTao_X", khoa: ["dropKhoaDaoTao_X"], ct: ["dropChuongTrinh_X"], onChange: function () { me.getList_...(); } });
 --    va truoc khi ve bang CTDT: data = CoSoLoc.locCT(data); (mac dinh truong DAOTAO_TOCHUCCHUONGTRINH_ID, khong co thi ID)
+--Man danh sach sinh vien (nhom 1, v1.0.3): CoSoLoc.ganSV({ truoc: "dropKhoa_X", khoa: ["dropKhoa_X"] });
+--    -> nhu gan() va tu gui strDaoTao_CoSoDaoTao_Id (id co so, cach dau phay) trong cac loi goi API co ten o ACTIONS_SV;
+--       DB loc SV theo co so cua lop quan ly hien tai (AICREATE_LOC_COSO.SVThuocCoSo).
 ----------------------------------------------*/
 var CoSoLoc = {
     ct: null,      // { TOCHUCCHUONGTRINH_ID: 1 } khi dang loc, null = tat ca
@@ -55,6 +58,37 @@ var CoSoLoc = {
             data: { 'pageIndex': 1, 'pageSize': 10000 },
             fakedb: []
         }, false, false, false, null);
+    },
+    //[15/12/2026 CMC] nhom 1: danh sach sinh vien -> gui co so len API
+    ACTIONS_SV: [
+        "SV_NGUOIHOC_01_MH/DSA4BRIPJjQuKAkuIh4ALS0P", "SV_NGUOIHOC_01_MH/DSA4BRIPJjQuKAkuIh4ALS0eBS4oFSAi",
+        "TC_HoaDon/LayDSKhoanPhaiNopChuaXuat", "TC_HoaDon/LayDSKhoanDaNopChuaXuatHoaDon", "TC_HoaDon/LayDSKhoanDaNopDaXuatHoaDon",
+        "TC_HoaDon/SinhHoaDonTuDongTheoLo", "TC_HoaDon/SinhPhieuThuTuDongTheoLo_PN",
+        "TC_MienToanBo/LayDanhSach", "TC_MienMotPhan/LayDanhSach",
+        "TC_DoiTuong_MienGiam/LayDanhSach", "TC_DoiTuong_MienGiam/LayDSTaiChinh_NguoiHoc_Mien",
+        "TC_NguoiHoc_SoThang/LayDanhSach", "TC_NguoiHoc_SoThang/LayDSTaiChinh_NH_SoThang",
+        "TC_SoTienMien/LayDanhSach", "TC_SoTienMien/LayDSTaiChinh_NH_SoTienMien",
+        "TC_ThongKe/LayDSCongNo_", "TC_ThongTinChung/LayDSCacKhoanThuQuaPos"
+    ],
+    ganSV: function (opt) {
+        this.gan(opt);
+        this._hook();
+    },
+    _hook: function () {
+        if (edu.system.__cosoLocHook) return;
+        var goc = edu.system.makeRequest;
+        edu.system.makeRequest = function (params) {
+            try {
+                if (params && params.action && params.data && typeof params.data === "object"
+                    && params.data.strDaoTao_CoSoDaoTao_Id === undefined
+                    && document.getElementById(CoSoLoc.id)
+                    && CoSoLoc.ACTIONS_SV.some(function (a) { return params.action.indexOf(a) === 0; })) {
+                    params.data.strDaoTao_CoSoDaoTao_Id = CoSoLoc.giaTri();
+                }
+            } catch (e) { }
+            return goc.apply(this, arguments);
+        };
+        edu.system.__cosoLocHook = true;
     },
     giaTri: function () {
         return edu.util.getValById(this.id) || "";
