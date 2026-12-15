@@ -522,7 +522,7 @@ PQQT.locAdminCon = function (page) {
                 if (!me.dsCN.length && $('#zonePQN_CN .fa-spinner').length) return;
                 clearInterval(cho);
                 if (!me.pqqt.cn) return;
-                $('#zonePQN_CN input[data-cn]').each(function () { if (!me.pqqt.cn[$(this).attr('data-cn')]) $(this).closest('label').remove(); });
+                $('#zonePQN_CN input[data-cn]').each(function () { if (!me.pqqt.cn[$(this).attr('data-cn')]) $(this).closest('.pqn-cn').remove(); });
                 var n = $('#zonePQN_CN input[data-cn]').length;
                 if (!n) $('#zonePQN_CN').html('<span class="pq-sub">Bạn chưa được giao chức năng nào trong phân hệ này.</span>');
                 else $('#zonePQN_CN .pqn-cn-all .pqn-cn-t').text('Chọn tất cả (' + n + ' chức năng được giao)');

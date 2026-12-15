@@ -77,7 +77,7 @@
                                         <select id="dropPQN_PhanHe" class="select-opt"><option value="">-- Chọn phân hệ --</option></select>
                                     </div>
                                     <div class="pq-f pq-f-wide">
-                                        <label>Thao tác được phép</label>
+                                        <label title="Tick một chức năng ở bảng dưới sẽ lấy sẵn các thao tác này; chỉnh riêng từng chức năng ngay trên dòng">Thao tác mặc định khi tick chức năng</label>
                                         <div class="pqn-hd" id="zonePQN_HanhDong">
                                             <label><input type="checkbox" value="XEM" checked /> Xem</label>
                                             <label><input type="checkbox" value="THEM" /> Thêm</label>
@@ -172,6 +172,19 @@
     .pqn-cn .pqn-cn-t { flex: 1; }
     .pqn-cn-all { background: #f1f5f9; font-weight: 700; }
     .pqn-cnlist > .pq-sub { display: block; padding: 12px; }
+    /* [2026-12-15] Bảng chức năng × thao tác (mỗi dòng 4 ô Xem/Thêm/Sửa/Xóa + Chọn hết) */
+    .pqn-cnlist { max-height: 420px; }
+    .pqn-cn .pqn-cn-chon { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; margin: 0; cursor: pointer; font-weight: inherit; }
+    .pqn-cn .pqn-o { flex: 0 0 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; margin: 0; cursor: pointer; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .03em; }
+    .pqn-cn .pqn-o input { width: 17px; height: 17px; margin: 0; cursor: pointer; accent-color: #16a34a; }
+    .pqn-cn .pqn-o-all { flex: 0 0 74px; text-align: center; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .03em; }
+    .pqn-cn .pqn-o-loc { flex: 0 0 210px; text-align: right; }
+    .pqn-cn-all { position: sticky; top: 0; z-index: 2; }
+    .pqn-cn.on { background: #f0fdf4; }
+    .pqn-btn-all { display: inline-block; padding: 3px 9px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #334155; font-size: 11.5px; font-weight: 600; text-transform: none; letter-spacing: 0; white-space: nowrap; }
+    .pqn-btn-all:hover { border-color: #93c5fd; color: #1d4ed8; text-decoration: none; }
+    .pqn-btn-all.on { border-color: #93c5fd; background: #eff6ff; color: #1d4ed8; }
+    @media (max-width: 992px) { .pqn-cn .pqn-o-loc { display: none; } .pqn-cn .pqn-o { flex-basis: 44px; } }
     .pqn-side { position: sticky; top: 70px; }
     .pqn-sum { padding: 16px; border: 1px solid #c7d2fe; border-radius: 12px; background: #eef2ff; }
     .pqn-sum-h { font-weight: 800; color: #1e3a8a; margin-bottom: 8px; }
@@ -391,8 +404,8 @@
 <!-- page script -->
 <script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.22"></script>
 <script src="modules/phanquyen/script/pqb.js?v=1.0.0.6"></script>
-<script src="modules/phanquyen/script/admincon.js?v=1.0.0.2"></script>
-<script src="modules/phanquyen/script/phanquyennhieunguoi.js?v=1.0.0.8"></script>
+<script src="modules/phanquyen/script/admincon.js?v=1.0.0.3"></script>
+<script src="modules/phanquyen/script/phanquyennhieunguoi.js?v=1.0.0.9"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['PhanQuyenNhieuNguoi'] = new PhanQuyenNhieuNguoi();

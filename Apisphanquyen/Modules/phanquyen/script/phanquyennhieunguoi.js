@@ -12,6 +12,8 @@ PhanQuyenNhieuNguoi.prototype = {
     nguoi: [],      // [{ID, NHAN}]
     dsCN: [],       // chức năng của phân hệ đang chọn
     cnChon: {},     // id chức năng → tên
+    cnHD: {},       // [2026-12-15] id chức năng → {XEM:1,THEM:1,...} (mỗi chức năng một bộ thao tác)
+    HD: ['XEM', 'THEM', 'SUA', 'XOA'],
     dt: [],         // [{LOAI, DT}]
     hl: 'ALLOW',
     MAX_NGUOI: 50,
@@ -73,18 +75,36 @@ PhanQuyenNhieuNguoi.prototype = {
             me.dt.splice(+$(this).attr('data-xoa'), 1);
             me.veDT();
         });
+        // [2026-12-15] Bảng chức năng × thao tác: tick chức năng = lấy thao tác mặc định; tick ô thao tác = tự chọn chức năng
         $('#zonePQN_CN').on('change', 'input[data-cn]', function () {
             var id = $(this).attr('data-cn');
-            if (this.checked) me.cnChon[id] = $(this).attr('data-ten'); else delete me.cnChon[id];
-            me.dongBoTatCa(); me.tomTat();
+            if (this.checked) { var hd = me.hanhDong(); me.datCN(id, hd.length ? hd : ['XEM']); } else me.datCN(id, []);
+            me.veMaTran();
+        });
+        $('#zonePQN_CN').on('change', 'input[data-cnhd]', function () {
+            var id = $(this).attr('data-cnhd'), h = $(this).attr('data-hd'), cu = me.cnHD[id] || {}, ds = [];
+            $.each(me.HD, function (i, x) { if (x === h ? this.checked : cu[x]) ds.push(x); }.bind(this));
+            if (this.checked && h !== 'XEM' && $.inArray('XEM', ds) < 0) ds.unshift('XEM');
+            me.datCN(id, ds); me.veMaTran();
+        });
+        $('#zonePQN_CN').on('click', '[data-cnall]', function (e) {
+            e.preventDefault();
+            var id = $(this).attr('data-cnall'), du = me.HD.length === me.soHD(id);
+            me.datCN(id, du ? [] : me.HD.slice()); me.veMaTran();
         });
         $('#zonePQN_CN').on('change', '#chkPQN_TatCa', function () {
-            var on = this.checked;
-            $('#zonePQN_CN input[data-cn]').each(function () {
-                this.checked = on;
-                if (on) me.cnChon[$(this).attr('data-cn')] = $(this).attr('data-ten'); else delete me.cnChon[$(this).attr('data-cn')];
+            var on = this.checked, hd = me.hanhDong();
+            me.idHienThi().forEach(function (id) { me.datCN(id, on ? (me.soHD(id) ? me.dsHD(id) : (hd.length ? hd : ['XEM'])) : []); });
+            me.veMaTran();
+        });
+        $('#zonePQN_CN').on('change', 'input[data-cot]', function () {
+            var h = $(this).attr('data-cot'), on = this.checked;
+            me.idHienThi().forEach(function (id) {
+                var ds = $.grep(me.dsHD(id), function (x) { return x !== h; });
+                if (on) { ds.push(h); if (h !== 'XEM' && $.inArray('XEM', ds) < 0) ds.push('XEM'); }
+                me.datCN(id, ds);
             });
-            me.tomTat();
+            me.veMaTran();
         });
         $('#zonePQN_HanhDong').on('change', 'input', function () { me.tomTat(); });
         $('#segPQN_HieuLuc').on('click', 'label', function () {
@@ -228,22 +248,26 @@ PhanQuyenNhieuNguoi.prototype = {
 
     napCN: function (ph) {
         var me = this;
-        me.cnChon = {}; me.dsCN = [];
+        me.cnChon = {}; me.cnHD = {}; me.dsCN = [];
         if (!ph) { $('#zonePQN_CN').html('<div class="pq-start"><i class="fa fa-th-list"></i><b>Chưa chọn phân hệ</b><span>Chọn phân hệ để hiện danh sách chức năng áp dụng phân quyền dữ liệu.</span></div>'); me.tomTat(); return; }
         $('#zonePQN_CN').html('<span class="pq-sub"><i class="fa fa-spinner fa-spin"></i> Đang tải...</span>');
         PQB.goi(PQB.API.CN_APDUNG, { 'strUngDung_Id': ph }, function (dt) {
             if (ph !== $('#dropPQN_PhanHe').val()) return;
             me.dsCN = $.grep(dt, function (r) { return String(PQ.g(r, 'MACHUCNANG')).toUpperCase() !== 'CN_QT_PQ'; });
             if (!me.dsCN.length) { $('#zonePQN_CN').html('<span class="pq-sub">Phân hệ chưa có chức năng nào áp dụng phân quyền dữ liệu.</span>'); me.tomTat(); return; }
-            var h = '<label class="pqn-cn pqn-cn-all"><input type="checkbox" id="chkPQN_TatCa" /> <span class="pqn-cn-t">Chọn tất cả (' + me.dsCN.length + ' chức năng)</span></label>';
+            var h = '<div class="pqn-cn pqn-cn-all"><label class="pqn-cn-chon"><input type="checkbox" id="chkPQN_TatCa" /> <span class="pqn-cn-t">Chọn tất cả (' + me.dsCN.length + ' chức năng)</span></label>'
+                + $.map(me.HD, function (x) { return '<label class="pqn-o" title="Tick / bỏ cả cột ' + PQB.tenHanhDong(x) + '"><input type="checkbox" data-cot="' + x + '" /><span>' + PQB.tenHanhDong(x) + '</span></label>'; }).join('')
+                + '<span class="pqn-o-all">Tất cả</span><span class="pqn-o-loc"></span></div>';
             $.each(me.dsCN, function (i, r) {
-                var bat = PQ.isTrue(PQ.g(r, 'TRANGTHAI'));
-                h += '<label class="pqn-cn"><input type="checkbox" data-cn="' + PQ.esc(PQ.g(r, 'CHUCNANG_ID')) + '" data-ten="' + PQ.esc(PQ.g(r, 'TENCHUCNANG')) + '" />'
-                    + '<span class="pqn-cn-t">' + PQ.esc(PQ.g(r, 'TENCHUCNANG')) + '</span>'
-                    + (bat ? '<span class="pqb-hl pqb-allow" title="Đã bật phân quyền dữ liệu: người dùng chỉ thấy phần dữ liệu được cấp"><i class="fa fa-filter"></i> Đang lọc</span>' : '<span class="pq-pill pq-pill-grey" title="Chức năng chưa bật phân quyền dữ liệu: ai được cấp chức năng đều thấy toàn bộ dữ liệu, phần Dữ liệu được cấp chưa có tác dụng. Bật ở màn Áp dụng phân quyền dữ liệu theo phân hệ.">Chưa bật lọc – thấy toàn bộ dữ liệu</span>') + '</label>';
+                var bat = PQ.isTrue(PQ.g(r, 'TRANGTHAI')), cid = PQ.esc(PQ.g(r, 'CHUCNANG_ID'));
+                h += '<div class="pqn-cn" data-dong="' + cid + '"><label class="pqn-cn-chon"><input type="checkbox" data-cn="' + cid + '" data-ten="' + PQ.esc(PQ.g(r, 'TENCHUCNANG')) + '" />'
+                    + '<span class="pqn-cn-t">' + PQ.esc(PQ.g(r, 'TENCHUCNANG')) + '</span></label>'
+                    + $.map(me.HD, function (x) { return '<label class="pqn-o" title="' + PQB.tenHanhDong(x) + '"><input type="checkbox" data-cnhd="' + cid + '" data-hd="' + x + '" /></label>'; }).join('')
+                    + '<span class="pqn-o-all"><a href="#" class="pqn-btn-all" data-cnall="' + cid + '">Chọn hết</a></span><span class="pqn-o-loc">'
+                    + (bat ? '<span class="pqb-hl pqb-allow" title="Đã bật phân quyền dữ liệu: người dùng chỉ thấy phần dữ liệu được cấp"><i class="fa fa-filter"></i> Đang lọc</span>' : '<span class="pq-pill pq-pill-grey" title="Chức năng chưa bật phân quyền dữ liệu: ai được cấp chức năng đều thấy toàn bộ dữ liệu, phần Dữ liệu được cấp chưa có tác dụng. Bật ở màn Áp dụng phân quyền dữ liệu theo phân hệ.">Chưa bật lọc – thấy toàn bộ dữ liệu</span>') + '</span></div>';
             });
             $('#zonePQN_CN').html(h);
-            me.tomTat();
+            me.veMaTran();
         }, function (s) { $('#zonePQN_CN').html('<span class="pq-sub">' + PQ.esc(s) + '</span>'); });
     },
     dongBoTatCa: function () {
@@ -295,10 +319,43 @@ PhanQuyenNhieuNguoi.prototype = {
         return $('#zonePQN_HanhDong input:checked').map(function () { return this.value; }).get();
     },
     soCN: function () { var n = 0, k; for (k in this.cnChon) n++; return n; },
+    dsHD: function (id) { var m = this.cnHD[id] || {}; return $.grep(this.HD, function (x) { return m[x]; }); },
+    soHD: function (id) { return this.dsHD(id).length; },
+    idHienThi: function () { return $('#zonePQN_CN input[data-cn]').map(function () { return $(this).attr('data-cn'); }).get(); },
+    // Đặt bộ thao tác cho 1 chức năng; rỗng = bỏ chọn chức năng
+    datCN: function (id, ds) {
+        var m = {};
+        $.each(ds || [], function (i, x) { m[x] = 1; });
+        if ((ds || []).length) { this.cnHD[id] = m; this.cnChon[id] = $('#zonePQN_CN input[data-cn="' + id + '"]').attr('data-ten') || this.cnChon[id] || id; }
+        else { delete this.cnHD[id]; delete this.cnChon[id]; }
+    },
+    // Vẽ lại trạng thái ô tick theo cnChon / cnHD (không dựng lại HTML)
+    veMaTran: function () {
+        var me = this, ids = me.idHienThi();
+        $.each(ids, function (i, id) {
+            var $d = $('#zonePQN_CN [data-dong="' + id + '"]'), m = me.cnHD[id] || {}, n = me.soHD(id);
+            $d.find('input[data-cn]').prop('checked', !!me.cnChon[id]);
+            $d.find('input[data-cnhd]').each(function () { this.checked = !!m[$(this).attr('data-hd')]; });
+            $d.toggleClass('on', !!me.cnChon[id]);
+            $d.find('[data-cnall]').text(n === me.HD.length ? 'Bỏ hết' : 'Chọn hết').toggleClass('on', n === me.HD.length);
+        });
+        $.each(me.HD, function (i, x) {
+            var co = $.grep(ids, function (id) { return (me.cnHD[id] || {})[x]; }).length;
+            $('#zonePQN_CN input[data-cot="' + x + '"]').prop('checked', ids.length > 0 && co === ids.length).prop('indeterminate', co > 0 && co < ids.length);
+        });
+        me.dongBoTatCa(); me.tomTat();
+    },
+    // Hợp các thao tác đã chọn ở mọi chức năng (dùng cho ghi chú Thêm mới)
+    hdDaChon: function () {
+        var me = this, m = {}, k;
+        for (k in me.cnChon) $.each(me.dsHD(k), function (i, x) { m[x] = 1; });
+        return $.grep(me.HD, function (x) { return m[x]; });
+    },
+    soLuot: function () { var n = 0, k; for (k in this.cnChon) n += this.soHD(k); return n; },
 
     tomTat: function () {
-        var me = this, nN = me.nguoi.length, nC = me.soCN(), hd = me.hanhDong(), nD = me.dt.length;
-        var moiNguoi = nC * hd.length * nD, tong = nN * moiNguoi;
+        var me = this, nN = me.nguoi.length, nC = me.soCN(), hd = me.hdDaChon(), nD = me.dt.length;
+        var moiNguoi = me.soLuot() * nD, tong = nN * moiNguoi;
         $('#lblPQN_SoCN').text(nC ? nC + ' chức năng' : '');
         $('#notePQN_Them').html(PQB.ghiChuThem(hd, me.hl));
         $('#lblPQN_Tong').text(PQB.soVN(tong));
@@ -307,8 +364,7 @@ PhanQuyenNhieuNguoi.prototype = {
         } else {
             var tu = $.trim($('#txtPQN_TuNgay').val()), den = $.trim($('#txtPQN_DenNgay').val());
             $('#lblPQN_Cau').html((me.hl === 'DENY' ? '<b style="color:#b91c1c">Chặn</b> ' : '<b style="color:#166534">Cho phép</b> ')
-                + '<b>' + nN + '</b> người ' + $.map(hd, function (x) { return PQB.tenHanhDong(x).toLowerCase(); }).join(', ')
-                + ' trên <b>' + nC + '</b> chức năng, với <b>' + nD + '</b> mục dữ liệu'
+                + '<b>' + nN + '</b> người trên <b>' + nC + '</b> chức năng (' + me.soLuot() + ' lượt thao tác: ' + $.map(hd, function (x) { return PQB.tenHanhDong(x).toLowerCase(); }).join(', ') + '), với <b>' + nD + '</b> mục dữ liệu'
                 + (tu || den ? ' (' + (tu ? 'từ ' + PQ.esc(tu) + ' ' : '') + (den ? 'đến ' + PQ.esc(den) : '') + ')' : '') + '.'
                 + '<div class="pq-sub">Mỗi người ' + moiNguoi + ' dòng quyền.</div>');
         }
@@ -321,11 +377,11 @@ PhanQuyenNhieuNguoi.prototype = {
     },
 
     luu: function () {
-        var me = this, hd = me.hanhDong(), lyDo = $.trim($('#txtPQN_LyDo').val());
+        var me = this, hd = me.hdDaChon(), lyDo = $.trim($('#txtPQN_LyDo').val());
         var tu = $.trim($('#txtPQN_TuNgay').val()), den = $.trim($('#txtPQN_DenNgay').val());
         me.tomTat();
         if (!me.nguoi.length || !me.soCN()) { PQB.baoLoi('Vui lòng chọn ít nhất một người nhận và một chức năng.'); return; }
-        if (!hd.length) { PQB.baoLoi('Vui lòng chọn ít nhất một thao tác.'); return; }
+        if (!hd.length) { PQB.baoLoi('Vui lòng tick ít nhất một thao tác (Xem / Thêm / Sửa / Xóa) cho chức năng đã chọn.'); return; }
         if (!me.dt.length) { PQB.baoLoi('Vui lòng chọn ít nhất một mục dữ liệu.'); return; }
         if ((tu && !edu.util.dateValid(tu)) || (den && !edu.util.dateValid(den))) { PQB.baoLoi('Ngày phải có dạng dd/mm/yyyy.'); return; }
         if (tu && den && PQ.parseNgay(tu) > PQ.parseNgay(den)) { PQB.baoLoi('Từ ngày không được sau đến ngày.'); return; }
@@ -335,7 +391,7 @@ PhanQuyenNhieuNguoi.prototype = {
         var dong = [];
         $.each(me.nguoi, function (i, n) {
             $.each(me.cnChon, function (cn) {
-                $.each(hd, function (j, h) {
+                $.each(me.dsHD(cn), function (j, h) {
                     $.each(me.dt, function (k, d) {
                         dong.push(['GAN', 'NGUOIDUNG', n.ID, cn, d.LOAI, d.DT, me.hl, PQB.iso(tu), PQB.iso(den), h, '', ''].join('|'));
                     });
@@ -356,9 +412,10 @@ PhanQuyenNhieuNguoi.prototype = {
     },
 
     lamMoi: function () {
-        this.nguoi = []; this.dt = []; this.cnChon = {};
+        this.nguoi = []; this.dt = []; this.cnChon = {}; this.cnHD = {};
         this.ns = []; this.nsChon = {}; $('#zonePQN_NS').hide(); $('#tbodyPQN_NS').empty();
-        $('#zonePQN_CN input').prop('checked', false);
+        $('#zonePQN_CN input').prop('checked', false).prop('indeterminate', false);
+        $('#zonePQN_CN .pqn-cn').removeClass('on'); $('#zonePQN_CN [data-cnall]').text('Chọn hết').removeClass('on');
         $('#txtPQN_LyDo, #txtPQN_TuNgay, #txtPQN_DenNgay').val('');
         this.veNguoi(); this.veDT();
     }
