@@ -11,7 +11,7 @@
 ----------------------------------------------*/
 var MC = window.MC || {};
 window.MC = MC;
-MC.v = '1.0.0.4';
+MC.v = '1.0.0.6';
 MC.goc = 'ApisMotCua/modules/motcua/';
 
 (function () {
@@ -237,7 +237,7 @@ MC.layNguCanh = function () {
 --  op: { loaiMa: ma loai chon san, nguCanh: {loai,id,moTa}, sua: {dn, duLieu} (gui lai), sau: fn(id) }
 -------------------------------------------*/
 MC.htmlGui = function () {
-    return '<div class="modal fade gs-modal" id="modalMC_Gui" tabindex="-1" role="dialog" aria-labelledby="lblMC_GuiTen">'
+    return '<div class="modal fade gs-modal" id="modalMC_Gui" data-v="' + MC.v + '" tabindex="-1" role="dialog" aria-labelledby="lblMC_GuiTen">'
         + '<div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" role="document"><div class="modal-content">'
         + '<div class="gs-mh"><div class="gs-mh-trai"><div class="gs-mh-icon"><i class="fa fa-paper-plane"></i></div>'
         + '<div style="min-width:0"><div class="gs-mh-ten" id="lblMC_GuiTen">Gửi đề nghị</div>'
@@ -259,7 +259,11 @@ MC.htmlGui = function () {
         + '<div id="zoneMC_KQNguoi" class="mc-nguoi-kq" style="display:none"></div></div><div id="zoneMC_DaChonNguoi"></div></div>'
         + '</div>'
         + '<div class="gs-khoi" id="zoneMC_KhoiDiem" style="display:none"><div class="gs-khoi-ten"><span class="gs-buoc-so">3</span>Điểm đề nghị sửa <span style="text-transform:none;font-weight:500;color:#6b7280">— chỉ nhập ở dòng cần sửa</span></div>'
-        + '<div class="gs-o"><input id="txtMC_LocDiem" class="form-control" placeholder="Lọc theo mã / tên sinh viên, thành phần…" autocomplete="off" /></div>'
+        + '<div class="gs-o" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="txtMC_LocDiem" class="form-control" style="flex:1 1 260px" placeholder="Lọc theo mã / tên sinh viên, thành phần…" autocomplete="off" />'
+        + '<button type="button" class="gs-nut gs-nut-phu gs-nut-nho" id="btnMC_MauDiem" title="Tải file Excel gồm toàn bộ SV × thành phần của lớp, điền cột Điểm đề nghị rồi nhập lại"><i class="fa fa-download"></i> Tải mẫu Excel</button>'
+        + '<button type="button" class="gs-nut gs-nut-phu gs-nut-nho" id="btnMC_NhapDiem" title="Nhập điểm đề nghị từ file Excel (cột Mã SV, Thành phần, Điểm đề nghị)"><i class="fa fa-upload"></i> Nhập từ Excel</button>'
+        + '<input type="file" id="fileMC_Diem" accept=".xlsx,.xls,.csv" style="display:none" /></div>'
+        + '<div id="zoneMC_KQNhapDiem"></div>'
         + '<div class="mc-bang-boc"><table class="gs-bang" id="tblMC_Diem"><thead><tr><th>Mã SV</th><th>Họ tên</th><th>Thành phần</th><th style="text-align:center">Điểm hiện tại</th><th style="text-align:center">Điểm đề nghị</th></tr></thead><tbody></tbody></table></div>'
         + '<div class="gs-mo" style="font-size:12.5px;margin-top:6px" id="lblMC_SoDiem"></div></div>'
         + '<div class="gs-khoi"><div class="gs-khoi-ten"><span class="gs-buoc-so" id="lblMC_SoBuocTep">3</span>Minh chứng đính kèm <span class="gs-batbuoc" id="lblMC_TepBatBuoc" style="display:none">*</span></div>'
@@ -276,6 +280,8 @@ MC.gui = MC.gui || { op: {}, loai: null, dsLoai: [], truong: [], diem: [], nguCa
 
 MC.moGui = function (op) {
     op = op || {};
+    // [16/12/2026] popup tao boi ban motcua.js cu (Corei nap ban cache) -> dung lai theo ban moi
+    if ($("#modalMC_Gui").length && $("#modalMC_Gui").attr("data-v") !== MC.v && !$("#modalMC_Gui").is(":visible")) $("#modalMC_Gui").remove();
     if (!$("#modalMC_Gui").length) {
         $("body").append(MC.htmlGui());
         MC.ganSuKienGui();
@@ -290,7 +296,7 @@ MC.moGui = function (op) {
     $("#btnMC_Gui").prop("disabled", true).html('<i class="fa fa-paper-plane"></i> ' + (op.sua ? 'Gửi lại' : 'Gửi đề nghị'));
     $("#lblMC_GuiTen").text(op.sua ? 'Bổ sung & gửi lại đề nghị ' + (op.sua.dn.SODENGHI || '') : 'Gửi đề nghị');
     $("#txtMC_TieuDe, #txtMC_NoiDung, #txtMC_TimNguoi, #txtMC_LocDiem").val('');
-    $("#zoneMC_DaChonNguoi, #zoneMC_KQNguoi, #zoneMC_TepCu").html('');
+    $("#zoneMC_DaChonNguoi, #zoneMC_KQNguoi, #zoneMC_TepCu, #zoneMC_KQNhapDiem").html('');
     $("#zoneMC_KQNguoi").hide();
     MC.veNguCanh();
     MC.taiNguCanh();
@@ -395,7 +401,7 @@ MC.ganSuKienGui = function () {
     $("#txtMC_TimNguoi").on("keydown", function (e) {
         if (e.key === 'Escape' && $("#zoneMC_KQNguoi").is(":visible")) { e.stopPropagation(); $("#zoneMC_KQNguoi").hide(); }
     });
-    $(document).on("mousedown.mcnguoi", function (e) {
+    $(document).off("mousedown.mcnguoi").on("mousedown.mcnguoi", function (e) {
         if (!$(e.target).closest("#zoneMC_NguoiNhan").length) $("#zoneMC_KQNguoi").hide();
     });
     $("#zoneMC_KQNguoi").on("click", "button[data-u]", function () {
@@ -411,6 +417,10 @@ MC.ganSuKienGui = function () {
             $(this).toggle(!q || MC.boDau($(this).text()).indexOf(q) >= 0);
         });
     });
+    // [16/12/2026] nhap diem de nghi tu Excel (sai ca lop / nhieu SV)
+    $("#btnMC_MauDiem").on("click", function () { MC.taiMauDiem(); });
+    $("#btnMC_NhapDiem").on("click", function () { $("#fileMC_Diem").val('').trigger("click"); });
+    $("#fileMC_Diem").on("change", function () { if (this.files && this.files[0]) MC.nhapDiemFile(this.files[0]); });
     $("#tblMC_Diem").on("input", "input.mc-o-diem", function () {
         $(this).closest("tr").toggleClass("co", $.trim(this.value) !== '');
         MC.demDiem();
@@ -500,6 +510,109 @@ MC.demDiem = function () {
     var n = $("#tblMC_Diem input.mc-o-diem").filter(function () { return $.trim(this.value) !== ''; }).length;
     $("#lblMC_SoDiem").text(n ? 'Đã nhập ' + n + ' điểm đề nghị sửa.' : 'Chưa nhập điểm nào (không bắt buộc nếu chỉ xin mở quyền).');
 };
+/*------------------------------------------
+--[16/12/2026] Diem de nghi tu Excel: tai mau (SV x thanh phan cua lop) -> GV dien cot "Diem de nghi" -> nhap lai
+--  Khop theo Ma SV + Thanh phan (ten hoac ky hieu); file chi co 1 thanh phan / khong co cot Thanh phan thi khop theo Ma SV
+-------------------------------------------*/
+MC.napXlsx = function (fn) {
+    if (typeof XLSX !== "undefined" && XLSX.utils && XLSX.read) { fn(); return; }
+    var cho = window.__mcXlsxCho = window.__mcXlsxCho || [];
+    cho.push(fn);
+    if (window.__mcXlsxNap) return;
+    window.__mcXlsxNap = true;
+    var ds = ["https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js",
+        "https://unpkg.com/xlsx-js-style@1.2.0/dist/xlsx.bundle.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/xlsx-js-style/1.2.0/xlsx.bundle.js"], i = 0;
+    var thu = function () {
+        if (i >= ds.length) { window.__mcXlsxNap = false; window.__mcXlsxCho = []; edu.system.alert("Không tải được thư viện Excel (máy không ra được Internet?). Hãy lưu file dạng CSV rồi nhập lại.", "w"); return; }
+        var s = document.createElement("script");
+        s.src = ds[i];
+        s.onload = function () { window.__mcXlsxNap = false; window.__mcXlsxCho.splice(0).forEach(function (f) { f(); }); };
+        s.onerror = function () { i++; thu(); };
+        document.head.appendChild(s);
+    };
+    thu();
+};
+MC.taiMauDiem = function () {
+    var g = MC.gui;
+    if (!g.diem.length) { edu.system.alert("Chưa có danh sách điểm của lớp.", "w"); return; }
+    MC.napXlsx(function () {
+        var dong = [["Mã SV", "Họ tên", "Thành phần", "Điểm hiện tại", "Điểm đề nghị"]];
+        $("#tblMC_Diem input.mc-o-diem").each(function () {
+            var r = g.diem[+this.getAttribute("data-i")];
+            if (r) dong.push([r.MASV || '', r.HOTEN || '', r.TENTHANHPHAN || r.KYHIEUTHANHPHAN || '', r.DIEM === null || r.DIEM === undefined ? '' : r.DIEM, $.trim(this.value)]);
+        });
+        var ws = XLSX.utils.aoa_to_sheet(dong);
+        ws["!cols"] = [{ wch: 16 }, { wch: 28 }, { wch: 18 }, { wch: 13 }, { wch: 14 }];
+        for (var r = 1; r < dong.length; r++) { var a = XLSX.utils.encode_cell({ r: r, c: 0 }); if (ws[a]) { ws[a].t = 's'; ws[a].z = '@'; } }
+        for (var c = 0; c < 5; c++) { var h = XLSX.utils.encode_cell({ r: 0, c: c }); if (ws[h]) ws[h].s = { font: { bold: true }, fill: { fgColor: { rgb: c === 4 ? "FFF2CC" : "E5E7EB" } } }; }
+        var wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "DiemDeNghi");
+        var ten = String((g.nguCanh && g.nguCanh.moTa) || 'Lop').split(' - ')[0].replace(/[\\\/:*?"<>|·\s]+/g, '_').slice(0, 60);
+        XLSX.writeFile(wb, 'DiemDeNghi_' + ten + '.xlsx');
+    });
+};
+MC.nhapDiemFile = function (file) {
+    var g = MC.gui, $kq = $("#zoneMC_KQNhapDiem");
+    $kq.html('<div class="gs-mo" style="font-size:12.5px;margin:6px 0"><i class="fa fa-spinner fa-spin"></i> Đang đọc file…</div>');
+    MC.napXlsx(function () {
+        var rd = new FileReader();
+        rd.onload = function (e) {
+            var rows;
+            try {
+                var wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+                rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' });
+            } catch (ex) { $kq.html('<div class="mc-loi">Không đọc được file: ' + MC.esc(ex.message) + '</div>'); return; }
+            MC.apDiemTuBang(rows);
+        };
+        rd.readAsArrayBuffer(file);
+    });
+};
+MC.apDiemTuBang = function (rows) {
+    var g = MC.gui, $kq = $("#zoneMC_KQNhapDiem"), chuan = function (s) { return MC.boDau($.trim(String(s === null || s === undefined ? '' : s))).replace(/\s+/g, ' '); };
+    // tim dong tieu de (trong 10 dong dau) co cot Ma SV + Diem de nghi
+    var iDau = -1, cMa = -1, cTP = -1, cDiem = -1;
+    for (var i = 0; i < Math.min(rows.length, 10) && iDau < 0; i++) {
+        var h = (rows[i] || []).map(chuan);
+        h.forEach(function (x, j) {
+            if (cMa < 0 && (x === 'ma sv' || x === 'masv' || x === 'ma sinh vien' || x === 'ma nguoi hoc' || x === 'ma so')) cMa = j;
+            if (cTP < 0 && (x === 'thanh phan' || x === 'thanh phan diem' || x === 'ky hieu')) cTP = j;
+            if (cDiem < 0 && (x === 'diem de nghi' || x === 'diem moi' || x === 'diem sua' || x === 'diem dung')) cDiem = j;
+        });
+        if (cMa >= 0 && cDiem >= 0) iDau = i; else { cMa = cTP = cDiem = -1; }
+    }
+    if (iDau < 0) { $kq.html('<div class="mc-loi">File phải có dòng tiêu đề với cột "Mã SV" và "Điểm đề nghị" (dùng nút Tải mẫu Excel).</div>'); return; }
+    // chi muc o nhap theo SV + thanh phan
+    var $o = $("#tblMC_Diem input.mc-o-diem"), theoMa = {}, soTP = {};
+    $o.each(function () {
+        var r = g.diem[+this.getAttribute("data-i")];
+        if (!r) return;
+        var ma = chuan(r.MASV);
+        (theoMa[ma] = theoMa[ma] || []).push({ o: this, tp: [chuan(r.TENTHANHPHAN), chuan(r.KYHIEUTHANHPHAN)] });
+        soTP[chuan(r.TENTHANHPHAN || r.KYHIEUTHANHPHAN)] = 1;
+    });
+    var motTP = Object.keys(soTP).length === 1, nOk = 0, khongCo = [], sai = [], moHo = [];
+    for (var k = iDau + 1; k < rows.length; k++) {
+        var d = rows[k] || [], ma = chuan(d[cMa]), v = $.trim(String(d[cDiem] === undefined ? '' : d[cDiem])).replace(',', '.');
+        if (!ma || v === '') continue;
+        if (!/^\d+(\.\d+)?$/.test(v)) { sai.push(d[cMa] + ': ' + v); continue; }
+        var ds = theoMa[ma];
+        if (!ds) { khongCo.push(d[cMa]); continue; }
+        var tp = cTP >= 0 ? chuan(d[cTP]) : '', khop = ds.filter(function (x) { return tp && x.tp.indexOf(tp) >= 0; });
+        if (!khop.length && (ds.length === 1 || (!tp && motTP))) khop = ds.slice(0, 1);
+        if (khop.length !== 1) { moHo.push(d[cMa] + (tp ? ' / ' + d[cTP] : '')); continue; }
+        khop[0].o.value = v;
+        $(khop[0].o).closest("tr").addClass("co");
+        nOk++;
+    }
+    MC.demDiem();
+    var ds3 = function (a) { return MC.esc(a.slice(0, 15).join(', ')) + (a.length > 15 ? '… (+' + (a.length - 15) + ')' : ''); };
+    var h2 = '<div class="mc-ok" style="font-size:12.5px;margin:6px 0;color:#15803d"><i class="fa fa-check-circle"></i> Đã điền ' + nOk + ' điểm đề nghị từ file. Kiểm tra lại các dòng tô xanh trước khi gửi.</div>';
+    if (khongCo.length) h2 += '<div class="mc-loi">Mã SV không có trong lớp / danh sách này (' + khongCo.length + '): ' + ds3(khongCo) + '</div>';
+    if (moHo.length) h2 += '<div class="mc-loi">Không xác định được thành phần điểm (' + moHo.length + ') — thêm cột "Thành phần" đúng tên trong bảng: ' + ds3(moHo) + '</div>';
+    if (sai.length) h2 += '<div class="mc-loi">Điểm không hợp lệ (' + sai.length + '): ' + ds3(sai) + '</div>';
+    $kq.html(h2);
+};
 MC.veTepCu = function () {
     $("#zoneMC_TepCu").html(MC.gui.tepCu.map(function (t, i) {
         return '<span class="mc-chon-nguoi"><i class="fa fa-paperclip"></i> ' + MC.esc(t.ten) + ' <button type="button" data-bo="' + i + '" aria-label="Bỏ tệp">×</button></span>';
@@ -546,8 +659,19 @@ MC.guiDi = function () {
     var tep = g.tepCu.concat(MC.layTepMoi());
     if (l.BATBUOCMINHCHUNG == 1 && !tep.length) { $("#zoneMC_GuiLoi").html('<div class="mc-loi">Loại đề nghị này bắt buộc đính kèm minh chứng (bản scan / ảnh).</div>'); return; }
     var dsTep = tep.map(function (t) { return t.duongDan + MC.SEP2 + String(t.ten || '').replace(/#[;:]#/g, ' '); });
-    var quaDai = [[dsTruong.join(MC.SEP), 'các trường thông tin'], [dsDiem.join(MC.SEP), 'danh sách điểm (tối đa khoảng 45 dòng / lần)'], [dsTep.join(MC.SEP), 'danh sách tệp']].filter(function (x) { return x[0].length > 3900; })[0];
+    var quaDai = [[dsTruong.join(MC.SEP), 'các trường thông tin'], [dsTep.join(MC.SEP), 'danh sách tệp']].filter(function (x) { return x[0].length > 3900; })[0];
     if (quaDai) { $("#zoneMC_GuiLoi").html('<div class="mc-loi">Dữ liệu quá dài: ' + quaDai[1] + '. Hãy tách thành nhiều đề nghị.</div>'); return; }
+    // [16/12/2026] danh sach diem > ~45 dong (API gioi han 4000 ky tu) -> tu tach thanh nhieu de nghi cung lop, cung minh chung
+    var phan = [], cur = [];
+    dsDiem.forEach(function (x) {
+        if (cur.length && (cur.join(MC.SEP) + MC.SEP + x).length > 3900) { phan.push(cur); cur = []; }
+        cur.push(x);
+    });
+    if (cur.length) phan.push(cur);
+    if (phan.length > 1) {
+        if (op.sua) { $("#zoneMC_GuiLoi").html('<div class="mc-loi">Danh sách điểm quá dài để gửi lại trong 1 đề nghị (' + dsDiem.length + ' dòng, tối đa khoảng 45). Hãy gửi đề nghị mới.</div>'); return; }
+        if (!window.confirm('Có ' + dsDiem.length + ' điểm đề nghị sửa, quá giới hạn 1 đề nghị (khoảng 45 dòng).\nHệ thống sẽ tự gửi thành ' + phan.length + ' đề nghị cho cùng lớp, cùng nội dung và minh chứng.\n\nTiếp tục?')) return;
+    }
     var $b = $("#btnMC_Gui").prop("disabled", true).html('<i class="fa fa-spinner fa-spin"></i> Đang gửi…');
     var xong = function (id) {
         $("#modalMC_Gui").modal('hide');
@@ -582,7 +706,24 @@ MC.guiDi = function () {
         'strNguoiNhanChon_Id': g.nguoiNhan ? g.nguoiNhan.ID : '',
         'strLoaiDoiTuong': 'CANBO'
     });
-    MC.goi('Gui_MC_DeNghi', data, function (d, raw) { xong(raw && raw.Id); }, loi);
+    if (phan.length <= 1) { MC.goi('Gui_MC_DeNghi', data, function (d, raw) { xong(raw && raw.Id); }, loi); return; }
+    var guiPhan = function (k, idDau) {
+        if (k >= phan.length) {
+            $("#modalMC_Gui").modal('hide');
+            edu.system.alert('Đã gửi ' + phan.length + ' đề nghị (' + dsDiem.length + ' điểm). Bạn theo dõi tiến độ ở "Đề nghị của tôi".', 's');
+            MC.capNhatDem();
+            if (typeof op.sau === "function") op.sau(idDau);
+            return;
+        }
+        $b.html('<i class="fa fa-spinner fa-spin"></i> Đang gửi ' + (k + 1) + '/' + phan.length + '…');
+        var dk = $.extend({}, data, {
+            'strTieuDe': (data.strTieuDe || l.TEN || 'Đề nghị sửa điểm') + ' (phần ' + (k + 1) + '/' + phan.length + ')',
+            'strDSDiem': phan[k].join(MC.SEP)
+        });
+        MC.goi('Gui_MC_DeNghi', dk, function (d, raw) { guiPhan(k + 1, idDau || (raw && raw.Id)); },
+            function (e) { loi((k ? 'Đã gửi ' + k + '/' + phan.length + ' phần; phần ' + (k + 1) + ' lỗi: ' : '') + e); });
+    };
+    guiPhan(0, null);
 };
 
 /*------------------------------------------
