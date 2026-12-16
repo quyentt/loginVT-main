@@ -22,6 +22,7 @@ QuanLyThongTin.prototype = {
 
     init: function () {
         var me = this;
+        me.ngaySinh_init();
         /*------------------------------------------
         --Discription: Initial system
         -------------------------------------------*/
@@ -369,6 +370,9 @@ QuanLyThongTin.prototype = {
         //$("#tblInput_DTSV_SinhVien tbody").html("");
         //$("#tblInputDanhSachNhanSu tbody").html("");
         $("#zoneTimSinhVien").show();
+        me.strQuanLyThongTin_Id = "";
+        $("#zoneEdit input[id^='txtSV_']").not("#txtSV_MaTimKiem").val("");
+        me.setCheDo_VB();
         me.strQLSV_NguoiHoc_Id = "";
         $("#lblSinhVien").html("");
         $("#lblKhoaHoc").html("");
@@ -428,6 +432,74 @@ QuanLyThongTin.prototype = {
         edu.util.viewValById("txtSV_NgayCapBanGoc", data.NGAYCAPBANGOC);
         edu.util.viewValById("txtSV_HoiDongChungChi", data.THONGTINHOIDONGTHICHUNGCHI);
 
+    },
+    /*------------------------------------------
+    --Ngày sinh + chế độ form (16/12/2026)
+    -------------------------------------------*/
+    setCheDo_VB: function () {
+        var me = this;
+        var sua = edu.util.returnEmpty(me.strQuanLyThongTin_Id) != "";
+        $("#lblCheDo_VB").toggleClass("vb-sua", sua)
+            .html(sua ? '<i class="fa fa-pen"></i> Sửa' : '<i class="fa fa-plus"></i> Thêm mới');
+    },
+    ngaySinh_init: function () {
+        var me = this;
+        var ids = ["#txtSV_NgaySinh", "#txtSV_ThangSinh", "#txtSV_NamSinh", "#txtSV_NgaySinh_TA", "#txtSV_ThangSinh_TA", "#txtSV_NamSinh_TA"];
+        $(document).off(".vbNgaySinh");
+        $(document).on("input.vbNgaySinh", ids.join(","), function () {
+            var v = this.value.replace(/\D/g, "");
+            if (v !== this.value) this.value = v;
+            var max = parseInt($(this).attr("maxlength")) || 4;
+            if (v.length >= max) {
+                var i = ids.indexOf("#" + this.id);
+                if (i % 3 < 2) $(ids[i + 1]).focus().select();
+            }
+            me.ngaySinh_capNhat();
+        });
+        $(document).on("blur.vbNgaySinh", "#txtSV_NgaySinh,#txtSV_ThangSinh,#txtSV_NgaySinh_TA,#txtSV_ThangSinh_TA", function () {
+            if (this.value.length === 1) this.value = "0" + this.value;
+            me.ngaySinh_capNhat();
+        });
+    },
+    ngaySinh_doc: function (hau) {
+        var d = $("#txtSV_NgaySinh" + hau).val() || "", m = $("#txtSV_ThangSinh" + hau).val() || "", y = $("#txtSV_NamSinh" + hau).val() || "";
+        d = $.trim(d); m = $.trim(m); y = $.trim(y);
+        if (!d && !m && !y) return { trong: true };
+        var dd = parseInt(d, 10), mm = parseInt(m, 10), yy = parseInt(y, 10);
+        var dt = new Date(yy, mm - 1, dd);
+        var ok = y.length === 4 && yy >= 1900 && yy <= new Date().getFullYear() && dt.getFullYear() === yy && dt.getMonth() === mm - 1 && dt.getDate() === dd;
+        var pad = function (x) { return ("0" + x).slice(-2); };
+        return { trong: false, ok: ok, d: pad(dd), m: pad(mm), y: y, chu: ok ? pad(dd) + "/" + pad(mm) + "/" + y : "" };
+    },
+    ngaySinh_capNhat: function () {
+        var me = this;
+        var r = me.ngaySinh_doc("");
+        var lbl = $("#lblNgaySinh_VB").removeClass("vb-ok vb-err");
+        $(".vb-ngaysinh .vb-date").first().find("input").removeClass("vb-loi");
+        if (r.trong) lbl.text("Gõ ngày, tháng, năm sinh (ví dụ 05 / 08 / 1995)");
+        else if (r.ok) { lbl.addClass("vb-ok").text("✓ " + r.chu); $("#txtSV_NgaySinhDD").val(r.chu); }
+        else lbl.addClass("vb-err").text("Ngày sinh chưa đúng (ngày / tháng / năm 4 số)");
+    },
+    ngaySinh_kiemTra: function () {
+        var me = this;
+        var r = me.ngaySinh_doc("");
+        if (!r.ok) {
+            $(".vb-ngaysinh .vb-date").first().find("input").addClass("vb-loi");
+            me.ngaySinh_capNhat();
+            edu.system.alert(r.trong ? "Sinh viên chưa có ngày sinh — hãy gõ Ngày / Tháng / Năm sinh trước khi Lưu." : "Ngày sinh chưa đúng, hãy kiểm tra lại Ngày / Tháng / Năm (năm 4 số).");
+            $(r.trong || !$("#txtSV_NgaySinh").val() ? "#txtSV_NgaySinh" : "#txtSV_NamSinh").focus();
+            return false;
+        }
+        $("#txtSV_NgaySinh").val(r.d); $("#txtSV_ThangSinh").val(r.m);
+        // Ngày sinh TA để trống thì lấy theo ngày sinh
+        var ta = me.ngaySinh_doc("_TA");
+        if (ta.trong) { $("#txtSV_NgaySinh_TA").val(r.d); $("#txtSV_ThangSinh_TA").val(r.m); $("#txtSV_NamSinh_TA").val(r.y); }
+        else if (!ta.ok) {
+            edu.system.alert("Ngày sinh TA chưa đúng, hãy sửa lại hoặc xóa trống để tự lấy theo ngày sinh.");
+            $("#txtSV_NgaySinh_TA").focus();
+            return false;
+        }
+        return true;
     },
     toggle_form: function () {
         var me = this;
@@ -670,6 +742,7 @@ QuanLyThongTin.prototype = {
     },
     save_QuanLyThongTin: function () {
         var me = this;
+        if (!me.ngaySinh_kiemTra()) return;
         //--Edit
         var obj_save = {
             'action': 'TN_KetQua_CongNhan_VB/ThemMoi',
@@ -713,8 +786,9 @@ QuanLyThongTin.prototype = {
         };
         if (obj_save.strId != "") {
             obj_save.action = 'TN_KetQua_CongNhan_VB/CapNhat';
-            var objTT = me.dtQuanLyThongTin.find(e => e.ID == me.strQuanLyThongTin_Id);
-            obj_save.strDaoTao_ChuongTrinh_Id = objTT.DAOTAO_TOCHUCCHUONGTRINH_ID;
+            var objTT = (me.dtQuanLyThongTin || []).find(e => e.ID == me.strQuanLyThongTin_Id);
+            if (objTT) obj_save.strDaoTao_ChuongTrinh_Id = objTT.DAOTAO_TOCHUCCHUONGTRINH_ID;
+            else if (me.strChuongTrinhHoc_Id) obj_save.strDaoTao_ChuongTrinh_Id = me.strChuongTrinhHoc_Id;
         }
         //default
         
@@ -726,6 +800,11 @@ QuanLyThongTin.prototype = {
                     if (obj_save.strId == "") {
                         edu.system.alert("Thêm mới thành công!");
                         strQuanLyThongTin_Id = data.Id;
+                        if (data.Id) {
+                            me.strQuanLyThongTin_Id = data.Id;
+                            me.strChuongTrinhHoc_Id = obj_save.strDaoTao_ChuongTrinh_Id;
+                            me.setCheDo_VB();
+                        }
                     }
                     else {
                         edu.system.alert("Cập nhật thành công!");
@@ -1202,8 +1281,10 @@ QuanLyThongTin.prototype = {
         edu.util.viewValById("txtSV_SoVaoSo", data.SOVAOSOCAPBANG);
         edu.util.viewValById("txtSV_NgayCapBanGoc", data.NGAYCAPBANGOC);
         edu.util.viewValById("txtSV_HoiDongChungChi", data.THONGTINHOIDONGTHICHUNGCHI);
-        me.strQuanLyThongTin_Id = data.ID;
+        me.strQuanLyThongTin_Id = edu.util.returnEmpty(data.ID);
         me.strChuongTrinhHoc_Id = data.DAOTAO_TOCHUCCHUONGTRINH_ID;
+        me.setCheDo_VB();
+        me.ngaySinh_capNhat();
         me.getList_ThongTin();
     },
     
@@ -1745,6 +1826,7 @@ QuanLyThongTin.prototype = {
                     if (dtReRult.length > 0) {
                         me.viewEdit_QuanLyThongTin(dtReRult[0]);
                         me.strQuanLyThongTin_Id = "";
+                        me.setCheDo_VB();
                     }
                 }
                 else {

@@ -16,6 +16,63 @@
         transform: translateY(-1px);
         box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
     }
+    /* ═══ Form Thông tin VB,CC (#zoneEdit) — làm lại 16/12/2026: thẻ bo góc, nhãn đậm, ô cao 38px, ngày sinh rõ ràng ═══ */
+    html body.skin-blue #main-content-wrapper #zoneEdit > .box {
+        border-radius: 12px !important; overflow: hidden; border: 1px solid #e2e8f0 !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, .06) !important; background: #fff;
+    }
+    html body.skin-blue #main-content-wrapper #zoneEdit > .box > .box-header {
+        background: linear-gradient(90deg, #14375f, #1d4ed8) !important; padding: 12px 20px !important; border: 0 !important;
+    }
+    html body.skin-blue #main-content-wrapper #zoneEdit > .box > .box-header .box-title { color: #fff !important; font-size: 17px !important; font-weight: 700 !important; }
+    html body.skin-blue #main-content-wrapper #zoneEdit > .box > .box-header .box-title i { color: #fff !important; font-weight: 900; }
+    html body.skin-blue #main-content-wrapper #zoneEdit > .box > .box-header .myModalLabel { color: #fff !important; }
+    html body.skin-blue #main-content-wrapper #zoneEdit #btnSearchSinhVien { white-space: nowrap; height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 8px !important; }
+    html body.skin-blue #main-content-wrapper #zoneEdit .aps-form-lable .vb-req { display: inline !important; margin-left: 3px; }
+    html body.skin-blue #main-content-wrapper #zoneEdit > .box > .box-header .vb-sep { opacity: .6; margin: 0 4px; }
+    html body.skin-blue #main-content-wrapper #zoneEdit > .box > .box-header #lblCheDo_VB.vb-sua { background: #ffb400; color: #14375f !important; padding: 2px 10px; border-radius: 20px; }
+    html body.skin-blue #main-content-wrapper #zoneEdit #lblCheDo_VB.vb-sua i { color: #14375f !important; }
+    html body.skin-blue #main-content-wrapper #zoneEdit > .box > .box-header .btnClose { background: rgba(255,255,255,.15) !important; color: #fff !important; border: 0 !important; }
+    /* Tiêu đề nhóm: thay badge xanh bằng dòng tiêu đề có vạch */
+    html body.skin-blue #main-content-wrapper #zoneEdit .aps-lable-name .badge {
+        background: transparent !important; color: #14375f !important; font-size: 15px !important; font-weight: 700 !important;
+        padding: 0 0 0 10px !important; border-left: 4px solid #1d4ed8; border-radius: 0 !important;
+    }
+    html body.skin-blue #main-content-wrapper #zoneEdit .aps-add-new + .aps-add-new { border-top: 1px dashed #e2e8f0; }
+    /* Nhãn + ô nhập */
+    html body.skin-blue #main-content-wrapper #zoneEdit .aps-form-item { margin-bottom: 12px !important; align-items: flex-start; }
+    html body.skin-blue #main-content-wrapper #zoneEdit .aps-form-lable {
+        color: #0f172a !important; font-size: 14px !important; font-weight: 600 !important; padding-top: 9px; line-height: 1.3;
+    }
+    html body.skin-blue #main-content-wrapper #zoneEdit .form-control {
+        height: 38px !important; border: 1px solid #cbd5e1 !important; border-radius: 8px !important;
+        font-size: 14px !important; font-weight: 500 !important; color: #0f172a !important; background: #fff !important;
+    }
+    html body.skin-blue #main-content-wrapper #zoneEdit .form-control:focus { border-color: #1d4ed8 !important; box-shadow: 0 0 0 3px rgba(29,78,216,.15) !important; }
+    html body.skin-blue #main-content-wrapper #zoneEdit .form-control[readonly] { background: #f1f5f9 !important; color: #334155 !important; cursor: not-allowed; }
+    html body.skin-blue #main-content-wrapper #zoneEdit .select2-container { width: 100% !important; }
+    html body.skin-blue #main-content-wrapper #zoneEdit .select2-container .select2-selection--single { height: 38px !important; border: 1px solid #cbd5e1 !important; border-radius: 8px !important; }
+    html body.skin-blue #main-content-wrapper #zoneEdit .select2-container .select2-selection__rendered { line-height: 36px !important; font-weight: 500; color: #0f172a !important; }
+    html body.skin-blue #main-content-wrapper #zoneEdit .select2-container .select2-selection__arrow { height: 36px !important; }
+    /* Ngày sinh: 3 ô Ngày / Tháng / Năm đủ rộng, có dấu / ở giữa */
+    html body.skin-blue #main-content-wrapper #zoneEdit .vb-date { display: flex; align-items: center; gap: 6px; }
+    html body.skin-blue #main-content-wrapper #zoneEdit .vb-date span { color: #64748b; font-weight: 700; }
+    html body.skin-blue #main-content-wrapper #zoneEdit .vb-date .vb-d,
+    html body.skin-blue #main-content-wrapper #zoneEdit .vb-date .vb-m { flex: 0 0 74px; text-align: center; }
+    html body.skin-blue #main-content-wrapper #zoneEdit .vb-date .vb-y { flex: 1 1 auto; min-width: 90px; text-align: center; }
+    html body.skin-blue #main-content-wrapper #zoneEdit .vb-date .vb-loi { border-color: #dc3545 !important; background: #fff5f5 !important; }
+    html body.skin-blue #main-content-wrapper #zoneEdit .vb-hint { font-size: 12.5px; color: #64748b; margin-top: 4px; }
+    html body.skin-blue #main-content-wrapper #zoneEdit .vb-hint.vb-ok { color: #198754; font-weight: 600; }
+    html body.skin-blue #main-content-wrapper #zoneEdit .vb-hint.vb-err { color: #dc3545; font-weight: 600; }
+    html body.skin-blue #main-content-wrapper #zoneEdit .vb-req { color: #dc3545; }
+    html body.skin-blue #main-content-wrapper #zoneEdit .vb-ngaysinh { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 0 8px; margin-left: 0; margin-right: 0; }
+    /* Chân form dính đáy: nút Lưu luôn thấy */
+    html body.skin-blue #main-content-wrapper #zoneEdit .box-footer {
+        position: sticky; bottom: 0; z-index: 5; background: #fff !important; border-top: 1px solid #e2e8f0 !important; padding: 12px 20px !important;
+    }
+    html body.skin-blue #main-content-wrapper #zoneEdit .box-footer .btn { height: 38px; padding: 0 18px; border-radius: 8px !important; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+    html body.skin-blue #main-content-wrapper #zoneEdit #btnSave_QuanLyThongTin { background: #198754 !important; border-color: #198754 !important; color: #fff !important; }
+    html body.skin-blue #main-content-wrapper #zoneEdit #btnSave_QuanLyThongTin:hover { background: #157347 !important; }
 </style>
 <section class="content aps-TotNghiep">
     <div class="row aps-quanlythongtin">
@@ -164,7 +221,7 @@
         <div class="box box-solid zone-bus form-container add-absolue" id="zoneEdit" style="display: none">
             <div class="box box-solid">
                 <div class="box-header with-border">
-                    <h3 class="box-title"><span class="myModalLabel"><i class="fa fa-plus"></i> Thêm mới - </span> Thông tin cá nhân</h3>
+                    <h3 class="box-title"><span class="myModalLabel" id="lblCheDo_VB"><i class="fa fa-plus"></i> Thêm mới</span> <span class="vb-sep">·</span> Thông tin văn bằng, chứng chỉ</h3>
                     <div class="pull-right">
                         <a class="btn btn-default btnClose" href="#" title="Close"><i class="fa fa-times"></i></a>
                     </div>
@@ -281,39 +338,31 @@
                                     <select id="dropMauPhoi_BanSao" class="select-opt"></select>
                                 </div>
                             </div>
-                            <!--row 5-->
-                            <div class="row aps-form-item">
-                                <div class="col-sm-2 aps-form-lable">Ngày sinh đầy đủ</div>
+                            <!--row 5-6: ngày sinh — gõ ngày/tháng/năm, tự nhảy ô, TA để trống thì tự lấy theo ngày sinh (16/12/2026)-->
+                            <div class="row aps-form-item vb-ngaysinh">
+                                <div class="col-sm-2 aps-form-lable"><span>Ngày sinh<span class="vb-req">*</span></span></div>
                                 <div class="col-sm-4 aps-form-input">
-                                    <input type="text" id="txtSV_NgaySinhDD" placeholder="dd/mm/yyyy" class="form-control" readonly="readonly" />
-                                </div>
-
-                                <div class="col-sm-2 aps-form-lable text-right pr15">Ngày sinh đầy đủ TA</div>
-                                <div class="col-sm-4 aps-form-input">
-                                    <input type="text" id="txtSV_NgaySinhDD_TA" placeholder="dd/mm/yyyy" class="form-control" readonly="readonly" />
-                                </div>
-                            </div>
-                            <!--row 6-->
-                            <div class="row aps-form-item">
-                                <div class="col-sm-2 aps-form-lable">Ngày sinh</div>
-                                <div class="col-sm-1 aps-form-input pr10">
-                                    <input type="text" id="txtSV_NgaySinh" placeholder="Ngày sinh" class="form-control" />
-                                </div>
-                                <div class="col-sm-1 aps-form-input pr10">
-                                    <input type="text" id="txtSV_ThangSinh" placeholder="Tháng sinh" class="form-control" />
-                                </div>
-                                <div class="col-sm-2 aps-form-input">
-                                    <input type="text" id="txtSV_NamSinh" placeholder="Năm sinh" class="form-control" />
+                                    <div class="vb-date">
+                                        <input type="text" id="txtSV_NgaySinh" placeholder="Ngày" class="form-control vb-d" maxlength="2" inputmode="numeric" autocomplete="off" />
+                                        <span>/</span>
+                                        <input type="text" id="txtSV_ThangSinh" placeholder="Tháng" class="form-control vb-m" maxlength="2" inputmode="numeric" autocomplete="off" />
+                                        <span>/</span>
+                                        <input type="text" id="txtSV_NamSinh" placeholder="Năm" class="form-control vb-y" maxlength="4" inputmode="numeric" autocomplete="off" />
+                                    </div>
+                                    <input type="hidden" id="txtSV_NgaySinhDD" />
+                                    <div class="vb-hint" id="lblNgaySinh_VB">Gõ ngày, tháng, năm sinh (ví dụ 05 / 08 / 1995)</div>
                                 </div>
                                 <div class="col-sm-2 aps-form-lable text-right pr15">Ngày sinh TA</div>
-                                <div class="col-sm-1 aps-form-input pr10">
-                                    <input type="text" id="txtSV_NgaySinh_TA" placeholder="Day" class="form-control" />
-                                </div>
-                                <div class="col-sm-1 aps-form-input pr10">
-                                    <input type="text" id="txtSV_ThangSinh_TA" placeholder="Month" class="form-control" />
-                                </div>
-                                <div class="col-sm-2 aps-form-input">
-                                    <input type="text" id="txtSV_NamSinh_TA" placeholder="Year" class="form-control" />
+                                <div class="col-sm-4 aps-form-input">
+                                    <div class="vb-date">
+                                        <input type="text" id="txtSV_NgaySinh_TA" placeholder="Day" class="form-control vb-d" maxlength="2" inputmode="numeric" autocomplete="off" />
+                                        <span>/</span>
+                                        <input type="text" id="txtSV_ThangSinh_TA" placeholder="Month" class="form-control vb-m" maxlength="2" inputmode="numeric" autocomplete="off" />
+                                        <span>/</span>
+                                        <input type="text" id="txtSV_NamSinh_TA" placeholder="Year" class="form-control vb-y" maxlength="4" inputmode="numeric" autocomplete="off" />
+                                    </div>
+                                    <input type="hidden" id="txtSV_NgaySinhDD_TA" />
+                                    <div class="vb-hint">Để trống thì tự lấy theo ngày sinh</div>
                                 </div>
                             </div>
                             <!--row 7-->
