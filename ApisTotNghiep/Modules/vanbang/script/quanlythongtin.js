@@ -439,8 +439,8 @@ QuanLyThongTin.prototype = {
     setCheDo_VB: function () {
         var me = this;
         var sua = edu.util.returnEmpty(me.strQuanLyThongTin_Id) != "";
-        $("#lblCheDo_VB").toggleClass("vb-sua", sua)
-            .html(sua ? '<i class="fa fa-pen"></i> Sửa' : '<i class="fa fa-plus"></i> Thêm mới');
+        $("#lblCheDo_VB").toggleClass("vb-sua", sua).attr("class", sua ? "vb-sua" : "")
+            .html(sua ? '<i class="fa fa-pencil"></i> Sửa' : '<i class="fa fa-plus"></i> Thêm mới');
     },
     ngaySinh_init: function () {
         var me = this;
