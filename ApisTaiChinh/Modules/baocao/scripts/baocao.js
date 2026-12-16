@@ -1416,7 +1416,10 @@ BaoCao.prototype = {
     // Cột file Excel: cùng 1 bộ cột cho 4 tab, chỉ khác tiêu đề số tiền/ngày, mã đơn hàng, cột chứng từ
     _exportColumns: function (strKey) {
         var cfg = this._cfgKetQua[strKey];
+        // [16/12/2026 Đông Á] Mã số, Họ tên đứng đầu, Số tiền ngay sau (kế toán đối chiếu theo SV)
         var arrCot = [
+            { header: "Mã số", field: "MASONGUOIHOC" },
+            { header: "Họ tên", field: "HOTENNGUOIHOC" },
             { header: cfg.tien, field: "SOTIEN", type: "number", format: "int", sum: true },
             { header: cfg.ngay, field: "NGAYTAO_DD_MM_YYYY", align: "center" }
         ];
@@ -1429,8 +1432,6 @@ BaoCao.prototype = {
             { header: "Thời gian", field: "DAOTAO_THOIGIANDAOTAO" },
             { header: "Người thu", field: "NGUOITAO_TENDAYDU" },
             { header: "Khoản thu", field: "TAICHINH_CACKHOANTHU_TEN" },
-            { header: "Mã số", field: "MASONGUOIHOC" },
-            { header: "Họ tên", field: "HOTENNGUOIHOC" },
             { header: "Ngày sinh", field: "NGAYSINH", align: "center" },
             { header: "Trạng thái", field: "TRANGTHAINGUOIHOC_N1_TEN" },
             { header: "Lớp học", field: "LOP" },
