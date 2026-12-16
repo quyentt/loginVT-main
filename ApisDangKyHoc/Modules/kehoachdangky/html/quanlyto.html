@@ -45,9 +45,11 @@
     .aps-quanlyto .qlt-bulk .qlt-sel { color: var(--qlt-mute); font-size: 13px; margin-right: auto; }
     .aps-quanlyto .qlt-bulk .qlt-sel b { color: var(--qlt-pri); }
     .aps-quanlyto .qlt-bulk select { height: 34px; min-width: 180px; border: 1px solid #cfd8e3; border-radius: 8px; padding: 0 8px; background: #fff; }
-    .aps-quanlyto .qlt-search { position: relative; }
-    .aps-quanlyto .qlt-search input { height: 34px; padding-left: 30px; border-radius: 8px; min-width: 220px; }
-    .aps-quanlyto .qlt-search i { position: absolute; left: 10px; top: 10px; color: #94a3b8; }
+    .aps-quanlyto .qlt-search { position: relative; display: inline-flex; align-items: center; }
+    .aps-quanlyto .qlt-search input.form-control { height: 36px !important; padding: 0 12px 0 36px !important; border-radius: 8px !important; min-width: 240px; line-height: 36px; }
+    .aps-quanlyto .qlt-search > i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; pointer-events: none; z-index: 2; font-size: 13px; }
+    .aps-quanlyto .qlt-head .qlt-actions { gap: 8px; }
+    .aps-quanlyto .qlt-head .qlt-actions .btn, .aps-quanlyto .qlt-toolbar .btn, .aps-quanlyto .qlt-bulk .btn { height: 36px; padding: 0 14px; }
     .aps-quanlyto .qlt-scroll { max-height: 560px; overflow: auto; border: 1px solid var(--qlt-line); border-radius: 10px; }
     .aps-quanlyto .qlt-scroll table { margin: 0; border: 0; }
     .aps-quanlyto .qlt-scroll thead th { position: sticky; top: 0; background: #f4f7fb; z-index: 1; font-weight: 600; color: #334155; }
