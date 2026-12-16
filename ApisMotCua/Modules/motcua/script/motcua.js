@@ -11,7 +11,7 @@
 ----------------------------------------------*/
 var MC = window.MC || {};
 window.MC = MC;
-MC.v = '1.0.0.3';
+MC.v = '1.0.0.4';
 MC.goc = 'ApisMotCua/modules/motcua/';
 
 (function () {
@@ -466,7 +466,7 @@ MC.chonLoai = function (l) {
         $("#btnMC_Gui").prop("disabled", false);
     }, function (e) { $("#zoneMC_GuiLoi").html('<div class="mc-loi">' + MC.esc(e) + '</div>'); });
 
-    if (l.NGUCANH === 'LOPHOCPHAN' && g.diem.length) MC.veDiem();
+    if (l.NGUCANH && g.diem.length) MC.veDiem(); // [16/12] lop HP hoac DST
 };
 
 // ngu canh: mo ta + bang diem (dung khi loai gan lop hoc phan) — tai 1 lan khi mo popup
@@ -479,7 +479,7 @@ MC.taiNguCanh = function () {
         if (r) { n.moTa = r.MOTA + (r.TENHOCKY ? ' · ' + r.TENHOCKY : ''); $("#lblMC_NguCanhTen").text(n.moTa); }
         else $("#lblMC_NguCanhTen").text('(không tìm thấy lớp / danh sách thi đang mở)');
         g.diem = MC.mang(d.rsDiem);
-        if (g.loai && g.loai.NGUCANH === 'LOPHOCPHAN' && g.diem.length) MC.veDiem();
+        if (g.loai && g.loai.NGUCANH && g.diem.length) MC.veDiem();
     }, function () { $("#lblMC_NguCanhTen").text(n.moTa || n.id); });
 };
 
@@ -604,7 +604,7 @@ MC.ct = MC.ct || { id: null, d: null, cb: null };
 MC.moChiTiet = function (strId, cbDoi) {
     if (!$("#modalMC_CT").length) {
         $("body").append(MC.htmlCT());
-        $("#zoneMC_CTChan").on("click", "button[data-tt]", function () { MC.xuLy(this.getAttribute("data-tt")); });
+        $("#zoneMC_CTChan").on("click", "button[data-tt]", function () { MC.xuLy(this.getAttribute("data-tt"), this.getAttribute("data-ly")); });
     }
     MC.ct.id = strId; MC.ct.cb = cbDoi;
     $("#zoneMC_CTThan").html('<div class="gs-trong-nho"><i class="fa fa-spinner fa-spin"></i> Đang tải…</div>');
@@ -673,7 +673,14 @@ MC.veChiTiet = function (d) {
 
     // nut theo vai tro
     var nut = [];
-    if (dn.LAXULY == 1 && dn.TRANGTHAI === 'CHODUYET') {
+    var buocCuoi = buoc.length && buoc[buoc.length - 1].TINHTRANG === 'HIENTAI';
+    if (dn.LAXULY == 1 && dn.TRANGTHAI === 'CHODUYET' && dn.MALOAI === 'XIN_SUADIEM' && buocCuoi) {
+        // [16/12/2026] UTT: Khao thi co 3 lua chon - Mo / Khong mo (qua han) / Khong mo (minh chung chua dam bao)
+        nut.push('<button type="button" class="gs-nut gs-nut-xoa" data-tt="TUCHOI" data-ly="Không mở: quá hạn sửa điểm"><i class="fa fa-clock-o"></i> Không mở – quá hạn</button>');
+        nut.push('<button type="button" class="gs-nut gs-nut-xoa" data-tt="TUCHOI" data-ly="Không mở: minh chứng chưa đảm bảo"><i class="fa fa-file-excel-o"></i> Không mở – minh chứng chưa đảm bảo</button>');
+        if (dn.DUOCTRALAI != 0) nut.push('<button type="button" class="gs-nut gs-nut-cam" data-tt="TRALAI"><i class="fa fa-reply"></i> Trả lại bổ sung</button>');
+        nut.push('<button type="button" class="gs-nut gs-nut-luc" data-tt="DUYET"><i class="fa fa-unlock"></i> Mở cho sửa điểm</button>');
+    } else if (dn.LAXULY == 1 && dn.TRANGTHAI === 'CHODUYET') {
         nut.push('<button type="button" class="gs-nut gs-nut-xoa" data-tt="TUCHOI"><i class="fa fa-ban"></i> Từ chối</button>');
         if (dn.DUOCTRALAI != 0) nut.push('<button type="button" class="gs-nut gs-nut-cam" data-tt="TRALAI"><i class="fa fa-reply"></i> Trả lại bổ sung</button>');
         nut.push('<button type="button" class="gs-nut gs-nut-luc" data-tt="DUYET"><i class="fa fa-check"></i> Đồng ý' + (buoc.length && buoc[buoc.length - 1].TINHTRANG === 'HIENTAI' ? (dn.TENHANHDONG ? ' & ' + MC.esc(dn.TENHANHDONG.toLowerCase()) : '') : ' & chuyển bước') + '</button>');
@@ -689,10 +696,12 @@ MC.veChiTiet = function (d) {
         + '<button type="button" class="gs-nut gs-nut-phu" data-dismiss="modal" data-bs-dismiss="modal">Đóng</button></div>');
 };
 
-MC.xuLy = function (tt) {
+function buocCuoiCT(d) { var b = MC.mang(d && d.rsBuoc); return b.length && b[b.length - 1].TINHTRANG === 'HIENTAI'; }
+MC.xuLy = function (tt, strLyDo) {
     var d = MC.ct.d, dn = MC.mang(d && d.rsDeNghi)[0];
     if (!dn) return;
     var yk = $.trim($("#txtMC_YKien").val());
+    if (strLyDo) yk = strLyDo + (yk ? '. ' + yk : ''); // lua chon "Khong mo" cua Khao thi
     if (tt === 'GUILAI') {
         $("#modalMC_CT").modal('hide');
         MC.moGui({ sua: { dn: dn, duLieu: MC.mang(d.rsDuLieu) }, sau: function () { if (typeof MC.ct.cb === "function") MC.ct.cb(); } });
@@ -703,7 +712,9 @@ MC.xuLy = function (tt) {
         $("#txtMC_YKien").focus();
         return;
     }
-    var ten = { DUYET: 'đồng ý', TUCHOI: 'từ chối', TRALAI: 'trả lại', THUCHIEN: 'thực hiện lại hành động', HOANTHANH: 'đánh dấu đã thực hiện', HUY: 'hủy' }[tt];
+    var ten = strLyDo ? strLyDo.toLowerCase() : null;
+    if (!ten && tt === 'DUYET' && dn.MALOAI === 'XIN_SUADIEM' && buocCuoiCT(d)) ten = 'mở cho sửa điểm';
+    ten = ten || { DUYET: 'đồng ý', TUCHOI: 'từ chối', TRALAI: 'trả lại', THUCHIEN: 'thực hiện lại hành động', HOANTHANH: 'đánh dấu đã thực hiện', HUY: 'hủy' }[tt];
     var chay = function () {
         var $b = $('#zoneMC_CTChan button[data-tt="' + tt + '"]').prop("disabled", true);
         var xong = function () {

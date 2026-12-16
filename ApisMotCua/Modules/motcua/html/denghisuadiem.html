@@ -1,0 +1,52 @@
+<section class="content gs-trang" id="mcSuaDiem">
+    <div class="gs-dau">
+        <div>
+            <h2>Đề nghị sửa điểm</h2>
+            <p>Sau khi điểm đã công bố, nếu phát hiện nhập sai: chọn lớp học phần hoặc danh sách thi bạn được phân nhập điểm → bấm "Đề nghị sửa" → tích đúng sinh viên cần sửa, nhập điểm đúng, đính kèm bảng điểm scan. Trưởng bộ môn xác nhận, Phòng Khảo thí mở quyền sửa cho riêng sinh viên đó.</p>
+        </div>
+    </div>
+
+    <div class="gs-hop">
+        <div class="gs-loc" style="--gs-cot:5">
+            <div class="gs-o gs-o-rong" style="grid-column:span 2"><label for="dropMSD_HocKy">Học kỳ</label><select id="dropMSD_HocKy" class="form-control"></select></div>
+            <div class="gs-o" id="zoneMSD_DotThi" style="display:none"><label for="dropMSD_DotThi">Đợt thi</label><select id="dropMSD_DotThi" class="form-control"></select></div>
+            <div class="gs-o"><label for="txtMSD_TuKhoa">Từ khóa</label><input id="txtMSD_TuKhoa" class="form-control gs-o-tim" placeholder="Mã / tên lớp, học phần…" /></div>
+            <div class="gs-o"><button id="btnMSD_Xem" type="button" class="gs-nut gs-nut-chinh gs-nut-full"><i class="fa fa-search"></i> Xem</button></div>
+        </div>
+    </div>
+
+    <div class="gs-ttab" role="tablist" id="tabMSD">
+        <button type="button" role="tab" class="on" aria-selected="true" data-tab="LOPHOCPHAN"><i class="fa fa-users"></i> Lớp học phần</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="DANHSACHTHI"><i class="fa fa-list-alt"></i> Danh sách thi</button>
+    </div>
+
+    <div class="gs-hop">
+        <div class="gs-hop-dau"><h3><i class="fa fa-th-list"></i> <span id="lblMSD_TenBang">Lớp học phần được phân nhập điểm</span> <span class="gs-mo" id="lblMSD_So"></span></h3></div>
+        <div class="gs-bang-boc">
+            <table class="gs-bang" id="tblMSD">
+                <thead><tr><th style="width:44px">#</th><th>Mã</th><th>Lớp / danh sách thi</th><th>Học phần</th><th>Thông tin</th><th style="width:150px"></th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="gs-hop">
+        <div class="gs-hop-dau"><h3><i class="fa fa-paper-plane-o"></i> Đề nghị sửa điểm đã gửi <span class="gs-mo" id="lblMSD_SoDN"></span></h3>
+            <button id="btnMSD_TaiDN" type="button" class="gs-nut gs-nut-phu gs-nut-nho"><i class="fa fa-refresh"></i> Tải lại</button></div>
+        <div class="gs-bang-boc">
+            <table class="gs-bang" id="tblMSD_DN">
+                <thead><tr><th>Số</th><th>Đề nghị</th><th>Lớp HP / DS thi</th><th>Bước hiện tại</th><th>Trạng thái</th><th>Ngày gửi</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+<script src="../ApisMotCua/modules/motcua/script/motcua.js?v=1.0.0.4"></script>
+<script src="../ApisMotCua/modules/motcua/script/denghisuadiem.js?v=1.0.0.1"></script>
+<script type="text/javascript">
+    var main_doc = {};
+    main_doc['MCSuaDiem'] = new MCSuaDiem();
+    $(document).ready(function () {
+        main_doc.MCSuaDiem.init();
+    });
+</script>

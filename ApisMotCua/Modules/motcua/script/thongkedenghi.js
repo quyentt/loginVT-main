@@ -27,6 +27,7 @@ MCThongKe.prototype = {
         });
         $("#btnMCK_SDXem").click(function () { me.getSuaDiem(); });
         $("#dropMCK_HocKy, #txtMCK_SDTuNgay, #txtMCK_SDDenNgay").on("change", function () { me.getSuaDiem(); });
+        $("#dropMCK_SDBoMon").on("change", function () { me.genSuaDiem(); });
         $("#txtMCK_SDLoc").on("input", function () {
             var q = MC.boDau($.trim(this.value));
             $("#tblMCK_SuaDiem tbody tr").each(function () { $(this).toggle(!q || MC.boDau($(this).text()).indexOf(q) >= 0); });
@@ -35,7 +36,7 @@ MCThongKe.prototype = {
             MC.xuat({ tieuDe: 'THỐNG KÊ ĐỀ NGHỊ MỘT CỬA', thongTin: me.thongTinLoc(), bang: [{ id: 'tblMCK_Loai', ten: 'Theo loại đề nghị' }, { id: 'tblMCK_DonVi', ten: 'Theo đơn vị' }] });
         });
         $("#btnMCK_SDExcel").click(function () {
-            MC.xuat({ tieuDe: 'THỐNG KÊ SỬA ĐIỂM', thongTin: ['Học kỳ: ' + ($("#dropMCK_HocKy option:selected").text() || 'Tất cả'), 'Ngày xuất: ' + MC.homNay()], bang: [{ id: 'tblMCK_SuaDiem', ten: 'Sửa điểm' }] });
+            MC.xuat({ tieuDe: 'THỐNG KÊ SỬA ĐIỂM', thongTin: ['Học kỳ: ' + ($("#dropMCK_HocKy option:selected").text() || 'Tất cả'), 'Bộ môn: ' + ($("#dropMCK_SDBoMon option:selected").text() || 'Tất cả'), 'Ngày xuất: ' + MC.homNay()], bang: [{ id: 'tblMCK_SuaDiem', ten: 'Sửa điểm' }] });
         });
     },
 
@@ -89,6 +90,11 @@ MCThongKe.prototype = {
             'strDenNgay': me.ngay("txtMCK_SDDenNgay")
         }, function (dt) {
             me.dsSD = MC.mang(dt);
+            // [16/12/2026] o loc Bo mon lay tu du lieu tra ve (don vi quan ly hoc phan)
+            var bm = {}, cu = $("#dropMCK_SDBoMon").val() || '';
+            me.dsSD.forEach(function (r) { if (r.DONVI_ID) bm[r.DONVI_ID] = r.TENDONVI || r.DONVI_ID; });
+            $("#dropMCK_SDBoMon").html('<option value="">Tất cả bộ môn</option>' + Object.keys(bm).sort(function (x, y) { return String(bm[x]).localeCompare(String(bm[y]), 'vi'); })
+                .map(function (k) { return '<option value="' + MC.esc(k) + '">' + MC.esc(bm[k]) + '</option>'; }).join('')).val(bm[cu] ? cu : '');
             me.genSuaDiem();
         }, function (e) {
             $("#tblMCK_SuaDiem tbody").html('<tr><td colspan="18"><div class="mc-tl-loi" style="padding:14px">' + MC.esc(e) + '</div></td></tr>');
@@ -119,14 +125,15 @@ MCThongKe.prototype = {
         }).join('') : '<tr><td colspan="6" class="gs-mo" style="text-align:center;padding:24px">Chưa có dữ liệu</td></tr>');
     },
     genSuaDiem: function () {
-        var me = this, a = me.dsSD, hp = {}, gv = {}, daSua = 0;
+        var me = this, bmLoc = $("#dropMCK_SDBoMon").val() || '', hp = {}, gv = {}, daSua = 0;
+        var a = me.dsSD.filter(function (r) { return !bmLoc || r.DONVI_ID === bmLoc; });
         a.forEach(function (r) { hp[r.MAHOCPHAN] = 1; gv[r.NGUOIGUI] = 1; if (r.DASUA == 1) daSua++; });
         $("#lblMCK_SDDong").text(a.length); $("#lblMCK_SDDaSua").text(daSua);
         $("#lblMCK_SDHP").text(Object.keys(hp).filter(Boolean).length); $("#lblMCK_SDGV").text(Object.keys(gv).filter(Boolean).length);
         $("#lblMCK_SDSo").text(a.length ? '(' + a.length + ' dòng)' : '');
         $("#txtMCK_SDLoc").val('');
         if (!a.length) {
-            $("#tblMCK_SuaDiem tbody").html('<tr><td colspan="18" style="padding:0;border:0">' + MC.trong('fa-pencil-square-o', 'Chưa có đề nghị sửa điểm', 'Đề nghị "Xin cấp quyền sửa điểm" có nhập điểm đề nghị sẽ hiện ở đây.') + '</td></tr>');
+            $("#tblMCK_SuaDiem tbody").html('<tr><td colspan="18" style="padding:0;border:0">' + MC.trong('fa-pencil-square-o', 'Chưa có đề nghị sửa điểm', 'Đề nghị sửa điểm có nhập điểm đề nghị sẽ hiện ở đây.') + '</td></tr>');
             return;
         }
         $("#tblMCK_SuaDiem tbody").html(a.map(function (r) {

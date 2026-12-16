@@ -43,8 +43,9 @@
 
     <div id="zoneMCK_SUADIEM" style="display:none">
         <div class="gs-hop">
-            <div class="gs-loc" style="--gs-cot:5">
+            <div class="gs-loc" style="--gs-cot:6">
                 <div class="gs-o gs-o-rong" style="grid-column:span 2"><label for="dropMCK_HocKy">Học kỳ</label><select id="dropMCK_HocKy" class="form-control"></select></div>
+                <div class="gs-o"><label for="dropMCK_SDBoMon">Bộ môn</label><select id="dropMCK_SDBoMon" class="form-control"><option value="">Tất cả bộ môn</option></select></div>
                 <div class="gs-o"><label for="txtMCK_SDTuNgay">Gửi từ ngày</label><input id="txtMCK_SDTuNgay" type="date" class="form-control" /></div>
                 <div class="gs-o"><label for="txtMCK_SDDenNgay">Đến ngày</label><input id="txtMCK_SDDenNgay" type="date" class="form-control" /></div>
                 <div class="gs-o"><button id="btnMCK_SDXem" type="button" class="gs-nut gs-nut-chinh gs-nut-full"><i class="fa fa-search"></i> Xem</button></div>
@@ -62,13 +63,13 @@
                     <input id="txtMCK_SDLoc" class="form-control" style="height:32px;border-radius:8px;min-width:220px" placeholder="Lọc nhanh mã HP, SV, GV…" />
                     <button id="btnMCK_SDExcel" type="button" class="gs-nut gs-nut-phu gs-nut-nho"><i class="fa fa-file-excel-o" style="color:#15803d"></i> Xuất Excel</button></div></div>
             <div class="gs-bang-boc"><table class="gs-bang" id="tblMCK_SuaDiem">
-                <thead><tr><th>Số đề nghị</th><th>Học kỳ</th><th>Mã HP</th><th>Học phần</th><th>Lớp</th><th>Đơn vị</th><th>Mã SV</th><th>Họ tên SV</th><th>Thành phần</th><th class="so">Điểm cũ</th><th class="so">Đề nghị</th><th class="so">Hiện tại</th><th>Đã sửa</th><th>Người sửa / ngày</th><th>GV đề nghị</th><th>Ngày gửi</th><th>Trạng thái</th><th>Người duyệt cuối</th></tr></thead>
+                <thead><tr><th>Số đề nghị</th><th>Học kỳ</th><th>Mã HP</th><th>Học phần</th><th>Lớp / DS thi</th><th>Bộ môn</th><th>Mã SV</th><th>Họ tên SV</th><th>Thành phần</th><th class="so">Điểm cũ</th><th class="so">Đề nghị</th><th class="so">Hiện tại</th><th>Đã sửa</th><th>Người sửa / ngày</th><th>GV đề nghị</th><th>Ngày gửi</th><th>Trạng thái</th><th>Người duyệt cuối</th></tr></thead>
                 <tbody></tbody></table></div>
         </div>
     </div>
 </section>
-<script src="modules/motcua/script/motcua.js?v=1.0.0.3"></script>
-<script src="modules/motcua/script/thongkedenghi.js?v=1.0.0.1"></script>
+<script src="modules/motcua/script/motcua.js?v=1.0.0.4"></script>
+<script src="modules/motcua/script/thongkedenghi.js?v=1.0.0.2"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['MCThongKe'] = new MCThongKe();
