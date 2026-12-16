@@ -30,6 +30,7 @@ thongke.prototype = {
         lhp: { ten: "Lớp học phần", id: ["txtSearch_LopHocPhan_TK"] },
         loaixet: { ten: "Loại xét", id: ["dropSearch_LoaiXet"] },
         kehoach: { ten: "Kế hoạch (đợt) xét", id: ["dropSearch_KeHoachXet"] },
+        loaixd: { ten: "Loại xét duyệt", id: ["dropSearch_LoaiXetDuyet_TK"] },
         quyhb: { ten: "Quỹ học bổng", id: ["dropSearch_QuyHocBong"] },
         sotc: { ten: "Số TC đăng ký từ – đến", id: ["txtSearch_SoTCTuSo", "txtSearch_SoTCDenSo"] },
         lanhoc: { ten: "Lần học", id: ["txtSearch_LanHoc"] },
@@ -121,6 +122,11 @@ thongke.prototype = {
             sheet: { "": ["STT", "Mã sinh viên", "Họ và tên", "Ngày sinh", "Giới tính", "CMT/CCCD", "Lớp", "Ngành", "Khóa học", "Khoa quản lý sinh viên", "Đợt xét", "Điểm TBC", "Số tín chỉ đăng ký", "Mức học bổng"] },
             loc: ["he", "khoa", "khoaql", "ct", "lop", "quyhb", "phamvi", "trangthai"]
         },
+        "TK_DSDATDOANBAOVETN": { // TN03
+            moTa: "Danh sách sinh viên được phê duyệt Đạt đồ án tốt nghiệp và/hoặc Đạt bảo vệ tốt nghiệp (theo loại xét duyệt chọn), theo đợt xét trong học kỳ chọn.",
+            sheet: { "": ["STT", "Mã sinh viên", "Họ đệm", "Tên", "Ngày sinh", "Lớp", "Ngành", "Khóa", "Khoa", "Loại xét duyệt", "Đợt xét", "Học kỳ"] },
+            loc: ["he", "khoa", "khoaql", "loaixd", "phamvi"]
+        },
         "TK_THONGKETOTNGHIEP": { // TN01
             moTa: "Thống kê tốt nghiệp: số sinh viên nhận đồ án, đủ điều kiện bảo vệ, tốt nghiệp, tốt nghiệp đúng hạn và tỷ lệ; tổng hợp theo khóa, theo ngành, theo lớp.",
             sheet: {
@@ -162,6 +168,12 @@ thongke.prototype = {
     },
     /* Giải thích cách tính các cột không hiển nhiên: MA -> { tiêu đề cột: giải thích } */
     dtGiaiThichCot_TK: {
+        "TK_DSDATDOANBAOVETN": {
+            "Loại xét duyệt": "Xét làm đồ án, khóa luận tốt nghiệp hoặc Xét bảo vệ tốt nghiệp. Chỉ lấy kết quả đã chuyển sang công nhận (đã phê duyệt) với kết quả Đạt; mỗi SV + CTĐT + đợt xét lấy lần công nhận mới nhất. Không chọn loại = lấy cả hai.",
+            "Đợt xét": "Kế hoạch (đợt) xét đã công nhận SV. Một SV đạt ở nhiều đợt thì có nhiều dòng.",
+            "Học kỳ": "Học kỳ của đợt xét (dạng 2025_2026_1; có đợt thì thêm ,đợt). Lọc theo phạm vi thời gian chọn; không chọn = mọi học kỳ.",
+            "Lớp": "Lớp quản lý hiện tại; ưu tiên lớp lúc xét nếu SV vẫn thuộc lớp đó."
+        },
         "TK_PHODIEMTHEOKHOA": {
             "Số SV": "Số SV của khóa có điểm học phần (thang 10) trong thời gian chọn; mỗi SV lấy lần có ĐIỂM CAO NHẤT (có thể lọc thêm lần học/lần thi).",
             "0–<1 … 9–10 (Số lượng, Tỷ lệ)": "Số SV có điểm học phần (lần cao nhất) rơi vào khoảng; tỷ lệ = số lượng / Số SV × 100.",
@@ -663,6 +675,7 @@ thongke.prototype = {
             'strLopQuanLy_Id': edu.util.getValCombo('dropSearch_Lop_QD'),
             'strTrangThaiNguoiHoc_Id': edu.extend.getCheckedCheckBoxByClassName('ckbDSTrangThaiSV_QD').toString(),
             'strTN_KeHoach_Id': edu.util.getValCombo('dropSearch_KeHoachXet'),
+            'strPhanLoaiXet_Ma': edu.util.getValCombo('dropSearch_LoaiXetDuyet_TK'),
             'strSoTinChi_Tu': edu.util.getValById('txtSearch_SoTCTuSo'),
             'strSoTinChi_Den': edu.util.getValById('txtSearch_SoTCDenSo'),
             'strLanHoc': edu.util.getValById('txtSearch_LanHoc'),
