@@ -1,0 +1,1157 @@
+[
+[
+"CANBO",
+"BUOI_THEOTUAN",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"CANBO",
+"CHUYENCAN_LOP",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"CANBO",
+"COVAN_LOP",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"CANBO",
+"DOILICH",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"CANBO",
+"KETQUA_HOCPHAN",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"CANBO",
+"KLGD",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"CANBO",
+"KPI_HOCKY",
+1,
+".2",
+"ORA-06512: at line 4\n;"
+],
+[
+"CANBO",
+"LICH_7NGAY",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"CANBO",
+"LOP_CUATOI",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"CANBO",
+"PHODIEM",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"CTSV",
+"CC_KPI",
+0,
+".2",
+"ORA-06512: at line 4\n;"
+],
+[
+"CTSV",
+"CC_LOPHP_CANHBAO",
+0,
+".2",
+"ORA-06512: at line 4\n;"
+],
+[
+"CTSV",
+"CC_SV_VANGNHIEU",
+0,
+".2",
+"ORA-06512: at line 4\n;"
+],
+[
+"CTSV",
+"CC_THEOKHOA",
+1,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"CTSV",
+"CC_THEOTUAN",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"CTSV",
+"DRL_KPI",
+0,
+".4",
+"ORA-06512: at line 4\n;"
+],
+[
+"CTSV",
+"DRL_LOP_CANHBAO",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"CTSV",
+"DRL_NAMHOC",
+0,
+".4",
+"ORA-06512: at line 4\n;"
+],
+[
+"CTSV",
+"DRL_THEOKHOA",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"CTSV",
+"DRL_TIENDO",
+0,
+".2",
+"ORA-06512: at line 4\n;"
+],
+[
+"CTSV",
+"DRL_XEPLOAI",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"CTSV",
+"DRL_XUHUONG",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"CTSV",
+"KS_TIENDO",
+0,
+".2",
+"ORA-06512: at line 4\n;"
+],
+[
+"CTSV",
+"QD_BIENDONG",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"DAOTAO",
+"CANHBAO_LOP",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"DAOTAO",
+"DANGKY_MO",
+0,
+".5",
+"ORA-06512: at line 4\n;"
+],
+[
+"DAOTAO",
+"DANGKY_THEOKHOA_SV",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"DAOTAO",
+"DANGKY_THEONGAY",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"DAOTAO",
+"HINHTHUCHOC",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"DAOTAO",
+"HOCPHAN_KINCHO",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"DAOTAO",
+"KPI_DANGKY",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"DAOTAO",
+"KPI_LOP",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"DAOTAO",
+"LOP_THEOKHOA",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"DAOTAO",
+"PHANBO_SISO",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"DAOTAO",
+"PHANBO_TINCHI_SV",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"DAOTAO",
+"PHONGHOC_TOANHA",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"DAOTAO",
+"TIENDO_DANGKY",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"DAOTAO",
+"TIENDO_DANGKY_KHOA",
+0,
+".5",
+"ORA-06512: at line 4\n;"
+],
+[
+"DAOTAO",
+"TKB_THEOTUAN",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"DAOTAO",
+"XUHUONG_HOCKY",
+13,
+"1.7",
+"ORA-06512: at line 4\n;"
+],
+[
+"HETHONG",
+"CANHBAO_DANGNHAP_SAI",
+5,
+".4",
+"ORA-06512: at line 4\n;"
+],
+[
+"HETHONG",
+"CB_THEODONVI",
+44,
+"9.2",
+"ORA-06512: at line 4\n;"
+],
+[
+"HETHONG",
+"DANGNHAP_THEOGIO",
+24,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"HETHONG",
+"DANGNHAP_THEONGAY",
+30,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"HETHONG",
+"DANGNHAP_THEOTHANG",
+10,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"HETHONG",
+"GIAODICH_SO",
+7,
+"9.5",
+"ORA-06512: at line 4\n;"
+],
+[
+"HETHONG",
+"GV_DUNGLOP",
+26,
+"9.8",
+"ORA-06512: at line 4\n;"
+],
+[
+"HETHONG",
+"KPI_DANGNHAP",
+1,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"HETHONG",
+"KPI_SUDUNG",
+1,
+"7.9",
+"ORA-06512: at line 4\n;"
+],
+[
+"HETHONG",
+"PHANQUYEN_TONGQUAN",
+1,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"HETHONG",
+"PHANQUYEN_VAITRO",
+20,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"HETHONG",
+"SV_THEOKHOA",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"HETHONG",
+"TAIKHOAN_THEOLOAI",
+3,
+"8.1",
+"ORA-06512: at line 4\n;"
+],
+[
+"HETHONG",
+"THANHTOAN_THEOKENH",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"HETHONG",
+"THANHTOAN_THEONGAY",
+30,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"HETHONG",
+"THONGBAO_LUOTXEM",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"KETQUA",
+"DAT_THEO_KHOA_GD",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"KETQUA",
+"HP_TRUOT_CAO",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"KETQUA",
+"KPI_HOCKY",
+1,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"KETQUA",
+"LOP_CHUA_HOANTHANH",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"KETQUA",
+"PHODIEM_CHU",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"KETQUA",
+"THEO_KHOA",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"KETQUA",
+"TICHLUY_THEO_KHOAHOC",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"KETQUA",
+"TIENDO_NHAPDIEM",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"KETQUA",
+"TIENDO_THEO_KHOA",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"KETQUA",
+"XEPLOAI_HOCKY",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"KETQUA",
+"XEPLOAI_TICHLUY",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"KETQUA",
+"XLHV_KPI",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"KETQUA",
+"XLHV_THEO_KHOA",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"KETQUA",
+"XLHV_XUHUONG",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"KETQUA",
+"XUHUONG_DAT_HP",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"KHAOTHI",
+"DIEMCHU",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"KHAOTHI",
+"DIEUKIEN_DUTHI",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"KHAOTHI",
+"DIEUKIEN_KHOA",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"KHAOTHI",
+"DOTTHI_TIENDO",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"KHAOTHI",
+"DST_CHUA_XACNHAN",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"KHAOTHI",
+"HP_DIEMTHAP",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"KHAOTHI",
+"KHOA_KETQUA",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"KHAOTHI",
+"KIEMSOAT_LICHTHI",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"KHAOTHI",
+"KPI_CHATLUONG",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"KHAOTHI",
+"KPI_HOCKY",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"KHAOTHI",
+"LICHTHI_NGAY",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"KHAOTHI",
+"NHAPDIEM_KHOA",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"KHAOTHI",
+"PHODIEM",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"KHAOTHI",
+"PHUCKHAO",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"KHAOTHI",
+"THILAI_PHEU",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"KHAOTHI",
+"VANGTHI_KHOA",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"KHAOTHI",
+"XUHUONG_HK",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"NGUOIHOC",
+"BIENDONG_NAMHOC",
+5,
+".5",
+"ORA-06512: at line 4\n;"
+],
+[
+"NGUOIHOC",
+"BIENDONG_THANG",
+12,
+".3",
+"ORA-06512: at line 4\n;"
+],
+[
+"NGUOIHOC",
+"CANHBAO_NGHITAMTHOI",
+0,
+".2",
+"ORA-06512: at line 4\n;"
+],
+[
+"NGUOIHOC",
+"CANHBAO_ROI_KHOA",
+10,
+"1",
+"ORA-06512: at line 4\n;"
+],
+[
+"NGUOIHOC",
+"COCAU_TRANGTHAI",
+10,
+".6",
+"ORA-06512: at line 4\n;"
+],
+[
+"NGUOIHOC",
+"DANGHOC_NGANH",
+0,
+".6",
+"ORA-06512: at line 4\n;"
+],
+[
+"NGUOIHOC",
+"DANTOC",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"NGUOIHOC",
+"GIOITINH",
+0,
+".2",
+"ORA-06512: at line 4\n;"
+],
+[
+"NGUOIHOC",
+"KPI_BIENDONG",
+1,
+".7",
+"ORA-06512: at line 4\n;"
+],
+[
+"NGUOIHOC",
+"KPI_QUYMO",
+1,
+".6",
+"ORA-06512: at line 4\n;"
+],
+[
+"NGUOIHOC",
+"MATRAN_KHOA_NAMTHU",
+0,
+".4",
+"ORA-06512: at line 4\n;"
+],
+[
+"NGUOIHOC",
+"QD_GANDAY",
+20,
+".3",
+"ORA-06512: at line 4\n;"
+],
+[
+"NGUOIHOC",
+"QUYMO_HE",
+19,
+".7",
+"ORA-06512: at line 4\n;"
+],
+[
+"NGUOIHOC",
+"QUYMO_KHOA",
+10,
+".6",
+"ORA-06512: at line 4\n;"
+],
+[
+"NGUOIHOC",
+"QUYMO_KHOAHOC",
+155,
+"1.2",
+"ORA-06512: at line 4\n;"
+],
+[
+"NGUOIHOC",
+"TINHTHANH",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"NHANSU",
+"COCAU_DONVI",
+3,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"NHANSU",
+"DOINGU_KHOA",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"NHANSU",
+"GD_DOILICH",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"NHANSU",
+"GIANGDAY_KHOA",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"NHANSU",
+"KL_KHOA",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"NHANSU",
+"KL_PHANBO",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"NHANSU",
+"KL_TOP_GV",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"NHANSU",
+"KL_XACNHAN",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"NHANSU",
+"KPI_DOINGU",
+1,
+".2",
+"ORA-06512: at line 4\n;"
+],
+[
+"NHANSU",
+"KPI_GIANGDAY",
+1,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"NHANSU",
+"KPI_KHOILUONG",
+1,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"NHANSU",
+"LICH_TUAN",
+7,
+"2.5",
+"ORA-06512: at line 4\n;"
+],
+[
+"NHANSU",
+"LOP_CHUA_GV",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"NHANSU",
+"TRINHDO",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"NHANSU",
+"XUHUONG_TUAN",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"TAICHINH",
+"CONGNO_HIENTAI",
+1,
+".9",
+"ORA-06512: at line 4\n;"
+],
+[
+"TAICHINH",
+"CONGNO_THEO_KY",
+37,
+"1.2",
+"ORA-06512: at line 4\n;"
+],
+[
+"TAICHINH",
+"CONGNO_TRANGTHAI",
+10,
+"1.1",
+"ORA-06512: at line 4\n;"
+],
+[
+"TAICHINH",
+"KENH_THU",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"TAICHINH",
+"KHOANTHU",
+0,
+".6",
+"ORA-06512: at line 4\n;"
+],
+[
+"TAICHINH",
+"KPI_HOCKY",
+1,
+".7",
+"ORA-06512: at line 4\n;"
+],
+[
+"TAICHINH",
+"MIENGIAM",
+0,
+".3",
+"ORA-06512: at line 4\n;"
+],
+[
+"TAICHINH",
+"PHANBO_MUCNO",
+6,
+"1.1",
+"ORA-06512: at line 4\n;"
+],
+[
+"TAICHINH",
+"THEO_HE",
+0,
+".6",
+"ORA-06512: at line 4\n;"
+],
+[
+"TAICHINH",
+"THEO_KHOA",
+0,
+".7",
+"ORA-06512: at line 4\n;"
+],
+[
+"TAICHINH",
+"THEO_KHOAHOC",
+0,
+".7",
+"ORA-06512: at line 4\n;"
+],
+[
+"TAICHINH",
+"THEO_LOP",
+0,
+".7",
+"ORA-06512: at line 4\n;"
+],
+[
+"TAICHINH",
+"THU_THEO_NGAY",
+30,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"TAICHINH",
+"THU_THEO_THANG",
+12,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"TAICHINH",
+"TIENDO_THU_KY",
+43,
+"1.3",
+"ORA-06512: at line 4\n;"
+],
+[
+"TAICHINH",
+"TOP_SV_NO",
+30,
+"1.1",
+"ORA-06512: at line 4\n;"
+],
+[
+"TOTNGHIEP",
+"CANHBAO_DULIEU",
+9,
+".8",
+"ORA-06512: at line 4\n;"
+],
+[
+"TOTNGHIEP",
+"DOT_XET",
+96,
+"3.5",
+"ORA-06512: at line 4\n;"
+],
+[
+"TOTNGHIEP",
+"KETQUA_KHOAHOC",
+0,
+".2",
+"ORA-06512: at line 4\n;"
+],
+[
+"TOTNGHIEP",
+"KPI_QUYETDINH",
+1,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"TOTNGHIEP",
+"KPI_TONGQUAN",
+1,
+"79.6",
+"ORA-06512: at line 4\n;"
+],
+[
+"TOTNGHIEP",
+"LOAIXET_DIEUKIEN",
+2,
+".2",
+"ORA-06512: at line 4\n;"
+],
+[
+"TOTNGHIEP",
+"LYDO_CHUADAT",
+3,
+".5",
+"ORA-06512: at line 4\n;"
+],
+[
+"TOTNGHIEP",
+"PHEU_QUYTRINH",
+6,
+"3.4",
+"ORA-06512: at line 4\n;"
+],
+[
+"TOTNGHIEP",
+"QUAHAN_CHUATN",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"TOTNGHIEP",
+"QUYETDINH",
+84,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"TOTNGHIEP",
+"THEO_KHOA",
+8,
+".3",
+"ORA-06512: at line 4\n;"
+],
+[
+"TOTNGHIEP",
+"THEO_NGANH",
+20,
+".3",
+"ORA-06512: at line 4\n;"
+],
+[
+"TOTNGHIEP",
+"TONDONG_KHOA",
+0,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"TOTNGHIEP",
+"XEPLOAI",
+6,
+".2",
+"ORA-06512: at line 4\n;"
+],
+[
+"TOTNGHIEP",
+"XUHUONG_KHOA",
+39,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"TOTNGHIEP",
+"XUHUONG_NAMHOC",
+6,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"TUYENSINH",
+"CANHBAO",
+16,
+".2",
+"ORA-06512: at line 4\n;"
+],
+[
+"TUYENSINH",
+"COCAU",
+3,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"TUYENSINH",
+"HOSO_GIAY",
+0,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"TUYENSINH",
+"KENH_THU",
+2,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"TUYENSINH",
+"KPI",
+1,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"TUYENSINH",
+"LOP_LAPDAY",
+60,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"TUYENSINH",
+"NGHIAVU_TAICHINH",
+1,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"TUYENSINH",
+"PHEU",
+5,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"TUYENSINH",
+"QUYMO_KHOA",
+5,
+".2",
+"ORA-06512: at line 4\n;"
+],
+[
+"TUYENSINH",
+"THEO_KHOA",
+8,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"TUYENSINH",
+"THEO_NGANH",
+21,
+".3",
+"ORA-06512: at line 4\n;"
+],
+[
+"TUYENSINH",
+"THU_KHOAN",
+4,
+"0",
+"ORA-06512: at line 4\n;"
+],
+[
+"TUYENSINH",
+"TIENDO_TUAN",
+127,
+".1",
+"ORA-06512: at line 4\n;"
+],
+[
+"TUYENSINH",
+"TINH_THANH",
+16,
+".1",
+"ORA-06512: at line 4\n;"
+]
+]

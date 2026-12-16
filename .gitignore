@@ -11,6 +11,7 @@
 /ServicesConfig
 /css-old
 /Upload/Core/File
+/.claude
 Global.asax
 Config.js
 Web.config

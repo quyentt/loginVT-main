@@ -15,7 +15,7 @@ def q(sql,kh="DongA"):
     if not re.match(r"(?is)^\s*(select|with)\b",s): raise SystemExit("CHI DUOC CHAY SELECT/WITH")
     t0=time.time()
     if kh=="VinhPhuc": return vpdata(s),int((time.time()-t0)*1000)
-    p=subprocess.run([sys.executable,"-X","utf8",C,"data","--kh",kh,"--json","--text",s],capture_output=True,text=True,encoding="utf-8")
+    p=subprocess.run([sys.executable,"-X","utf8",C,"data","--kh",kh,"--json","--text",s]+(["--api",__import__("os").environ["AIDB_API"]] if __import__("os").environ.get("AIDB_API") else []),capture_output=True,text=True,encoding="utf-8")
     ms=int((time.time()-t0)*1000)
     t=p.stdout; i=t.find("---\n")
     t=t[i+4:] if i>=0 else t[t.find("{"):]
