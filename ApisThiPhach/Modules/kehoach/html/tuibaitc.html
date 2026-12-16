@@ -565,4 +565,15 @@
         position: relative !important;
         width: 100% !important;
     }
+
+    /* FIX 2026-12-16 (PHENIKAA): nut "Xuat bao cao" o chan khung danh tui (#zoneView overflow:hidden) mo menu xuong duoi
+       -> bi cat, chi thay 1 vet trang, khong chon duoc mau. Cho menu mo nguoc len tren. */
+    #zonebtnBaoCao_TuiBaiPhach .dropdown-menu {
+        top: auto !important;
+        bottom: 100% !important;
+        transform: none !important;
+        margin-bottom: 4px !important;
+        max-height: 60vh;
+        overflow-y: auto;
+    }
 </style>
