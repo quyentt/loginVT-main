@@ -1,0 +1,231 @@
+<!-- [16/12/2026 Dong A] Khai danh muc phan loai KLGD - theo tab "Khai danh muc phan loai" (MoTaChucNangChinh_KLGD_NEW.xlsx)
+     1. Tu dien hanh dong xac nhan (danh muc chung KLGD.HANHDONGXACNHAN)
+     2. Quan he Loai xac nhan - Hanh dong (PKG_KLGV_V2_THONGTIN.*_LoaiXacNhan_HanhDong)
+     3. Quan he Loai xac nhan - Hanh dong - Hinh thuc hoc (PKG_KLGV_V2_THONGTIN.*_KLGD_HinhThuc_PhanLoai) -->
+<section class="content aps-TKGG">
+    <div class="row aps-dmpl" id="dmplWrap">
+        <div class="zone-bus box box-solid pd0" id="zonebatdau">
+            <div class="box box-solid pd20 pb10">
+                <ul class="nav nav-tabs dmpl-tabs" id="dmplTabs">
+                    <li class="active"><a href="#" data-tab="1"><i class="fa fa-book"></i> 1. Từ điển hình thức xác nhận</a></li>
+                    <li><a href="#" data-tab="2"><i class="fa fa-link"></i> 2. Loại xác nhận – Hình thức xác nhận</a></li>
+                    <li><a href="#" data-tab="3"><i class="fa fa-sitemap"></i> 3. Loại xác nhận – Hình thức học</a></li>
+                </ul>
+
+                <!-- ===== 1. Tu dien ===== -->
+                <div class="dmpl-pane" data-pane="1">
+                    <div class="dmpl-note"><i class="fa fa-info-circle"></i> Danh mục dùng chung <b>KLGD.HANHDONGXACNHAN</b>. Mỗi hình thức học mới (mã ở Thời khóa biểu) cần có một mục cùng mã ở đây.</div>
+                    <div class="dmpl-bar">
+                        <input id="txtLoc_TuDien" class="form-control" placeholder="Lọc theo mã, tên..." />
+                        <div class="dmpl-bar-right">
+                            <a id="btnXoa_TuDien" class="btn btn-danger" href="#"><i class="fa fa-trash"></i> Xóa</a>
+                            <a id="btnThem_TuDien" class="btn btn-primary" href="#"><i class="fa fa-plus"></i> Thêm mới</a>
+                        </div>
+                    </div>
+                    <div class="aps-table-select scroll-table-x">
+                        <table id="tblTuDien" class="table table-hover table-bordered">
+                            <thead>
+                                <tr>
+                                    <th class="td-center" style="width:50px">Stt</th>
+                                    <th class="td-center">Mã</th>
+                                    <th class="td-center">Tên</th>
+                                    <th class="td-center" style="width:160px">Hình thức học cùng mã</th>
+                                    <th class="td-center" style="width:60px">Sửa</th>
+                                    <th class="td-center" style="width:40px"><input type="checkbox" class="dmpl-chkall" data-tbl="tblTuDien" /></th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ===== 2. Loai xac nhan - Hanh dong ===== -->
+                <div class="dmpl-pane" data-pane="2" style="display:none">
+                    <div class="dmpl-note"><i class="fa fa-info-circle"></i> Các hình thức xác nhận được gán cho loại xác nhận sẽ hiện ở ô <b>"Loại"</b> khi khai Công thức tính, Hệ số quy mô, Hệ số phạm vi.</div>
+                    <div class="dmpl-bar">
+                        <div class="dmpl-field"><label>Loại xác nhận</label><select id="dropLoaiXN_2" class="select-opt"></select></div>
+                        <input id="txtLoc_2" class="form-control" placeholder="Lọc theo mã, tên..." />
+                        <div class="dmpl-bar-right">
+                            <a id="btnXoa_2" class="btn btn-danger" href="#"><i class="fa fa-trash"></i> Xóa</a>
+                            <a id="btnThem_2" class="btn btn-primary" href="#"><i class="fa fa-plus"></i> Thêm</a>
+                        </div>
+                    </div>
+                    <div class="aps-table-select scroll-table-x">
+                        <table id="tblLoaiXN_HanhDong" class="table table-hover table-bordered">
+                            <thead>
+                                <tr>
+                                    <th class="td-center" style="width:50px">Stt</th>
+                                    <th class="td-center">Mã loại xác nhận</th>
+                                    <th class="td-center">Tên loại xác nhận</th>
+                                    <th class="td-center">Mã hình thức xác nhận</th>
+                                    <th class="td-center">Tên hình thức xác nhận</th>
+                                    <th class="td-center" style="width:40px"><input type="checkbox" class="dmpl-chkall" data-tbl="tblLoaiXN_HanhDong" /></th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ===== 3. Loai xac nhan - Hanh dong - Hinh thuc hoc ===== -->
+                <div class="dmpl-pane" data-pane="3" style="display:none">
+                    <div class="dmpl-note"><i class="fa fa-info-circle"></i> Cho biết lớp học phần có <b>hình thức học</b> nào thì được tính theo <b>hình thức xác nhận</b> nào.</div>
+                    <div class="dmpl-bar">
+                        <div class="dmpl-field"><label>Loại xác nhận</label><select id="dropLoaiXN_3" class="select-opt"></select></div>
+                        <div class="dmpl-field dmpl-field-wide"><label>Hình thức học</label><select id="dropHinhThucHoc_3" class="select-opt" multiple="multiple"></select></div>
+                        <a id="btnDanhSach_3" class="btn btn-default" href="#"><i class="fa fa-search"></i> Danh sách</a>
+                        <div class="dmpl-bar-right">
+                            <a id="btnXoa_3" class="btn btn-danger" href="#"><i class="fa fa-trash"></i> Xóa</a>
+                            <a id="btnThem_3" class="btn btn-primary" href="#"><i class="fa fa-plus"></i> Thêm</a>
+                        </div>
+                    </div>
+                    <div class="aps-table-select scroll-table-x">
+                        <table id="tblHinhThuc_PhanLoai" class="table table-hover table-bordered">
+                            <thead>
+                                <tr>
+                                    <th class="td-center" style="width:50px">Stt</th>
+                                    <th class="td-center">Mã hình thức học</th>
+                                    <th class="td-center">Tên hình thức học</th>
+                                    <th class="td-center">Loại xác nhận</th>
+                                    <th class="td-center">Hình thức xác nhận</th>
+                                    <th class="td-center">Ghi chú</th>
+                                    <th class="td-center">Người tạo</th>
+                                    <th class="td-center" style="width:40px"><input type="checkbox" class="dmpl-chkall" data-tbl="tblHinhThuc_PhanLoai" /></th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Them / sua tu dien -->
+<div class="modal fade" id="myModal_TuDien" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" style="width:600px;max-width:96%">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title"><i class="fa fa-book"></i> <span id="lblTitle_TuDien">Thêm hình thức xác nhận</span></h4>
+            </div>
+            <div class="modal-body">
+                <div class="dmpl-form">
+                    <label>Lấy theo hình thức học</label>
+                    <select id="dropLayTuHinhThucHoc" class="select-opt"></select>
+                    <label>Mã <span class="color-red">*</span></label>
+                    <input id="txtMa_TuDien" class="form-control" placeholder="Trùng mã hình thức học, ví dụ THTT_Full_IN" />
+                    <label>Tên <span class="color-red">*</span></label>
+                    <input id="txtTen_TuDien" class="form-control" />
+                    <label>Gán luôn vào loại xác nhận</label>
+                    <div><label class="dmpl-chk"><input type="checkbox" id="chkGanLoai_TuDien" checked /> Hình thức xác nhận (để chọn được ở ô "Loại" khi khai công thức)</label></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times-circle-o"></i> Đóng</button>
+                <a id="btnLuu_TuDien" class="btn btn-primary" href="#"><i class="fa fa-save"></i> Lưu</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chon nhieu hanh dong de gan vao loai xac nhan -->
+<div class="modal fade" id="myModal_ChonHanhDong" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" style="width:760px;max-width:96%">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title"><i class="fa fa-link"></i> Thêm hình thức xác nhận vào: <span id="lblLoaiXN_Chon"></span></h4>
+            </div>
+            <div class="modal-body">
+                <input id="txtLoc_ChonHanhDong" class="form-control mb-10" placeholder="Lọc theo mã, tên..." />
+                <div class="dmpl-scroll">
+                    <table id="tblChonHanhDong" class="table table-hover table-bordered">
+                        <thead>
+                            <tr>
+                                <th class="td-center" style="width:50px">Stt</th>
+                                <th class="td-center">Mã</th>
+                                <th class="td-center">Tên</th>
+                                <th class="td-center" style="width:40px"><input type="checkbox" class="dmpl-chkall" data-tbl="tblChonHanhDong" /></th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="dmpl-muted mt-10">Chỉ hiện các hình thức chưa được gán cho loại này.</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times-circle-o"></i> Đóng</button>
+                <a id="btnLuu_ChonHanhDong" class="btn btn-primary" href="#"><i class="fa fa-save"></i> Thêm các mục đã chọn</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Them quan he hinh thuc hoc -->
+<div class="modal fade" id="myModal_HinhThuc" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" style="width:820px;max-width:96%">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title"><i class="fa fa-sitemap"></i> Thêm quan hệ hình thức học – <span id="lblLoaiXN_HT"></span></h4>
+            </div>
+            <div class="modal-body">
+                <div class="dmpl-form">
+                    <label>Hình thức học <span class="color-red">*</span></label>
+                    <select id="dropHinhThucHoc_Them" class="select-opt" multiple="multiple"></select>
+                    <label>Ghi chú</label>
+                    <input id="txtGhiChu_HT" class="form-control" />
+                </div>
+                <div class="dmpl-muted mt-10 mb-10">Chọn 1 hình thức xác nhận (danh sách của loại ở mục 2). Hệ thống tự chọn mục cùng mã với hình thức học nếu có.</div>
+                <input id="txtLoc_HanhDong_HT" class="form-control mb-10" placeholder="Lọc theo mã, tên..." />
+                <div class="dmpl-scroll">
+                    <table id="tblHanhDong_HT" class="table table-hover table-bordered">
+                        <thead>
+                            <tr>
+                                <th class="td-center" style="width:50px">Chọn</th>
+                                <th class="td-center">Mã hình thức xác nhận</th>
+                                <th class="td-center">Tên hình thức xác nhận</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times-circle-o"></i> Đóng</button>
+                <a id="btnLuu_HinhThuc" class="btn btn-primary" href="#"><i class="fa fa-save"></i> Lưu</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .aps-dmpl .dmpl-tabs { margin-bottom: 14px; border-bottom: 2px solid #e5e9f2; }
+    .aps-dmpl .dmpl-tabs > li > a { font-weight: 600; color: #475569; border: none; border-bottom: 3px solid transparent; }
+    .aps-dmpl .dmpl-tabs > li.active > a, .aps-dmpl .dmpl-tabs > li.active > a:hover { color: #1d4ed8; border: none; border-bottom: 3px solid #1d4ed8; background: transparent; }
+    .aps-dmpl .dmpl-note { background: #eff6ff; border: 1px solid #dbeafe; color: #1e3a8a; padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; font-size: 13px; }
+    .aps-dmpl .dmpl-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-bottom: 12px; }
+    .aps-dmpl .dmpl-bar > .form-control { max-width: 260px; }
+    .aps-dmpl .dmpl-bar-right { margin-left: auto; display: flex; gap: 8px; }
+    .aps-dmpl .dmpl-field { display: flex; flex-direction: column; min-width: 240px; }
+    .aps-dmpl .dmpl-field-wide { min-width: 360px; }
+    .aps-dmpl .dmpl-field label, .dmpl-form label { font-weight: 600; color: #334155; margin: 6px 0 4px; font-size: 13px; }
+    .dmpl-form .select2-container { width: 100% !important; }
+    .dmpl-chk { font-weight: normal !important; }
+    .dmpl-scroll { max-height: 46vh; overflow-y: auto; }
+    .dmpl-muted { color: #64748b; font-size: 12.5px; }
+    .dmpl-tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; }
+    .dmpl-tag.ok { background: #dcfce7; color: #166534; }
+    .dmpl-tag.no { background: #f1f5f9; color: #64748b; }
+    #tblHanhDong_HT tr.dmpl-selected td { background: #e0ecff; }
+</style>
+<script src="modules/kehoach/script/danhmucphanloai.js?v=1.0.0.2"></script>
+<script type="text/javascript">
+    var main_doc = {};
+    main_doc['DanhMucPhanLoai'] = new DanhMucPhanLoai();
+    $(document).ready(function () {
+        main_doc.DanhMucPhanLoai.init();
+    });
+</script>
