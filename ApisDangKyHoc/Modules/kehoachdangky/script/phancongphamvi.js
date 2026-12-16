@@ -241,6 +241,9 @@ PhanCongPhamVi.prototype = {
             me.getList_ChuongTrinhDaoTao(this.value);
             me.getList_LopQuanLy(this.value, "");
         });
+        // [AICREATE 16/12 CMC] To sinh vien: chon CTDT -> nap to; Them -> them toan bo SV cua to vao pham vi
+        $('#dropChuongTrinh').on('select2:select', function (e) { me.getList_To(this.value); });
+        $("#addTo").click(function () { me.them_To(); });
         $('#dropChuongTrinh').on('select2:select', function (e) {
             me.getList_LopQuanLy("", this.value);
         });
@@ -298,6 +301,59 @@ PhanCongPhamVi.prototype = {
         });
     },
 
+    /*------------------------------------------
+    --[AICREATE 16/12/2026 CMC] To sinh vien thuoc CTDT (AICREATE_DKH_TO, API dangkyhocapi DKH_AICreate_To_MH).
+    --  Danh muc to: CHUNG_DULIEUDANHMUC (QLSV.HOSO.TO), SV thuoc to: CORE_PERSON_STUDY_CLASS.TO_ID.
+    --  Them to = them tung SV cua to vao pham vi (phan cap HSSV co san) -> khong doi cach DKH kiem tra.
+    --  Truong chua co API thi o To de trong, khong bao loi.
+    -------------------------------------------*/
+    goiAPI_To: function (strAction, strFunc, thamSo, fnXong) {
+        var obj = $.extend({ action: strAction, func: strFunc, iM: edu.system.iM, strNguoiThucHien_Id: edu.system.userId }, thamSo);
+        edu.system.makeRequest({
+            success: function (data) {
+                if (data && data.Success) fnXong(data.Data || []);
+                else edu.system.alert("Lỗi lấy dữ liệu tổ: " + ((data && data.Message) || ""));
+            },
+            error: function (er) { console.log("DKH_AICreate_To_MH: " + JSON.stringify(er)); },
+            type: "POST", action: obj.action, contentType: true, data: obj, fakedb: []
+        }, false, false, false, null);
+    },
+    getList_To: function (strChuongTrinh_Id) {
+        var me = this;
+        var genCombo = function (data) {
+            data.forEach(function (e) { e.TENHIEN = e.TEN + " (" + (e.SOSV || 0) + " SV" + (e.MOTA ? " - " + e.MOTA : "") + ")"; });
+            edu.system.loadToCombo_data({
+                data: data,
+                renderInfor: { id: "ID", parentId: "", name: "TENHIEN", code: "", avatar: "" },
+                renderPlace: ["dropTo"], type: "", title: "Chọn tổ (theo chương trình)"
+            });
+        };
+        if (!strChuongTrinh_Id) { genCombo([]); return; }
+        me.goiAPI_To("DKH_AICreate_To_MH/DSA4BRIVLgPP", "AICREATE_DKH_TO.LayDSTo",
+            { strDaoTao_ChuongTrinh_Id: strChuongTrinh_Id, strDaoTao_LopQuanLy_Id: "", strTuKhoa: "" }, genCombo);
+    },
+    them_To: function () {
+        var me = this;
+        var strTo_Id = $("#dropTo").val();
+        if (!strTo_Id) { edu.system.alert("Vui lòng chọn Chương trình rồi chọn Tổ!"); return; }
+        var strTenTo = $("#dropTo option:selected").text();
+        me.goiAPI_To("DKH_AICreate_To_MH/DSA4BRIPJjQuKAkuIhUpJC4VLgPP", "AICREATE_DKH_TO.LayDSNguoiHocTheoTo",
+            { strDSTo_Id: strTo_Id }, function (data) {
+                if (data.length == 0) { edu.system.alert("Tổ " + strTenTo + " chưa có sinh viên!"); return; }
+                var soThem = 0;
+                data.forEach(function (e) {
+                    if (me.arrPhamVi.find(x => x.id === e.QLSV_NGUOIHOC_ID) !== undefined) return;
+                    me.arrPhamVi.push({ id: e.QLSV_NGUOIHOC_ID, name: e.HOTEN + " (" + e.MASO + ")" });
+                    soThem++;
+                });
+                var strPhamVi = "";
+                me.arrPhamVi.forEach(ele => strPhamVi += " ," + ele.name);
+                if (strPhamVi != "") strPhamVi = strPhamVi.substr(2);
+                $("#lblPhamVi").html(strPhamVi);
+                edu.system.alert("Đã thêm " + soThem + " sinh viên của tổ " + strTenTo + " vào phạm vi.");
+            });
+    },
+
     rewrite: function () {
         //reset id
         var me = this;
@@ -311,6 +367,7 @@ PhanCongPhamVi.prototype = {
         edu.util.viewValById("dropChuongTrinh", "");
         edu.util.viewValById("dropLop", "");
         edu.util.viewValById("dropHocVien", "");
+        edu.util.viewValById("dropTo", "");
         //
         edu.util.viewValById("txtSoTinToiThieu", "");
         edu.util.viewValById("txtNgayBDRutHP", "");
