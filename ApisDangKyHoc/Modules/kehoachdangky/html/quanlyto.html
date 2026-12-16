@@ -1,0 +1,142 @@
+<style>
+    /* [AICREATE 16/12/2026] Quan ly to sinh vien thuoc CTDT */
+    .aps-quanlyto .qlt-card { background: #fff; border: 1px solid #e3e8ef; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+    .aps-quanlyto .qlt-title { font-size: 15px; font-weight: 600; color: #1d4f91; margin: 0 0 10px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .aps-quanlyto .qlt-title .qlt-tools { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+    .aps-quanlyto .qlt-hint { color: #5b6b7f; font-size: 13px; margin: 0 0 10px 0; }
+    .aps-quanlyto table.table td, .aps-quanlyto table.table th { vertical-align: middle; font-size: 13.5px; }
+    .aps-quanlyto #tblTo tbody tr { cursor: pointer; }
+    .aps-quanlyto #tblTo tbody tr.qlt-chon td { background: #e8f1fd !important; }
+    .aps-quanlyto .qlt-scroll { max-height: 520px; overflow: auto; }
+    .aps-quanlyto .qlt-scroll thead th { position: sticky; top: 0; background: #f4f7fb; z-index: 1; }
+    .aps-quanlyto textarea#txtDSMa { width: 100%; min-height: 90px; font-family: Consolas, monospace; font-size: 13px; }
+    .aps-quanlyto .qlt-kq { margin-top: 8px; font-size: 13px; }
+    .aps-quanlyto .qlt-kq .text-danger { font-weight: 600; }
+    .aps-quanlyto .qlt-empty { color: #8592a3; text-align: center; padding: 18px 0; }
+</style>
+<section class="content aps-dangkyhoc">
+    <div class="row aps-quanlyto">
+        <div class="col-sm-12">
+            <div class="box box-solid box-search pl20 pt20 pr20 pb10">
+                <div class="box-body pd0">
+                    <div class="area-search">
+                        <div class="inputSearch row">
+                            <div class="col-sm-3 item-search">
+                                <select id="dropHeDaoTao" class="select-opt"><option value="">-- Chọn hệ đào tạo --</option></select>
+                            </div>
+                            <div class="col-sm-3 item-search">
+                                <select id="dropKhoaDaoTao" class="select-opt"><option value="">-- Chọn khóa đào tạo --</option></select>
+                            </div>
+                            <div class="col-sm-4 item-search">
+                                <select id="dropChuongTrinh" class="select-opt"><option value="">-- Chọn chương trình đào tạo --</option></select>
+                            </div>
+                            <div class="col-sm-2 item-search">
+                                <a id="btnSearch" class="btn btn-default btn-search"><i class="fa fa-search"></i> Tìm kiếm</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-5">
+            <div class="qlt-card">
+                <p class="qlt-title"><i class="fa fa-users"></i> Danh sách tổ
+                    <span class="badge bg-light-blue" id="lblTongTo">0</span>
+                    <span class="qlt-tools"><a id="btnThemTo" class="btn btn-primary"><i class="fa fa-plus"></i> Thêm tổ</a></span>
+                </p>
+                <p class="qlt-hint">Tổ thuộc một chương trình đào tạo, độc lập với lớp hành chính và nhóm định hướng. Bấm vào một tổ để xem và gán sinh viên.</p>
+                <div class="qlt-scroll">
+                    <table id="tblTo" class="table table-hover table-bordered">
+                        <thead>
+                            <tr>
+                                <th class="td-center" style="width:40px">STT</th>
+                                <th class="td-left">Tên tổ</th>
+                                <th class="td-left">Mô tả</th>
+                                <th class="td-center" style="width:60px">Số SV</th>
+                                <th class="td-center" style="width:90px">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody><tr><td colspan="5" class="qlt-empty">Chọn chương trình đào tạo rồi bấm Tìm kiếm</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-7">
+            <div class="qlt-card">
+                <p class="qlt-title"><i class="fa fa-user-plus"></i> Gán / chuyển sinh viên vào tổ <span id="lblToDangChon" class="color-blue"></span></p>
+                <p class="qlt-hint">Dán mã sinh viên (mỗi dòng một mã, hoặc cách nhau bằng dấu phẩy, có thể dán cả cột từ Excel). Sinh viên đang ở tổ khác sẽ được chuyển sang tổ này. Chỉ nhận sinh viên đang học chương trình của tổ.</p>
+                <textarea id="txtDSMa" class="form-control" placeholder="BAI260001&#10;BAI260002&#10;..."></textarea>
+                <div class="mt-10 d-flex" style="gap:6px;flex-wrap:wrap">
+                    <a id="btnGanMa" class="btn btn-primary"><i class="fa fa-check"></i> Gán / chuyển vào tổ</a>
+                    <a id="btnChuaCoTo" class="btn btn-soft-primary"><i class="fa fa-list"></i> Sinh viên chưa có tổ</a>
+                </div>
+                <div id="zoneKetQua" class="qlt-kq"></div>
+            </div>
+
+            <div class="qlt-card">
+                <p class="qlt-title"><i class="fa fa-list-ul"></i> <span id="lblTieuDeSV">Sinh viên trong tổ</span>
+                    <span class="badge bg-light-blue" id="lblTongSV">0</span>
+                    <span class="qlt-tools">
+                        <a id="btnGanChon" class="btn btn-primary" style="display:none"><i class="fa fa-check"></i> Gán các SV đã chọn vào tổ</a>
+                        <a id="btnBoKhoiTo" class="btn btn-soft-danger"><i class="fa fa-user-times"></i> Bỏ khỏi tổ</a>
+                        <a id="btnXuat" class="btn btn-soft-primary"><i class="fa fa-file-excel"></i> Xuất Excel</a>
+                    </span>
+                </p>
+                <div class="qlt-scroll">
+                    <table id="tblSinhVien" class="table table-hover table-bordered">
+                        <thead>
+                            <tr>
+                                <th class="td-center" style="width:36px"><input type="checkbox" id="chkAllSV"></th>
+                                <th class="td-center" style="width:40px">STT</th>
+                                <th class="td-left">Mã SV</th>
+                                <th class="td-left">Họ tên</th>
+                                <th class="td-left">Lớp</th>
+                                <th class="td-left">Tổ</th>
+                            </tr>
+                        </thead>
+                        <tbody><tr><td colspan="6" class="qlt-empty">Chưa chọn tổ</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="myModalTo" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title" id="lblModalTo">Thêm tổ</h4>
+                    <button type="button" class="close btn-close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-10 aps-form-item">
+                        <div class="col-sm-3 aps-lable-name"><div class="title-name">Chương trình</div></div>
+                        <div class="col-sm-9"><span id="lblModalCT" class="color-blue"></span></div>
+                    </div>
+                    <div class="row mb-10 aps-form-item">
+                        <div class="col-sm-3 aps-lable-name"><div class="title-name">Tên tổ <span class="color-red">*</span></div></div>
+                        <div class="col-sm-9"><input id="txtTenTo" class="form-control" maxlength="200" placeholder="Ví dụ: HN.26AI1"></div>
+                    </div>
+                    <div class="row mb-10 aps-form-item">
+                        <div class="col-sm-3 aps-lable-name"><div class="title-name">Mô tả</div></div>
+                        <div class="col-sm-9"><input id="txtMoTaTo" class="form-control" maxlength="1000" placeholder="Ví dụ: B1 đầu kỳ Thu"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <a class="btn btn-default" data-dismiss="modal" data-bs-dismiss="modal">Đóng</a>
+                    <a id="btnLuuTo" class="btn btn-primary"><i class="fa fa-save"></i> Lưu</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<script src="modules/kehoachdangky/script/quanlyto.js?v=1.0.0.1"></script>
+<script type="text/javascript">
+    var main_doc = main_doc || {};
+    main_doc['QuanLyTo'] = new QuanLyTo();
+    $(document).ready(function () {
+        main_doc.QuanLyTo.init();
+    });
+</script>
