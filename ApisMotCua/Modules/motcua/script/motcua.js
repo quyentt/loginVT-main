@@ -338,8 +338,8 @@ MC.veNguCanh = function () {
         $("#zoneMC_GuiNguCanh").html(cn.ten ? '<div class="mc-ngucanh"><i class="fa fa-th-large"></i><div><small>Gửi từ chức năng</small><b>' + MC.esc(cn.ten) + '</b></div></div>' : '');
         return;
     }
-    $("#zoneMC_GuiNguCanh").html('<div class="mc-ngucanh"><i class="fa ' + (n.loai === 'DANHSACHTHI' ? 'fa-list-alt' : 'fa-users') + '"></i><div><small>'
-        + (n.loai === 'DANHSACHTHI' ? 'Danh sách thi đang mở' : 'Lớp học phần đang mở') + (cn.ten ? ' · ' + MC.esc(cn.ten) : '') + '</small><b id="lblMC_NguCanhTen">'
+    $("#zoneMC_GuiNguCanh").html('<div class="mc-ngucanh"><i class="fa ' + (n.loai === 'DANHSACHTHI' ? 'fa-list-alt' : n.loai === 'TUIBAI' ? 'fa-archive' : 'fa-users') + '"></i><div><small>'
+        + (n.loai === 'DANHSACHTHI' ? 'Danh sách thi đang mở' : n.loai === 'TUIBAI' ? 'Túi bài (phách) đang mở' : 'Lớp học phần đang mở') + (cn.ten ? ' · ' + MC.esc(cn.ten) : '') + '</small><b id="lblMC_NguCanhTen">'
         + MC.esc(n.moTa || 'Đang tải…') + '</b></div></div>');
 };
 
