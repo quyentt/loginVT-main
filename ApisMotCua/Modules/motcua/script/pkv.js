@@ -408,7 +408,7 @@
         if (!pk || pk.__pkv) return;
         pk.__pkv = true; PKV.css();
         var $nut = $('#btnXacNhan');
-        $nut.after(' <a class="btn btn-default" id="btnPKV_DSGiao" href="#" style="margin-left:6px"><i class="fa fa-list-alt"></i> Theo dõi giao VPK</a>'
+        $nut.after(' <a class="btn" id="btnPKV_DSGiao" href="#" style="margin-left:6px;background:#fff;border:1px solid #94a3b8;color:#1e3a8a"><i class="fa fa-list-alt"></i> Theo dõi giao VPK</a>'
             + ' <a class="btn btn-success" id="btnPKV_Giao" href="#" style="margin-left:6px"><i class="fa fa-paper-plane"></i> Giao VPK</a>');
         PKV.ttDon = {};
         var taiTT = function (fn) {
