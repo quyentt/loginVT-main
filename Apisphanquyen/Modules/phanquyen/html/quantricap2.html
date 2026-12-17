@@ -1,0 +1,165 @@
+﻿<section class="content aps-phanquyen aps-pq-qtc2">
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="box box-solid">
+                <div class="box-header with-border">
+                    <h3 class="box-title"><i class="fa fa-sitemap"></i> Phân quyền cấp 2 (admin con)</h3>
+                    <div class="pull-right">
+                        <a class="btn btn-default" id="btnQC2_VaiTro" href="javascript:void(0)"><i class="fa fa-id-badge"></i> Gán vai trò (menu)</a>
+                        <a class="btn btn-primary" id="btnQC2_CapMoi" href="javascript:void(0)"><i class="fa fa-plus"></i> Cấp quyền mới</a>
+                    </div>
+                </div>
+                <div class="box-body pd20">
+                    <p class="pq-mota">Màn dành cho <b>admin con</b>: chỉ hiện các chức năng admin root đã giao cho bạn, chỉ cấp được cho người và dữ liệu trong phạm vi được giao. Ba bước: <b>1</b> chọn chức năng → <b>2</b> chọn người → <b>3</b> chọn dữ liệu, thao tác, thời hạn rồi Lưu.</p>
+                    <div id="zoneQC2_KhongDuoc" style="display:none"></div>
+                    <div id="zoneQC2_Chinh" style="display:none">
+                        <ul class="qc2-tabs">
+                            <li class="on" data-tab="TQ"><i class="fa fa-th-large"></i> Chức năng được giao <span id="lblQC2_SoCN"></span></li>
+                            <li data-tab="DS"><i class="fa fa-list-ul"></i> Quyền đã cấp <span id="lblQC2_SoQ"></span></li>
+                            <li data-tab="CAP"><i class="fa fa-plus-circle"></i> Cấp quyền mới</li>
+                        </ul>
+
+                        <!-- ===== Tab 1: Chức năng được giao ===== -->
+                        <div class="qc2-pane" data-pane="TQ">
+                            <div class="pq-filter">
+                                <div class="pq-f pq-f-wide"><label for="txtQC2_TQ_Tim">Tìm chức năng</label><input type="text" id="txtQC2_TQ_Tim" class="form-control" placeholder="Gõ tên / mã chức năng" /></div>
+                                <div class="pq-f"><label for="dropQC2_TQ_PhanHe">Phân hệ</label><select id="dropQC2_TQ_PhanHe" class="select-opt"><option value="">Tất cả phân hệ</option></select></div>
+                                <div class="pq-f"><label for="dropQC2_TQ_Loc">Hiển thị</label>
+                                    <select id="dropQC2_TQ_Loc" class="select-opt">
+                                        <option value="">Tất cả</option>
+                                        <option value="SAPHET">Có quyền sắp hết hạn (≤30 ngày)</option>
+                                        <option value="CHUAGAN">Chưa cấp cho ai</option>
+                                        <option value="HANPQ">Quyền admin con của tôi có hạn</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="qc2-cards" id="zoneQC2_Cards"></div>
+                        </div>
+
+                        <!-- ===== Tab 2: Quyền đã cấp ===== -->
+                        <div class="qc2-pane" data-pane="DS" style="display:none">
+                            <div class="pq-filter">
+                                <div class="pq-f pq-f-wide"><label for="dropQC2_DS_CN">Chức năng</label><select id="dropQC2_DS_CN" class="select-opt"><option value="">Tất cả chức năng được giao</option></select></div>
+                                <div class="pq-f pq-f-wide"><label for="txtQC2_DS_Tim">Người nhận</label><input type="text" id="txtQC2_DS_Tim" class="form-control" placeholder="Mã / tên / tài khoản" /></div>
+                                <div class="pq-f"><label for="dropQC2_DS_LoaiTK">Loại tài khoản</label>
+                                    <select id="dropQC2_DS_LoaiTK" class="select-opt"><option value="">Tất cả</option><option value="GIANGVIEN">Giảng viên</option><option value="CANBO">Cán bộ</option><option value="SINHVIEN">Sinh viên</option><option value="KHAC">Khác</option></select>
+                                </div>
+                                <div class="pq-f"><label for="dropQC2_DS_Loai">Loại dữ liệu</label><select id="dropQC2_DS_Loai" class="select-opt"><option value="">Tất cả</option></select></div>
+                                <div class="pq-f"><label for="dropQC2_DS_HD">Thao tác</label>
+                                    <select id="dropQC2_DS_HD" class="select-opt"><option value="">Tất cả</option><option value="XEM">Xem</option><option value="THEM">Thêm</option><option value="SUA">Sửa</option><option value="XOA">Xóa</option></select>
+                                </div>
+                                <div class="pq-f"><label for="dropQC2_DS_TT">Trạng thái</label>
+                                    <select id="dropQC2_DS_TT" class="select-opt"><option value="">Tất cả</option><option value="HIEULUC">Đang hiệu lực</option><option value="SAPHET">Sắp hết hạn (≤30 ngày)</option><option value="HETHAN">Đã hết hạn</option><option value="DENY">Dòng Chặn</option></select>
+                                </div>
+                                <div class="pq-f"><label for="dropQC2_DS_NC">Người cấp</label>
+                                    <select id="dropQC2_DS_NC" class="select-opt"><option value="">Tất cả</option><option value="TOI">Do tôi cấp</option><option value="KHAC">Người khác cấp</option></select>
+                                </div>
+                                <div class="pq-f"><label for="txtQC2_DS_Tu">Cấp từ ngày</label><input type="text" id="txtQC2_DS_Tu" class="form-control input-datepicker" placeholder="dd/mm/yyyy" /></div>
+                                <div class="pq-f"><label for="txtQC2_DS_Den">đến ngày</label><input type="text" id="txtQC2_DS_Den" class="form-control input-datepicker" placeholder="dd/mm/yyyy" /></div>
+                                <div class="pq-f qc2-f-btn">
+                                    <a class="btn btn-primary" id="btnQC2_DS_Tim" href="javascript:void(0)"><i class="fa fa-search"></i> Lọc</a>
+                                    <a class="btn btn-default" id="btnQC2_DS_Xoa" href="javascript:void(0)" title="Xóa bộ lọc"><i class="fa fa-eraser"></i></a>
+                                </div>
+                            </div>
+                            <div class="pq-tablebar">
+                                <div class="pq-tablebar-l"><span class="pq-tablebar-title"><i class="fa fa-list-ul"></i> Quyền đã cấp trong phạm vi của bạn</span><div class="pq-count" id="lblQC2_DS_Count"></div></div>
+                                <div class="pq-tablebar-r">
+                                    <a class="btn btn-default" id="btnQC2_DS_GiaHan" href="javascript:void(0)"><i class="fa fa-calendar-plus-o"></i> Đổi hạn dòng đã tích</a>
+                                    <a class="btn btn-danger" id="btnQC2_DS_ThuHoi" href="javascript:void(0)"><i class="fa fa-ban"></i> Thu hồi dòng đã tích</a>
+                                </div>
+                            </div>
+                            <div class="scroll-table-x">
+                                <table id="tblQC2_DS" class="table table-hover table-bordered pq-table">
+                                    <thead>
+                                        <tr>
+                                            <th class="td-center td-fixed">Stt</th>
+                                            <th class="td-center">Người nhận</th>
+                                            <th class="td-center">Chức năng</th>
+                                            <th class="td-center">Thao tác</th>
+                                            <th class="td-center">Phạm vi dữ liệu</th>
+                                            <th class="td-center">Kết quả</th>
+                                            <th class="td-center">Thời hạn</th>
+                                            <th class="td-center">Người cấp / ngày cấp</th>
+                                            <th class="td-center td-fixed"><input type="checkbox" id="chkQC2_DS_All" title="Chọn tất cả dòng đang hiện" /></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- ===== Tab 3: Cấp quyền mới (3 bước) ===== -->
+                        <div class="qc2-pane" data-pane="CAP" style="display:none">
+                            <div class="pqn-wrap">
+                                <div class="pqn-main">
+                                    <div class="pqn-step">
+                                        <div class="pqn-step-h"><span class="pqn-num">1</span> Chức năng</div>
+                                        <div class="pqn-row">
+                                            <div class="pq-f pq-f-wide"><label for="dropQC2_C_CN">Chức năng được giao<span class="pq-req">*</span></label><select id="dropQC2_C_CN" class="select-opt"><option value="">-- Chọn chức năng --</option></select></div>
+                                        </div>
+                                    </div>
+                                    <div class="pqn-step">
+                                        <div class="pqn-step-h"><span class="pqn-num">2</span> Người nhận <span class="pqn-step-c" id="lblQC2_C_SoNguoi"></span></div>
+                                        <div class="pqn-row">
+                                            <div class="pq-f pq-f-wide"><label for="txtQC2_C_Tim">Tìm người</label><input type="text" id="txtQC2_C_Tim" class="form-control" placeholder="Mã / tên / tài khoản (để trống = tất cả trong phạm vi)" /></div>
+                                            <div class="pq-f"><label for="dropQC2_C_LoaiTK">Loại tài khoản</label>
+                                                <select id="dropQC2_C_LoaiTK" class="select-opt"><option value="">Tất cả</option><option value="GIANGVIEN">Giảng viên</option><option value="CANBO">Cán bộ</option><option value="SINHVIEN">Sinh viên</option></select>
+                                            </div>
+                                            <div class="pq-f"><label for="dropQC2_C_DonVi">Đơn vị (gồm đơn vị con)</label><select id="dropQC2_C_DonVi" class="select-opt"><option value="">Tất cả đơn vị</option></select></div>
+                                            <div class="pq-f"><label for="dropQC2_C_TinhTrang">Đã có quyền chức năng này?</label>
+                                                <select id="dropQC2_C_TinhTrang" class="select-opt"><option value="">Tất cả</option><option value="CHUACO">Chưa có</option><option value="DACO">Đã có</option></select>
+                                            </div>
+                                            <div class="pq-f qc2-f-btn"><a class="btn btn-primary" id="btnQC2_C_Tim" href="javascript:void(0)"><i class="fa fa-search"></i> Tìm</a></div>
+                                        </div>
+                                        <div class="qc2-nguoi" id="zoneQC2_C_Nguoi"><div class="pq-sub">Chọn chức năng ở bước 1 rồi bấm Tìm.</div></div>
+                                    </div>
+                                    <div class="pqn-step">
+                                        <div class="pqn-step-h"><span class="pqn-num">3</span> Dữ liệu, thao tác, thời hạn</div>
+                                        <div class="pqn-row">
+                                            <div class="pq-f"><label for="dropQC2_C_Loai">Loại dữ liệu<span class="pq-req">*</span></label><select id="dropQC2_C_Loai" class="select-opt"><option value="">-- Chọn loại --</option></select></div>
+                                            <div class="pq-f pq-f-wide"><label for="txtQC2_C_TimDT">Lọc dữ liệu</label><input type="text" id="txtQC2_C_TimDT" class="form-control" placeholder="Gõ mã / tên để lọc danh sách bên dưới" /></div>
+                                        </div>
+                                        <div class="qc2-dt" id="zoneQC2_C_DT"><div class="pq-sub">Chọn loại dữ liệu — chỉ hiện dữ liệu admin root đã giao cho bạn.</div></div>
+                                        <div class="pqn-row">
+                                            <div class="pq-f pq-f-wide"><label>Thao tác</label>
+                                                <div class="pqn-hd" id="zoneQC2_C_HD">
+                                                    <label><input type="checkbox" value="XEM" checked /> Xem</label>
+                                                    <label><input type="checkbox" value="THEM" /> Thêm</label>
+                                                    <label><input type="checkbox" value="SUA" /> Sửa</label>
+                                                    <label><input type="checkbox" value="XOA" /> Xóa</label>
+                                                </div>
+                                            </div>
+                                            <div class="pq-f"><label for="dropQC2_C_HL">Kết quả</label><select id="dropQC2_C_HL" class="select-opt"><option value="ALLOW">✓ Cho phép</option><option value="DENY">⊘ Chặn</option></select></div>
+                                            <div class="pq-f"><label for="txtQC2_C_Tu">Từ ngày</label><input type="text" id="txtQC2_C_Tu" class="form-control input-datepicker" placeholder="dd/mm/yyyy" /></div>
+                                            <div class="pq-f"><label for="txtQC2_C_Den">Đến ngày</label><input type="text" id="txtQC2_C_Den" class="form-control input-datepicker" placeholder="Trống = không hạn" /></div>
+                                        </div>
+                                        <div class="pqn-row">
+                                            <div class="pq-f pq-f-wide"><label for="txtQC2_C_LyDo">Lý do<span class="pq-req">*</span></label><input type="text" id="txtQC2_C_LyDo" class="form-control" maxlength="1000" placeholder="Lưu vào nhật ký, vd: Phân công nhập điểm HK1" /></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="pqn-side">
+                                    <div class="qc2-tomtat" id="zoneQC2_C_TomTat"></div>
+                                    <a class="btn btn-primary btn-block" id="btnQC2_C_Luu" href="javascript:void(0)"><i class="fa fa-check-circle"></i> Lưu quyền</a>
+                                    <div id="zoneQC2_C_KetQua"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- page script -->
+<script src="modules/phanquyen/script/pqcommon.js?v=1.0.0.25"></script>
+<script src="modules/phanquyen/script/pqb.js?v=1.0.0.6"></script>
+<script src="modules/phanquyen/script/admincon.js?v=1.0.0.8"></script>
+<script src="modules/phanquyen/script/quantricap2.js?v=1.0.0.1"></script>
+<script type="text/javascript">
+    var main_doc = {};
+    main_doc['QuanTriCap2'] = new QuanTriCap2();
+    $(document).ready(function () {
+        main_doc.QuanTriCap2.init();
+    });
+</script>
