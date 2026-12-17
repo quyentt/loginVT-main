@@ -83,7 +83,7 @@ MCThongKe.prototype = {
     },
     getSuaDiem: function () {
         var me = this;
-        $("#tblMCK_SuaDiem tbody").html('<tr><td colspan="18" class="gs-mo" style="text-align:center;padding:24px"><i class="fa fa-spinner fa-spin"></i> Đang tải…</td></tr>');
+        $("#tblMCK_SuaDiem tbody").html('<tr><td colspan="20" class="gs-mo" style="text-align:center;padding:24px"><i class="fa fa-spinner fa-spin"></i> Đang tải…</td></tr>');
         MC.goi('LayDSThongKeSuaDiem', {
             'strDaoTao_ThoiGianDaoTao_Id': $("#dropMCK_HocKy").val() || '',
             'strTuNgay': me.ngay("txtMCK_SDTuNgay"),
@@ -97,7 +97,7 @@ MCThongKe.prototype = {
                 .map(function (k) { return '<option value="' + MC.esc(k) + '">' + MC.esc(bm[k]) + '</option>'; }).join('')).val(bm[cu] ? cu : '');
             me.genSuaDiem();
         }, function (e) {
-            $("#tblMCK_SuaDiem tbody").html('<tr><td colspan="18"><div class="mc-tl-loi" style="padding:14px">' + MC.esc(e) + '</div></td></tr>');
+            $("#tblMCK_SuaDiem tbody").html('<tr><td colspan="20"><div class="mc-tl-loi" style="padding:14px">' + MC.esc(e) + '</div></td></tr>');
         });
     },
 
@@ -124,23 +124,37 @@ MCThongKe.prototype = {
                 + '<td><div class="gs-tiendo"><div class="gs-tiendo-thanh"><div style="width:' + pt + '%"></div></div><span>' + pt + '%</span></div></td></tr>';
         }).join('') : '<tr><td colspan="6" class="gs-mo" style="text-align:center;padding:24px">Chưa có dữ liệu</td></tr>');
     },
+    // [17/12/2026] ket qua sua: so diem sua thuc te (luc GV xac nhan hoan thanh sau mo khoa) voi diem de nghi
+    ketQua: function (r) {
+        var so = function (x) { x = String(x === null || x === undefined ? '' : x).trim().replace(',', '.'); return x === '' || isNaN(+x) ? null : +x; };
+        if (r.DAXACNHAN == 1) {
+            var a = so(r.DIEMTHUCTE), b = so(r.DIEMDENGHI);
+            if (a !== null && b !== null && Math.abs(a - b) < 1e-9) return { ma: 'KHOP', html: '<span class="gs-nhan n-luc">Đúng đề nghị</span>' };
+            return { ma: 'KHAC', html: '<span class="gs-nhan n-cam">Khác đề nghị</span>' };
+        }
+        if (r.NGAYMOKHOA) return { ma: 'CHOXN', html: '<span class="gs-nhan n-xam">Đã mở, chờ GV xác nhận</span>' };
+        return { ma: 'CHUAMO', html: '<span class="gs-nhan n-xam">Chưa mở khóa</span>' };
+    },
     genSuaDiem: function () {
         var me = this, bmLoc = $("#dropMCK_SDBoMon").val() || '', hp = {}, gv = {}, daSua = 0;
         var a = me.dsSD.filter(function (r) { return !bmLoc || r.DONVI_ID === bmLoc; });
-        a.forEach(function (r) { hp[r.MAHOCPHAN] = 1; gv[r.NGUOIGUI] = 1; if (r.DASUA == 1) daSua++; });
+        a.forEach(function (r) { hp[r.MAHOCPHAN] = 1; gv[r.NGUOIGUI] = 1; if (me.ketQua(r).ma === 'KHOP') daSua++; });
         $("#lblMCK_SDDong").text(a.length); $("#lblMCK_SDDaSua").text(daSua);
         $("#lblMCK_SDHP").text(Object.keys(hp).filter(Boolean).length); $("#lblMCK_SDGV").text(Object.keys(gv).filter(Boolean).length);
         $("#lblMCK_SDSo").text(a.length ? '(' + a.length + ' dòng)' : '');
         $("#txtMCK_SDLoc").val('');
         if (!a.length) {
-            $("#tblMCK_SuaDiem tbody").html('<tr><td colspan="18" style="padding:0;border:0">' + MC.trong('fa-pencil-square-o', 'Chưa có đề nghị sửa điểm', 'Đề nghị sửa điểm có nhập điểm đề nghị sẽ hiện ở đây.') + '</td></tr>');
+            $("#tblMCK_SuaDiem tbody").html('<tr><td colspan="20" style="padding:0;border:0">' + MC.trong('fa-pencil-square-o', 'Chưa có đề nghị sửa điểm', 'Đề nghị sửa điểm có nhập điểm đề nghị sẽ hiện ở đây.') + '</td></tr>');
             return;
         }
         $("#tblMCK_SuaDiem tbody").html(a.map(function (r) {
             return '<tr><td><span class="mc-so">' + MC.esc(r.SODENGHI) + '</span></td><td>' + MC.esc(r.TENHOCKY) + '</td><td>' + MC.esc(r.MAHOCPHAN) + '</td><td>' + MC.esc(r.TENHOCPHAN) + '</td>'
                 + '<td>' + MC.esc(r.TENLOP) + '</td><td>' + MC.esc(r.TENDONVI) + '</td><td>' + MC.esc(r.MASV) + '</td><td style="white-space:nowrap">' + MC.esc(r.HOTENSV) + '</td><td>' + MC.esc(r.THANHPHAN) + '</td>'
-                + '<td class="so">' + MC.esc(r.DIEMCU) + '</td><td class="so"><b style="color:#15803d">' + MC.esc(r.DIEMDENGHI) + '</b></td><td class="so">' + MC.esc(r.DIEMHIENTAI) + '</td>'
-                + '<td>' + (r.DASUA == 1 ? '<span class="gs-nhan n-luc">Đã sửa</span>' : '<span class="gs-nhan n-xam">Chưa</span>') + '</td>'
+                + '<td class="so">' + MC.esc(r.DIEMCU) + '</td><td class="so"><b style="color:#15803d">' + MC.esc(r.DIEMDENGHI) + '</b></td>'
+                + '<td class="so">' + (r.DAXACNHAN == 1 ? '<b>' + MC.esc(r.DIEMTHUCTE) + '</b>' : '<span class="gs-mo">—</span>') + '</td>'
+                + '<td style="white-space:nowrap">' + me.ketQua(r).html + '</td>'
+                + '<td style="white-space:nowrap">' + (r.DAXACNHAN == 1 ? MC.esc(r.NGUOIXACNHAN || '') + '<div class="mc-phu">' + MC.esc(r.NGAYXACNHAN || '') + '</div>' : (r.NGAYMOKHOA ? '<span class="gs-mo">Mở khóa ' + MC.esc(r.NGAYMOKHOA) + '</span>' : '')) + '</td>'
+                + '<td class="so">' + MC.esc(r.DIEMHIENTAI) + '</td>'
                 + '<td style="white-space:nowrap">' + MC.esc(r.NGUOISUACUOI || '') + (r.NGAYSUACUOI ? '<div class="mc-phu">' + MC.esc(MC.ngay(r.NGAYSUACUOI)) + '</div>' : '') + '</td>'
                 + '<td style="white-space:nowrap">' + MC.esc(r.NGUOIGUI) + '</td><td style="white-space:nowrap">' + MC.esc(MC.ngay(r.NGAYGUI)) + '</td>'
                 + '<td>' + MC.nhanTT(r.TRANGTHAI, r.TENTRANGTHAI) + '</td><td style="white-space:nowrap">' + MC.esc(r.NGUOIDUYETCUOI || '') + (r.NGAYKETTHUC ? '<div class="mc-phu">' + MC.esc(MC.ngay(r.NGAYKETTHUC)) + '</div>' : '') + '</td></tr>';

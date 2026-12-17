@@ -1043,6 +1043,9 @@ systemroot.prototype = {
 
         function EditUrlJS(strData) {
             var newVersion = "?v=" + randomInt(32);
+            // [2026-12-17] Menu cheo ung dung (DUONGDANFILE '/../ApisX/...'): script cua man lay theo ung dung chua file html
+            var jsApp = appCode, mApp = /^\/\.\.\/(Apis[^\/]+)\//i.exec(me["urlPage"] || "");
+            if (mApp) jsApp = mApp[1];
             var iStart = 0;
             while (1) {
                 var ivitri = strData.indexOf("<script", iStart);
@@ -1055,10 +1058,10 @@ systemroot.prototype = {
                     var ivitrijs = strSrc.indexOf(".js") + 3;
                     var strVersion = strSrc.substring(ivitrijs, strSrc.indexOf('"', ivitrijs));
                     if (strVersion == "" || strVersion == undefined) {
-                        var strNewSrc = appCode + "/" + strSrc.substring(0, ivitrijs) + '"';
+                        var strNewSrc = jsApp + "/" + strSrc.substring(0, ivitrijs) + '"';
                     }
                     else {
-                        var strNewSrc = appCode + "/" + strSrc.replace(strVersion, newVersion);
+                        var strNewSrc = jsApp + "/" + strSrc.replace(strVersion, newVersion);
                     }
                     strData = strData.replace(strSrc, strNewSrc);
                 }

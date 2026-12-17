@@ -53,7 +53,7 @@
         </div>
         <div class="gs-kpi">
             <div class="gs-kpi-o"><div class="gs-kpi-icon mau-chinh"><i class="fa fa-list-ol"></i></div><div><div class="gs-kpi-so" id="lblMCK_SDDong">0</div><div class="gs-kpi-ten">Điểm được đề nghị sửa</div></div></div>
-            <div class="gs-kpi-o"><div class="gs-kpi-icon mau-luc"><i class="fa fa-check"></i></div><div><div class="gs-kpi-so" id="lblMCK_SDDaSua">0</div><div class="gs-kpi-ten">Đã sửa đúng đề nghị</div></div></div>
+            <div class="gs-kpi-o"><div class="gs-kpi-icon mau-luc"><i class="fa fa-check"></i></div><div><div class="gs-kpi-so" id="lblMCK_SDDaSua">0</div><div class="gs-kpi-ten">Đã xác nhận đúng đề nghị</div></div></div>
             <div class="gs-kpi-o"><div class="gs-kpi-icon mau-cam"><i class="fa fa-book"></i></div><div><div class="gs-kpi-so" id="lblMCK_SDHP">0</div><div class="gs-kpi-ten">Học phần</div></div></div>
             <div class="gs-kpi-o"><div class="gs-kpi-icon mau-do"><i class="fa fa-user"></i></div><div><div class="gs-kpi-so" id="lblMCK_SDGV">0</div><div class="gs-kpi-ten">Giảng viên đề nghị</div></div></div>
         </div>
@@ -63,13 +63,13 @@
                     <input id="txtMCK_SDLoc" class="form-control" style="height:32px;border-radius:8px;min-width:220px" placeholder="Lọc nhanh mã HP, SV, GV…" />
                     <button id="btnMCK_SDExcel" type="button" class="gs-nut gs-nut-phu gs-nut-nho"><i class="fa fa-file-excel-o" style="color:#15803d"></i> Xuất Excel</button></div></div>
             <div class="gs-bang-boc"><table class="gs-bang" id="tblMCK_SuaDiem">
-                <thead><tr><th>Số đề nghị</th><th>Học kỳ</th><th>Mã HP</th><th>Học phần</th><th>Lớp / DS thi</th><th>Bộ môn</th><th>Mã SV</th><th>Họ tên SV</th><th>Thành phần</th><th class="so">Điểm cũ</th><th class="so">Đề nghị</th><th class="so">Hiện tại</th><th>Đã sửa</th><th>Người sửa / ngày</th><th>GV đề nghị</th><th>Ngày gửi</th><th>Trạng thái</th><th>Người duyệt cuối</th></tr></thead>
+                <thead><tr><th>Số đề nghị</th><th>Học kỳ</th><th>Mã HP</th><th>Học phần</th><th>Lớp / DS thi</th><th>Bộ môn</th><th>Mã SV</th><th>Họ tên SV</th><th>Thành phần</th><th class="so">Điểm cũ</th><th class="so">Điểm đề nghị sửa</th><th class="so" title="Điểm tại lúc GV bấm Xác nhận hoàn thành ở màn Nhập điểm sau khi được mở khóa">Điểm sửa thực tế</th><th>Kết quả</th><th>Xác nhận (người / ngày)</th><th class="so" title="Điểm đang có trong hệ thống">Hiện tại</th><th>Người sửa cuối / ngày</th><th>GV đề nghị</th><th>Ngày gửi</th><th>Trạng thái</th><th>Người duyệt cuối</th></tr></thead>
                 <tbody></tbody></table></div>
         </div>
     </div>
 </section>
 <script src="modules/motcua/script/motcua.js?v=1.0.0.6"></script>
-<script src="modules/motcua/script/thongkedenghi.js?v=1.0.0.2"></script>
+<script src="modules/motcua/script/thongkedenghi.js?v=1.0.0.3"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['MCThongKe'] = new MCThongKe();

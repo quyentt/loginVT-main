@@ -1,0 +1,57 @@
+<section class="content gs-trang" id="mcTruongBM">
+    <div class="gs-dau">
+        <div>
+            <h2>Trưởng bộ môn duyệt đề nghị sửa điểm</h2>
+            <p>Đề nghị sửa điểm của giảng viên đi tới người duyệt của <b>bộ môn quản lý học phần</b> ở bước <span id="lblMCB_Buoc">1</span>. Bộ môn chưa gán người duyệt thì đề nghị chuyển về <b>người duyệt mặc định</b>.</p>
+        </div>
+    </div>
+
+    <div class="gs-hop">
+        <div class="gs-hop-dau"><h3><i class="fa fa-user-circle-o"></i> Người duyệt mặc định <span class="gs-mo">(bộ môn chưa gán)</span></h3>
+            <button type="button" class="gs-nut gs-nut-phu gs-nut-nho" id="btnMCB_ThemMacDinh"><i class="fa fa-plus"></i> Thêm người</button></div>
+        <div id="zoneMCB_MacDinh" class="gs-nhan-hang"></div>
+    </div>
+
+    <div class="gs-kpi">
+        <div class="gs-kpi-o"><div class="gs-kpi-icon mau-chinh"><i class="fa fa-sitemap"></i></div><div><div class="gs-kpi-so" id="lblMCB_Tong">0</div><div class="gs-kpi-ten">Đơn vị quản lý học phần</div></div></div>
+        <div class="gs-kpi-o"><div class="gs-kpi-icon mau-luc"><i class="fa fa-check"></i></div><div><div class="gs-kpi-so" id="lblMCB_DaGan">0</div><div class="gs-kpi-ten">Đã gán người duyệt</div></div></div>
+        <div class="gs-kpi-o"><div class="gs-kpi-icon mau-cam"><i class="fa fa-exclamation"></i></div><div><div class="gs-kpi-so" id="lblMCB_ChuaGan">0</div><div class="gs-kpi-ten">Chưa gán (về mặc định)</div></div></div>
+    </div>
+
+    <div class="gs-hop">
+        <div class="gs-hop-dau"><h3><i class="fa fa-university"></i> Người duyệt theo bộ môn <span class="gs-mo" id="lblMCB_So"></span></h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <input id="txtMCB_Loc" class="form-control" style="height:32px;border-radius:8px;min-width:220px" placeholder="Lọc bộ môn, khoa, người duyệt…" aria-label="Lọc" />
+                <select id="dropMCB_Loc" class="form-control" style="height:32px;border-radius:8px;width:auto" aria-label="Trạng thái gán">
+                    <option value="">Tất cả</option><option value="CHUA">Chưa gán</option><option value="DA">Đã gán</option>
+                </select>
+                <label style="display:inline-flex;gap:6px;align-items:center;font-weight:500;margin:0"><input type="checkbox" id="chkMCB_TatCa" /> Hiện cả đơn vị không quản lý học phần</label>
+                <button id="btnMCB_Excel" type="button" class="gs-nut gs-nut-phu gs-nut-nho"><i class="fa fa-file-excel-o" style="color:#15803d"></i> Xuất Excel</button>
+            </div></div>
+        <div class="gs-bang-boc"><table class="gs-bang" id="tblMCB">
+            <thead><tr><th style="width:44px">#</th><th>Bộ môn / đơn vị quản lý học phần</th><th>Thuộc</th><th class="so">Số học phần</th><th>Người duyệt</th><th style="width:120px" class="mc-khongxuat"></th></tr></thead>
+            <tbody></tbody></table></div>
+    </div>
+</section>
+
+<div class="modal fade gs-modal" id="modalMCB_Nguoi" tabindex="-1" role="dialog" aria-labelledby="lblMCB_MTen">
+    <div class="modal-dialog modal-dialog-centered" role="document"><div class="modal-content">
+        <div class="gs-mh"><div class="gs-mh-trai"><div class="gs-mh-icon"><i class="fa fa-user-plus"></i></div><div style="min-width:0"><div class="gs-mh-ten" id="lblMCB_MTen">Gán người duyệt</div><div class="gs-mh-phu" id="lblMCB_MPhu"></div></div></div>
+            <button type="button" class="gs-mh-dong" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Đóng"><i class="fa fa-times"></i></button></div>
+        <div class="modal-body">
+            <div class="gs-o"><label for="txtMCB_Tim">Tìm cán bộ (tài khoản hoặc họ tên)</label><input id="txtMCB_Tim" class="form-control" placeholder="Bấm để xem danh sách, gõ để lọc…" autocomplete="off" />
+                <div id="zoneMCB_KQ" class="mc-nguoi-kq" style="display:none"></div><div id="zoneMCB_Chon" class="gs-nhan-hang" style="margin-top:8px"></div></div>
+        </div>
+        <div class="gs-chan"><button type="button" class="gs-nut gs-nut-phu" data-dismiss="modal" data-bs-dismiss="modal">Đóng</button>
+            <button type="button" class="gs-nut gs-nut-chinh" id="btnMCB_Luu"><i class="fa fa-save"></i> Gán</button></div>
+    </div></div>
+</div>
+<script src="modules/motcua/script/motcua.js?v=1.0.0.6"></script>
+<script src="modules/motcua/script/truongbomon.js?v=1.0.0.1"></script>
+<script type="text/javascript">
+    var main_doc = {};
+    main_doc['MCTruongBM'] = new MCTruongBM();
+    $(document).ready(function () {
+        main_doc.MCTruongBM.init();
+    });
+</script>
