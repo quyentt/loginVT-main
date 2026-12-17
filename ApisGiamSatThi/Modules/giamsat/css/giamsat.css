@@ -311,7 +311,13 @@
 .gs-trang .gs-bd-trong i { font-size: 30px; color: #d5dbe5; }
 .gs-trang .gs-bd-khung.trong canvas { display: none !important; }
 .gs-trang .gs-bd-khung.trong .gs-bd-trong { display: flex; }
+@media (min-width: 1200px) { #main-content-wrapper .gs-trang .gs-luoi-bd-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 991px) { .gs-trang .gs-luoi-bd { grid-template-columns: 1fr; } }
+/* ---- Thong ke: cot C1..Cn + ghi chu cau hoi ---- */
+#main-content-wrapper .gs-trang .gs-tk-cot-c { cursor: help; min-width: 86px; }
+#main-content-wrapper .gs-trang .gs-tk-chuthich { margin-top: 10px; font-size: 12.5px; color: #374151; line-height: 1.6; display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); column-gap: 24px; }
+#main-content-wrapper .gs-trang .gs-tk-chuthich:empty { display: none; }
+#main-content-wrapper .gs-trang .gs-tk-chuthich .gs-tk-chuthich-dau { grid-column: 1 / -1; font-weight: 600; color: #1f2937; border-top: 1px dashed #e4e8ef; padding-top: 8px; margin-bottom: 2px; }
 
 /* ---- Sinh vien vi pham (buoc 4) ---- */
 .gs-modal .gs-vpsv-dong { display: grid; grid-template-columns: 1.6fr 1.2fr 1.2fr 42px; gap: 8px; margin-bottom: 8px; align-items: start; }

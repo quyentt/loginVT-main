@@ -13,19 +13,34 @@ GSThongKe.prototype = {
         if (edu.system.pickerdate) edu.system.pickerdate();
         GSThi.hienPhamVi("gsThongKe");
         GSThi.loadDotThi("dropTK_DotThi", function (dt) {
-            var dang = (dt || []).find(function (x) { return x.DANGDIENRA == 1; });
-            if (dang) { $("#dropTK_DotThi").val(dang.ID); me.getThongKe(); }
+            me.dsDot = dt || [];
+            var dang = me.dsDot.find(function (x) { return x.DANGDIENRA == 1; });
+            if (dang) { $("#dropTK_DotThi").val(dang.ID).trigger('change.select2'); me.dienNgayDot(); me.getThongKe(); }
         });
+        // Chon dot thi -> tu dien moc thoi gian cua dot (van sua duoc)
+        $("#dropTK_DotThi").on("change", function () { me.dienNgayDot(); });
         $("#btnTK_Xem").click(function () { me.getThongKe(); });
         GSThi.ganMenu("btnTK_Excel", "menuTK_Excel", function (strChon) { me.xuatExcel(strChon); });
     },
 
     bd: {},
     dsTK: null,
+    dsDot: [],
+    ngayDot: null,
+    iLan: 0,
+
+    dienNgayDot: function () {
+        var id = $("#dropTK_DotThi").val();
+        var d = id ? this.dsDot.find(function (x) { return x.ID == id; }) : null;
+        this.ngayDot = d ? { tu: d.NGAYBATDAU || '', den: d.NGAYKETTHUC || '' } : null;
+        $("#txtTK_TuNgay").val(d ? (d.NGAYBATDAU || '') : '');
+        $("#txtTK_DenNgay").val(d ? (d.NGAYKETTHUC || '') : '');
+    },
 
     xuatExcel: function (strChon) {
         var me = this;
         var ds = [
+            { id: 'tblTK_PhongBT', ten: 'Phòng có bất thường theo khảo sát sinh viên' },
             { id: 'tblTK_Phong', ten: 'Chi tiết theo phòng thi' },
             { id: 'tblTK_ViPham', ten: 'Cán bộ coi thi vi phạm' },
             { id: 'tblTK_ViPhamSV', ten: 'Sinh viên vi phạm quy chế' },
@@ -46,7 +61,8 @@ GSThongKe.prototype = {
             thongTin: tt,
             bang: ds,
             // Noi dung y kien SV chen ngay duoi dong cau hoi tu luan (cot Y kien chi la so luong)
-            chen: { tblTK_CauHoi: function (o) { return me.dongYKien(o[0]); } }
+            chen: { tblTK_CauHoi: function (o) { return me.dongYKien(o[0]); } },
+            cuoi: { tblTK_Phong: me.dongChuThich() }
         });
     },
 
@@ -65,73 +81,6 @@ GSThongKe.prototype = {
             tooltips: { backgroundColor: '#111827', titleFontStyle: '600', xPadding: 10, yPadding: 8, cornerRadius: 8 }
         }, config.options || {});
         me.bd[strKey] = new Chart(document.getElementById(strCanvas).getContext("2d"), config);
-    },
-
-    veTinhTrang: function (dt) {
-        var mauDo = ['#dc2626', '#ea580c', '#d97706', '#be123c', '#f97316', '#9f1239', '#b45309'], iDo = 0;
-        var tong = dt.reduce(function (s, e) { return s + (e.SOLUONG || 0); }, 0);
-        var bt = dt.filter(function (e) { return e.BINHTHUONG == 1; }).reduce(function (s, e) { return s + (e.SOLUONG || 0); }, 0);
-        $("#lblTKBD_TinhTrang").text(tong ? (Math.round(100 * bt / tong) + '% bình thường · ' + tong + ' biên bản') : '');
-        this.ve('tt', 'cvTK_TinhTrang', tong > 0, {
-            type: 'doughnut',
-            data: {
-                labels: dt.map(function (e) { return e.TEN; }),
-                datasets: [{ data: dt.map(function (e) { return e.SOLUONG; }), borderWidth: 2, borderColor: '#fff',
-                    backgroundColor: dt.map(function (e) { return e.BINHTHUONG == 1 ? '#16a34a' : mauDo[(iDo++) % mauDo.length]; }) }]
-            },
-            options: { cutoutPercentage: 62, legend: { position: 'right' },
-                tooltips: { callbacks: { label: function (it, d) { var v = d.datasets[0].data[it.index]; return d.labels[it.index] + ': ' + v + ' (' + Math.round(100 * v / tong) + '%)'; } } } }
-        });
-    },
-
-    veTheoNgay: function (dt) {
-        var nhom = {};
-        dt.forEach(function (e) {
-            var k = e.NGAYTHI || '?';
-            if (!nhom[k]) nhom[k] = { phong: 0, bt: 0, cb: 0 };
-            nhom[k].phong++;
-            if (e.SOBATTHUONG > 0 || e.SOVIPHAM > 0 || e.SOVIPHAMSV > 0) nhom[k].bt++;
-            if (e.CANHBAO == 1) nhom[k].cb++;
-        });
-        var khoa = function (s) { var p = (s || '').split('/'); return p.length === 3 ? p[2] + p[1] + p[0] : s; };
-        var ngay = Object.keys(nhom).sort(function (a, b) { return khoa(a) < khoa(b) ? -1 : 1; });
-        var nhan = ngay.map(function (s) { return s.length === 10 ? s.substring(0, 5) : s; });
-        var o = function (ten, mau, k) { return { label: ten, backgroundColor: mau, borderWidth: 0, data: ngay.map(function (d) { return nhom[d][k]; }) }; };
-        this.ve('ngay', 'cvTK_Ngay', ngay.length > 0, {
-            type: 'bar',
-            data: { labels: nhan, datasets: [o('Phòng giám sát', '#93b4f5', 'phong'), o('Phòng bất thường', '#dc2626', 'bt'), o('Cần xem lại', '#f59e0b', 'cb')] },
-            options: {
-                legend: { position: 'bottom' },
-                tooltips: { mode: 'index', intersect: false, callbacks: { title: function (it) { return 'Ngày ' + ngay[it[0].index]; } } },
-                scales: {
-                    xAxes: [{ gridLines: { display: false }, barPercentage: 0.8, categoryPercentage: 0.7 }],
-                    yAxes: [{ ticks: { beginAtZero: true, precision: 0, callback: function (v) { return Math.floor(v) === v ? v : ''; } }, gridLines: { color: '#eef1f5', zeroLineColor: '#e4e8ef' } }]
-                }
-            }
-        });
-    },
-
-    veCauHoi: function (dt) {
-        var ds = dt.filter(function (e) { return e.LOAICAUHOI == 1; });
-        var bt = ds.map(function (e) { return e.BATTHUONGKHICO == 1 ? (e.SOCO || 0) : (e.SOKHONG || 0); });
-        var tot = ds.map(function (e) { return e.BATTHUONGKHICO == 1 ? (e.SOKHONG || 0) : (e.SOCO || 0); });
-        var coDL = ds.some(function (e) { return (e.SOCO || 0) + (e.SOKHONG || 0) > 0; });
-        var ngan = function (s) { s = s || ''; return s.length > 38 ? s.substring(0, 36) + '…' : s; };
-        this.ve('ch', 'cvTK_CauHoi', coDL, {
-            type: 'horizontalBar',
-            data: {
-                labels: ds.map(function (e, i) { return (i + 1) + '. ' + ngan(e.TEN); }),
-                datasets: [{ label: 'Bình thường', backgroundColor: '#16a34a', data: tot }, { label: 'Báo bất thường', backgroundColor: '#dc2626', data: bt }]
-            },
-            options: {
-                legend: { position: 'bottom' },
-                tooltips: { mode: 'index', intersect: false, callbacks: { title: function (it) { return ds[it[0].index].TEN; } } },
-                scales: {
-                    xAxes: [{ stacked: true, ticks: { beginAtZero: true, callback: function (v) { return Math.floor(v) === v ? v : ''; } }, gridLines: { color: '#eef1f5' } }],
-                    yAxes: [{ stacked: true, gridLines: { display: false }, barPercentage: 0.7 }]
-                }
-            }
-        });
     },
 
     veViPham: function (dt) {
@@ -156,6 +105,8 @@ GSThongKe.prototype = {
         var strTu = $.trim($("#txtTK_TuNgay").val()), strDen = $.trim($("#txtTK_DenNgay").val());
         if (!GSThi.ngayHopLe(strTu) || !GSThi.ngayHopLe(strDen)) { edu.system.alert("Ngày phải có dạng dd/mm/yyyy."); return; }
         // "Tat ca dot thi" + khong chon ngay = lay toan bo bien ban (gui moc ngay som de qua kiem tra cua package)
+        var nd = this.ngayDot;
+        if (nd && $("#dropTK_DotThi").val() && strTu === nd.tu && strDen === nd.den) { strTu = ''; strDen = ''; }
         var objLoc = {
             'strThi_DotThi_Id': $("#dropTK_DotThi").val(),
             'strTuNgay': (!$("#dropTK_DotThi").val() && !strTu) ? '01/01/2000' : strTu,
@@ -165,13 +116,12 @@ GSThongKe.prototype = {
             me.genTinhTrang(ds.rsTinhTrang || []);
             me.genCauHoi(ds.rsCauHoi || []);
             me.genViPham(ds.rsViPham || []);
+            me.dsCH = []; me.tkCH = {};
             me.genPhong(ds.rsPhong || []);
-            me.veTinhTrang(ds.rsTinhTrang || []);
-            me.veTheoNgay(ds.rsPhong || []);
-            me.veCauHoi(ds.rsCauHoi || []);
             me.veViPham(ds.rsViPham || []);
             me.dtPhong = ds.rsPhong || [];
             me.goiYLoc(me.dtPhong.length);
+            me.getCauHoiPhong(objLoc, ds.rsCauHoi || [], ++me.iLan);
             me.getViPhamSV(objLoc);
             me.getYKien(objLoc);
         });
@@ -333,12 +283,142 @@ GSThongKe.prototype = {
         $("#lblTK_ViPham").text(tong);
     },
 
+    /*------------------------------------------
+    --Discription: Ty le SV bao bat thuong theo tung cau hoi (C1..Cn) x tung phong thi
+    --  Nguon: phieu da tra loi (LayDSKetQuaKhaoSat trang thai 1) -> chi tiet tung phieu (LayChiTietPhieuKhaoSat)
+    --  Chi tinh cau Co/Khong; bat thuong = "Co" neu cau danh dau BATTHUONGKHICO, nguoc lai = "Khong"
+    -------------------------------------------*/
+    dsCH: [],
+    tkCH: null,
+
+    getCauHoiPhong: function (objLoc, dtCH, iLan) {
+        var me = this;
+        // Ma cot = so thu tu cau tren phieu (C1, C2...); trung thu tu (nhieu mau) thi danh so lai
+        var ds = dtCH.filter(function (e) { return e.LOAICAUHOI == 1; });
+        var dsMa = ds.map(function (e) { return parseInt(e.MA, 10); });
+        var dungThuTu = dsMa.every(function (x, i) { return x > 0 && dsMa.indexOf(x) === i; });
+        me.dsCH = ds.map(function (e, i) {
+            return { ID: e.ID, MA: 'C' + (dungThuTu ? dsMa[i] : i + 1), TEN: e.TEN || '', BTKHICO: e.BATTHUONGKHICO == 1 };
+        });
+        me.tkCH = null;
+        me.veLaiPhong('');
+        if (!me.dsCH.length || !me.dtPhong.length) { me.tkCH = {}; me.veLaiPhong(''); return; }
+        me.veLaiPhong('<i class="fa fa-spinner fa-spin"></i> Đang tổng hợp phiếu khảo sát…');
+        GSThi.goi('LayDSKetQuaKhaoSat', {
+            'strThi_DotThi_Id': objLoc.strThi_DotThi_Id, 'strTuNgay': objLoc.strTuNgay, 'strDenNgay': objLoc.strDenNgay,
+            'strTrangThai': '1', 'strTuKhoa': ''
+        }, function (dt) {
+            if (iLan !== me.iLan) return;
+            dt = (dt || []).filter(function (p) { return p.TRANGTHAI == 1; });
+            var tk = {}, N = dt.length, i = 0, chay = 0, xong = 0, loi = 0;
+            var mapCH = {};
+            me.dsCH.forEach(function (c) { mapCH[c.ID] = c; });
+            var gop = function (p, ct) {
+                var o = tk[p.THI_DANHSACHTHI_ID] || (tk[p.THI_DANHSACHTHI_ID] = {});
+                ct.forEach(function (r) {
+                    var c = mapCH[r.CAUHOI_ID];
+                    if (!c || r.GIATRI === null || r.GIATRI === undefined || r.GIATRI === '') return;
+                    var x = o[c.ID] || (o[c.ID] = { bt: 0, tl: 0 });
+                    x.tl++;
+                    if ((c.BTKHICO && r.GIATRI == 1) || (!c.BTKHICO && r.GIATRI == 0)) x.bt++;
+                });
+            };
+            var ketThuc = function () {
+                me.tkCH = tk;
+                me.veLaiPhong(loi ? '<span style="color:#c62828"><i class="fa fa-exclamation-circle"></i> ' + loi + '/' + N + ' phiếu không đọc được — tỉ lệ có thể thiếu.</span>' : '');
+            };
+            if (!N) { ketThuc(); return; }
+            var tiep = function () {
+                while (chay < 6 && i < N) {
+                    (function (p) {
+                        chay++; i++;
+                        var xong1 = function () {
+                            chay--; xong++;
+                            if (iLan !== me.iLan) return;
+                            if (xong === N) { ketThuc(); return; }
+                            if (xong % 10 === 0) $("#lblTK_TienDoCH").html('<i class="fa fa-spinner fa-spin"></i> Đang tổng hợp phiếu khảo sát ' + xong + '/' + N + '…');
+                            tiep();
+                        };
+                        GSThi.goi('LayChiTietPhieuKhaoSat', { 'strThi_GiamSat_KhaoSat_SV_Id': p.ID }, function (ct) { gop(p, ct || []); xong1(); }, function () { loi++; xong1(); });
+                    })(dt[i]);
+                }
+            };
+            tiep();
+        }, function (err) {
+            if (iLan !== me.iLan) return;
+            me.tkCH = {};
+            me.veLaiPhong('<span style="color:#c62828"><i class="fa fa-exclamation-circle"></i> ' + GSThi.esc(GSThi.loi(err)) + '</span>');
+        });
+    },
+
+    // "5/10 (50%)" — so SV bao bat thuong / so SV tra loi cau do trong phong
+    tyLe: function (x) {
+        if (!x || !x.tl) return '';
+        return x.bt + '/' + x.tl + ' (' + Math.round(100 * x.bt / x.tl) + '%)';
+    },
+
+    veLaiPhong: function (strTienDo) {
+        this.genPhong(this.dtPhong || []);
+        this.genPhongBT();
+        this.genChuThich();
+        $("#lblTK_TienDoCH").html(strTienDo || '');
+    },
+
+    genChuThich: function () {
+        var html = this.dsCH.map(function (c) {
+            return '<div><b>' + c.MA + ':</b> ' + GSThi.esc(c.TEN) + ' <span class="gs-mo">(bất thường khi trả lời "' + (c.BTKHICO ? 'Có' : 'Không') + '")</span></div>';
+        }).join('');
+        $(".zoneTK_ChuThich").html(html ? '<div class="gs-tk-chuthich-dau">Ghi chú câu hỏi khảo sát (tỉ lệ = số SV trả lời bất thường / số SV trả lời câu đó)</div>' + html : '');
+    },
+
+    // Dong ghi chu cuoi bang khi xuat Excel
+    dongChuThich: function () {
+        if (!this.dsCH.length) return [];
+        return [['']].concat([['Ghi chú: tỉ lệ = số SV trả lời bất thường / số SV trả lời câu đó']]).concat(this.dsCH.map(function (c) {
+            return [GSThi.esc(c.MA + ': ' + c.TEN + ' (bất thường khi trả lời "' + (c.BTKHICO ? 'Có' : 'Không') + '")')];
+        }));
+    },
+
+    // Phong co SV bao bat thuong theo khao sat: lich phong thi + van de bat thuong + ty le
+    genPhongBT: function () {
+        var me = this, tk = me.tkCH, i = 0;
+        var html = (me.dtPhong || []).map(function (e) {
+            if (!tk) return '';
+            var o = tk[e.ID] || {};
+            var vd = me.dsCH.filter(function (c) { return o[c.ID] && o[c.ID].bt > 0; }).map(function (c) {
+                return '<div><b>' + c.MA + '</b>. ' + GSThi.esc(c.TEN) + ' — <b style="color:#c62828">' + me.tyLe(o[c.ID]) + '</b></div>';
+            });
+            if (!vd.length) return '';
+            i++;
+            return '<tr><td class="so">' + i + '</td><td>' + GSThi.esc(e.NGAYTHI) + '</td><td>' + GSThi.esc(e.TENCATHI || '') + '</td><td>' + GSThi.esc(e.TENPHONGHOC || '') + '</td>'
+                + '<td>' + GSThi.esc(e.TENHOCPHAN || '') + (e.MAHOCPHAN ? ' <span class="gs-mo">(' + GSThi.esc(e.MAHOCPHAN) + ')</span>' : '') + '</td>'
+                + '<td>' + GSThi.esc(e.MADANHSACHTHI || '') + '</td><td>' + GSThi.esc(e.CANBOCOITHI || '') + '</td>'
+                + '<td class="so">' + (e.SOSVDATRALOI || 0) + '/' + (e.SOSVKHAOSAT || 0) + '</td>'
+                + '<td>' + vd.join('<span style="display:none">; </span>') + '</td><td>' + GSThi.esc(e.TINHTRANGPHONG || '') + '</td></tr>';
+        }).join('');
+        var trong = !tk ? '<i class="fa fa-spinner fa-spin"></i> Đang tổng hợp…' : '<i class="fa fa-check"></i> Không có phòng nào sinh viên báo bất thường.';
+        $("#tblTK_PhongBT tbody").html(html || '<tr><td colspan="10"><div class="gs-trong-nho">' + trong + '</div></td></tr>');
+        $("#lblTK_PhongBTPhu").text(tk && i ? i + ' phòng' : '');
+    },
+
     genPhong: function (dt) {
+        var me = this, tk = me.tkCH;
         var iBT = 0, iChon = 0, iTL = 0, iCB = 0;
+        var thC = me.dsCH.map(function (c) { return '<th class="so gs-tk-cot-c" title="' + GSThi.esc(c.TEN) + '">' + c.MA + '</th>'; }).join('');
+        $("#tblTK_Phong thead tr").html('<th class="so">#</th><th>Ngày</th><th>Ca</th><th>Phòng</th><th>Học phần</th><th>CBCT</th>'
+            + '<th class="so">Biên bản</th><th>Tình trạng</th><th>Vi phạm CBCT</th><th>SV vi phạm</th>'
+            + '<th class="so">SV chọn</th><th class="so">Đã TL</th><th class="so">SV báo BT</th>' + thC + '<th class="so">Điểm TB</th>');
+        var nCot = 14 + me.dsCH.length;
         var html = dt.map(function (e, i) {
             if (e.SOBATTHUONG > 0 || e.SOVIPHAM > 0 || e.SOVIPHAMSV > 0) iBT++;
             iChon += e.SOSVKHAOSAT || 0; iTL += e.SOSVDATRALOI || 0;
             if (e.CANHBAO == 1) iCB++;
+            var o = (tk && tk[e.ID]) || {};
+            var tdC = me.dsCH.map(function (c) {
+                if (!tk) return '<td class="so gs-mo">…</td>';
+                var x = o[c.ID];
+                return '<td class="so" style="white-space:nowrap">' + (x && x.bt > 0 ? '<b style="color:#c62828">' + me.tyLe(x) + '</b>' : me.tyLe(x)) + '</td>';
+            }).join('');
             return '<tr' + (e.CANHBAO == 1 ? ' class="gs-canhbao"' : '') + '><td class="so">' + (i + 1) + '</td>'
                 + '<td>' + GSThi.esc(e.NGAYTHI) + '</td><td>' + GSThi.esc(e.TENCATHI || '') + '</td><td>' + GSThi.esc(e.TENPHONGHOC || '') + '</td>'
                 + '<td>' + GSThi.esc(e.TENHOCPHAN || '') + '</td><td>' + GSThi.esc(e.CANBOCOITHI || '') + '</td>'
@@ -348,9 +428,10 @@ GSThongKe.prototype = {
                 + '<td>' + GSThi.esc(e.VIPHAMSV || '') + '</td>'
                 + '<td class="so">' + (e.SOSVKHAOSAT || 0) + '</td><td class="so">' + (e.SOSVDATRALOI || 0) + '</td>'
                 + '<td class="so">' + (e.SOSVBAOBATTHUONG > 0 ? '<span class="gs-nhan n-do">' + e.SOSVBAOBATTHUONG + '</span>' : (e.SOSVBAOBATTHUONG || 0)) + '</td>'
+                + tdC
                 + '<td class="so">' + (e.DIEMTBDANHGIA != null ? e.DIEMTBDANHGIA : '') + '</td></tr>';
         }).join('');
-        $("#tblTK_Phong tbody").html(html || '<tr><td colspan="14"><div class="gs-trong" style="border:0"><i class="fa fa-bar-chart"></i><b>Chưa có dữ liệu giám sát</b>Chọn đợt thi hoặc khoảng ngày rồi bấm Thống kê.</div></td></tr>');
+        $("#tblTK_Phong tbody").html(html || '<tr><td colspan="' + nCot + '"><div class="gs-trong" style="border:0"><i class="fa fa-bar-chart"></i><b>Chưa có dữ liệu giám sát</b>Chọn đợt thi hoặc khoảng ngày rồi bấm Thống kê.</div></td></tr>');
         $("#lblTK_Phong").text(dt.length);
         $("#lblTK_BatThuong").text(iBT);
         $("#lblTK_KhaoSat").text(iTL + '/' + iChon);
