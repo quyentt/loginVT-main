@@ -170,7 +170,7 @@ CanhBaoSaiPham.prototype = {
         var rows = ds[tab];
         if (!rows.length) {
             var trong = {
-                PC: 'Không có lớp học phần / túi bài nào được phân công nhập điểm có hạn từ ngày đã chọn.',
+                PC: 'Không có lớp học phần / túi bài / phiếu phúc khảo nào được phân công nhập điểm có hạn từ ngày đã chọn.',
                 CB: 'Không có học phần nào quá hạn mà chưa nhập xong điểm. Tốt lắm!',
                 DM: 'Không có học phần nào nhập điểm muộn trong khoảng thời gian đã chọn.'
             };
@@ -184,7 +184,9 @@ CanhBaoSaiPham.prototype = {
             CHUADENHAN: '<span class="sp-nhan xam"><i class="far fa-clock"></i> Chưa đến hạn</span>',
             CHUACOHAN: '<span class="sp-nhan xam"><i class="far fa-calendar"></i> Chưa có hạn</span>'
         };
-        var tenLoai = function (r) { return r.LOAIDIEM === "THI" ? "Điểm thi" : "Chuyên cần, kiểm tra"; };
+        //17/12: phúc khảo giao Văn phòng khoa (GV chấm phúc khảo / VPK nhận phiếu) — có hạn nhập điểm của phiếu giao
+        var laPK = function (r) { return r.LOAIDIEM === "PHUCKHAO" || r.LOAIDIEM === "PHUCKHAO_VPK"; };
+        var tenLoai = function (r) { return laPK(r) ? me.esc(r.TENLOAIDIEM) : r.LOAIDIEM === "THI" ? "Điểm thi" : "Chuyên cần, kiểm tra"; };
         var han = function (r) {
             if (r.HANNHAPDIEM) return '<b>' + me.esc(r.HANNHAPDIEM) + '</b>';
             return '<span class="nho">' + (r.LOAIDIEM === "THI" ? "Chưa có ngày hoàn thiện điểm" : "Chưa có lịch thi") + '</span>';
@@ -199,6 +201,7 @@ CanhBaoSaiPham.prototype = {
             return '<span class="sp-con' + (n <= 3 ? ' gan' : '') + '">Còn ' + n + ' ngày</span>';
         };
         var hoanThanh = function (r) {
+            if (r.LOAIDIEM === "PHUCKHAO_VPK") return r.NGAYHOANTHANH ? me.esc(r.NGAYHOANTHANH) + '<div class="nho">Ngày VPK trả kết quả</div>' : '<span class="nho">Chưa trả kết quả</span>';
             return r.NGAYHOANTHANH ? me.esc(r.NGAYHOANTHANH) + (parseInt(r.XACNHANTUDONG) === 1 ? '<div class="nho">Hệ thống tự xác nhận</div>' : parseInt(r.XACNHANTUDONG) === 2 ? '<div class="nho">Ngày nhập đủ điểm (chưa bấm Xác nhận hoàn thành)</div>' : '')
                 : '<span class="nho">Chưa xác nhận hoàn thành</span>';
         };
@@ -212,7 +215,7 @@ CanhBaoSaiPham.prototype = {
             DM: ['Hạn nhập điểm', 'Ngày hoàn thành', 'Số ngày muộn']
         }[tab];
         var h = '<div class="sp-bang-wrap"><table class="sp-bang"><thead><tr>'
-            + '<th>#</th><th>Học phần</th><th>Lớp / túi bài được phân công</th><th>Loại điểm</th>'
+            + '<th>#</th><th>Học phần</th><th>Lớp / túi bài / phiếu phúc khảo được phân công</th><th>Loại điểm</th>'
             + '<th>' + cot[0] + '</th><th' + (tab === "PC" ? '' : ' class="so"') + '>' + cot[1] + '</th><th' + (tab === "DM" ? ' class="so"' : '') + '>' + cot[2] + '</th></tr></thead><tbody>';
         rows.forEach(function (r, i) {
             var o5, o6;
@@ -221,14 +224,22 @@ CanhBaoSaiPham.prototype = {
             else { o5 = hoanThanh(r); o6 = soMuon(r); }
             h += '<tr' + (r.TRANGTHAI === "MUON_CHUANHAP" ? ' class="qh"' : '') + '>'
                 + '<td class="nho">' + (i + 1) + '</td>'
-                + '<td><b>' + me.esc(r.MAHOCPHAN) + '</b><div>' + me.esc(r.TENHOCPHAN) + '</div></td>'
-                + '<td>' + me.esc(r.TENDANHSACH) + '</td>'
-                + '<td><span class="sp-loai' + (r.LOAIDIEM === "THI" ? ' thi' : '') + '">' + tenLoai(r) + '</span></td>'
+                + '<td>' + (r.MAHOCPHAN ? '<b>' + me.esc(r.MAHOCPHAN) + '</b><div>' + me.esc(r.TENHOCPHAN) + '</div>' : '<span class="nho">Nhiều học phần</span>') + '</td>'
+                + '<td>' + (r.LOAIDIEM === "PHUCKHAO_VPK" ? '<a href="#" class="sp-pk" data-id="' + me.esc(r.ID) + '" title="Mở phiếu phúc khảo">' + me.esc(r.TENDANHSACH) + '</a>' : me.esc(r.TENDANHSACH)) + '</td>'
+                + '<td><span class="sp-loai' + (r.LOAIDIEM === "THI" ? ' thi' : laPK(r) ? ' pk' : '') + '">' + tenLoai(r) + '</span></td>'
                 + '<td>' + han(r) + '</td>'
                 + '<td' + (tab === "PC" ? '' : ' class="so"') + '>' + o5 + '</td>'
                 + '<td' + (tab === "DM" ? ' class="so"' : '') + '>' + o6 + '</td></tr>';
         });
         $("#zoneSP_ND").html(h + '</tbody></table></div>');
+        $("#zoneSP_ND .sp-pk").on("click", function (e) { e.preventDefault(); me.moPhieuPK($(this).attr("data-id")); });
+    },
+    moPhieuPK: function (id) {
+        //Mở chi tiết phiếu phúc khảo giao VPK bằng pkv.js (ApisMotCua) — nạp nếu chưa có
+        var mo = function () { if (window.PKV && PKV.moPhieu) PKV.moPhieu(id, 'VPK'); };
+        if (window.PKV && PKV.moPhieu) { mo(); return; }
+        $.getScript('ApisMotCua/modules/motcua/script/pkv.js?v=1.0.0.1').done(mo)
+            .fail(function () { edu.system.alert("Không mở được phiếu. Vào Phân coi thi, chấm thi → Phúc khảo của khoa.", "w"); });
     },
     /*------------------------------------------
     --[2] Thống kê
