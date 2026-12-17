@@ -315,13 +315,16 @@ GSThongKe.prototype = {
             me.dsCH.forEach(function (c) { mapCH[c.ID] = c; });
             var gop = function (p, ct) {
                 var o = tk[p.THI_DANHSACHTHI_ID] || (tk[p.THI_DANHSACHTHI_ID] = {});
+                var coBT = false;
                 ct.forEach(function (r) {
                     var c = mapCH[r.CAUHOI_ID];
                     if (!c || r.GIATRI === null || r.GIATRI === undefined || r.GIATRI === '') return;
                     var x = o[c.ID] || (o[c.ID] = { bt: 0, tl: 0 });
                     x.tl++;
-                    if ((c.BTKHICO && r.GIATRI == 1) || (!c.BTKHICO && r.GIATRI == 0)) x.bt++;
+                    if ((c.BTKHICO && r.GIATRI == 1) || (!c.BTKHICO && r.GIATRI == 0)) { x.bt++; coBT = true; }
                 });
+                // So SV (phieu) co it nhat 1 cau tra loi bat thuong — dung cho cot "SV bao BT"
+                if (coBT) o.__sv = (o.__sv || 0) + 1;
             };
             var ketThuc = function () {
                 me.tkCH = tk;
@@ -407,19 +410,23 @@ GSThongKe.prototype = {
         var thC = me.dsCH.map(function (c) { return '<th class="so gs-tk-cot-c" title="' + GSThi.esc(c.TEN) + '">' + c.MA + '</th>'; }).join('');
         $("#tblTK_Phong thead tr").html('<th class="so">#</th><th>Ngày</th><th>Ca</th><th>Phòng</th><th>Học phần</th><th>CBCT</th>'
             + '<th class="so">Biên bản</th><th>Tình trạng</th><th>Vi phạm CBCT</th><th>SV vi phạm</th>'
-            + '<th class="so">SV chọn</th><th class="so">Đã TL</th><th class="so">SV báo BT</th>' + thC + '<th class="so">Điểm TB</th>');
+            + '<th class="so">SV chọn</th><th class="so">Đã TL</th><th class="so" title="Số SV có ít nhất 1 câu trả lời bất thường">SV báo BT</th>' + thC + '<th class="so">Điểm TB</th>');
         var nCot = 14 + me.dsCH.length;
         var html = dt.map(function (e, i) {
-            if (e.SOBATTHUONG > 0 || e.SOVIPHAM > 0 || e.SOVIPHAMSV > 0) iBT++;
-            iChon += e.SOSVKHAOSAT || 0; iTL += e.SOSVDATRALOI || 0;
-            if (e.CANHBAO == 1) iCB++;
+            // Sau khi tong hop phieu: SV bao BT = so SV co it nhat 1 cau tra loi bat thuong (khop cot C)
             var o = (tk && tk[e.ID]) || {};
+            var iSVBT = tk ? (o.__sv || 0) : (e.SOSVBAOBATTHUONG || 0);
+            var bBB = e.SOBATTHUONG > 0 || e.SOVIPHAM > 0 || e.SOVIPHAMSV > 0;
+            var bCB = tk ? (iSVBT > 0 && !bBB) : e.CANHBAO == 1;
+            if (bBB || iSVBT > 0) iBT++;
+            iChon += e.SOSVKHAOSAT || 0; iTL += e.SOSVDATRALOI || 0;
+            if (bCB) iCB++;
             var tdC = me.dsCH.map(function (c) {
                 if (!tk) return '<td class="so gs-mo">…</td>';
                 var x = o[c.ID];
                 return '<td class="so" style="white-space:nowrap">' + (x && x.bt > 0 ? '<b style="color:#c62828">' + me.tyLe(x) + '</b>' : me.tyLe(x)) + '</td>';
             }).join('');
-            return '<tr' + (e.CANHBAO == 1 ? ' class="gs-canhbao"' : '') + '><td class="so">' + (i + 1) + '</td>'
+            return '<tr' + (bCB ? ' class="gs-canhbao"' : '') + '><td class="so">' + (i + 1) + '</td>'
                 + '<td>' + GSThi.esc(e.NGAYTHI) + '</td><td>' + GSThi.esc(e.TENCATHI || '') + '</td><td>' + GSThi.esc(e.TENPHONGHOC || '') + '</td>'
                 + '<td>' + GSThi.esc(e.TENHOCPHAN || '') + '</td><td>' + GSThi.esc(e.CANBOCOITHI || '') + '</td>'
                 + '<td class="so">' + (e.SOBIENBAN || 0) + '</td>'
@@ -427,7 +434,7 @@ GSThongKe.prototype = {
                 + '<td>' + GSThi.esc(e.VIPHAMCBCT || '') + '</td>'
                 + '<td>' + GSThi.esc(e.VIPHAMSV || '') + '</td>'
                 + '<td class="so">' + (e.SOSVKHAOSAT || 0) + '</td><td class="so">' + (e.SOSVDATRALOI || 0) + '</td>'
-                + '<td class="so">' + (e.SOSVBAOBATTHUONG > 0 ? '<span class="gs-nhan n-do">' + e.SOSVBAOBATTHUONG + '</span>' : (e.SOSVBAOBATTHUONG || 0)) + '</td>'
+                + '<td class="so">' + (iSVBT > 0 ? '<span class="gs-nhan n-do">' + iSVBT + '</span>' : 0) + '</td>'
                 + tdC
                 + '<td class="so">' + (e.DIEMTBDANHGIA != null ? e.DIEMTBDANHGIA : '') + '</td></tr>';
         }).join('');

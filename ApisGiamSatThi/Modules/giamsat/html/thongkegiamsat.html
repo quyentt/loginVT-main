@@ -46,7 +46,7 @@
         <div class="gs-kpi-o"><div class="gs-kpi-icon mau-chinh"><i class="fa fa-th-large"></i></div>
             <div><div class="gs-kpi-so" id="lblTK_Phong">0</div><div class="gs-kpi-ten">Phòng có giám sát / khảo sát</div></div></div>
         <div class="gs-kpi-o"><div class="gs-kpi-icon mau-do"><i class="fa fa-exclamation-triangle"></i></div>
-            <div><div class="gs-kpi-so" id="lblTK_BatThuong">0</div><div class="gs-kpi-ten">Phòng bất thường</div></div></div>
+            <div><div class="gs-kpi-so" id="lblTK_BatThuong">0</div><div class="gs-kpi-ten" title="Biên bản ghi bất thường / có vi phạm, hoặc có SV trả lời khảo sát bất thường">Phòng bất thường <span class="gs-mo">(biên bản hoặc khảo sát)</span></div></div></div>
         <div class="gs-kpi-o"><div class="gs-kpi-icon mau-cam"><i class="fa fa-user-times"></i></div>
             <div><div class="gs-kpi-so" id="lblTK_ViPham">0</div><div class="gs-kpi-ten">Lượt vi phạm CBCT</div></div></div>
         <div class="gs-kpi-o"><div class="gs-kpi-icon mau-do"><i class="fa fa-user-secret"></i></div>
@@ -148,7 +148,7 @@
                     <tr>
                         <th class="so">#</th><th>Ngày</th><th>Ca</th><th>Phòng</th><th>Học phần</th><th>CBCT</th>
                         <th class="so">Biên bản</th><th>Tình trạng</th><th>Vi phạm CBCT</th><th>SV vi phạm</th>
-                        <th class="so">SV chọn</th><th class="so">Đã TL</th><th class="so">SV báo BT</th><th class="so">Điểm TB</th>
+                        <th class="so">SV chọn</th><th class="so">Đã TL</th><th class="so" title="Số SV có ít nhất 1 câu trả lời bất thường">SV báo BT</th><th class="so">Điểm TB</th>
                     </tr>
                 </thead>
                 <tbody></tbody>
@@ -160,7 +160,7 @@
 </section>
 
 <script src="modules/giamsat/script/giamsatchung.js?v=1.0.1.29"></script>
-<script src="modules/giamsat/script/thongkegiamsat.js?v=1.0.1.7"></script>
+<script src="modules/giamsat/script/thongkegiamsat.js?v=1.0.1.8"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['GSThongKe'] = new GSThongKe();
