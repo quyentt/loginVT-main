@@ -83,6 +83,29 @@ GSThongKe.prototype = {
         me.bd[strKey] = new Chart(document.getElementById(strCanvas).getContext("2d"), config);
     },
 
+    veCauHoi: function (dt) {
+        var ds = dt.filter(function (e) { return e.LOAICAUHOI == 1; });
+        var bt = ds.map(function (e) { return e.BATTHUONGKHICO == 1 ? (e.SOCO || 0) : (e.SOKHONG || 0); });
+        var tot = ds.map(function (e) { return e.BATTHUONGKHICO == 1 ? (e.SOKHONG || 0) : (e.SOCO || 0); });
+        var coDL = ds.some(function (e) { return (e.SOCO || 0) + (e.SOKHONG || 0) > 0; });
+        var ngan = function (s) { s = s || ''; return s.length > 60 ? s.substring(0, 58) + '…' : s; };
+        this.ve('ch', 'cvTK_CauHoi', coDL, {
+            type: 'horizontalBar',
+            data: {
+                labels: ds.map(function (e, i) { return (i + 1) + '. ' + ngan(e.TEN); }),
+                datasets: [{ label: 'Bình thường', backgroundColor: '#16a34a', data: tot }, { label: 'Báo bất thường', backgroundColor: '#dc2626', data: bt }]
+            },
+            options: {
+                legend: { position: 'bottom' },
+                tooltips: { mode: 'index', intersect: false, callbacks: { title: function (it) { return ds[it[0].index].TEN; } } },
+                scales: {
+                    xAxes: [{ stacked: true, ticks: { beginAtZero: true, callback: function (v) { return Math.floor(v) === v ? v : ''; } }, gridLines: { color: '#eef1f5' } }],
+                    yAxes: [{ stacked: true, gridLines: { display: false }, barPercentage: 0.7 }]
+                }
+            }
+        });
+    },
+
     veViPham: function (dt) {
         var nhom = {};
         dt.forEach(function (e) { var k = e.LOAIVIPHAM_TEN || 'Khác'; nhom[k] = (nhom[k] || 0) + (e.SOLAN || 0); });
@@ -118,6 +141,7 @@ GSThongKe.prototype = {
             me.genViPham(ds.rsViPham || []);
             me.dsCH = []; me.tkCH = {};
             me.genPhong(ds.rsPhong || []);
+            me.veCauHoi(ds.rsCauHoi || []);
             me.veViPham(ds.rsViPham || []);
             me.dtPhong = ds.rsPhong || [];
             me.goiYLoc(me.dtPhong.length);
