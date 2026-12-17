@@ -7028,3 +7028,26 @@ systemextend.prototype = {
     s.src = "AICreateDashboard/aidb-boot.js?v=" + Math.floor(Date.now() / 36e5); // đổi mỗi giờ → bản aidb-boot.js mới tự áp dụng trong vòng 1 giờ
     document.head.appendChild(s);
 })();
+
+/* [AI 2026-12-17] Chuông thông báo phúc khảo giao Văn phòng khoa (ApisMotCua/modules/motcua/script/pkv.js, API XLHV_AICreate_PhucKhaoVPK_MH):
+   VPK nhận phiếu giao / quá hạn, Khảo thí nhận phiếu VPK trả. Chỉ nạp ở tên miền trong danh sách. Tắt trên 1 máy: localStorage.pkv_off = '1'. */
+(function () {
+    try {
+        var hosts = ['daotao.utt.edu.vn', 'localhost', '127.0.0.1', '192.168.1.98'];
+        if (hosts.indexOf(location.hostname) < 0 || localStorage.getItem('pkv_off') === '1') return;
+        var lan = 0;
+        var cho = function () {
+            if (window.edu && edu.system && edu.system.userId && edu.system.iM !== undefined && document.body) {
+                var bat = function () { if (window.PKV && PKV.chuong) PKV.chuong(); };
+                if (window.PKV && PKV.v) { bat(); return; }
+                var s = document.createElement('script');
+                s.src = 'ApisMotCua/modules/motcua/script/pkv.js?v=1.0.0.1';
+                s.async = true; s.onload = bat; s.onerror = function () { };
+                document.head.appendChild(s);
+                return;
+            }
+            if (++lan < 60) setTimeout(cho, 2000);
+        };
+        setTimeout(cho, 3000);
+    } catch (e) { }
+})();
