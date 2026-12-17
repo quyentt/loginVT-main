@@ -25,14 +25,15 @@ create or replace package body AICREATE_DB_HETHONG is
               select /*+ materialize */ upper(trim(l.nguoidung_id)) tk_go, l.thoigian, l.diachimaytramtruycap ip
               from chung_luucachoatdongvaohethong l, k
               where l.hoatdong = 'LOGINPASSFAIL' and l.thoigian >= k.tu and l.thoigian < k.den),
-            tkg as (select distinct tk_go from fl),
+            -- AICREATE 17/12: tinh san tk_go2 + materialize (join n2 kieu cu chay hang gio o UTT 11g)
+            tkg as (select /*+ materialize */ tk_go, regexp_replace(tk_go, '@EAUT\.EDU\.VN$', '') tk_go2 from (select distinct tk_go from fl)),
             em as (select upper(trim(u.email)) em, min(u.id) id from tbl_stu_user u where u.email is not null group by upper(trim(u.email))),
             nm as (select upper(trim(u.name)) nm, min(u.id) id from tbl_stu_user u group by upper(trim(u.name))),
             mp as (
-              select tkg.tk_go, nvl(nvl(n1.id, n2.id), em.id) user_id
+              select /*+ materialize */ tkg.tk_go, nvl(nvl(n1.id, n2.id), em.id) user_id
               from tkg
               left join nm n1 on n1.nm = tkg.tk_go
-              left join nm n2 on n1.id is null and n2.nm = regexp_replace(tkg.tk_go, '@EAUT\.EDU\.VN$', '')
+              left join nm n2 on n2.nm = tkg.tk_go2
               left join em on em.em = tkg.tk_go),
             g as (
               select mp.user_id, count(*) so_lan_sai, count(distinct fl.ip) so_ip, max(fl.thoigian) lan_sai_cuoi
