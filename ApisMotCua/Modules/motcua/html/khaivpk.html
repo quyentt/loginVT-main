@@ -1,0 +1,40 @@
+<section class="content" id="pkvKhaiVPK">
+    <div class="pkv-trang">
+        <div class="pkv-dau">
+            <div>
+                <h2>Văn phòng khoa nhận phúc khảo</h2>
+                <p>Khai tài khoản VPK phụ trách từng khoa / bộ môn. Khi Phòng KT&amp;ĐBCLĐT bấm <b>Giao VPK</b> ở màn duyệt phúc khảo, đơn được gửi về đơn vị quản lý học phần (đi ngược lên khoa nếu bộ môn chưa khai) và các tài khoản dưới đây nhận thông báo.</p>
+            </div>
+        </div>
+        <div class="pkv-kpi">
+            <div data-loc=""><i class="fa fa-sitemap" style="background:#eef2ff;color:#4338ca"></i><div><b id="lblKV_Tong">0</b><span>Khoa / bộ môn</span></div></div>
+            <div data-loc="DA"><i class="fa fa-check" style="background:#dcfce7;color:#15803d"></i><div><b id="lblKV_Da">0</b><span>Đã khai VPK</span></div></div>
+            <div data-loc="CHUA"><i class="fa fa-exclamation" style="background:#fff1dc;color:#b45309"></i><div><b id="lblKV_Chua">0</b><span>Chưa khai</span></div></div>
+        </div>
+        <div class="pkv-hop">
+            <div class="pkv-loc">
+                <input type="search" id="txtKV_Loc" placeholder="Lọc khoa, bộ môn, tài khoản…" aria-label="Lọc" />
+                <select id="dropKV_Loc" aria-label="Trạng thái khai"><option value="">Tất cả</option><option value="CHUA">Chưa khai</option><option value="DA">Đã khai</option></select>
+                <button type="button" class="pkv-nut" id="btnKV_Tai"><i class="fa fa-refresh"></i> Tải lại</button>
+                <button type="button" class="pkv-nut" id="btnKV_Excel"><i class="fa fa-file-excel-o" style="color:#15803d"></i> Xuất Excel</button>
+            </div>
+            <div class="pkv-bang-boc">
+                <table class="pkv-bang" id="tblKV">
+                    <thead><tr><th style="width:44px">#</th><th>Khoa / bộ môn</th><th>Thuộc</th><th>Tài khoản VPK</th><th class="pkv-khongxuat" style="width:110px"></th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+<script type="text/javascript">
+    (function () {
+        var chay = function () { main_doc['KhaiVPK'] = new KhaiVPK(); main_doc.KhaiVPK.init(); };
+        var nap = function (src, fn) { $.ajax({ url: src, dataType: 'script', cache: true }).done(fn); };
+        window.main_doc = {};
+        $(document).ready(function () {
+            var tiep = function () { nap('ApisMotCua/modules/motcua/script/khaivpk.js?v=1.0.0.0', chay); };
+            if (window.PKV && PKV.v) tiep(); else nap('ApisMotCua/modules/motcua/script/pkv.js?v=1.0.0.0', tiep);
+        });
+    })();
+</script>

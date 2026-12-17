@@ -386,5 +386,11 @@
     main_doc['PhucKhao'] = new PhucKhao();
     $(document).ready(function () {
         main_doc.PhucKhao.init();
+        // [AI 17/12/2026] Giao phuc khao cho VPK (ApisMotCua/modules/motcua/script/pkv.js) — chi UTT + may thu
+        if (['daotao.utt.edu.vn', 'localhost', '127.0.0.1', '192.168.1.98'].indexOf(location.hostname) >= 0) {
+            var ganPKV = function () { if (window.PKV && PKV.ganManDuyet) PKV.ganManDuyet(main_doc.PhucKhao); };
+            if (window.PKV && PKV.v) ganPKV();
+            else $.ajax({ url: 'ApisMotCua/modules/motcua/script/pkv.js?v=1.0.0.0', dataType: 'script', cache: true }).done(ganPKV);
+        }
     });
 </script>

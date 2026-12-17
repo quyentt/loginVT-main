@@ -1,0 +1,21 @@
+<section class="content" id="pkvPhucKhaoKhoa">
+    <div class="pkv-trang">
+        <div class="pkv-dau">
+            <div>
+                <h2>Phúc khảo của khoa</h2>
+                <p>Các đơn phúc khảo Phòng KT&amp;ĐBCLĐT đã duyệt và giao cho khoa: xem danh sách, hạn chấm, hạn nhập điểm. Phân chấm ở màn <b>Phân chấm thi phúc khảo</b>; giảng viên nhập điểm xong thì bấm <b>Chi tiết → Trả kết quả</b> để gửi về Phòng KT&amp;ĐBCLĐT.</p>
+            </div>
+        </div>
+        <div id="zonePKV_VPK"><div class="pkv-trong"><i class="fa fa-spinner fa-spin"></i> Đang tải…</div></div>
+    </div>
+</section>
+<script type="text/javascript">
+    (function () {
+        window.main_doc = {};
+        $(document).ready(function () {
+            var chay = function () { new PKV.DanhSach('#zonePKV_VPK', 'VPK').init(); };
+            if (window.PKV && PKV.v) chay();
+            else $.ajax({ url: 'ApisMotCua/modules/motcua/script/pkv.js?v=1.0.0.0', dataType: 'script', cache: true }).done(chay);
+        });
+    })();
+</script>
