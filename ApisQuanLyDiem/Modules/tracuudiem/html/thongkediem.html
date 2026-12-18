@@ -53,6 +53,9 @@
     #zoneTKD .l-n.f { color:#b91c1c; font-weight:700; }
     #zoneTKD .l-m { color:var(--l-muted); font-size:12px; }
     #zoneTKD .l-gv { max-width:260px; }
+    #zoneTKD .tt { display:inline-block; border-radius:6px; padding:1px 8px; font-size:12px; font-weight:600; white-space:nowrap; }
+    #zoneTKD .tt-MUON { background:#fee2e2; color:#b91c1c; } #zoneTKD .tt-MUON_CHUANHAP { background:#fde68a; color:#92400e; }
+    #zoneTKD .tt-DUNGHAN { background:#dcfce7; color:#166534; } #zoneTKD .tt-CHUADENHAN, #zoneTKD .tt-CHUACOHAN { background:#f1f5f9; color:#475569; }
     #zoneTKD .l-empty { text-align:center; padding:36px 10px; color:var(--l-muted); }
     #zoneTKD .l-more { text-align:center; padding:10px; }
     #zoneTKD .l-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
@@ -130,15 +133,26 @@
 
     <div class="l-card">
         <div class="l-grid">
+            <div class="l-f"><label for="dropTKD_Kieu">Loại thống kê</label>
+                <select id="dropTKD_Kieu">
+                    <option value="DIEM">Bảng điểm sinh viên</option>
+                    <option value="MUON">Nhập điểm muộn (lớp HP / danh sách thi)</option>
+                </select></div>
             <div class="l-f tkd-ct"><label for="dropTKD_He">Hệ đào tạo</label><select id="dropTKD_He"><option value="">-- Chọn hệ --</option></select></div>
             <div class="l-f tkd-ct" data-ms="KHOA"><label>Khóa đào tạo</label></div>
             <div class="l-f tkd-ct" data-ms="CTDT"><label>Chương trình đào tạo</label></div>
             <div class="l-f" data-ms="HOCKY"><label>Học kỳ <span class="req">*</span></label></div>
-            <div class="l-f"><label for="dropTKD_LanThi">Lần thi</label>
+            <div class="l-f tkd-lan"><label for="dropTKD_LanThi">Lần thi</label>
                 <select id="dropTKD_LanThi">
                     <option value="">Tất cả (lần 1 và lần 2)</option>
                     <option value="1">Lần 1</option>
                     <option value="2">Lần 2 (chỉ SV thi lại)</option>
+                </select></div>
+            <div class="l-f tkd-ld" style="display:none;"><label for="dropTKD_LoaiDiem">Loại điểm</label>
+                <select id="dropTKD_LoaiDiem">
+                    <option value="">Điểm quá trình và điểm thi</option>
+                    <option value="QUATRINH">Điểm quá trình (CC, KT)</option>
+                    <option value="THI">Điểm thi</option>
                 </select></div>
             <div class="l-f" data-ms="HOCPHAN"><label>Học phần</label></div>
         </div>
@@ -155,7 +169,17 @@
         <div class="l-card">
             <div class="l-bar">
                 <div class="l-m" id="lblTKD_Dem"></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <select id="dropTKD_TT" style="display:none;height:34px;border:1px solid #cbd5e1;border-radius:8px;padding:0 8px;">
+                    <option value="">Mọi trạng thái</option>
+                    <option value="MUON,MUON_CHUANHAP" selected>Muộn + quá hạn chưa xong</option>
+                    <option value="MUON">Nhập muộn (đã xong)</option>
+                    <option value="MUON_CHUANHAP">Quá hạn, chưa xong</option>
+                    <option value="DUNGHAN">Đúng hạn</option>
+                    <option value="CHUADENHAN,CHUACOHAN">Chưa đến hạn / chưa có hạn</option>
+                </select>
                 <div style="min-width:260px;"><input type="text" id="txtTKD_LocNhanh" placeholder="Lọc nhanh: mã SV, tên, học phần, giáo viên…" style="width:100%;height:34px;border:1px solid #cbd5e1;border-radius:8px;padding:0 10px;" /></div>
+                </div>
             </div>
             <div class="l-tbl-wrap">
                 <table class="l-tbl" id="tblTKD">
@@ -169,7 +193,7 @@
 </div>
 
 <!-- page script -->
-<script src="modules/tracuudiem/script/thongkediem.js?v=1.0.0.3"></script>
+<script src="modules/tracuudiem/script/thongkediem.js?v=1.0.0.4"></script>
 <script type="text/javascript">
     var main_doc = main_doc || {};
     main_doc['ThongKeDiem'] = new ThongKeDiem();

@@ -3,6 +3,8 @@
 --Package: AICREATE_DIEM_THONGKE (chỉ đọc)
 --API    : QuanLyDiemAPI D_AICreate_DiemThongKe_MH
 --Date   : 14/12/2026
+--18/12/2026: chế độ "Nhập điểm muộn" — AICREATE_DIEM_MUON.LayNhapDiemMuon, API D_AICreate_DiemMuon_MH
+--  (dll riêng Apis.AICreate.DiemMuon.dll trong bin QuanLyDiemAPI); quy tắc muộn giống Cảnh báo nhập điểm (CCB.CBSPCT)
 ----------------------------------------------*/
 function ThongKeDiem() { };
 ThongKeDiem.prototype = {
@@ -10,8 +12,11 @@ ThongKeDiem.prototype = {
         BOLOC: ["D_AICreate_DiemThongKe_MH/DSA4BRIDLg0uIgPP", "AICREATE_DIEM_THONGKE.LayDSBoLoc"],
         BANGDIEM: ["D_AICreate_DiemThongKe_MH/DSA4AyAvJgUoJCwP", "AICREATE_DIEM_THONGKE.LayBangDiem"],
         GANQUYEN: ["D_AICreate_DiemThongKe_MH/BiAvEDQ4JC8P", "AICREATE_DIEM_THONGKE.GanQuyen"],
-        XOAQUYEN: ["D_AICreate_DiemThongKe_MH/GS4gEDQ4JC8P", "AICREATE_DIEM_THONGKE.XoaQuyen"]
+        XOAQUYEN: ["D_AICreate_DiemThongKe_MH/GS4gEDQ4JC8P", "AICREATE_DIEM_THONGKE.XoaQuyen"],
+        MUON: ["D_AICreate_DiemMuon_MH/DSA4DykgMQUoJCwMNC4v", "AICREATE_DIEM_MUON.LayNhapDiemMuon"]
     },
+    kieu: "DIEM",
+    TT: { MUON: "Nhập muộn", MUON_CHUANHAP: "Quá hạn, chưa xong", DUNGHAN: "Đúng hạn", CHUADENHAN: "Chưa đến hạn", CHUACOHAN: "Chưa có hạn" },
     ms: {}, ds: [], dsLoc: [], soHien: 0, BUOC: 300, lan: "", coKhac: false,
     cheDo: "", quanTri: false, dsPQ: [], pqUser: {},
 
@@ -29,6 +34,8 @@ ThongKeDiem.prototype = {
         me.ms.CTDT.onDoi = function () { me.napHocPhan(); };
         me.ms.HOCKY.onDoi = function () { me.napHocPhan(); };
         $("#btnTKD_Xem").on("click", function () { me.xem(); });
+        $("#dropTKD_Kieu").on("change", function () { me.doiKieu(); });
+        $("#dropTKD_TT").on("change", function () { me.locLai(); });
         $("#btnTKD_Excel").on("click", function () { me.xuatExcel(); });
         $("#btnTKD_XoaLoc").on("click", function () { me.xoaLoc(); });
         $("#txtTKD_LocNhanh").on("input", function () { me.locLai(); });
@@ -307,6 +314,44 @@ ThongKeDiem.prototype = {
         if (me.cheDo === "GIAOVIEN") me.napHocPhan(); else me.napKhoa();
     },
 
+    /* ---------- chế độ: bảng điểm | nhập điểm muộn ---------- */
+    doiKieu: function () {
+        var me = this;
+        me.kieu = $("#dropTKD_Kieu").val() === "MUON" ? "MUON" : "DIEM";
+        var muon = me.kieu === "MUON";
+        $("#zoneTKD .tkd-lan").toggle(!muon);
+        $("#zoneTKD .tkd-ld").toggle(muon);
+        $("#dropTKD_TT").toggle(muon);
+        $("#btnTKD_Xem").html('<i class="fa fa-search"></i> ' + (muon ? "Xem nhập điểm muộn" : "Xem bảng điểm"));
+        $("#lblTKD_Hint").text(muon
+            ? "Chọn học kỳ (cả năm học thì chọn các học kỳ của năm) và CTĐT của ngành (ô CTĐT: gõ tên ngành rồi bấm Chọn hết để lấy mọi khóa). Điểm quá trình hạn = ngày thi đầu tiên của lớp; điểm thi hạn = hạn hoàn thiện điểm của danh sách thi / túi bài."
+            : (me.cheDo === "GIAOVIEN" ? "Chọn ít nhất một học kỳ. Bảng điểm chỉ gồm các lớp học phần bạn được phân giảng dạy."
+                : "Chọn ít nhất một học kỳ và chương trình đào tạo hoặc học phần. Không chọn học phần = mọi học phần của CTĐT trong các học kỳ đã chọn."));
+        me.ds = []; me.dsLoc = [];
+        $("#zoneTKD_KetQua").hide();
+        $("#btnTKD_Excel").prop("disabled", true);
+    },
+    xemMuon: function (p) {
+        var me = this;
+        var $b = $("#btnTKD_Xem").prop("disabled", true).html('<i class="fa fa-spinner fa-spin"></i> Đang tải…');
+        $("#btnTKD_Excel").prop("disabled", true);
+        $("#zoneTKD_KetQua").show();
+        me.veDau();
+        $("#tblTKD tbody").html('<tr><td colspan="30" class="l-empty"><i class="fa fa-spinner fa-spin"></i> Đang tổng hợp tình hình nhập điểm, có thể mất vài chục giây…</td></tr>');
+        $("#zoneTKD_Kpi, #zoneTKD_More, #lblTKD_Dem").html("");
+        me.goi(me.ACT.MUON, { strDSToChucCT_Id: p.strDSToChucCT_Id, strDSThoiGian_Id: p.strDSThoiGian_Id, strDSHocPhan_Id: p.strDSHocPhan_Id, strLoaiDiem: $("#dropTKD_LoaiDiem").val() || "" }).then(function (ds) {
+            me.ds = ds || [];
+            me.veKpi();
+            me.locLai();
+            $("#btnTKD_Excel").prop("disabled", me.ds.length === 0);
+        }).catch(function (e) {
+            me.ds = []; me.dsLoc = [];
+            $("#tblTKD tbody").html('<tr><td colspan="30" class="l-empty" style="color:#b91c1c;"><i class="fa fa-exclamation-triangle"></i> ' + me.e(me.dichLoi(e.message)) + '</td></tr>');
+        }).then(function () {
+            $b.prop("disabled", false).html('<i class="fa fa-search"></i> Xem nhập điểm muộn');
+        });
+    },
+
     /* ---------- xem bảng điểm ---------- */
     xem: function () {
         var me = this, p = {
@@ -320,6 +365,7 @@ ThongKeDiem.prototype = {
         if (p.strDSToChucCT_Id.length > 3900 || p.strDSHocPhan_Id.length > 3900 || p.strDSThoiGian_Id.length > 3900) {
             edu.system.alert("Chọn quá nhiều mục (tối đa khoảng 120 mục mỗi ô). Hãy chọn ít hơn.", "w"); return;
         }
+        if (me.kieu === "MUON") { me.xemMuon(p); return; }
         var $b = $("#btnTKD_Xem").prop("disabled", true).html('<i class="fa fa-spinner fa-spin"></i> Đang tải…');
         $("#btnTKD_Excel").prop("disabled", true);
         $("#zoneTKD_KetQua").show();
@@ -344,7 +390,14 @@ ThongKeDiem.prototype = {
 
     /* cột theo lần thi: "" = cả 2 lần, "1" = lần 1, "2" = lần 2 */
     cot: function () {
-        var me = this, c = [
+        var me = this;
+        if (me.kieu === "MUON") return [
+            { t: "Loại điểm", f: "TENLOAIDIEM" }, { t: "Học kỳ", f: "HOCKY" }, { t: "Mã HP", f: "MAHOCPHAN", chu: 1 }, { t: "Tên học phần", f: "TENHOCPHAN" },
+            { t: "Bộ môn", f: "BOMON" }, { t: "Lớp HP / danh sách thi", f: "TENDANHSACH", lhp: 1 }, { t: "CTĐT", f: "CHUONGTRINH" }, { t: "Số SV", f: "SOSV", c: 1 },
+            { t: "Giáo viên", f: "GIAOVIEN", gv: 1 }, { t: "Hạn nhập điểm", f: "HANNHAPDIEM", chu: 1 }, { t: "Ngày hoàn thành", f: "NGAYHOANTHANH", chu: 1, xn: 1 },
+            { t: "Số ngày muộn", f: "SONGAYMUON", d: 1, muon: 1 }, { t: "Trạng thái", f: "TRANGTHAI", tt: 1 }
+        ];
+        var c = [
             { t: "Mã SV", f: "MASINHVIEN", chu: 1 }, { t: "Họ đệm", f: "HODEM" }, { t: "Tên", f: "TEN" }, { t: "Lớp", f: "LOPQUANLY" },
             { t: "Mã HP", f: "MAHOCPHAN", chu: 1 }, { t: "Tên học phần", f: "TENHOCPHAN" }, { t: "TC", f: "SOTC", c: 1 },
             { t: "Học kỳ", f: "HOCKY" }, { t: "Lần học", f: "LANHOC", c: 1 }, { t: "Lớp học phần", f: "LOPHOCPHAN" }, { t: "Giáo viên dạy", f: "GIAOVIEN", gv: 1 },
@@ -364,7 +417,23 @@ ThongKeDiem.prototype = {
         }).join("") + '</tr>');
     },
     veKpi: function () {
-        var me = this, d = me.ds, sv = {}, hp = {}, lop = {}, f = 0, l2 = 0;
+        var me = this;
+        if (me.kieu === "MUON") {
+            var dm = { MUON: 0, MUON_CHUANHAP: 0, DUNGHAN: 0, KHAC: 0 }, gv = {}, ngay = 0, nm = 0;
+            me.ds.forEach(function (r) {
+                if (dm[r.TRANGTHAI] !== undefined) dm[r.TRANGTHAI]++; else dm.KHAC++;
+                if (r.TRANGTHAI === "MUON" || r.TRANGTHAI === "MUON_CHUANHAP") {
+                    nm++; ngay += me.so(r.SONGAYMUON);
+                    String(r.GIAOVIEN || "").split(", ").forEach(function (g) { if (g && g.charAt(0) !== "(") gv[g] = 1; });
+                }
+            });
+            var k1 = function (n, t, cls) { return '<div class="l-kpi ' + (cls || "") + '"><div class="k-n">' + me.soDep(n) + '</div><div class="k-t">' + t + '</div></div>'; };
+            $("#zoneTKD_Kpi").html(k1(me.ds.length, "Lớp HP / danh sách thi cần nhập") + k1(dm.MUON, "Nhập muộn (đã xong)", "k-red")
+                + k1(dm.MUON_CHUANHAP, "Quá hạn, chưa xong", "k-amb") + k1(dm.DUNGHAN, "Đúng hạn") + k1(dm.KHAC, "Chưa đến hạn / chưa có hạn")
+                + k1(Object.keys(gv).length, "Giáo viên có muộn", "k-red") + '<div class="l-kpi"><div class="k-n">' + (nm ? (Math.round(ngay / nm * 10) / 10).toLocaleString("vi-VN") : "0") + '</div><div class="k-t">Số ngày muộn trung bình</div></div>');
+            return;
+        }
+        var d = me.ds, sv = {}, hp = {}, lop = {}, f = 0, l2 = 0;
         d.forEach(function (r) {
             sv[r.MASINHVIEN] = 1; hp[r.MAHOCPHAN] = 1; lop[r.LOPHOCPHAN] = 1;
             if (r.THI2 !== null && r.THI2 !== undefined && r.THI2 !== "" || r.TK2 !== null && r.TK2 !== undefined && r.TK2 !== "") l2++;
@@ -378,6 +447,16 @@ ThongKeDiem.prototype = {
     },
     locLai: function () {
         var me = this, q = me.boDau($("#txtTKD_LocNhanh").val());
+        if (me.kieu === "MUON") {
+            var tt = ($("#dropTKD_TT").val() || "").split(",").filter(Boolean);
+            me.dsLoc = me.ds.filter(function (r) {
+                if (tt.length && tt.indexOf(r.TRANGTHAI) < 0) return false;
+                return !q || me.boDau([r.MAHOCPHAN, r.TENHOCPHAN, r.BOMON, r.TENDANHSACH, r.CHUONGTRINH, r.GIAOVIEN, r.HOCKY].join(" ")).indexOf(q) >= 0;
+            });
+            $("#lblTKD_Dem").text("Hiển thị " + me.soDep(me.dsLoc.length) + (me.dsLoc.length !== me.ds.length ? " / " + me.soDep(me.ds.length) : "") + " dòng");
+            me.ve(me.BUOC);
+            return;
+        }
         me.dsLoc = !q ? me.ds : me.ds.filter(function (r) {
             return me.boDau([r.MASINHVIEN, r.HODEM, r.TEN, r.LOPQUANLY, r.MAHOCPHAN, r.TENHOCPHAN, r.LOPHOCPHAN, r.GIAOVIEN].join(" ")).indexOf(q) >= 0;
         });
@@ -395,6 +474,10 @@ ThongKeDiem.prototype = {
             var r = d[i];
             h += '<tr><td class="r l-m">' + (i + 1) + '</td>' + cot.map(function (c) {
                 var v = r[c.f];
+                if (c.tt) return '<td><span class="tt tt-' + me.e(v) + '">' + me.e(me.TT[v] || v) + '</span></td>';
+                if (c.muon) return '<td class="r"><span class="l-n' + (me.so(v) > 0 ? " f" : "") + '">' + me.e(v === null || v === undefined ? "" : v) + '</span></td>';
+                if (c.xn) return '<td style="white-space:nowrap;">' + me.e(v) + (v && String(r.XACNHANTUDONG) === "2" ? '<div class="l-m">nhập đủ điểm, chưa bấm xác nhận</div>' : v && String(r.XACNHANTUDONG) === "1" ? '<div class="l-m">xác nhận tự động</div>' : '') + '</td>';
+                if (c.lhp) return '<td class="lhp">' + me.e(v) + '</td>';
                 if (c.d) {
                     var lo = (c.chu && /^F/i.test(v || "")) || (!c.chu && c.f.indexOf("TK") === 0 && c.f.indexOf("HE4") < 0 && v !== null && v !== "" && v !== undefined && parseFloat(v) < 4);
                     return '<td class="r"><span class="l-n' + (lo ? " f" : "") + '">' + me.e(me.diem(v)) + '</span></td>';
@@ -413,11 +496,15 @@ ThongKeDiem.prototype = {
     xuatExcel: function () {
         var me = this, d = me.dsLoc, cot = me.cot();
         if (!d.length) return;
-        var rows = d.map(function (r, i) { return [i + 1].concat(cot.map(function (c) { return c.d && !c.chu ? me.diem(r[c.f]) : r[c.f]; })); });
+        var rows = d.map(function (r, i) { return [i + 1].concat(cot.map(function (c) {
+            if (c.tt) return me.TT[r[c.f]] || r[c.f];
+            if (c.xn) return (r[c.f] || "") + (r[c.f] && String(r.XACNHANTUDONG) === "2" ? " (nhập đủ điểm, chưa xác nhận)" : "");
+            return c.d && !c.chu ? me.diem(r[c.f]) : r[c.f];
+        })); });
         var cotChu = [];
         cot.forEach(function (c, j) { if (c.chu) cotChu.push(j + 1); });
         var hk = me.dsChon(me.ms.HOCKY).length === 1 ? me.ms.HOCKY.items.filter(function (x) { return me.ms.HOCKY.chon[x.id]; })[0].nhan : "";
-        me.taiExcel("ThongKeDiem" + (hk ? "_" + hk : "") + (me.lan ? "_Lan" + me.lan : ""), ["STT"].concat(cot.map(function (c) { return c.t; })), rows, cotChu);
+        me.taiExcel((me.kieu === "MUON" ? "NhapDiemMuon" : "ThongKeDiem") + (hk ? "_" + hk : "") + (me.kieu !== "MUON" && me.lan ? "_Lan" + me.lan : ""), ["STT"].concat(cot.map(function (c) { return c.t; })), rows, cotChu);
     },
 
     /* ---------- tiện ích ---------- */
