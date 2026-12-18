@@ -21,6 +21,7 @@ NhapDiemRenLuyen.prototype = {
 
         me.getList_HeDaoTao();
         me.getList_KhoaDaoTao();
+        me.getList_KhoaQuanLy();
         me.getList_NamNhapHoc();
         me.getList_ThoiGianDaoTao();
         me.getList_TieuChi();
@@ -85,6 +86,11 @@ NhapDiemRenLuyen.prototype = {
             me.getList_LopQuanLy();
         });
         $("#dropSearch_KhoaDaoTao").on("select2:select", function () {
+            me.getList_ChuongTrinhDaoTao();
+            me.getList_LopQuanLy();
+        });
+        // Khoa quản lý: lọc lại ngành (CTĐT) và lớp theo khoa
+        $("#dropKhoaQuanLy").on("select2:select select2:clear", function () {
             me.getList_ChuongTrinhDaoTao();
             me.getList_LopQuanLy();
         });
@@ -595,7 +601,8 @@ NhapDiemRenLuyen.prototype = {
             strCoSoDaoTao_Id: "",
             strDaoTao_HeDaoTao_Id: edu.util.getValCombo("dropSearch_HeDaoTao"),
             strKhoaDaoTao_Id: edu.util.getValById("dropSearch_KhoaDaoTao"),
-            strNganh_Id: edu.util.getValById("dropKhoaQuanLy"),
+            strDaoTao_KhoaQuanLy_Id: edu.util.getValById("dropKhoaQuanLy"),
+            strNganh_Id: "",
             strLoaiLop_Id: "",
             strToChucCT_Id: edu.util.getValById("dropSearch_ChuongTrinhDaoTao"),
             strNguoiThucHien_Id: "",
