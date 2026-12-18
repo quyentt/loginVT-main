@@ -252,7 +252,7 @@ PhucKhao.prototype = {
         var row = '';
         row += '<div class="table-responsive">';
         row += '<table class="table table-bordered table-hover" style="margin-bottom:0;">';
-        row += '<thead><tr><th>Khoa QLHP</th><th style="width:120px" class="text-center">Số đơn</th></tr></thead>';
+        row += '<thead><tr><th>Bộ môn QLHP</th><th style="width:120px" class="text-center">Số đơn</th></tr></thead>';
         row += '<tbody>';
         if (keys.length === 0) {
             row += '<tr><td colspan="2" class="text-center text-muted">Chưa có dữ liệu</td></tr>';
