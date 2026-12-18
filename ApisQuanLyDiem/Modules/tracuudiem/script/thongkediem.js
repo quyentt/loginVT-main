@@ -541,7 +541,11 @@ ThongKeDiem.prototype = {
                     var lo = (c.chu && /^F/i.test(v || "")) || (!c.chu && c.f.indexOf("TK") === 0 && c.f.indexOf("HE4") < 0 && v !== null && v !== "" && v !== undefined && parseFloat(v) < 4);
                     return '<td class="r"><span class="l-n' + (lo ? " f" : "") + '">' + me.e(me.diem(v)) + '</span></td>';
                 }
-                if (c.gv) return '<td class="l-gv">' + me.e(v) + '</td>';
+                if (c.gv) {
+                    var g = String(v === null || v === undefined ? "" : v).split(", ");
+                    if (g.length <= 3) return '<td class="l-gv">' + me.e(v) + '</td>';
+                    return '<td class="l-gv" title="' + me.e(v) + '">' + me.e(g.slice(0, 3).join(", ")) + ' <span class="l-m" style="display:inline;">(+' + (g.length - 3) + ' người)</span></td>';
+                }
                 if (c.f === "LOPHOCPHAN") return '<td class="lhp">' + me.e(v) + '</td>';
                 if (c.f === "TENHOCPHAN" || c.f === "HOCKY") return '<td>' + me.e(v) + '</td>';
                 return '<td' + (c.c ? ' class="c"' : '') + ' style="white-space:nowrap;">' + me.e(v) + '</td>';
