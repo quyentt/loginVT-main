@@ -24,6 +24,7 @@ CongThucTinh.prototype = {
         --Discription: Initial system
         -------------------------------------------*/
         
+        me.getList_PhanLoai();
         me.getList_ThoiGianDaoTao();
         me.getList_ThoiGianSe();
         me.getList_CongThucTinh();
@@ -31,6 +32,11 @@ CongThucTinh.prototype = {
         edu.system.loadToCombo_DanhMucDuLieu("KLGD.PHANLOAIXACNHAN", "dropPhamViApDung");
         $('#dropSearch_ThoiGian').on('select2:select', function () {
             me.getList_CongThucTinh();
+        });
+        // Bo cong thuc + tu khoa khai rieng theo phan loai (KLGD.PHANLOAI) - de trong = xem tat ca
+        $('#dropSearch_PhanLoai').on('change', function () {
+            me.getList_CongThucTinh();
+            me.getList_ThongTinTuKhoa();
         });
         $('#dropPhamViApDung').on('select2:select', function () {
             me.getList_LoaiApDung();
@@ -260,6 +266,10 @@ CongThucTinh.prototype = {
                 edu.system.alert("Vui lòng chọn đối tượng cần xóa?");
                 return;
             }
+            if (!edu.system.getValById('dropSearch_PhanLoai')) {
+                edu.system.alert("Vui lòng chọn phân loại trước khi thêm công thức!");
+                return;
+            }
             arrChecked_Id.forEach(e => me.save_CongThucTinhLHP(e));
         });
     },
@@ -299,6 +309,7 @@ CongThucTinh.prototype = {
             'iM': edu.system.iM,
             'strTuKhoa': edu.system.getValById('txtSearch'),
             'strDaoTao_ThoiGianDaoTao_Id': edu.system.getValById('dropSearch_ThoiGian'),
+            'strPhanLoai_Id': edu.system.getValById('dropSearch_PhanLoai'),
             'strNguoiThucHien_Id': edu.system.userId,
         };
         //
@@ -339,11 +350,17 @@ CongThucTinh.prototype = {
             'strDaoTao_ThoiGianDaoTao_Id': edu.system.getValById('dropThoiGian'),
             'strXauCongThuc': edu.system.getValById('txtXauCongThuc'),
             'strPhamViDung_Id': edu.system.getValById('dropLoaiApDung'),
+            'strPhanLoai_Id': edu.system.getValById('dropSearch_PhanLoai'),
             'strNguoiThucHien_Id': edu.system.userId,
         };
         if (obj_save.strId) {
             obj_save.action = 'NS_KLGD_ThongTin_MH/EjQgHgoNBgUeAi4vJhUpNCIeADEFNC8m';
             obj_save.func = 'pkg_klgv_v2_thongtin.Sua_KLGD_CongThuc_ApDung';
+            obj_save.strPhanLoai_Id = me.phanLoaiCuaDong(me.dtCongThucTinh, obj_save.strId) || obj_save.strPhanLoai_Id;
+        }
+        else if (!obj_save.strPhanLoai_Id) {
+            edu.system.alert("Vui lòng chọn phân loại trước khi thêm công thức!");
+            return;
         }
         //default
         
@@ -421,6 +438,7 @@ CongThucTinh.prototype = {
             'iM': edu.system.iM,
 
             'strId': strId,
+            'strPhanLoai_Id': me.phanLoaiCuaDong(me.dtCongThucTinh, strId),
             'strNguoiThucHien_Id': edu.system.userId
         };
         //default
@@ -473,6 +491,7 @@ CongThucTinh.prototype = {
             'strDaoTao_ThoiGianDaoTao_Id': edu.system.getValById('dropThoiGianLHP'),
             'strXauCongThuc': edu.system.getValById('txtXauCongThucLHP'),
             'strPhamViDung_Id': strPhamViDung_Id,
+            'strPhanLoai_Id': edu.system.getValById('dropSearch_PhanLoai'),
             'strNguoiThucHien_Id': edu.system.userId,
         };
 
@@ -529,6 +548,9 @@ CongThucTinh.prototype = {
             },
             aoColumns: [
                 {
+                    "mDataProp": "PHANLOAI_TEN"
+                },
+                {
                     "mDataProp": "XAUCONGTHUC"
                 },
                 {
@@ -571,6 +593,46 @@ CongThucTinh.prototype = {
     --Discription: [1] ACCESS DB ==>Systemroot
     --ULR: Modules
     -------------------------------------------*/
+    /*------------------------------------------
+    --Discription: Phan loai (KLGD.PHANLOAI) nguoi dung duoc giao - PKG_KLGV_V2_KEHOACH.LayDSPhanLoai
+    -------------------------------------------*/
+    getList_PhanLoai: function () {
+        var me = this;
+        var obj_list = {
+            'func': 'PKG_KLGV_V2_KEHOACH.LayDSPhanLoai',
+            'iM': edu.system.iM,
+            'action': 'NS_KLGD_KeHoach_MH/DSA4BRIRKSAvDS4gKAPP',
+            'type': 'POST',
+            'strNguoiThucHien_Id': edu.system.userId,
+        };
+        edu.system.makeRequest({
+            success: function (data) {
+                if (data.Success) {
+                    edu.system.loadToCombo_data({
+                        data: data.Data,
+                        renderInfor: { id: "ID", parentId: "", name: "TEN", code: "MA", order: "" },
+                        renderPlace: ["dropSearch_PhanLoai"],
+                        title: "Tất cả phân loại"
+                    });
+                }
+                else {
+                    edu.system.alert(data.Message, "s");
+                }
+            },
+            error: function (er) {
+                edu.system.alert(JSON.stringify(er), "w");
+            },
+            type: 'POST',
+            action: obj_list.action,
+            contentType: true,
+            data: obj_list,
+            fakedb: []
+        }, false, false, false, null);
+    },
+    phanLoaiCuaDong: function (dt, strId) {
+        var r = (dt || []).find(e => e.ID == strId);
+        return r ? (r.PHANLOAI_ID || "") : "";
+    },
     getList_ThoiGianDaoTao: function () {
         var me = this;
         var objList = {
@@ -731,11 +793,17 @@ CongThucTinh.prototype = {
             'strTenDataBaseLink': edu.system.getValById('txtTenLienKet_ThongTinTuKhoa'),
             'strTenTuKhoa': edu.system.getValById('txtTenTuKhoa_ThongTinTuKhoa'),
             'strMoTa': edu.system.getValById('txtMoTa_ThongTinTuKhoa'),
+            'strPhanLoai_Id': edu.system.getValById('dropSearch_PhanLoai'),
             'strNguoiThucHien_Id': edu.system.userId,
         };
         if (obj_save.strId) {
             obj_save.action = 'NS_KLGD_ThongTin_MH/EjQgHgoNBgUeFTQKKS4g';
             obj_save.func = 'pkg_klgv_v2_thongtin.Sua_KLGD_TuKhoa'
+            obj_save.strPhanLoai_Id = me.phanLoaiCuaDong(me.dtThongTinTuKhoa, obj_save.strId) || obj_save.strPhanLoai_Id;
+        }
+        else if (!obj_save.strPhanLoai_Id) {
+            edu.system.alert("Vui lòng chọn phân loại trước khi thêm từ khóa!");
+            return;
         }
         //default
         edu.system.makeRequest({
@@ -773,6 +841,7 @@ CongThucTinh.prototype = {
             'action': 'NS_KLGD_ThongTin_MH/DSA4BRIKDQYFHhU0CikuIAPP',
             'func': 'pkg_klgv_v2_thongtin.LayDSKLGD_TuKhoa',
             'iM': edu.system.iM,
+            'strPhanLoai_Id': edu.system.getValById('dropSearch_PhanLoai'),
             'strNguoiThucHien_Id': edu.system.userId,
         };
         //
@@ -811,6 +880,7 @@ CongThucTinh.prototype = {
             'func': 'pkg_klgv_v2_thongtin.Xoa_KLGD_TuKhoa',
             'iM': edu.system.iM,
             'strId': Ids,
+            'strPhanLoai_Id': me.phanLoaiCuaDong(me.dtThongTinTuKhoa, Ids),
             'strNguoiThucHien_Id': edu.system.userId,
         };
         //default

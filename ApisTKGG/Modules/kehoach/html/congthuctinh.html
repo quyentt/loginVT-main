@@ -19,12 +19,15 @@
                     <div class="area-search">
                         <div id="search" class="inputSearch">
                             <div class="col-sm-3 item-search">
+                                <select id="dropSearch_PhanLoai" class="select-opt"></select>
+                            </div>
+                            <div class="col-sm-3 item-search">
                                 <select id="dropSearch_ThoiGian" class="select-opt"></select>
                             </div>
                             <div class="col-sm-3 item-search">
                                 <input id="txtSearch" class="form-control" placeholder="Nhập từ khóa tìm kiếm" />
                             </div>
-                            <div class="col-sm-6 item-search">
+                            <div class="col-sm-3 item-search">
                                 <a id="btnSearch" class="btn btn-default btn-search"><i class="fa fa-search"></i> <span
                                         class="lang" key="">Tìm kiếm</span></a>
                             </div>
@@ -56,6 +59,7 @@
                             <thead>
                                 <tr>
                                     <th class="td-fixed td-center">Stt</th>
+                                    <th class="td-center">Phân loại</th>
                                     <th class="td-center">Xâu công thức</th>
                                     <th class="td-center">Phạm vi áp dụng</th>
                                     <th class="td-center">Thời gian áp dụng</th>
@@ -735,7 +739,7 @@
 </div>
 
 <!-- --------- -->
-<script src="modules/kehoach/script/CongThucTinh.js?v=1.0.0.0"></script>
+<script src="modules/kehoach/script/CongThucTinh.js?v=1.0.0.1"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['CongThucTinh'] = new CongThucTinh();

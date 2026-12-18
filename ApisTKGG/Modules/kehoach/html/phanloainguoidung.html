@@ -1,0 +1,165 @@
+<!-- [18/12/2026 Dong A] Phan loai KLGD - nguoi dung (MoTaChucNangChinh_KLGD_NEW_1.xlsx, sheet "Them form khai PhanLoai-Nguoidu")
+     1. Danh muc phan loai: danh muc chung KLGD.PHANLOAI (CMS_DanhMucDuLieu ThemMoi/CapNhat/Xoa)
+     2. Quan ly phan loai - nguoi dung: PKG_KLGV_V2_NGUOIDUNG.LayDanhSach/Them/Xoa_KLGD_PL_NguoiDung -->
+<section class="content aps-TKGG">
+    <div class="row aps-plnd" id="plndWrap">
+        <div class="zone-bus box box-solid pd0" id="zonebatdau">
+            <div class="box box-solid pd20 pb10">
+                <ul class="nav nav-tabs plnd-tabs" id="plndTabs">
+                    <li class="active"><a href="#" data-tab="2"><i class="fa fa-users"></i> Phân loại – người dùng</a></li>
+                    <li><a href="#" data-tab="1"><i class="fa fa-book"></i> Danh mục phân loại</a></li>
+                </ul>
+
+                <!-- ===== Phan loai - nguoi dung ===== -->
+                <div class="plnd-pane" data-pane="2">
+                    <div class="plnd-note"><i class="fa fa-info-circle"></i> Người dùng được giao phân loại nào thì chỉ thấy và khai được <b>công thức, từ khóa, kế hoạch</b> của phân loại đó.</div>
+                    <div class="plnd-bar">
+                        <div class="plnd-field"><label>Phân loại</label><select id="dropPhanLoai_Loc" class="select-opt"></select></div>
+                        <input id="txtLoc_ND" class="form-control" placeholder="Lọc theo họ tên, mã..." />
+                        <a id="btnDanhSach_ND" class="btn btn-default" href="#"><i class="fa fa-search"></i> Danh sách</a>
+                        <div class="plnd-bar-right">
+                            <a id="btnXoa_ND" class="btn btn-danger" href="#"><i class="fa fa-trash"></i> Xóa</a>
+                            <a id="btnThem_ND" class="btn btn-primary" href="#"><i class="fa fa-plus"></i> Thêm</a>
+                        </div>
+                    </div>
+                    <div class="aps-table-select scroll-table-x">
+                        <table id="tblPL_NguoiDung" class="table table-hover table-bordered">
+                            <thead>
+                                <tr>
+                                    <th class="td-center" style="width:50px">Stt</th>
+                                    <th class="td-center">Phân loại</th>
+                                    <th class="td-center">Người dùng</th>
+                                    <th class="td-center" style="width:40px"><input type="checkbox" class="plnd-chkall" data-tbl="tblPL_NguoiDung" /></th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ===== Danh muc phan loai ===== -->
+                <div class="plnd-pane" data-pane="1" style="display:none">
+                    <div class="plnd-note"><i class="fa fa-info-circle"></i> Danh mục dùng chung <b>KLGD.PHANLOAI</b> (Giảng dạy, Coi thi, Chấm thi, Nghiên cứu khoa học…).</div>
+                    <div class="plnd-bar">
+                        <input id="txtLoc_PL" class="form-control" placeholder="Lọc theo mã, tên..." />
+                        <div class="plnd-bar-right">
+                            <a id="btnXoa_PL" class="btn btn-danger" href="#"><i class="fa fa-trash"></i> Xóa</a>
+                            <a id="btnThem_PL" class="btn btn-primary" href="#"><i class="fa fa-plus"></i> Thêm mới</a>
+                        </div>
+                    </div>
+                    <div class="aps-table-select scroll-table-x">
+                        <table id="tblPhanLoai" class="table table-hover table-bordered">
+                            <thead>
+                                <tr>
+                                    <th class="td-center" style="width:50px">Stt</th>
+                                    <th class="td-center">Mã</th>
+                                    <th class="td-center">Tên</th>
+                                    <th class="td-center">Mô tả</th>
+                                    <th class="td-center" style="width:110px">Số người dùng</th>
+                                    <th class="td-center" style="width:60px">Sửa</th>
+                                    <th class="td-center" style="width:40px"><input type="checkbox" class="plnd-chkall" data-tbl="tblPhanLoai" /></th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Them / sua phan loai -->
+<div class="modal fade" id="myModal_PhanLoai" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" style="width:560px;max-width:96%">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title"><i class="fa fa-book"></i> <span id="lblTitle_PhanLoai">Thêm phân loại</span></h4>
+            </div>
+            <div class="modal-body">
+                <div class="plnd-form">
+                    <label>Mã <span class="color-red">*</span></label>
+                    <input id="txtMa_PL" class="form-control" placeholder="Ví dụ GIANGDAY" />
+                    <label>Tên <span class="color-red">*</span></label>
+                    <input id="txtTen_PL" class="form-control" />
+                    <label>Mô tả</label>
+                    <input id="txtMoTa_PL" class="form-control" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times-circle-o"></i> Đóng</button>
+                <a id="btnLuu_PL" class="btn btn-primary" href="#"><i class="fa fa-save"></i> Lưu</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Them phan loai - nguoi dung -->
+<div class="modal fade" id="myModal_ThemND" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" style="width:760px;max-width:96%">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title"><i class="fa fa-users"></i> Giao phân loại cho người dùng</h4>
+            </div>
+            <div class="modal-body">
+                <div class="plnd-form">
+                    <label>Phân loại <span class="color-red">*</span></label>
+                    <select id="dropPhanLoai_Them" class="select-opt" multiple="multiple"></select>
+                </div>
+                <div class="plnd-bar mt-10">
+                    <label class="plnd-lbl">Người dùng đã chọn (<span id="lblSoND_Them">0</span>)</label>
+                    <div class="plnd-bar-right">
+                        <a id="btnChonND_Them" class="btn btn-default" href="#"><i class="fa fa-search"></i> Chọn người dùng</a>
+                    </div>
+                </div>
+                <div class="plnd-scroll">
+                    <table id="tblND_Them" class="table table-hover table-bordered">
+                        <thead>
+                            <tr>
+                                <th class="td-center" style="width:50px">Stt</th>
+                                <th class="td-center">Tài khoản</th>
+                                <th class="td-center">Họ tên</th>
+                                <th class="td-center" style="width:50px">Bỏ</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div id="zoneKetQua_Them" class="mt-10"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-times-circle-o"></i> Đóng</button>
+                <a id="btnLuu_ThemND" class="btn btn-primary" href="#"><i class="fa fa-save"></i> Lưu</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade aps-modal-nhansu" id="modal_nhansu" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <!-- load from js -->
+</div>
+
+<style>
+    .aps-plnd .plnd-tabs { margin-bottom: 14px; border-bottom: 2px solid #e5e9f2; }
+    .aps-plnd .plnd-tabs > li > a { font-weight: 600; color: #475569; border: none; border-bottom: 3px solid transparent; }
+    .aps-plnd .plnd-tabs > li.active > a, .aps-plnd .plnd-tabs > li.active > a:hover { color: #1d4ed8; border: none; border-bottom: 3px solid #1d4ed8; background: transparent; }
+    .aps-plnd .plnd-note { background: #eff6ff; border: 1px solid #dbeafe; color: #1e3a8a; padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; font-size: 13px; }
+    .plnd-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-bottom: 12px; }
+    .plnd-bar > .form-control { max-width: 260px; }
+    .plnd-bar-right { margin-left: auto; display: flex; gap: 8px; }
+    .plnd-field { display: flex; flex-direction: column; min-width: 260px; }
+    .plnd-field label, .plnd-form label, .plnd-lbl { font-weight: 600; color: #334155; margin: 6px 0 4px; font-size: 13px; }
+    .plnd-form .select2-container { width: 100% !important; }
+    .plnd-scroll { max-height: 42vh; overflow-y: auto; }
+    .plnd-muted { color: #64748b; font-size: 12.5px; }
+</style>
+<script src="modules/kehoach/script/phanloainguoidung.js?v=1.0.0.1"></script>
+<script type="text/javascript">
+    var main_doc = {};
+    main_doc['PhanLoaiNguoiDung'] = new PhanLoaiNguoiDung();
+    $(document).ready(function () {
+        main_doc.PhanLoaiNguoiDung.init();
+    });
+</script>
