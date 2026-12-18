@@ -673,6 +673,7 @@ RutTien.prototype = {
             'strKhoaQuanLy_Id': edu.util.getValCombo('dropSearch_KhoaQuanLy_IHD'),
         }
 
+        me.locXuat_XL = $.extend({}, obj_list); // [18/12/2026] nho bo loc de Xuat Excel
         edu.system.beginLoading();
         edu.system.makeRequest({
             success: function (data) {
@@ -791,6 +792,53 @@ RutTien.prototype = {
         }
         $("#zoneLoaiKhoanPhi").replaceWith(row);
         //me.getList_KhoanThu_ChuaXuat();
+    },
+    /* [18/12/2026] Xuat Excel toan bo danh sach theo bo loc lan Tim kiem gan nhat (edu.exporter) */
+    xuatExcel_XL: function () {
+        var me = this;
+        if (!me.locXuat_XL) { edu.extend.notifyBeginLoading("Hãy bấm Tìm kiếm trước, sau đó xuất Excel.", "w"); return; }
+        if (!edu.exporter) { edu.extend.notifyBeginLoading("Trang chưa nạp được chức năng xuất Excel, hãy tải lại trang (Ctrl+F5).", "w"); return; }
+        var obj = $.extend({}, me.locXuat_XL, { pageIndex: 1, pageSize: 1000000 });
+        var tieuDe = [];
+        [["dropSearch_HeDaoTao_RT", "Hệ đào tạo"], ["dropSearch_KhoaDaoTao_RT", "Khóa"], ["dropSearch_ChuongTrinh_RT", "Chương trình"], ["dropSearch_Lop_RT", "Lớp"]].forEach(function (x) {
+            var $o = $("#" + x[0] + " option:selected");
+            if ($o.length && $o.val()) tieuDe.push(x[1] + ": " + $.trim($o.text()));
+        });
+        var kt = $(".ckbLKT_RT:checked").map(function () { return $.trim($(this).attr("title") || $(this).closest("div").text()); }).get().filter(function (s) { return s; });
+        if (kt.length && kt.length < 6) tieuDe.push("Khoản: " + kt.join(", "));
+        edu.system.beginLoading();
+        edu.system.makeRequest({
+            success: function (data) {
+                edu.system.endLoading();
+                if (!data.Success) { edu.extend.notifyBeginLoading("Lỗi: " + data.Message, "w"); return; }
+                var ds = data.Data || [];
+                if (!ds.length) { edu.extend.notifyBeginLoading("Không có dữ liệu để xuất.", "w"); return; }
+                edu.exporter.exportWithConfirm({
+                    fileName: "DanhSachSinhVienDuTien",
+                    title: "DANH SÁCH SINH VIÊN DƯ TIỀN",
+                    subTitles: tieuDe,
+                    columns: [
+                        { header: "Mã số", field: "MASONGUOIHOC" },
+                        { header: "Họ tên", field: "HOTENNGUOIHOC" },
+                        { header: "Lớp", field: "LOP" },
+                        { header: "Học kỳ", field: "DAOTAO_THOIGIANDAOTAO" },
+                        { header: "Khoản thu", field: "TAICHINH_CACKHOANTHU_TEN" },
+                        { header: "Số tiền", field: "SOTIEN", type: "number", sum: true }
+                    ],
+                    data: ds
+                });
+            },
+            error: function (er) {
+                edu.system.endLoading();
+                edu.extend.notifyBeginLoading("Lỗi (er): " + JSON.stringify(er), "w");
+            },
+            type: "POST",
+            action: obj.action,
+            versionAPI: obj.versionAPI,
+            contentType: true,
+            data: obj,
+            fakedb: []
+        }, false, false, false, null);
     },
     genTable_KhoanThu_ChuaXuat: function (data, iPager) {
         var me = this;

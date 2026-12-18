@@ -260,6 +260,11 @@
                             <!-- Danh sách khoản thu -->
                             <div class="tab-pane active" id="tab_khoanthu_chuaxuat">
                                 <div class="row row-tab row-align">
+                                    <div class="pull-right">
+                                        <div style="float:left; margin-left:5px;">
+                                            <a class="btn btn-success" onclick="main_doc.SinhVienNoTien.xuatExcel_XL()"><i class="fal fa-file-excel"></i> Xuất Excel</a>
+                                        </div>
+                                    </div>
                                     <div class="clear"></div>
                                     <div class="zone-content-table scroll-table-x">
                                         <table id="tbldata_KhoanThu_ChuaXuat_NT" class="table table-hover tbldata_KhoanThu_ChuaXuat_NT table-noborder">
@@ -600,7 +605,7 @@
     </div>
 </div>
 
-<script src="modules/phieuthu/scripts/sinhviennotien.js?v=1.0.0.38"></script>
+<script src="modules/phieuthu/scripts/sinhviennotien.js?v=1.0.0.38.1"></script>
 <script type="text/javascript">
     var main_doc = {};
     main_doc['SinhVienNoTien'] = new SinhVienNoTien();
