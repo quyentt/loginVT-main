@@ -194,6 +194,12 @@ QuyetDinh.prototype = {
         edu.system.uploadFiles(["txtQuyetDinh_File"]);
 
         edu.system.getList_MauImport("zonebtnSVQD");
+        // [18/12/2026 CMC] Import cong nhan diem tu co so dao tao: nut rieng tren form QD dang mo
+        me.ganMau_ImportCongNhanDiem();
+        $("#btnImport_CongNhanDiem").click(function (e) {
+            e.preventDefault();
+            me.import_CongNhanDiem();
+        });
 
         $("#btnThemDongMoi").click(function () {
             edu.extend.genModal_HocPhan(arrChecked_Id => {
@@ -718,7 +724,65 @@ QuyetDinh.prototype = {
     },
     toggle_edit: function () {
         edu.util.toggle_overide("zone-bus", "zoneEdit");
+        this.hienNut_ImportCongNhanDiem();
     },
+
+    // ===== [18/12/2026 CMC] Import cong nhan diem tu co so dao tao =====
+    // Mau IMPORTWITHPROC_CNDCSDT -> AICREATE_DIEM_CHUNG.Import_CongNhanDiem_CSDT, phan quyen theo vai tro.
+    // Mau lay so/ngay/loai/hoc ky tu form QD, nen chi dung tren form QD da luu dang mo:
+    // bo khoi menu Import o man danh sach, hien nut rieng tren form.
+    strMa_ImportCNDiem: "IMPORTWITHPROC_CNDCSDT",
+    coMau_ImportCongNhanDiem: function () {
+        var dt = edu.system.dtMauBaoCao || [];
+        for (var i = 0; i < dt.length; i++) {
+            if (String(dt[i].MAUIMPORT_MA || "").toUpperCase() === this.strMa_ImportCNDiem) return true;
+        }
+        return false;
+    },
+    hienNut_ImportCongNhanDiem: function () {
+        $("#btnImport_CongNhanDiem").toggle(this.coMau_ImportCongNhanDiem());
+    },
+    ganMau_ImportCongNhanDiem: function () {
+        var me = this;
+        var zone = document.getElementById("zonebtnSVQD_Import");
+        var xuLy = function () {
+            var a = $(zone).find("a[name='" + me.strMa_ImportCNDiem + "']");
+            if (a.length === 0) return;
+            a.closest("li").remove();
+            if ($(zone).find("li").length === 0) $(zone).html("").hide();
+            me.hienNut_ImportCongNhanDiem();
+        };
+        if (!zone || !window.MutationObserver) return;
+        new MutationObserver(xuLy).observe(zone, { childList: true, subtree: true });
+        xuLy();
+    },
+    import_CongNhanDiem: function () {
+        var me = this;
+        if (!edu.util.checkValue(me.strQuyetDinh_Id)) {
+            edu.system.alert("Chỉ import vào quyết định đã lưu: lưu quyết định, rồi mở lại quyết định đó từ danh sách.", "w");
+            return;
+        }
+        var data = edu.util.objGetDataInData(me.strQuyetDinh_Id, me.dtQuyetDinh, "ID")[0];
+        if (data && (edu.util.getValById("txtQuyetDinh_So") != (data.SOQUYETDINH || "")
+            || edu.util.getValById("txtQuyetDinh_Ngay") != (data.NGAYQUYETDINH || "")
+            || edu.util.getValById("dropQuyetDinh_Loai") != (data.LOAIQUYETDINH_ID || ""))) {
+            edu.system.alert("Số / ngày / loại quyết định trên form khác bản đã lưu. Bấm Lưu trước khi import.", "w");
+            return;
+        }
+        if (!edu.util.checkValue(edu.util.getValById("dropThoiGianDaoTao_QD"))) {
+            edu.system.alert("Chọn học kỳ của quyết định trước khi import công nhận điểm.", "w");
+            return;
+        }
+        $("a[name='" + me.strMa_ImportCNDiem + "']").attr("callback", "main_doc.QuyetDinh.sauImport_CongNhanDiem()");
+        edu.system.showImportChungV2("file công nhận điểm", me.strMa_ImportCNDiem);
+    },
+    sauImport_CongNhanDiem: function () {
+        var me = main_doc.QuyetDinh;
+        if (!edu.util.checkValue(me.strQuyetDinh_Id)) return;
+        me.getList_SinhVien();
+        me.getList_ThongTin();
+    },
+    // ===== [/18/12/2026 CMC] =====
     toggle_viewhocphan: function () {
         edu.util.toggle_overide("zone-bus", "zoneViewHocPhan");
     },
