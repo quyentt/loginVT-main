@@ -13,7 +13,8 @@ ThongKeDiem.prototype = {
         BANGDIEM: ["D_AICreate_DiemThongKe_MH/DSA4AyAvJgUoJCwP", "AICREATE_DIEM_THONGKE.LayBangDiem"],
         GANQUYEN: ["D_AICreate_DiemThongKe_MH/BiAvEDQ4JC8P", "AICREATE_DIEM_THONGKE.GanQuyen"],
         XOAQUYEN: ["D_AICreate_DiemThongKe_MH/GS4gEDQ4JC8P", "AICREATE_DIEM_THONGKE.XoaQuyen"],
-        MUON: ["D_AICreate_DiemMuon_MH/DSA4DykgMQUoJCwMNC4v", "AICREATE_DIEM_MUON.LayNhapDiemMuon"]
+        MUON: ["D_AICreate_DiemMuon_MH/DSA4DykgMQUoJCwMNC4v", "AICREATE_DIEM_MUON.LayNhapDiemMuon"],
+        MUONLOC: ["D_AICreate_DiemMuon_MH/DSA4BRIDLg0uIgPP", "AICREATE_DIEM_MUON.LayDSBoLoc"]
     },
     kieu: "DIEM",
     TT: { MUON: "Nhập muộn", MUON_CHUANHAP: "Quá hạn, chưa xong", DUNGHAN: "Đúng hạn", CHUADENHAN: "Chưa đến hạn", CHUACOHAN: "Chưa có hạn" },
@@ -27,6 +28,9 @@ ThongKeDiem.prototype = {
         me.taoMS("CTDT", "-- Chọn khóa trước --");
         me.taoMS("HOCKY", "-- Chọn học kỳ --");
         me.taoMS("HOCPHAN", "-- Chọn CTĐT và học kỳ trước --");
+        me.taoMS("DVKHOA", "-- Tất cả khoa --");
+        me.taoMS("NGANH", "-- Tất cả ngành --");
+        me.ms.DVKHOA.onDoi = function () { me.napNganh(); };
         me.napQuyen();
         me.napHocKy();
         $("#dropTKD_He").on("change", function () { me.napKhoa(); });
@@ -36,6 +40,7 @@ ThongKeDiem.prototype = {
         $("#btnTKD_Xem").on("click", function () { me.xem(); });
         $("#dropTKD_Kieu").on("change", function () { me.doiKieu(); });
         $("#dropTKD_TT").on("change", function () { me.locLai(); });
+        $("#dropTKD_NamHoc").on("change", function () { me.chonNamHoc(); });
         $("#btnTKD_Excel").on("click", function () { me.xuatExcel(); });
         $("#btnTKD_XoaLoc").on("click", function () { me.xoaLoc(); });
         $("#txtTKD_LocNhanh").on("input", function () { me.locLai(); });
@@ -310,7 +315,8 @@ ThongKeDiem.prototype = {
     xoaLoc: function () {
         var me = this;
         $("#dropTKD_He").val(""); $("#dropTKD_LanThi").val("");
-        ["KHOA", "CTDT", "HOCKY", "HOCPHAN"].forEach(function (k) { me.ms[k].chon = {}; me.capNutMS(me.ms[k]); });
+        $("#dropTKD_NamHoc").val("");
+        ["KHOA", "CTDT", "HOCKY", "HOCPHAN", "DVKHOA", "NGANH"].forEach(function (k) { if (me.ms[k]) { me.ms[k].chon = {}; me.capNutMS(me.ms[k]); } });
         if (me.cheDo === "GIAOVIEN") me.napHocPhan(); else me.napKhoa();
     },
 
@@ -321,15 +327,58 @@ ThongKeDiem.prototype = {
         var muon = me.kieu === "MUON";
         $("#zoneTKD .tkd-lan").toggle(!muon);
         $("#zoneTKD .tkd-ld").toggle(muon);
+        $("#zoneTKD .tkd-ct").toggle(!muon && me.cheDo !== "GIAOVIEN");
+        $("#zoneTKD .tkd-mu").toggle(muon && me.cheDo !== "GIAOVIEN");
+        $("#zoneTKD .tkd-nh").toggle(muon);
+        if (muon) { me.napNamHoc(); if (!me.daNapDV && me.cheDo !== "GIAOVIEN") me.napDVKhoa(); }
         $("#dropTKD_TT").toggle(muon);
         $("#btnTKD_Xem").html('<i class="fa fa-search"></i> ' + (muon ? "Xem nhập điểm muộn" : "Xem bảng điểm"));
         $("#lblTKD_Hint").text(muon
-            ? "Chọn học kỳ (cả năm học thì chọn các học kỳ của năm) và CTĐT của ngành (ô CTĐT: gõ tên ngành rồi bấm Chọn hết để lấy mọi khóa). Điểm quá trình hạn = ngày thi đầu tiên của lớp; điểm thi hạn = hạn hoàn thiện điểm của danh sách thi / túi bài."
+            ? "Chọn khoa và/hoặc ngành, năm học (hoặc từng học kỳ). CC, KT: hạn nhập = ngày thi đầu tiên của lớp; Thi: hạn = hạn hoàn thiện điểm của danh sách thi / túi bài. Ngày hoàn thành = ngày bấm xác nhận, chưa xác nhận thì lấy lúc nhập đủ điểm."
             : (me.cheDo === "GIAOVIEN" ? "Chọn ít nhất một học kỳ. Bảng điểm chỉ gồm các lớp học phần bạn được phân giảng dạy."
                 : "Chọn ít nhất một học kỳ và chương trình đào tạo hoặc học phần. Không chọn học phần = mọi học phần của CTĐT trong các học kỳ đã chọn."));
         me.ds = []; me.dsLoc = [];
         $("#zoneTKD_KetQua").hide();
         $("#btnTKD_Excel").prop("disabled", true);
+    },
+    goiMuonLoc: function (loai, cha) {
+        return this.goi(this.ACT.MUONLOC, { strLoai: loai, strDSCha: cha || "" });
+    },
+    napDVKhoa: function () {
+        var me = this;
+        me.daNapDV = true;
+        me.datMS("DVKHOA", [], "Đang tải…");
+        me.goiMuonLoc("KHOA").then(function (ds) {
+            me.datMS("DVKHOA", (ds || []).map(function (r) { return { id: r.ID, nhan: r.TEN, phu: r.MA }; }), "-- Không có khoa --");
+            me.napNganh();
+        }).catch(function () { me.daNapDV = false; me.datMS("DVKHOA", [], "-- Không tải được --"); });
+    },
+    napNganh: function () {
+        var me = this, seq = (me.ngSeq = (me.ngSeq || 0) + 1);
+        me.datMS("NGANH", [], "Đang tải…");
+        me.goiMuonLoc("NGANH", me.chon("DVKHOA")).then(function (ds) {
+            if (seq !== me.ngSeq) return;
+            me.datMS("NGANH", (ds || []).map(function (r) { return { id: r.ID, nhan: r.TEN, phu: (r.MA || "") + (r.SOCTDT ? " · " + r.SOCTDT + " CTĐT" : "") }; }), "-- Không có ngành --");
+        }).catch(function () { if (seq === me.ngSeq) me.datMS("NGANH", [], "-- Không tải được --"); });
+    },
+    namCuaHK: function (it) {
+        var m = /(\d{4})\s*[_\-\/]\s*(\d{4})/.exec((it.nhan || "") + " " + (it.phu || ""));
+        return m ? m[1] + "-" + m[2] : "";
+    },
+    napNamHoc: function () {
+        var me = this, nam = {}, $d = $("#dropTKD_NamHoc"), cu = $d.val();
+        (me.ms.HOCKY.items || []).forEach(function (it) { var n = me.namCuaHK(it); if (n) nam[n] = 1; });
+        var h = '<option value="">-- Chọn năm học (tự tích các học kỳ) --</option>';
+        Object.keys(nam).sort().reverse().forEach(function (n) { h += '<option value="' + n + '">' + n + '</option>'; });
+        $d.html(h).val(cu || "");
+    },
+    chonNamHoc: function () {
+        var me = this, n = $("#dropTKD_NamHoc").val(), o = me.ms.HOCKY;
+        if (!n) return;
+        o.chon = {};
+        o.items.forEach(function (it) { if (me.namCuaHK(it) === n) o.chon[it.id] = 1; });
+        me.veMS(o); me.capNutMS(o);
+        if (o.onDoi) o.onDoi();
     },
     xemMuon: function (p) {
         var me = this;
@@ -339,7 +388,7 @@ ThongKeDiem.prototype = {
         me.veDau();
         $("#tblTKD tbody").html('<tr><td colspan="30" class="l-empty"><i class="fa fa-spinner fa-spin"></i> Đang tổng hợp tình hình nhập điểm, có thể mất vài chục giây…</td></tr>');
         $("#zoneTKD_Kpi, #zoneTKD_More, #lblTKD_Dem").html("");
-        me.goi(me.ACT.MUON, { strDSToChucCT_Id: p.strDSToChucCT_Id, strDSThoiGian_Id: p.strDSThoiGian_Id, strDSHocPhan_Id: p.strDSHocPhan_Id, strLoaiDiem: $("#dropTKD_LoaiDiem").val() || "" }).then(function (ds) {
+        me.goi(me.ACT.MUON, { strDSKhoa_Id: p.strDSKhoa_Id, strDSNganh: p.strDSNganh, strDSToChucCT_Id: "", strDSThoiGian_Id: p.strDSThoiGian_Id, strDSHocPhan_Id: p.strDSHocPhan_Id, strLoaiDiem: $("#dropTKD_LoaiDiem").val() || "" }).then(function (ds) {
             me.ds = ds || [];
             me.veKpi();
             me.locLai();
@@ -361,11 +410,17 @@ ThongKeDiem.prototype = {
             strLanThi: $("#dropTKD_LanThi").val() || ""
         };
         if (!p.strDSThoiGian_Id) { edu.system.alert("Hãy chọn ít nhất một học kỳ.", "w"); return; }
+        if (me.kieu === "MUON") {
+            p.strDSKhoa_Id = me.cheDo === "GIAOVIEN" ? "" : me.chon("DVKHOA");
+            p.strDSNganh = me.cheDo === "GIAOVIEN" ? "" : me.dsChon(me.ms.NGANH).join("|");
+            if (me.cheDo !== "GIAOVIEN" && !p.strDSKhoa_Id && !p.strDSNganh && !p.strDSHocPhan_Id) { edu.system.alert("Hãy chọn khoa, ngành hoặc học phần.", "w"); return; }
+            if (p.strDSKhoa_Id.length > 3900 || p.strDSNganh.length > 3900 || p.strDSHocPhan_Id.length > 3900) { edu.system.alert("Chọn quá nhiều mục. Hãy chọn ít hơn.", "w"); return; }
+            me.xemMuon(p); return;
+        }
         if (me.cheDo !== "GIAOVIEN" && !p.strDSToChucCT_Id && !p.strDSHocPhan_Id) { edu.system.alert("Hãy chọn chương trình đào tạo hoặc học phần.", "w"); return; }
         if (p.strDSToChucCT_Id.length > 3900 || p.strDSHocPhan_Id.length > 3900 || p.strDSThoiGian_Id.length > 3900) {
             edu.system.alert("Chọn quá nhiều mục (tối đa khoảng 120 mục mỗi ô). Hãy chọn ít hơn.", "w"); return;
         }
-        if (me.kieu === "MUON") { me.xemMuon(p); return; }
         var $b = $("#btnTKD_Xem").prop("disabled", true).html('<i class="fa fa-spinner fa-spin"></i> Đang tải…');
         $("#btnTKD_Excel").prop("disabled", true);
         $("#zoneTKD_KetQua").show();
@@ -392,9 +447,11 @@ ThongKeDiem.prototype = {
     cot: function () {
         var me = this;
         if (me.kieu === "MUON") return [
-            { t: "Loại điểm", f: "TENLOAIDIEM" }, { t: "Học kỳ", f: "HOCKY" }, { t: "Mã HP", f: "MAHOCPHAN", chu: 1 }, { t: "Tên học phần", f: "TENHOCPHAN" },
-            { t: "Bộ môn", f: "BOMON" }, { t: "Lớp HP / danh sách thi", f: "TENDANHSACH", lhp: 1 }, { t: "CTĐT", f: "CHUONGTRINH" }, { t: "Số SV", f: "SOSV", c: 1 },
-            { t: "Giáo viên", f: "GIAOVIEN", gv: 1 }, { t: "Hạn nhập điểm", f: "HANNHAPDIEM", chu: 1 }, { t: "Ngày hoàn thành", f: "NGAYHOANTHANH", chu: 1, xn: 1 },
+            { t: "Khoa", f: "KHOA" }, { t: "Ngành", f: "NGANH" }, { t: "Học kỳ", f: "HOCKY" }, { t: "Loại điểm", f: "TENLOAIDIEM" },
+            { t: "Mã HP", f: "MAHOCPHAN", chu: 1 }, { t: "Tên học phần", f: "TENHOCPHAN" }, { t: "Bộ môn", f: "BOMON" },
+            { t: "Lớp HP / danh sách thi", f: "TENDANHSACH", lhp: 1 }, { t: "Số SV", f: "SOSV", c: 1 }, { t: "Giáo viên", f: "GIAOVIEN", gv: 1 },
+            { t: "Ngày thi", f: "NGAYTHI", chu: 1 }, { t: "Hạn nhập điểm", f: "HANNHAPDIEM", chu: 1 },
+            { t: "Ngày nhập đủ điểm", f: "NGAYNHAPDU", chu: 1 }, { t: "Ngày xác nhận", f: "NGAYXACNHAN", chu: 1, xnt: 1 },
             { t: "Số ngày muộn", f: "SONGAYMUON", d: 1, muon: 1 }, { t: "Trạng thái", f: "TRANGTHAI", tt: 1 }
         ];
         var c = [
@@ -419,16 +476,17 @@ ThongKeDiem.prototype = {
     veKpi: function () {
         var me = this;
         if (me.kieu === "MUON") {
-            var dm = { MUON: 0, MUON_CHUANHAP: 0, DUNGHAN: 0, KHAC: 0 }, gv = {}, ngay = 0, nm = 0;
+            var dm = { MUON: 0, MUON_CHUANHAP: 0, DUNGHAN: 0, KHAC: 0 }, gv = {}, ngay = 0, nm = 0, theo = { CC: 0, KT: 0, THI: 0 };
             me.ds.forEach(function (r) {
                 if (dm[r.TRANGTHAI] !== undefined) dm[r.TRANGTHAI]++; else dm.KHAC++;
+                if ((r.TRANGTHAI === "MUON" || r.TRANGTHAI === "MUON_CHUANHAP") && theo[r.LOAIDIEM] !== undefined) theo[r.LOAIDIEM]++;
                 if (r.TRANGTHAI === "MUON" || r.TRANGTHAI === "MUON_CHUANHAP") {
                     nm++; ngay += me.so(r.SONGAYMUON);
                     String(r.GIAOVIEN || "").split(", ").forEach(function (g) { if (g && g.charAt(0) !== "(") gv[g] = 1; });
                 }
             });
             var k1 = function (n, t, cls) { return '<div class="l-kpi ' + (cls || "") + '"><div class="k-n">' + me.soDep(n) + '</div><div class="k-t">' + t + '</div></div>'; };
-            $("#zoneTKD_Kpi").html(k1(me.ds.length, "Lớp HP / danh sách thi cần nhập") + k1(dm.MUON, "Nhập muộn (đã xong)", "k-red")
+            $("#zoneTKD_Kpi").html(k1(me.ds.length, "Lượt cần nhập (CC/KT/Thi)") + k1(theo.CC, "CC muộn", "k-red") + k1(theo.KT, "KT muộn", "k-red") + k1(theo.THI, "Thi muộn", "k-red") + k1(dm.MUON, "Nhập muộn (đã xong)", "k-red")
                 + k1(dm.MUON_CHUANHAP, "Quá hạn, chưa xong", "k-amb") + k1(dm.DUNGHAN, "Đúng hạn") + k1(dm.KHAC, "Chưa đến hạn / chưa có hạn")
                 + k1(Object.keys(gv).length, "Giáo viên có muộn", "k-red") + '<div class="l-kpi"><div class="k-n">' + (nm ? (Math.round(ngay / nm * 10) / 10).toLocaleString("vi-VN") : "0") + '</div><div class="k-t">Số ngày muộn trung bình</div></div>');
             return;
@@ -476,6 +534,7 @@ ThongKeDiem.prototype = {
                 var v = r[c.f];
                 if (c.tt) return '<td><span class="tt tt-' + me.e(v) + '">' + me.e(me.TT[v] || v) + '</span></td>';
                 if (c.muon) return '<td class="r"><span class="l-n' + (me.so(v) > 0 ? " f" : "") + '">' + me.e(v === null || v === undefined ? "" : v) + '</span></td>';
+                if (c.xnt) return '<td style="white-space:nowrap;">' + me.e(v) + (v && String(r.XACNHANTUDONG) === "1" ? '<div class="l-m">xác nhận tự động</div>' : '') + '</td>';
                 if (c.xn) return '<td style="white-space:nowrap;">' + me.e(v) + (v && String(r.XACNHANTUDONG) === "2" ? '<div class="l-m">nhập đủ điểm, chưa bấm xác nhận</div>' : v && String(r.XACNHANTUDONG) === "1" ? '<div class="l-m">xác nhận tự động</div>' : '') + '</td>';
                 if (c.lhp) return '<td class="lhp">' + me.e(v) + '</td>';
                 if (c.d) {

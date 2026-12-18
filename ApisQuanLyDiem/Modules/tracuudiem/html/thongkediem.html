@@ -141,6 +141,10 @@
             <div class="l-f tkd-ct"><label for="dropTKD_He">Hệ đào tạo</label><select id="dropTKD_He"><option value="">-- Chọn hệ --</option></select></div>
             <div class="l-f tkd-ct" data-ms="KHOA"><label>Khóa đào tạo</label></div>
             <div class="l-f tkd-ct" data-ms="CTDT"><label>Chương trình đào tạo</label></div>
+            <div class="l-f tkd-mu" data-ms="DVKHOA" style="display:none;"><label>Khoa</label></div>
+            <div class="l-f tkd-mu" data-ms="NGANH" style="display:none;"><label>Ngành</label></div>
+            <div class="l-f tkd-mu tkd-nh" style="display:none;"><label for="dropTKD_NamHoc">Năm học</label>
+                <select id="dropTKD_NamHoc"><option value="">-- Chọn năm học (tự tích các học kỳ) --</option></select></div>
             <div class="l-f" data-ms="HOCKY"><label>Học kỳ <span class="req">*</span></label></div>
             <div class="l-f tkd-lan"><label for="dropTKD_LanThi">Lần thi</label>
                 <select id="dropTKD_LanThi">
@@ -150,9 +154,11 @@
                 </select></div>
             <div class="l-f tkd-ld" style="display:none;"><label for="dropTKD_LoaiDiem">Loại điểm</label>
                 <select id="dropTKD_LoaiDiem">
-                    <option value="">Điểm quá trình và điểm thi</option>
-                    <option value="QUATRINH">Điểm quá trình (CC, KT)</option>
-                    <option value="THI">Điểm thi</option>
+                    <option value="">Tất cả: CC, KT và Thi</option>
+                    <option value="CC">Chuyên cần (CC)</option>
+                    <option value="KT">Kiểm tra (KT)</option>
+                    <option value="CC,KT">CC và KT</option>
+                    <option value="THI">Thi</option>
                 </select></div>
             <div class="l-f" data-ms="HOCPHAN"><label>Học phần</label></div>
         </div>
@@ -193,7 +199,7 @@
 </div>
 
 <!-- page script -->
-<script src="modules/tracuudiem/script/thongkediem.js?v=1.0.0.4"></script>
+<script src="modules/tracuudiem/script/thongkediem.js?v=1.0.0.5"></script>
 <script type="text/javascript">
     var main_doc = main_doc || {};
     main_doc['ThongKeDiem'] = new ThongKeDiem();
