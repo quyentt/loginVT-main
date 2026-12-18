@@ -30,7 +30,8 @@ ThongKeDiem.prototype = {
         me.taoMS("HOCPHAN", "-- Chọn CTĐT và học kỳ trước --");
         me.taoMS("DVKHOA", "-- Tất cả khoa --");
         me.taoMS("NGANH", "-- Tất cả ngành --");
-        me.ms.DVKHOA.onDoi = function () { me.napNganh(); };
+        me.ms.DVKHOA.onDoi = function () { me.napNganh(); me.napHocPhan(); };
+        me.ms.NGANH.onDoi = function () { me.napHocPhan(); };
         me.napQuyen();
         me.napHocKy();
         $("#dropTKD_He").on("change", function () { me.napKhoa(); });
@@ -302,10 +303,16 @@ ThongKeDiem.prototype = {
         }).catch(function (e) { edu.system.alert("Không tải được học kỳ: " + me.dichLoi(e.message), "w"); });
     },
     napHocPhan: function () {
-        var me = this, tg = me.chon("HOCKY"), ct = me.chon("CTDT"), seq = (me.hpSeq = (me.hpSeq || 0) + 1);
+        var me = this, tg = me.chon("HOCKY"), ct = me.chon("CTDT"), seq = (me.hpSeq = (me.hpSeq || 0) + 1), p;
         if (!tg) { me.datMS("HOCPHAN", [], "-- Chọn học kỳ trước --"); return; }
         me.datMS("HOCPHAN", [], "Đang tải học phần…");
-        me.boLoc("HOCPHAN", ct, tg).then(function (ds) {
+        /* Nhập điểm muộn: đã chọn khoa / ngành thì chỉ liệt kê học phần SV của khoa / ngành đó học trong các học kỳ đã chọn;
+           không chọn khoa / ngành thì liệt kê mọi học phần để chọn riêng */
+        var kh = me.kieu === "MUON" && me.cheDo !== "GIAOVIEN" ? me.chon("DVKHOA") : "",
+            ng = me.kieu === "MUON" && me.cheDo !== "GIAOVIEN" ? me.dsChon(me.ms.NGANH).join("|") : "";
+        if (kh || ng) p = (kh + "#" + ng + "#" + tg).length > 3990 ? me.boLoc("HOCPHAN", "", tg) : me.goiMuonLoc("HOCPHAN", kh + "#" + ng + "#" + tg);
+        else p = me.boLoc("HOCPHAN", me.kieu === "MUON" ? "" : ct, tg);
+        p.then(function (ds) {
             if (seq !== me.hpSeq) return;
             me.datMS("HOCPHAN", (ds || []).map(function (r) {
                 return { id: r.ID, nhan: (r.MA || "") + " - " + (r.TEN || ""), phu: (r.SOTC ? r.SOTC + " TC, " : "") + me.soDep(r.SOSV) + " lượt SV" };
@@ -334,10 +341,12 @@ ThongKeDiem.prototype = {
         $("#dropTKD_TT").toggle(muon);
         $("#btnTKD_Xem").html('<i class="fa fa-search"></i> ' + (muon ? "Xem nhập điểm muộn" : "Xem bảng điểm"));
         $("#lblTKD_Hint").text(muon
-            ? "Chọn khoa và/hoặc ngành, năm học (hoặc từng học kỳ). CC, KT: hạn nhập = ngày thi đầu tiên của lớp; Thi: hạn = hạn hoàn thiện điểm của danh sách thi / túi bài. Ngày hoàn thành = ngày bấm xác nhận, chưa xác nhận thì lấy lúc nhập đủ điểm."
+            ? "Chọn khoa và/hoặc ngành, năm học (hoặc từng học kỳ). CC, KT: hạn nhập = ngày thi đầu tiên của lớp; Thi: hạn = hạn hoàn thiện điểm của danh sách thi / túi bài. Ngày hoàn thành = ngày bấm xác nhận, chưa xác nhận thì lấy lúc nhập đủ điểm. Đã chọn khoa / ngành thì ô Học phần chỉ liệt kê học phần của khoa / ngành đó; không chọn học phần = tất cả."
             : (me.cheDo === "GIAOVIEN" ? "Chọn ít nhất một học kỳ. Bảng điểm chỉ gồm các lớp học phần bạn được phân giảng dạy."
                 : "Chọn ít nhất một học kỳ và chương trình đào tạo hoặc học phần. Không chọn học phần = mọi học phần của CTĐT trong các học kỳ đã chọn."));
         me.ds = []; me.dsLoc = [];
+        if ((me.kieuTruoc || "DIEM") !== me.kieu) me.napHocPhan();
+        me.kieuTruoc = me.kieu;
         $("#zoneTKD_KetQua").hide();
         $("#btnTKD_Excel").prop("disabled", true);
     },
@@ -358,7 +367,9 @@ ThongKeDiem.prototype = {
         me.datMS("NGANH", [], "Đang tải…");
         me.goiMuonLoc("NGANH", me.chon("DVKHOA")).then(function (ds) {
             if (seq !== me.ngSeq) return;
+            var truoc = me.chon("NGANH");
             me.datMS("NGANH", (ds || []).map(function (r) { return { id: r.ID, nhan: r.TEN, phu: (r.MA || "") + (r.SOCTDT ? " · " + r.SOCTDT + " CTĐT" : "") }; }), "-- Không có ngành --");
+            if (me.chon("NGANH") !== truoc) me.napHocPhan();
         }).catch(function () { if (seq === me.ngSeq) me.datMS("NGANH", [], "-- Không tải được --"); });
     },
     namCuaHK: function (it) {
