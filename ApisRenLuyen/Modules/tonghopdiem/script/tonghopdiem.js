@@ -74,6 +74,7 @@ TongHopDiem.prototype = {
         
         me.getList_HeDaoTao();
         me.getList_KhoaDaoTao();
+        me.getList_KhoaQuanLy();
         me.getList_NamNhapHoc();
         me.getList_ThoiGianDaoTao();
         //me.getList_TongHopDiem();
@@ -126,6 +127,10 @@ TongHopDiem.prototype = {
             me.getList_ChuongTrinhDaoTao();
             me.getList_LopQuanLy();
         });
+        $("#dropKhoaQuanLy").on("select2:select select2:unselect", function () {
+            me.getList_ChuongTrinhDaoTao();
+            me.getList_LopQuanLy();
+        });
         $("#dropSearch_ChuongTrinhDaoTao").on("select2:select", function () {
             me.getList_LopQuanLy();
         });
@@ -158,7 +163,7 @@ TongHopDiem.prototype = {
             addKeyValue("strDaoTao_NamApDung", edu.util.getValCombo('dropSearch_NamHoc'));
             addKeyValue("strDoiTuongApDung_Id", edu.util.getValCombo('dropSearch_DoiTuong'));
             addKeyValue("strDaoTao_LopQuanLy_Id", edu.util.getValCombo('dropSearch_LopQuanLy'));
-            addKeyValue("strDaoTao_ChuongTrinh_Id", edu.util.getValCombo('dropSearch_ChuongTrinhDaoTao'));
+            addKeyValue("strDaoTao_ChuongTrinh_Id", me.getVal_ChuongTrinhLoc(true));
             addKeyValue("strQLSV_TrangThaiNguoiHoc_Id", edu.util.getValCombo('dropSearch_TrangThai'));
             addKeyValue("strDaoTao_KhoaDaoTao_Id", edu.util.getValCombo('dropSearch_KhoaDaoTao'));
             addKeyValue("strDaoTao_HeDaoTao_Id", edu.util.getValCombo('dropSearch_HeDaoTao'));
@@ -171,6 +176,25 @@ TongHopDiem.prototype = {
     -------------------------------------------*/
     // Các lớp sẽ xếp loại: những lớp đang chọn ở ô "Lớp quản lý"; không chọn lớp nào thì lấy tất cả lớp
     // trong phạm vi hệ/khóa/chương trình đang chọn (chính là danh sách của ô chọn lớp)
+    // Chương trình gửi lên API: chương trình đang chọn; chưa chọn mà đã chọn Khoa quản lý thì gửi
+    // tất cả chương trình của khoa đang có trong ô Chương trình (package lọc nhiều chương trình bằng split).
+    // Trả null khi quá nhiều chương trình (DAL nhận tối đa 4000 ký tự) để màn báo chọn thêm Khóa.
+    getVal_ChuongTrinhLoc: function (bKhongBao) {
+        var strCT = edu.util.getValCombo('dropSearch_ChuongTrinhDaoTao');
+        if (edu.util.checkValue(strCT) || !edu.util.checkValue(edu.util.getValCombo('dropKhoaQuanLy'))) return strCT;
+        var arr = [];
+        $("#dropSearch_ChuongTrinhDaoTao option").each(function () {
+            var id = $(this).val();
+            if (id && id !== "SELECTALL" && arr.indexOf(id) < 0) arr.push(id);
+        });
+        if (arr.length === 0) return "KHONG_CO_CHUONG_TRINH";
+        var str = arr.join(",");
+        if (str.length > 4000) {
+            if (!bKhongBao) edu.system.alert("Khoa đã chọn có " + arr.length + " chương trình, vui lòng chọn thêm Khóa đào tạo hoặc Chương trình.", "w");
+            return null;
+        }
+        return str;
+    },
     getItems_XepLoai: function () {
         var items = [], seen = {};
         function pick($opts) {
@@ -198,6 +222,10 @@ TongHopDiem.prototype = {
         var strChuongTrinh = edu.util.getValCombo('dropSearch_ChuongTrinhDaoTao');
         var items = me.getItems_XepLoai(), notes = [];
         // chưa có danh sách lớp thì chạy 1 lần cho cả phạm vi, như trước đây
+        if (items.length === 0 && edu.util.checkValue(edu.util.getValCombo('dropKhoaQuanLy'))) {
+            edu.system.alert("Khoa quản lý đã chọn không có lớp quản lý nào trong phạm vi lọc.", "w");
+            return;
+        }
         if (items.length === 0) items = [{ ID: "", TEN: "Toàn bộ phạm vi đã chọn (không chia theo lớp)" }];
         if (!edu.util.checkValue(strThoiGian)) notes.push("Chưa chọn Năm học / Thời gian đào tạo.");
         edu.process.open({
@@ -236,6 +264,8 @@ TongHopDiem.prototype = {
         var arrLoc = me.getFilterLines();
         var objLoc = me.getSelectedLoc();
         var strDaoTao_ThoiGianDaoTao_Id = edu.util.checkValue(edu.util.getValById("dropSearch_ThoiGianDaoTao")) ? edu.util.getValById('dropSearch_ThoiGianDaoTao') : edu.util.getValById('dropSearch_NamHoc');
+        var strChuongTrinhLoc = me.getVal_ChuongTrinhLoc();
+        if (strChuongTrinhLoc === null) return;
         //--Edit
         //var obj_list = {
         //    'action': 'RL_ThongTinChung/LayDSTongHopDRLTheoLop',
@@ -252,7 +282,7 @@ TongHopDiem.prototype = {
             'iM': edu.system.iM,
             'strDaoTao_HeDaoTao_Id': edu.system.getValById('dropSearch_HeDaoTao'),
             'strDaoTao_KhoaDaoTao_Id': edu.system.getValById('dropSearch_KhoaDaoTao'),
-            'strDaoTao_ChuongTrinh_Id': edu.system.getValById('dropSearch_ChuongTrinhDaoTao'),
+            'strDaoTao_ChuongTrinh_Id': strChuongTrinhLoc,
             'strChucNang_Id': edu.system.strChucNang_Id,
             'strDaoTao_ThoiGianDaoTao_Id': strDaoTao_ThoiGianDaoTao_Id,
             'strQLSV_TrangThaiNguoiHoc_Id': edu.util.getValById('dropSearch_TrangThai'),
@@ -309,10 +339,11 @@ TongHopDiem.prototype = {
         // Tránh query quá rộng gây timeout: yêu cầu chọn thêm ít nhất 1 điều kiện lọc
         var strHeDaoTao = edu.util.getValCombo('dropSearch_HeDaoTao') || edu.system.getValById('dropSearch_HeDaoTao');
         var strKhoaDaoTao = edu.util.getValCombo('dropSearch_KhoaDaoTao') || edu.system.getValById('dropSearch_KhoaDaoTao');
-        var strChuongTrinh = edu.util.getValCombo('dropSearch_ChuongTrinhDaoTao') || edu.system.getValById('dropSearch_ChuongTrinhDaoTao');
+        var strChuongTrinh = me.getVal_ChuongTrinhLoc();
+        if (strChuongTrinh === null) return;
         var strLopQuanLy = edu.util.getValCombo('dropSearch_LopQuanLy');
         if (!edu.util.checkValue(strHeDaoTao) && !edu.util.checkValue(strKhoaDaoTao) && !edu.util.checkValue(strChuongTrinh) && !edu.util.checkValue(strLopQuanLy)) {
-            edu.system.alert("Vui lòng chọn ít nhất 1 điều kiện lọc (Hệ đào tạo/Khóa đào tạo/Chương trình/Lớp quản lý)", "w");
+            edu.system.alert("Vui lòng chọn ít nhất 1 điều kiện lọc (Hệ đào tạo/Khóa đào tạo/Khoa quản lý/Chương trình/Lớp quản lý)", "w");
             return;
         }
 
@@ -397,6 +428,7 @@ TongHopDiem.prototype = {
             edu.exporter.filterText([
                 { label: "Hệ đào tạo", id: "dropSearch_HeDaoTao" },
                 { label: "Khóa đào tạo", id: "dropSearch_KhoaDaoTao" },
+                { label: "Khoa quản lý", id: "dropKhoaQuanLy" },
                 { label: "Chương trình", id: "dropSearch_ChuongTrinhDaoTao" },
                 { label: "Lớp quản lý", id: "dropSearch_LopQuanLy" }
             ]),
@@ -637,7 +669,8 @@ TongHopDiem.prototype = {
             strCoSoDaoTao_Id: "",
             strDaoTao_HeDaoTao_Id: edu.util.getValCombo("dropSearch_HeDaoTao"),
             strKhoaDaoTao_Id: edu.util.getValCombo("dropSearch_KhoaDaoTao"),
-            strNganh_Id: edu.util.getValCombo("dropKhoaQuanLy"),
+            strNganh_Id: "",
+            strDaoTao_KhoaQuanLy_Id: edu.util.getValCombo("dropKhoaQuanLy"),
             strLoaiLop_Id: "",
             strToChucCT_Id: edu.util.getValCombo("dropSearch_ChuongTrinhDaoTao"),
             strNguoiThucHien_Id: "",
