@@ -206,6 +206,31 @@
         ]
       },
       {
+        title: 'Số tín chỉ đăng ký của sinh viên',
+        note: 'theo học kỳ, khoa, hệ ở bộ lọc trên; lọc khoảng tín chỉ ngay trong bảng danh sách, nút tải Excel xuất đúng phần đang lọc',
+        blocks: [
+          { khoi: 'DAOTAO.TINCHI_CHITIET', viz: 'bar', title: 'Số sinh viên theo từng mức tín chỉ đăng ký', span: 12, x: 'MUC_TC', height: 260,
+            subtitleFn: function (r) { return r[0] && r[0].HOC_KY ? 'Học kỳ ' + r[0].HOC_KY : ''; },
+            y: [{ col: 'SO_SV', label: 'Số sinh viên', fmt: 'num' }], fmt: 'num', drill: false,
+            tipCols: [{ col: 'TYLE_PCT', label: 'Tỷ lệ', fmt: 'pct' }, { col: 'LUYKE_SV', label: 'Lũy kế từ 0 TC' }, { col: 'DUOI_TOITHIEU_KEHOACH', label: 'Dưới mức tối thiểu của kế hoạch' }, { col: 'VUOT_TOIDA_KEHOACH', label: 'Vượt mức tối đa của kế hoạch' }],
+            nguon: NGUON_DK, empty: RONG_DK,
+            def: 'Mỗi cột = số sinh viên có tổng số tín chỉ đăng ký hiệu lực (trừ học phần đã rút) đúng bằng mức đó trong học kỳ. Tín chỉ lấy theo chương trình đào tạo của SV (không có thì theo học phần). Học phần 0 tín chỉ (GDTC, GDQP…) không cộng vào.',
+            insight: function (r, f) { var t = r.reduce(function (a, x) { return a + n(x.SO_SV); }, 0); if (!t) return ''; var m = maxBy(r, 'SO_SV'); return f.num(t) + ' SV có đăng ký; nhiều nhất ở mức ' + m.MUC_TC + ' (' + f.num(m.SO_SV) + ' SV, ' + pctTxt(m.TYLE_PCT) + '). Xem danh sách từng SV ở bảng dưới.'; } },
+          { khoi: 'DAOTAO.DS_SV_TINCHI', viz: 'table', title: 'Danh sách sinh viên theo số tín chỉ đăng ký', span: 12, limit: 20, drill: false,
+            locKhoang: { col: 'SO_TC', label: 'Số tín chỉ', nhanh: [['12 TC', 12, 12], ['4–6 TC', 4, 6], ['Dưới 10 TC', 0, 9], ['10–14 TC', 10, 14], ['Từ 25 TC', 25, '']] },
+            subtitleFn: function (r, f) { return (r[0] && r[0].HOC_KY ? 'Học kỳ ' + r[0].HOC_KY + ' · ' : '') + f.num(r.length) + ' sinh viên'; },
+            columns: [
+              { col: 'MA_SV', label: 'Mã SV', fmt: 'text' }, { col: 'HO_TEN', label: 'Họ tên', fmt: 'text' }, { col: 'LOP_QL', label: 'Lớp', fmt: 'text' },
+              { col: 'KHOA_QL', label: 'Khoa quản lý', fmt: 'text' }, { col: 'CHUONGTRINH', label: 'Chương trình đào tạo', fmt: 'text' },
+              { col: 'SO_HP', label: 'Số HP', fmt: 'num' }, { col: 'SO_TC', label: 'Số TC', fmt: 'num' },
+              { col: 'TC_TOITHIEU', label: 'TC tối thiểu', fmt: 'num' }, { col: 'TC_TOIDA', label: 'TC tối đa', fmt: 'num' },
+              { col: 'SO_VOI_KEHOACH', label: 'So với kế hoạch', fmt: 'text', status: function (r) { return r.SO_VOI_KEHOACH === 'Dưới tối thiểu' ? ['warn', r.SO_VOI_KEHOACH] : r.SO_VOI_KEHOACH === 'Vượt tối đa' ? ['crit', r.SO_VOI_KEHOACH] : r.SO_VOI_KEHOACH ? ['good', r.SO_VOI_KEHOACH] : null; } }
+            ],
+            nguon: NGUON_DK, empty: RONG_DK,
+            def: 'Mỗi dòng 1 sinh viên có đăng ký học trong học kỳ: số học phần, tổng tín chỉ đăng ký hiệu lực (trừ học phần đã rút), mức tối thiểu / tối đa của kế hoạch đăng ký. Gõ khoảng "từ … đến …" hoặc bấm nút nhanh để lọc; ô "Tìm trong bảng" tìm theo mã, tên, lớp, khoa.' }
+        ]
+      },
+      {
         title: 'Theo khoa',
         blocks: [
           { khoi: 'DAOTAO.LOP_THEOKHOA', viz: 'table', title: 'Lớp học phần theo khoa quản lý học phần', span: 7, limit: 18,

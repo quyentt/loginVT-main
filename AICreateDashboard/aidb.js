@@ -1226,6 +1226,12 @@
     if (h.err) { me.state(body, 'err', 'Không tải được dữ liệu. ' + h.err.message, function () { me.loadBlock(h, me.seq); }); return; }
     var rows = h.rows || [];
     if (b.transform) { try { rows = b.transform(rows) || rows; } catch (e) { } }
+    // [2026-12-19] b.locKhoang {col,label,nhanh}: ô lọc "từ … đến …" trên một cột số (lọc ngay trên trình duyệt, xuất Excel theo phần đã lọc)
+    if (b.locKhoang && rows.length) {
+      var tong = rows.length; rows = me.khoangRows(h, rows);
+      me.oKhoang(h, body, tong, rows.length);
+      if (!rows.length) { var kb = el('div'); body.appendChild(kb); me.state(kb, 'empty', 'Không có dòng nào trong khoảng đang lọc.'); if (b.subtitleFn) { try { h.subEl.textContent = b.subtitleFn(rows, fmt) || ''; } catch (e) { } } return; }
+    }
     if (b.subtitleFn) { try { h.subEl.textContent = b.subtitleFn(rows, fmt) || b.subtitle || ''; } catch (e) { } }
     h.card.style.display = b.hideWhenEmpty && !rows.length ? 'none' : ''; me.syncSec(h);
     if (!rows.length) { me.state(body, 'empty', me.emptyText(b) || 'Chưa có dữ liệu cho phạm vi đang chọn.'); return; }
@@ -1250,6 +1256,36 @@
     if (h.asTable && b.viz !== 'table') { VIZ.table(cv, rows, { columns: colsForTable(b, rows), limit: 200 }, { all: true }); me.ganLoc(cv, b, rows); return; }
     var fn = VIZ[b.viz] || VIZ.table;
     try { fn(cv, rows, b); me.ganLoc(cv, b, rows); } catch (e) { me.state(body, 'err', 'Lỗi hiển thị: ' + e.message); if (window.console) console.error('[aidb]', b.khoi, e); }
+  };
+  Dash.prototype.khoangRows = function (h, rows) {
+    var k = h.b.locKhoang, s = h.khoang || {}, a = toNum(s.tu), z = toNum(s.den);
+    if (a === null && z === null) return rows;
+    return rows.filter(function (r) { var v = toNum(r[k.col]); return v !== null && (a === null || v >= a) && (z === null || v <= z); });
+  };
+  Dash.prototype.khoangText = function (h) {
+    var k = h.b.locKhoang, s = h.khoang || {}, a = toNum(s.tu), z = toNum(s.den), lb = k.label || 'Khoảng';
+    if (a === null && z === null) return '';
+    if (a !== null && z !== null) return a === z ? lb + ' = ' + a : lb + ' từ ' + a + ' đến ' + z;
+    return a !== null ? lb + ' từ ' + a + ' trở lên' : lb + ' đến ' + z;
+  };
+  Dash.prototype.oKhoang = function (h, host, tong, con) {
+    var me = this, k = h.b.locKhoang, s = h.khoang || (h.khoang = { tu: '', den: '' });
+    var w = el('div', 'aidb-khoang');
+    w.appendChild(el('span', 'k', (k.label || 'Khoảng') + ' từ'));
+    function o(key, ph) {
+      var i = el('input'); i.type = 'number'; i.min = '0'; i.step = '1'; i.placeholder = ph; i.value = s[key];
+      i.setAttribute('aria-label', (k.label || 'Khoảng') + ' ' + ph);
+      i.addEventListener('change', function () { s[key] = i.value.trim(); me.draw(h); });
+      i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { s[key] = i.value.trim(); me.draw(h); } });
+      return i;
+    }
+    w.appendChild(o('tu', 'tối thiểu')); w.appendChild(el('span', 'k', 'đến')); w.appendChild(o('den', 'tối đa'));
+    function q(lbl, tu, den, on) { var bt = el('button', 'aidb-khoang-q' + (on ? ' is-on' : ''), lbl); bt.type = 'button'; bt.addEventListener('click', function () { s.tu = tu; s.den = den; me.draw(h); }); w.appendChild(bt); }
+    (k.nhanh || []).forEach(function (x) { q(x[0], String(x[1]), String(x[2]), String(s.tu) === String(x[1]) && String(s.den) === String(x[2])); });
+    var co = s.tu !== '' || s.den !== '';
+    if (co) q('Bỏ lọc', '', '', false);
+    w.appendChild(el('span', 'aidb-khoang-n', co ? fmt.num(con) + ' / ' + fmt.num(tong) + ' dòng' : fmt.num(tong) + ' dòng'));
+    host.appendChild(w);
   };
   /* ---------- bấm một khoa trên biểu đồ / bảng → lọc cả trang theo khoa đó (bấm lại để bỏ lọc) ----------
      Khớp tên ở cột nhãn (b.label / b.x; bảng: cột đầu; hoặc b.drillCol) với danh sách ô "Khoa / đơn vị". b.drill = false để tắt. */
@@ -1598,6 +1634,7 @@
   Dash.prototype.blockRows = function (h) {
     var rows = h.rows || [], b = h.b;
     if (b.transform) { try { rows = b.transform(rows) || rows; } catch (e) { } }
+    if (b.locKhoang) rows = this.khoangRows(h, rows);
     return rows;
   };
   // cột cho Excel: bỏ cột kỹ thuật chưa đặt tên, đặt tên cột nhóm theo nội dung, % cho cột tỷ lệ, không trùng tên cột
@@ -1693,6 +1730,7 @@
     var sec = h.sec && this.spec.sections ? (this.spec.sections[h.sec.idx] || {}).title : '';
     var sub = h.subEl ? h.subEl.textContent : '';
     var extra = []; if (sec) extra.push('Mục: ' + sec); if (sub) extra.push(sub);
+    if (b.locKhoang) { var kt = this.khoangText(h); if (kt) extra.push('Lọc: ' + kt); }
     var note = [b.def ? 'Cách tính: ' + b.def : '', b.nguon ? 'Nguồn: ' + b.nguon : ''].filter(Boolean).join('\n');
     var sh = xlSheet(b.title, b.title, this.xlMeta(extra), cols, rows, { rank: !!b.rank, note: note, footer: this.spec.title + ' · ' + b.title });
     try { sh.chart = xlChart(b, cols, rows, sh, !!b.rank); } catch (e) { if (window.console) console.warn('[aidb] biểu đồ Excel', b.title, e); }

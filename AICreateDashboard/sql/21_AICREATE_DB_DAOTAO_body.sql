@@ -712,6 +712,50 @@ create or replace package body AICREATE_DB_DAOTAO is
             from kyds left join lopa on lopa.namhoc=kyds.namhoc and lopa.hocky=kyds.hocky left join dka on dka.namhoc=kyds.namhoc and dka.hocky=kyds.hocky left join rta on rta.namhoc=kyds.namhoc and rta.hocky=kyds.hocky
               left join mo on mo.namhoc=kyds.namhoc and mo.hocky=kyds.hocky
             order by kyds.namhoc, kyds.hocky;
+        ELSIF ParamKhoi IN ('TINCHI_CHITIET', 'DS_SV_TINCHI') THEN
+            -- [2026-12-19] so tin chi dang ky hieu luc cua tung SV trong hoc ky (cung cach tinh PHANBO_TINCHI_SV, tru rut hoc phan)
+            -- TINCHI_CHITIET: so SV theo TUNG muc tin chi; DS_SV_TINCHI: danh sach SV (giao dien loc khoang tu-den, xuat Excel)
+            OPEN rs FOR
+            with p as (select cast(v_hocky as varchar2(100)) p_hocky, cast(v_donvi as varchar2(100)) p_donvi, cast(v_he as varchar2(100)) p_he, cast(ParamKhoi as varchar2(30)) p_khoi from dual),
+            cur as (
+              select c.namhoc, c.hocky from daotao_thoigiandaotao c
+              where c.id = (select nvl(p.p_hocky, AICREATE_DB_CHUNG.HocKyHienTai) from p)
+            ),
+            dot as (select t.id from daotao_thoigiandaotao t join cur on cur.namhoc=t.namhoc and cur.hocky=t.hocky),
+            ct as (select ct.id, ct.daotao_khoaquanly_id khoa, kd.daotao_hedaotao_id he from daotao_tochucchuongtrinh ct join daotao_khoadaotao kd on kd.id=ct.daotao_khoadaotao_id),
+            rut as (select /*+ MATERIALIZE */ r.qlsv_nguoihoc_id sv, r.dangky_lophocphan_id lop, lr.idsttnhom nhom from dangky_sinhvien_lophocphan_rtp r left join tkb_lopmonhoc lr on lr.id=r.dangky_lophocphan_id
+                    where r.daotao_thoigiandaotao_id in (select id from dot)),
+            dk as (
+              select /*+ MATERIALIZE */ d.qlsv_nguoihoc_id sv, d.daotao_hocphan_id hp, d.daotao_tochucchuongtrinh_id ctid, max(d.dangky_kehoachdangky_id) kh
+              from dangky_sinhvien_lophocphan d join tkb_lopmonhoc l on l.id=d.dangky_lophocphan_id and l.lopxoa=0
+              left join ct on ct.id=d.daotao_tochucchuongtrinh_id cross join p
+              where d.daotao_thoigiandaotao_id in (select id from dot)
+                and (p.p_donvi is null or ct.khoa=p.p_donvi) and (p.p_he is null or ct.he=p.p_he)
+                and not exists (select 1 from rut where rut.sv=d.qlsv_nguoihoc_id and rut.lop=d.dangky_lophocphan_id)
+                and not exists (select 1 from rut where rut.sv=d.qlsv_nguoihoc_id and rut.nhom=l.idsttnhom)
+              group by d.qlsv_nguoihoc_id, d.daotao_hocphan_id, d.daotao_tochucchuongtrinh_id),
+            hpct as (select daotao_tochucchuongtrinh_id ctid, daotao_hocphan_id hp, max(hoctrinhapdunghoctap) tc from daotao_hocphan_chuongtrinh group by daotao_tochucchuongtrinh_id, daotao_hocphan_id),
+            sv as (select /*+ MATERIALIZE */ dk.sv, sum(nvl(hpct.tc, nvl(h.hoctrinh,0))) tc, count(distinct dk.hp) so_hp, max(dk.ctid) ctid,
+                     max(k.sotinchitoithieu) tc_min, max(k.sotinchitoida) tc_max
+                   from dk left join hpct on hpct.ctid=dk.ctid and hpct.hp=dk.hp left join daotao_hocphan h on h.id=dk.hp left join dangky_kehoachdangky k on k.id=dk.kh group by dk.sv),
+            tg as (select /*+ MATERIALIZE */ sv.tc, count(*) so_sv, sum(case when sv.tc < sv.tc_min then 1 else 0 end) duoi_toithieu, sum(case when sv.tc > sv.tc_max then 1 else 0 end) vuot_toida from sv group by sv.tc)
+            select x.* from (
+              select 1 nhom_kq, (select namhoc||'_'||(namhoc+1)||'_'||hocky from cur) hoc_ky, tg.tc so_tc, tg.tc||' TC' muc_tc, tg.so_sv, round(100*ratio_to_report(tg.so_sv) over (),1) tyle_pct,
+                     sum(tg.so_sv) over (order by tg.tc) luyke_sv, tg.duoi_toithieu duoi_toithieu_kehoach, tg.vuot_toida vuot_toida_kehoach,
+                     cast(null as varchar2(100)) ma_sv, cast(null as varchar2(300)) ho_ten, cast(null as varchar2(100)) lop_ql, cast(null as varchar2(500)) khoa_ql, cast(null as varchar2(500)) chuongtrinh,
+                     to_number(null) so_hp, to_number(null) tc_toithieu, to_number(null) tc_toida, cast(null as varchar2(100)) so_voi_kehoach
+              from tg where (select p_khoi from p) = 'TINCHI_CHITIET'
+              union all
+              select 2, (select namhoc||'_'||(namhoc+1)||'_'||hocky from cur), sv.tc, sv.tc||' TC', to_number(null), to_number(null), to_number(null), to_number(null), to_number(null),
+                     cp.current_employee_code, trim(cp.last_name || ' ' || cp.middle_name || ' ' || cp.first_name),
+                     (select max(l.ma) from core_person_study_class sc join daotao_lopquanly l on l.id = sc.daotao_lopquanly_id where sc.core_person_id = sv.sv and sc.is_current = 1 and sc.is_active = 1),
+                     o.name, c2.machuongtrinh || ' - ' || c2.tenchuongtrinh,
+                     sv.so_hp, sv.tc_min, sv.tc_max,
+                     case when sv.tc < sv.tc_min then 'Dưới tối thiểu' when sv.tc > sv.tc_max then 'Vượt tối đa' when coalesce(sv.tc_min, sv.tc_max) is not null then 'Trong khoảng' end
+              from sv join core_person cp on cp.id = sv.sv
+              left join daotao_tochucchuongtrinh c2 on c2.id = sv.ctid left join core_org_unit o on o.id = c2.daotao_khoaquanly_id
+              where (select p_khoi from p) = 'DS_SV_TINCHI') x
+            order by x.so_tc, x.ma_sv;
         ELSE
             ParamErr := 'Khong co khoi DAOTAO.' || ParamKhoi;
             OPEN rs FOR SELECT NULL AS ID FROM dual WHERE 1 = 0;
