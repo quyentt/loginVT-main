@@ -1043,6 +1043,7 @@
       var s = el('section', 'aidb-sec'); var secRec = { el: s, idx: si, seen: si === 0, blocks: [] }; me.secs.push(secRec);
       if (sec.title) {
         var sh = el('div', 'aidb-sec-h'); sh.appendChild(el('h2', null, sec.title)); if (sec.note) sh.appendChild(el('p', null, sec.note)); s.appendChild(sh);
+        if (sec.loc) me.locMuc(secRec, sec.loc, sh);
       }
       var grid = el('div', 'aidb-grid'); s.appendChild(grid);
       (sec.blocks || []).forEach(function (b) { var h = me.makeBlock(grid, b); h.sec = secRec; secRec.blocks.push(h); me.blocks.push(h); });
@@ -1099,13 +1100,41 @@
     grid.appendChild(card); h.card = card;
     return h;
   };
-  Dash.prototype.params = function (b) {
+  /* bộ lọc riêng của 1 mục (sec.loc = { code: 'DOT', loai: 'DAOTAO.DOT', label: 'Đợt học', all: 'Tất cả các đợt' }):
+     danh sách lấy theo học kỳ đang chọn (LayBoLoc strThamSo HOCKY=…); đổi chỉ tải lại các khối của mục đó; gửi trong ParamThamSo CODE=giá trị */
+  Dash.prototype.locMuc = function (rec, d, host) {
+    var me = this, w = el('div', 'aidb-f aidb-sec-loc'), lb = el('label', null, d.label), sel = el('select');
+    sel.id = 'aidb-sl-' + rec.idx + '-' + d.code; lb.setAttribute('for', sel.id); w.appendChild(lb); w.appendChild(sel); host.appendChild(w);
+    var o0 = el('option', null, d.all || 'Tất cả'); o0.value = ''; sel.appendChild(o0);
+    var dd = enhanceSelect(sel);
+    rec.loc = { d: d, sel: sel, dd: dd, val: '', hk: null };
+    sel.addEventListener('change', function () {
+      rec.loc.val = sel.value;
+      if (rec.seen) rec.blocks.forEach(function (h) { me.loadBlock(h, me.seq); });
+    });
+  };
+  Dash.prototype.napLocMuc = function () {
+    var me = this;
+    (me.secs || []).forEach(function (rec) {
+      var L = rec.loc; if (!L) return;
+      var hk = me.filters.HOCKY || ''; if (L.hk === hk) return;
+      L.hk = hk; L.val = ''; L.sel.textContent = '';
+      var o0 = el('option', null, L.d.all || 'Tất cả'); o0.value = ''; L.sel.appendChild(o0); L.sel.value = ''; L.dd.refresh();
+      apiCall('LayBoLoc', { strVaiTro_Id: me.ctx.roleId || '', strLoai: L.d.loai, strThamSo: 'HOCKY=' + hk }).then(function (rows) {
+        if (L.hk !== hk) return;
+        (rows || []).forEach(function (r) { var o = el('option', null, r.TEN); o.value = r.ID; L.sel.appendChild(o); });
+        L.sel.value = L.val; L.dd.refresh();
+      }, function () { });
+    });
+  };
+  Dash.prototype.params = function (b, h) {
     var f = this.filters, P = { strVaiTro_Id: this.ctx.roleId || '', strKhoi: b.khoi };
     P.strHocKy_Id = f.HOCKY || ''; P.strNamHoc = f.NAMHOC || ''; P.strDonVi_Id = f.DONVI || ''; P.strHe_Id = f.HE || '';
     P.strTuNgay = f.TUNGAY || ''; P.strDenNgay = f.DENNGAY || '';
     // bộ lọc riêng của mảng ('MANG.LOAI') → gửi trong ParamThamSo dạng LOAI=giá trị;... (package đọc bằng REGEXP_SUBSTR)
     var ts = b.thamSo ? [b.thamSo] : [];
     Object.keys(f).forEach(function (k) { if (k.indexOf('.') > 0 && f[k]) ts.push(k.split('.').pop() + '=' + f[k]); });
+    if (h && h.sec && h.sec.loc && h.sec.loc.val) ts.push(h.sec.loc.d.code + '=' + h.sec.loc.val);
     P.strThamSo = ts.join(';');
     return P;
   };
@@ -1136,7 +1165,7 @@
     var khois = b.khoi ? [b.khoi] : [];
     if (b.viz === 'kpis' || b.viz === 'viec') (b.items || []).forEach(function (it) { if (it.khoi && khois.indexOf(it.khoi) < 0) khois.push(it.khoi); });
     return Promise.all(khois.map(function (k) {
-      var P = me.params(b); P.strKhoi = k;
+      var P = me.params(b, h); P.strKhoi = k;
       return me.fetch(P).then(function (r) { return { rows: Array.isArray(r) ? r : [] }; }, function (e) { return { err: e }; });
     })).then(function (res) {
       if (seq !== me.seq) return;
@@ -1404,7 +1433,7 @@
     if ((this._tong || 0) <= (this._xong || 0)) { this.stampEl.classList.remove('is-tai'); this.stampEl.textContent = this._stampTxt; } // còn mục đang tải → giữ chữ "Đang tải…"
   };
   Dash.prototype.loadAll = function (force) {
-    var me = this, seq = ++me.seq; me._cache = {}; me._tong = 0; me._xong = 0; me._force = !!force; me._tuLuu = null; me._tinhLuc = null;
+    var me = this, seq = ++me.seq; me.napLocMuc(); me._cache = {}; me._tong = 0; me._xong = 0; me._force = !!force; me._tuLuu = null; me._tinhLuc = null;
     var ps = me.blocks.map(function (h) {
       if (h.sec && !h.sec.seen) { h.pendSeq = seq; return null; } // chờ cuộn tới
       h.pendSeq = 0; return me.loadBlock(h, seq);
@@ -1731,6 +1760,7 @@
     var sub = h.subEl ? h.subEl.textContent : '';
     var extra = []; if (sec) extra.push('Mục: ' + sec); if (sub) extra.push(sub);
     if (b.locKhoang) { var kt = this.khoangText(h); if (kt) extra.push('Lọc: ' + kt); }
+    if (h.sec && h.sec.loc && h.sec.loc.val) { var so = h.sec.loc.sel.options[h.sec.loc.sel.selectedIndex]; extra.push(h.sec.loc.d.label + ': ' + (so ? so.textContent : h.sec.loc.val)); }
     var note = [b.def ? 'Cách tính: ' + b.def : '', b.nguon ? 'Nguồn: ' + b.nguon : ''].filter(Boolean).join('\n');
     var sh = xlSheet(b.title, b.title, this.xlMeta(extra), cols, rows, { rank: !!b.rank, note: note, footer: this.spec.title + ' · ' + b.title });
     try { sh.chart = xlChart(b, cols, rows, sh, !!b.rank); } catch (e) { if (window.console) console.warn('[aidb] biểu đồ Excel', b.title, e); }

@@ -207,7 +207,8 @@
       },
       {
         title: 'Số tín chỉ đăng ký của sinh viên',
-        note: 'theo học kỳ, khoa, hệ ở bộ lọc trên; lọc khoảng tín chỉ ngay trong bảng danh sách, nút tải Excel xuất đúng phần đang lọc',
+        note: 'theo học kỳ, khoa, hệ ở trên và ô Đợt học bên phải; nút tải Excel xuất đúng phần đang lọc',
+        loc: { code: 'DOT', loai: 'DAOTAO.DOT', label: 'Đợt học', all: 'Tất cả các đợt trong học kỳ' },
         blocks: [
           { khoi: 'DAOTAO.TINCHI_CHITIET', viz: 'bar', title: 'Số sinh viên theo từng mức tín chỉ đăng ký', span: 12, x: 'MUC_TC', height: 260,
             subtitleFn: function (r) { return r[0] && r[0].HOC_KY ? 'Học kỳ ' + r[0].HOC_KY : ''; },
@@ -227,7 +228,15 @@
               { col: 'SO_VOI_KEHOACH', label: 'So với kế hoạch', fmt: 'text', status: function (r) { return r.SO_VOI_KEHOACH === 'Dưới tối thiểu' ? ['warn', r.SO_VOI_KEHOACH] : r.SO_VOI_KEHOACH === 'Vượt tối đa' ? ['crit', r.SO_VOI_KEHOACH] : r.SO_VOI_KEHOACH ? ['good', r.SO_VOI_KEHOACH] : null; } }
             ],
             nguon: NGUON_DK, empty: RONG_DK,
-            def: 'Mỗi dòng 1 sinh viên có đăng ký học trong học kỳ: số học phần, tổng tín chỉ đăng ký hiệu lực (trừ học phần đã rút), mức tối thiểu / tối đa của kế hoạch đăng ký. Gõ khoảng "từ … đến …" hoặc bấm nút nhanh để lọc; ô "Tìm trong bảng" tìm theo mã, tên, lớp, khoa.' }
+            def: 'Mỗi dòng 1 sinh viên có đăng ký học trong học kỳ: số học phần, tổng tín chỉ đăng ký hiệu lực (trừ học phần đã rút), mức tối thiểu / tối đa của kế hoạch đăng ký. Gõ khoảng "từ … đến …" hoặc bấm nút nhanh để lọc; ô "Tìm trong bảng" tìm theo mã, tên, lớp, khoa.' },
+          { khoi: 'DAOTAO.DS_SV_CHUA_DK', viz: 'table', title: 'Danh sách sinh viên đang học chưa đăng ký học', span: 12, limit: 20, drill: false,
+            subtitleFn: function (r, f) { return (r[0] && r[0].HOC_KY ? 'Học kỳ ' + r[0].HOC_KY + ' · ' : '') + f.num(r.length) + ' sinh viên chưa có đăng ký'; },
+            columns: [
+              { col: 'MA_SV', label: 'Mã SV', fmt: 'text' }, { col: 'HO_TEN', label: 'Họ tên', fmt: 'text' }, { col: 'LOP_QL', label: 'Lớp', fmt: 'text' },
+              { col: 'KHOA_HOC', label: 'Khóa', fmt: 'text' }, { col: 'KHOA_QL', label: 'Khoa quản lý', fmt: 'text' }, { col: 'CHUONGTRINH', label: 'Chương trình đào tạo', fmt: 'text' }
+            ],
+            nguon: 'Hồ sơ người học (CORE_PERSON_STUDY, trạng thái Đang học, lớp hiện tại), đăng ký của sinh viên (DANGKY_SINHVIEN_LOPHOCPHAN) trừ rút học phần', empty: 'Không có sinh viên đang học nào chưa đăng ký trong phạm vi đang chọn.',
+            def: 'Sinh viên đang học (trạng thái tại thời điểm xem, khóa nhập học không sau năm học đang xem) không có đăng ký hiệu lực nào trong học kỳ — hoặc trong đợt học nếu chọn ở ô "Đợt học". Cùng cách đếm ô "SV đang học chưa đăng ký" ở đầu trang. Xem học kỳ đã qua: SV đã tốt nghiệp / thôi học sau đó không có trong danh sách. Khoa / hệ theo chương trình đào tạo của SV. Ô "Tìm trong bảng" tìm theo mã, tên, lớp, khoa.' }
         ]
       },
       {
